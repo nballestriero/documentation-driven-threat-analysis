@@ -1,0 +1,22 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ex: <https://example.org/ddta/crypto-experiment#> .
+
+ex:PrepareMessage a ddta:Function ;
+    ddta:hasSubFunction ex:F1, ex:F2, ex:F3 ;
+    ddta:hasOutputContract ex:CombinedOutput .
+ex:F1 a ddta:Function ; ddta:hasFunctionType crypto:Encryption ;
+    ddta:hasOutputContract ex:Output1 .
+ex:F2 a ddta:Function ; ddta:hasFunctionType crypto:Hashing ;
+    ddta:hasOutputContract ex:Output2 .
+ex:F3 a ddta:Function ; ddta:hasFunctionType crypto:Signing ;
+    ddta:hasOutputContract ex:Output3 .
+ex:CombinedOutput a ddta:Contract ; ddta:hasContractElement ex:A1, ex:A3 .
+ex:Output1 a ddta:Contract ; ddta:hasContractElement ex:A1, ex:B1 .
+ex:Output2 a ddta:Contract ; ddta:hasContractElement ex:A2 .
+ex:Output3 a ddta:Contract ; ddta:hasContractElement ex:A3 .
+ex:A1 a ddta:ContractElement ; ddta:hasSubContractElement ex:A1Part .
+ex:A1Part a ddta:ContractElement .
+ex:B1 a ddta:ContractElement .
+ex:A2 a ddta:ContractElement .
+ex:A3 a ddta:ContractElement .

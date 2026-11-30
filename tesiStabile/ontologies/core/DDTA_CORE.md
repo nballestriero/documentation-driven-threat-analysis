@@ -4595,3 +4595,64 @@ properties:
 ```
 
 Cardinalità documentale 0..*, non funzionale, non transitiva. DataBlock può utilizzare la relazione in quanto specializzazione di StoredContent. Non è una relazione di composizione. Il dominio OWL è inferenziale; la validazione documentale dell'uso richiede controlli espliciti. La sola tipologia non dimostra riservatezza, integrità, anonimato o altre garanzie; non si inferiscono tipi dal nome degli individui o dai contenitori. Le motivazioni e le valutazioni tecniche possono rimanere nelle Decision testuali.
+
+
+## 20. Caratterizzazione funzionale e derivazione dei contenuti
+
+`FunctionType` identifica una categoria semantica della responsabilità di una funzione. Una sottofunzione è una Function e può ricevere la stessa caratterizzazione. La categoria non identifica un algoritmo o una realizzazione tecnica.
+
+```yaml ddta-ontology
+record: class
+module: core
+iri: ddta:FunctionType
+status: approved
+label:
+  en: Function Type
+  it: Tipologia funzionale
+definition:
+  en: A semantic category of the responsibility of a function.
+  it: Categoria semantica della responsabilità di una funzione.
+```
+
+```yaml ddta-ontology
+record: object-properties
+module: core
+owner: ddta:FunctionType
+properties:
+  - iri: ddta:hasFunctionType
+    status: approved
+    domain: ddta:Function
+    range: ddta:FunctionType
+    label:
+      en: has function type
+      it: ha tipologia funzionale
+    definition:
+      en: Characterizes the semantic responsibility of a function.
+      it: Caratterizza la responsabilità semantica di una funzione.
+  - iri: ddta:producesContentType
+    status: approved
+    domain: ddta:FunctionType
+    range: ddta:ContentType
+    label:
+      en: produces content type
+      it: produce tipologia di contenuto
+    definition:
+      en: Declares a content type applicable to every direct output contract element of a function of this type.
+      it: Dichiara una tipologia applicabile a ogni elemento diretto dei contratti di output di una funzione di questa tipologia.
+```
+
+Entrambe le relazioni hanno cardinalità documentale 0..*, non sono funzionali né transitive. Tutte le associazioni dichiarate valgono congiuntamente, non come alternative. Il progettista sceglie i contratti di output; una funzione con risultati eterogenei va scomposta quando le associazioni non valgono per tutti gli output diretti. Il contratto superiore espone soltanto gli elementi scelti dal progettista; nessuna unione automatica degli output intermedi. Il riuso dello stesso individuo mantiene la caratterizzazione.
+
+Regola generale R-CORE-FUNCTION-OUTPUT-01 (eseguibile tramite `derive_content_types.py` nell'Ontology Tool):
+
+```text
+F hasFunctionType FT
+FT producesContentType CT
+F hasOutputContract C
+C hasContractElement E
+=> E hasContentType CT
+```
+
+Le tipologie e le associazioni provengono dai vocabolari specialistici selezionati. Nessun nome di operazione specialistica è cablato nel motore. I risultati sono separati dalle dichiarazioni originali e accompagnati da evidenze. La regola opera sugli elementi direttamente dichiarati nel contratto, non sui discendenti di `hasSubContractElement`. Nessuna inferenza dal nome, nessuna garanzia di sicurezza, nessuna prova di corretta implementazione. La presenza di più tipi funzionali richiede che tutte le associazioni siano pertinenti a tutti gli output diretti; eventuali incompatibilità richiedono validazione ulteriore.
+
+La copertura strutturale è distinta dalla tipologia intrinseca: cifrare integralmente un contenitore può coprire i discendenti nel contesto di quella rappresentazione senza trasformarli in ciphertext individuali. Non si presume copertura universale per qualunque tipo. La formalizzazione di regole di copertura contestuali ed estensibili è rinviata alla sperimentazione; non inferire leggibilità in chiaro dall'assenza di un tipo sul discendente.

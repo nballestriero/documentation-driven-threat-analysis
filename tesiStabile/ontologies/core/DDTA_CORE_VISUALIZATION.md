@@ -3362,3 +3362,83 @@ flowchart TB
     classDef DDTA_C_e3649365f865 fill:#FFFCF0,stroke:#9CA3AF,color:#9CA3AF,stroke-width:1.2px,rx:7px,ry:7px
     class O_2d16cd724d07be DDTA_C_e3649365f865
 ```
+
+
+## 32. Scheda grafica — FunctionType e hasFunctionType
+
+Proposta sperimentale: stessa primitiva inline-reference neutra del ContentType, dentro la funzione. Nessun arco esterno. Le associazioni tra tipi appartengono al vocabolario specialistico, non alla vista del sistema. Il renderer non esegue inferenze.
+
+```yaml ddta-visualization
+record: class-style
+module: core
+target: ddta:FunctionType
+node:
+  shape: rounded
+  style: function-type
+style:
+  fill: "#F1F5F9"
+  stroke: "#909090"
+  color: "#475569"
+  strokeWidth: 1
+  cornerRadius: 4
+```
+
+```yaml ddta-visualization
+record: relation-style
+module: core
+target: ddta:hasFunctionType
+scope:
+  subjectClasses: [ddta:Function]
+  objectClass: ddta:FunctionType
+representation:
+  type: inline-reference
+  drawEdge: false
+  label: hasFunctionType
+  labelColor: "#64748B"
+  fill: "#F1F5F9"
+  stroke: "#909090"
+  color: "#475569"
+  cornerRadius: 4
+  order: iri
+  display: qname-or-iri
+```
+
+
+### 32.1 Caratterizzazione di una funzione
+
+<!-- DDTA-EXAMPLE-33 -->
+
+Il TTL contiene dichiarazioni esplicite: il renderer non deriva autonomamente il tipo di output. La derivazione funzionale viene sperimentata separatamente con CRYPTOGRAPHY.
+
+```turtle
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix ex: <https://example.org/ddta/function-type#> .
+ex:F a ddta:Function ; ddta:hasFunctionType ex:TypeA ; ddta:hasOutputContract ex:C .
+ex:TypeA a ddta:FunctionType .
+ex:C a ddta:Contract ; ddta:hasContractElement ex:A .
+ex:A a ddta:ContractElement ; ddta:hasContentType ex:ContentA .
+ex:ContentA a ddta:ContentType .
+```
+
+```mermaid
+%%{init: {"htmlLabels":true,"theme":"base","layout":"elk"}}%%
+flowchart TB
+    subgraph O_ccaee90fec3aff["<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#374151'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#374151'>F</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#374151'>ddta:Function</span><span style='display:block;border-top:1px solid #909090;margin-top:5px;padding-top:4px;font-size:12px;color:#64748B'>hasFunctionType</span><span style='display:block;margin:3px;padding:3px 8px;border:1px solid #909090;border-radius:4px;background:#F1F5F9;color:#475569;font-size:12px'>ex:TypeA</span></div>"]
+        direction TB
+        subgraph G_c66298f942def9["Contracts"]
+            direction LR
+            subgraph O_625cc6c811251d["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNDNkEzNEQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik03IDIuN2gxMGw1IDV2MTcuNUg3YTIgMiAwIDAgMS0yLTJWNC43YTIgMiAwIDAgMSAyLTJaIi8+PHBhdGggZD0iTTE3IDIuN3Y1aDVNOSAxM2g4TTkgMTdoNE0xNC41IDIxbDIgMiA0LTQiLz48L3N2Zz4=' width='27' height='27'/><div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#C6A34D'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#C6A34D'>C</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#C6A34D'>ddta:Contract · OUTPUT</span></div>"]
+                direction TB
+                O_4169d37e057b73("<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#9CA3AF'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#9CA3AF'>A</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#9CA3AF'>ddta:ContractElement</span><span style='display:block;border-top:1px solid #909090;margin-top:5px;padding-top:4px;font-size:12px;color:#64748B'>hasContentType</span><span style='display:block;margin:3px;padding:3px 8px;border:1px solid #909090;border-radius:4px;background:#F1F5F9;color:#475569;font-size:12px'>ex:ContentA</span></div>")
+            end
+        end
+    end
+    classDef DDTA_C_79f0ec56fa96 fill:#FFF8DE,stroke:#C6A34D,color:#C6A34D,stroke-width:1.5px,rx:12px,ry:12px
+    class O_625cc6c811251d DDTA_C_79f0ec56fa96
+    classDef DDTA_C_64f33d7120fc fill:#FFF8DE,stroke:#C6A34D,color:#C6A34D,stroke-width:1.5px,rx:8px,ry:8px
+    class G_c66298f942def9 DDTA_C_64f33d7120fc
+    classDef DDTA_C_e3649365f865 fill:#FFFCF0,stroke:#9CA3AF,color:#9CA3AF,stroke-width:1.2px,rx:7px,ry:7px
+    class O_4169d37e057b73 DDTA_C_e3649365f865
+    classDef DDTA_C_bfb810e84373 fill:#FFFFFF,stroke:#374151,color:#374151,stroke-width:1.5px,rx:14px,ry:14px
+    class O_ccaee90fec3aff DDTA_C_bfb810e84373
+```

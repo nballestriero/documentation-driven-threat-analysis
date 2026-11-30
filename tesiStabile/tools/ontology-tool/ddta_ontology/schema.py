@@ -59,6 +59,9 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
 
     vocabulary: dict[str, str] = {}
     counts = Counter()
+    individual_classes = {}
+    property_specs = {}
+    class_parents = {}
 
     def register(iri: Any, kind: str, context: str) -> None:
         """Registra un IRI, rifiutando definizioni duplicate tra moduli."""
@@ -76,6 +79,8 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
                     {"record", "module", "iri", "status", "label", "definition"}, ctx)
             _status(b["status"], ctx)
             register(b["iri"], "class", ctx)
+            if "subClassOf" in b:
+                class_parents[resolve(b["iri"], ctx)] = resolve(b["subClassOf"], ctx)
             _texts(b["label"], f"{ctx}.label")
             _texts(b["definition"], f"{ctx}.definition")
             if "subClassOf" in b:
@@ -95,6 +100,8 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
                         {"iri", "status", "domain", "range", "label", "definition"}, pc)
                 _status(p["status"], pc)
                 register(p["iri"], "object-property" if kind == "object-properties" else "datatype-property", pc)
+                if kind == "object-properties":
+                    property_specs[resolve(p["iri"], pc)] = p
                 _texts(p["label"], f"{pc}.label")
                 _texts(p["definition"], f"{pc}.definition")
                 for field in ("domain", "range"):
@@ -110,8 +117,17 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
             require(isinstance(items, list) and bool(items), f"{ctx}: expected nonempty individuals")
             for i, p in enumerate(items, 1):
                 pc = f"{ctx}.individuals[{i}]"
-                _fields(p, {"iri", "label"}, {"iri", "label"}, pc)
+                _fields(p, {"iri", "label", "objectAssertions"}, {"iri", "label"}, pc)
                 register(p["iri"], "individual", pc)
+                individual_classes[resolve(p["iri"], pc)] = resolve(b["class"], pc)
+                assertions = p.get("objectAssertions", [])
+                require(isinstance(assertions, list), f"{pc}: objectAssertions must be a list")
+                seen = set()
+                for a in assertions:
+                    _fields(a, {"property", "target"}, {"property", "target"}, pc)
+                    pair = (resolve(a["property"], pc), resolve(a["target"], pc))
+                    require(pair not in seen, f"{pc}: duplicate object assertion")
+                    seen.add(pair)
                 _texts(p["label"], f"{pc}.label")
 
     # References must be either defined by one of the selected modules, or a
@@ -136,6 +152,17 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
         else:
             check_ref(value, {"class", "external"}, context)
 
+    def fits(individual, expression, ctx):
+        allowed = {resolve(x, ctx) for x in (expression["unionOf"] if isinstance(expression, dict) else [expression])}
+        current = individual_classes[individual]
+        visited = set()
+        while current is not None and current not in visited:
+            if current in allowed or str(OWL.Thing) in map(str, allowed):
+                return True
+            visited.add(current)
+            current = class_parents.get(current)
+        return False
+
     for rec in records:
         b, ctx = rec.body, rec.context
         if b["record"] == "class":
@@ -154,6 +181,13 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
                               f"{pc}.subPropertyOf")
         elif b["record"] == "named-individuals":
             check_ref(b["class"], {"class"}, f"{ctx}.class")
+            for item in b["individuals"]:
+                for a in item.get("objectAssertions", []):
+                    check_ref(a["property"], {"object-property"}, ctx)
+                    check_ref(a["target"], {"individual"}, ctx)
+                    spec = property_specs[resolve(a["property"], ctx)]
+                    require(fits(resolve(item["iri"], ctx), spec["domain"], ctx), f"{ctx}: object assertion domain mismatch")
+                    require(fits(resolve(a["target"], ctx), spec["range"], ctx), f"{ctx}: object assertion range mismatch")
 
     return dict(sorted(counts.items()))
 

@@ -1,6 +1,6 @@
 # DDTA — Security Analysis Methodology
 
-**Stato:** proposta R5 per revisione metodologica — 28 novembre 2026. Le scelte di indirizzo condivise sono distinte dai costrutti candidati. È condivisa la scelta di rappresentare la dichiarazione di sicurezza come individuo autonomo (SecurityPropertyStatement, alternativa B); la sua formalizzazione, le cardinalità e le regole eseguibili restano da discutere.
+**Stato:** proposta R7 per revisione metodologica — 28 novembre 2026. Le scelte di indirizzo condivise sono distinte dai costrutti candidati. È condivisa la scelta di rappresentare la dichiarazione di sicurezza come individuo autonomo (SecurityPropertyStatement, alternativa B); la sua formalizzazione, le cardinalità e le regole eseguibili restano da discutere.
 
 ## 1. Obiettivo
 
@@ -214,10 +214,10 @@ SECURITY definisce il linguaggio comune delle proprietà, delle dichiarazioni, d
 
 ```mermaid
 flowchart BT
-    CRYPTO[CRYPTO candidato] --> SECURITY[SECURITY]
+    CRYPTO[CRYPTOGRAPHY candidato] --> CORE
     PRIVACY[PRIVACY candidato] --> SECURITY
     ML[ML SECURITY candidato] --> SECURITY
-    SECURITY --> CORE[CORE]
+    SECURITY[SECURITY] --> CORE[CORE]
     PROCESS --> CORE
     DATA --> CORE
 ```
@@ -230,7 +230,7 @@ Le frecce indicano una possibile direzione di dipendenza concettuale (estensione
 | PRIVACY | Natura identificativa dei dati, trasformazioni di anonimizzazione e pseudonimizzazione, correlabilità, contesto di trattamento |
 | ML SECURITY | Asset ML, proprietà e assunzioni specifiche, evidenze di validazione e minacce del ciclo di vita |
 
-La separazione in moduli autonomi è una scelta architetturale proposta, non implica ancora la creazione delle rispettive ontologie. CRYPTO può riutilizzare SECURITY senza diventare sinonimo di STRIDE; PRIVACY può introdurre proprietà e concetti ulteriori, non riducibili alla riservatezza STRIDE. STRIDE-AI e LINDDUN sono profili di analisi che possono utilizzare conoscenza condivisa da più moduli. La corrispondenza puntuale con la letteratura e le rispettive tassonomie va verificata in seguito.
+La separazione in moduli autonomi è una scelta architetturale proposta, non implica ancora la creazione delle rispettive ontologie. CRYPTOGRAPHY può essere utilizzata direttamente con CORE senza dipendere da SECURITY; PRIVACY può introdurre proprietà e concetti ulteriori, non riducibili alla riservatezza STRIDE. STRIDE-AI e LINDDUN sono profili di analisi che possono utilizzare conoscenza condivisa da più moduli. La corrispondenza puntuale con la letteratura e le rispettive tassonomie va verificata in seguito.
 
 ### 13.3 Oggetto, contesto e applicabilità
 
@@ -264,7 +264,7 @@ Esperimenti candidati: rinominare gli individui senza modificare le relazioni (r
 
 ### 13.7 Caratterizzazione semantica estendibile nel CORE
 
-È condiviso il principio di introdurre nel CORE un costrutto generale per caratterizzare i contenuti, riutilizzabile dalle ontologie specialistiche. La formalizzazione delle schede CORE resta da approvare. `ddta:ContentType` è la classe candidata per le categorie di contenuto; `ddta:hasContentType` è la relazione candidata, non funzionale e non transitiva, con cardinalità documentale 0..*. CRYPTO, PRIVACY e ML possono introdurre propri individui di ContentType senza ridefinire la relazione né imporre dipendenze inverse al CORE. Più caratterizzazioni possono coesistere sullo stesso elemento, se semanticamente compatibili e riferite al medesimo livello di rappresentazione.
+È condiviso il principio di introdurre nel CORE un costrutto generale per caratterizzare i contenuti, riutilizzabile dalle ontologie specialistiche. Le schede CORE sono state approvate e implementate. `ddta:ContentType` è la classe per le categorie di contenuto; `ddta:hasContentType` è la relazione, non funzionale e non transitiva, con cardinalità documentale 0..*. CRYPTO, PRIVACY e ML possono introdurre propri individui di ContentType senza ridefinire la relazione né imporre dipendenze inverse al CORE. Più caratterizzazioni possono coesistere sullo stesso elemento, se semanticamente compatibili e riferite al medesimo livello di rappresentazione.
 
 La relazione può descrivere la natura, il significato o lo stato dichiarato del contenuto risultante da una trasformazione. Non rappresenta da sola la trasformazione, la sua provenienza, la sua efficacia o una proprietà STRIDE. La struttura funzionale, mediante contratti di input e output, può distinguere contenuti prima e dopo un trattamento; l'associazione puntuale fra elementi di contratti diversi può richiedere informazioni ulteriori se la funzione ha più input o output. Non dedurre automaticamente che un contenuto dichiarato anonimizzato non sia reidentificabile.
 
@@ -274,11 +274,11 @@ Esempio illustrativo, non ancora vocabolario approvato: una funzione AnonymizeTe
 |---|---|
 | `ddta:ContentType` | Classe estendibile da vocabolari specialistici |
 | `ddta:hasContentType` | Object Property, range ContentType, 0..* |
-| Dominio iniziale, da approvare | Unione OWL di ContractElement e StoredContent |
+| Dominio iniziale approvato | Unione OWL di ContractElement e StoredContent |
 | DataBlock | Applicabile tramite la specializzazione di StoredContent già definita in DATA |
 | Store, System, Function, CommunicationChannel | Non soggetti diretti nel dominio iniziale; contengono, elaborano o trasmettono informazioni |
 
-Il dominio proposto utilizza soltanto classi CORE, evitando dipendenze da DATA o altri moduli. Un futuro tipo informativo non riconducibile a queste classi richiederà di rivedere il dominio o introdurre una superclasse comune. Il dominio OWL ha semantica inferenziale, non costituisce da solo un controllo di validazione: un uso non appropriato va segnalato da controlli documentali espliciti. Non imporre una caratterizzazione a ogni contenuto. Non derivare garanzie dal semplice contenimento o dal nome di un individuo. Nessuna modifica normativa al CORE è effettuata in questa revisione.
+Il dominio proposto utilizza soltanto classi CORE, evitando dipendenze da DATA o altri moduli. Un futuro tipo informativo non riconducibile a queste classi richiederà di rivedere il dominio o introdurre una superclasse comune. Il dominio OWL ha semantica inferenziale, non costituisce da solo un controllo di validazione: un uso non appropriato va segnalato da controlli documentali espliciti. Non imporre una caratterizzazione a ogni contenuto. Non derivare garanzie dal semplice contenimento o dal nome di un individuo. La caratterizzazione dei contenuti è già stata consolidata nel CORE (baseline ba02f8f).
 
 ### 13.8 Confine tra fatti, Decision e valutazione di sicurezza
 
@@ -310,3 +310,8 @@ Esperimento candidato: mantenere identiche le caratterizzazioni RDF di due soluz
 | 7. Estensione | Valutare CRYPTO, PRIVACY e ML SECURITY; file, store, accessi, algoritmi, STRIDE-AI e LINDDUN |
 
 Destinazione proposta: `tesiStabile/ontologies/security/DDTA_SECURITY_METHODOLOGY.md`. I futuri `DDTA_SECURITY.md` e `DDTA_SECURITY_VISUALIZATION.md` saranno creati solo dopo la discussione delle schede. Il toolkit resta quello esistente. Nessun aggiornamento del repository, nessun nuovo TTL SECURITY e nessun test di rendering sono effettuati da questa revisione.
+
+
+### Nota metodologica — derivazione funzionale
+
+L'obiettivo della ricerca è la metodologia generale, non la completezza dei domini specialistici. CORE caratterizza funzioni e contenuti; ciascuna estensione dichiara le associazioni tra i propri FunctionType e ContentType senza modificare il motore. La derivazione semantica degli output diretti precede e resta indipendente dall'analisi SECURITY. Il progettista seleziona gli output mediante i contratti; la composizione funzionale non implica esposizione di tutti i risultati intermedi. La copertura di un contenuto composto è distinta dalla caratterizzazione intrinseca dei suoi discendenti e deve essere contestualizzata. L'assenza della caratterizzazione Ciphertext su un discendente non implica esposizione in chiaro. La formalizzazione della copertura resta un esperimento successivo.

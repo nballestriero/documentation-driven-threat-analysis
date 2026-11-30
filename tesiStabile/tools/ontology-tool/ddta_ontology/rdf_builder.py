@@ -85,4 +85,6 @@ def build_graph(records: list[Record], module: str, config: OntologyConfig) -> G
                 graph.add((subject, RDF.type, OWL.NamedIndividual))
                 graph.add((subject, RDF.type, class_term))
                 _add_texts(graph, subject, RDFS.label, p["label"])
+                for a in p.get("objectAssertions", []):
+                    graph.add((subject, expand_iri(a["property"], rec.context, config), expand_iri(a["target"], rec.context, config)))
     return graph
