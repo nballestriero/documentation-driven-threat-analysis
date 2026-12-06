@@ -96,9 +96,14 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
             require(isinstance(props, list) and bool(props), f"{ctx}: expected nonempty properties list")
             for i, p in enumerate(props, 1):
                 pc = f"{ctx}.properties[{i}]"
-                _fields(p, {"iri", "status", "subPropertyOf", "domain", "range", "label", "definition"},
+                _fields(p, {"iri", "status", "subPropertyOf", "domain", "range", "label", "definition", "symmetric"},
                         {"iri", "status", "domain", "range", "label", "definition"}, pc)
                 _status(p["status"], pc)
+                # Optional OWL characteristic, accepted for object properties only.
+                # False or omission does not assert asymmetry.
+                if "symmetric" in p:
+                    require(kind == "object-properties" and isinstance(p["symmetric"], bool),
+                            f"{pc}.symmetric: expected a boolean on an object property")
                 register(p["iri"], "object-property" if kind == "object-properties" else "datatype-property", pc)
                 if kind == "object-properties":
                     property_specs[resolve(p["iri"], pc)] = p

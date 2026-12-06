@@ -44,8 +44,8 @@ class CompleteGuideTests(unittest.TestCase):
         ir=project(g,self.catalog,**kwargs)
         return ir,render(ir,self.catalog)
 
-    def test_01_guide_has_all_36_normative_rules(self):
-        self.assertEqual(len(self.catalog.records),36)
+    def test_01_guide_has_all_38_normative_rules(self):
+        self.assertEqual(len(self.catalog.records),38)
         self.assertEqual({r['record'] for r in self.catalog.records},
                          {'class-style','relation-style','grouped-relations-style','global-label-style','projection-rule'})
 
@@ -80,6 +80,8 @@ class CompleteGuideTests(unittest.TestCase):
          'hasSubContractElement':('ContractElement','ContractElement','plain','parent'),
          'hasContentType':('ContractElement','ContentType','plain','parent'),
          'hasFunctionType':('Function','FunctionType','plain','parent'),
+         'isDerivedFrom':('ContractElement','ContractElement','plain',None),
+         'isInverseFunctionOf':('FunctionType','FunctionType','plain',None),
          'mustPrecede':('Function','Function','siblings','parent'),
          'hasNextStep':('ProcessStep','ProcessStep','steps','process'),
          'realizesFunction':('Process','Function','plain',None),
@@ -98,9 +100,9 @@ class CompleteGuideTests(unittest.TestCase):
         focus_ = EX.Parent if mode in ('siblings','steps') else a if focus=='parent' else b if focus=='child' else None
         return g,focus_
 
-    def test_03_all_16_relation_styles_are_exercised(self):
+    def test_03_all_18_relation_styles_are_exercised(self):
         rules=[r for r in self.catalog.records if r['record']=='relation-style']
-        self.assertEqual(len(rules),16)
+        self.assertEqual(len(rules),18)
         for r in rules:
             rel=r['target'].split(':')[-1]
             with self.subTest(relation=rel):
@@ -117,6 +119,10 @@ class CompleteGuideTests(unittest.TestCase):
                 else:
                     self.assertTrue(any(e['predicate']==r['target'] for e in ir['edges']))
                     if r.get('label',{}).get('text'):self.assertIn(r['label']['text'],mmd)
+                    if rel in ('isDerivedFrom','isInverseFunctionOf'):
+                        self.assertIn('stroke:#2563EB',mmd)
+                        self.assertIn('stroke-dasharray:6 4',mmd)
+                        self.assertEqual(len([e for e in ir['edges'] if e['predicate']==r['target']]),1)
 
     def test_04_all_3_grouped_rules_have_real_members(self):
         g=self.new_graph()
@@ -284,7 +290,7 @@ class CompleteGuideTests(unittest.TestCase):
             proc=subprocess.run(command,capture_output=True,text=True,cwd=ROOT)
             self.assertEqual(proc.returncode,0,proc.stderr)
             report=json.loads((out/'06_diagnostics.json').read_text())
-            self.assertEqual(report['regole'],38)
+            self.assertEqual(report['regole'],40)
             self.assertEqual(report['triple'],96)
             mmd=(out/'05_graph.mmd').read_text()
             self.assertIn('ProcessorA',mmd)

@@ -2,6 +2,7 @@
 """Rigenera Mermaid da Turtle incorporati nella guida CORE, mediante il renderer DDTA.
 
 Ogni blocco `<!-- DDTA-EXAMPLE-NN -->` precede un Turtle e il Mermaid da rigenerare.
+Con --study-guide si usano coppie delimitate DDTA-STUDY-EXAMPLE-ID view=... .
 Nessuna tripla RDF e' ricostruita da Mermaid. Le regole grafiche sono quelle nella guida.
 """
 from __future__ import annotations
@@ -19,10 +20,33 @@ CORE = Namespace('https://w3id.org/ddta/core#')
 def sha(data:bytes)->str:return hashlib.sha256(data).hexdigest()
 
 
+STUDY_MARK = re.compile(r'^<!-- DDTA-STUDY-EXAMPLE-([A-Z0-9-]+) view=(association|functional-flow) -->[ \t]*\n(.*?)^<!-- /DDTA-STUDY-EXAMPLE -->[ \t]*$', re.M | re.S)
+
+def get_study_examples(text):
+    result=[]
+    ids=set()
+    markers=list(STUDY_MARK.finditer(text))
+    if (not markers or len(markers)!=len(re.findall(r'^<!-- DDTA-STUDY-EXAMPLE-',text,re.M))
+            or len(markers)!=len(re.findall(r'^<!-- /DDTA-STUDY-EXAMPLE -->[ \t]*$',text,re.M))):
+        raise ValueError('Marcatori degli esempi di studio incompleti')
+    for mark in markers:
+        key,view,section=mark.groups()
+        if key in ids: raise ValueError(f'ID duplicato: {key}')
+        ids.add(key)
+        turtles=list(TURTLE.finditer(section)); mermaids=list(MERMAID.finditer(section))
+        if len(turtles)!=1 or len(mermaids)!=1 or mermaids[0].start()<=turtles[0].end():
+            raise ValueError(f'{key}: richiesti esattamente un Turtle e un Mermaid in ordine')
+        ttl,mm=turtles[0],mermaids[0]
+        start=mark.start(3)
+        result.append({'id':key,'ttl':ttl.group(1),'old':mm.group(1),'span':(start+mm.start(1),start+mm.end(1)),'view':view})
+    if len(re.findall(r'^```mermaid[ \t]*$', text,re.M))!=len(result):
+        raise ValueError('Diagrammi Mermaid non associati a un esempio di studio')
+    return result
+
 def get_examples(text):
     markers=list(MARK.finditer(text))
-    if len(markers)!=33 or [int(m.group(1)) for m in markers]!=list(range(1,34)):
-        raise ValueError('Attesi marcatori univoci DDTA-EXAMPLE-01..33 in ordine')
+    if len(markers)!=35 or [int(m.group(1)) for m in markers]!=list(range(1,36)):
+        raise ValueError('Attesi marcatori univoci DDTA-EXAMPLE-01..35 in ordine')
     result=[]
     for idx, mark in enumerate(markers):
         end=markers[idx+1].start() if idx<len(markers)-1 else len(text)
@@ -56,6 +80,7 @@ def main():
     p.add_argument('--guide',type=Path,required=True)
     p.add_argument('--out-dir',type=Path,required=True)
     p.add_argument('--mode',choices=['preview','check','apply'],default='preview')
+    p.add_argument('--study-guide',action='store_true',help='Rigenera esempi delimitati DDTA-STUDY-EXAMPLE nella guida di studio')
     p.add_argument('--allow-incomplete-endpoints',action='store_true',help='Consenti esempi didattici incompleti, segnalandoli nel report')
     a=p.parse_args();repo=a.repo_root.resolve();guide=a.guide.resolve();out=a.out_dir.resolve();out.mkdir(parents=True,exist_ok=True)
     data=guide.read_bytes();bom=data.startswith(b'\xef\xbb\xbf');crlf=b'\r\n' in data
@@ -63,9 +88,9 @@ def main():
     rules_guide=repo/'ontologies/core/DDTA_CORE_VISUALIZATION.md'
     if not rules_guide.is_file():raise FileNotFoundError(f'Guida delle regole YAML non trovata: {rules_guide}')
     rule_rx=re.compile(r'(?ms)^```yaml ddta-visualization\s*\n.*?^```\s*$')
-    if rule_rx.findall(s)!=rule_rx.findall(rules_guide.read_text(encoding='utf-8-sig')):
+    if not a.study_guide and rule_rx.findall(s)!=rule_rx.findall(rules_guide.read_text(encoding='utf-8-sig')):
         raise ValueError('Le regole YAML della candidata non corrispondono alla guida installata: sincronizzazione bloccata')
-    examples=get_examples(s);changes=[];report=[]
+    examples=get_study_examples(s) if a.study_guide else get_examples(s);changes=[];report=[]
     src_lib=repo/'tools/visualization-tool/src'
     sys.path.insert(0,str(src_lib))
     from ddta_viz.extract_guides import extract_guides
@@ -89,10 +114,10 @@ def main():
             sources=list(g.objects(channel,CORE.hasSource));targets=list(g.objects(channel,CORE.hasDestination))
             if len(sources)!=1 or len(targets)!=1:
                 endpoints.append({'channel':str(channel),'hasSource':len(sources),'hasDestination':len(targets)})
-        view='functional-flow' if i in (13,26) else 'association'
-        ir1=project(g,catalog,view=view,strict=False)
+        view=item.get('view', 'functional-flow' if i in (13,26) else 'association')
+        ir1=project(g,catalog,view=view,strict=a.study_guide)
         first=render(ir1,catalog)
-        ir2=project(g,catalog,view=view,strict=False)
+        ir2=project(g,catalog,view=view,strict=a.study_guide)
         second=render(ir2,catalog)
         if first!=second:raise RuntimeError(f'{item["id"]}: non deterministico')
         if not first.strip() or 'flowchart' not in first:
@@ -110,8 +135,9 @@ def main():
     for start,end,body in reversed(changes):updated=updated[:start]+body+updated[end:]
     txt=updated.replace('\n','\r\n') if crlf else updated
     new=(b'\xef\xbb\xbf' if bom else b'')+txt.encode('utf-8')
-    cand=out/'DDTA_CORE_VISUALIZATION_CANDIDATA.md';cand.write_bytes(new)
-    diff=''.join(difflib.unified_diff(s.splitlines(True),updated.splitlines(True),fromfile='TESI/ontologies/core/DDTA_CORE_VISUALIZATION.md',tofile='candidate/DDTA_CORE_VISUALIZATION.md'))
+    candidate_name=guide.stem+'_CANDIDATA.md' if a.study_guide else 'DDTA_CORE_VISUALIZATION_CANDIDATA.md'
+    cand=out/candidate_name;cand.write_bytes(new)
+    diff=''.join(difflib.unified_diff(s.splitlines(True),updated.splitlines(True),fromfile=str(guide),tofile='candidate/'+candidate_name))
     (out/'GUIDA_CORE.diff').write_text(diff,encoding='utf-8')
     all_incomplete=sum(bool(r['endpointIssues']) for r in report)
     result={'source':str(guide),'sourceSHA256':sha(data),'candidateSHA256':sha(new),'count':len(report),

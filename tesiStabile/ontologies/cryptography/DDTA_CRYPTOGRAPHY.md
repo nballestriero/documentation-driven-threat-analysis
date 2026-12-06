@@ -37,7 +37,7 @@ Definire le prime schede a partire da casi concreti, in particolare la negoziazi
 
 ## 6. Vocabolario sperimentale minimo
 
-Il dominio potenziale rimane aperto. Non è obiettivo DDTA catalogare algoritmi o dimostrare la loro sicurezza. I dieci gruppi della figura sono una mappa, non un obbligo di implementazione. Questa prima prova comprende tre tipi funzionali e tre tipi di contenuto; nuove associazioni non richiedono modifiche al motore. Le chiavi pubbliche/private ed effimere/permanenti rimangono caratterizzazioni indipendenti da introdurre quando necessarie.
+Il dominio potenziale rimane aperto. Non è obiettivo DDTA catalogare algoritmi o dimostrare la loro sicurezza. I dieci gruppi della figura sono una mappa, non un obbligo di implementazione. La prima prova comprende tre tipi funzionali produttori di contenuto e tre tipi di contenuto; si aggiunge Decryption per sperimentare l'associazione fra tipologie inverse. Nuove associazioni dello stesso tipo non richiedono modifiche al motore. Le chiavi pubbliche/private/simmetriche e il carattere effimero rimangono caratterizzazioni indipendenti da formalizzare quando necessarie; l'assenza del carattere effimero non implica persistenza.
 
 ```yaml ddta-namespace
 module: cryptography
@@ -70,6 +70,10 @@ individuals:
     label: {en: Encryption, it: Cifratura}
     objectAssertions:
       - {property: ddta:producesContentType, target: crypto:Ciphertext}
+  - iri: crypto:Decryption
+    label: {en: Decryption, it: Decifratura}
+    objectAssertions:
+      - {property: ddta:isInverseFunctionOf, target: crypto:Encryption}
   - iri: crypto:Hashing
     label: {en: Cryptographic hashing, it: Hashing crittografico}
     objectAssertions:
@@ -89,3 +93,10 @@ L’estensione generica del formato `named-individuals` accetta il campo opziona
 La derivazione produce `derived_content_types.ttl` (soli fatti nuovi), `system_enriched.ttl` (vista del sistema arricchita con i tipi del vocabolario effettivamente utilizzati) e `derivation.json` (evidenze e regola applicata). Il renderer non esegue inferenze.
 
 `examples/cryptography/EXPERIMENT_FUNCTION_TYPES.ttl` contiene tre funzioni e un contratto superiore con elementi riutilizzati. Generare CORE e CRYPTOGRAPHY dai Markdown con l'Ontology Tool; passare il vocabolario generato al motore `derive_content_types.py`. Il risultato contiene i tipi derivati, non una garanzia STRIDE. La prova non modifica gli esempi TLS esistenti.
+
+
+## 8. Seconda prova — provenienza e tipologie inverse
+
+La conoscenza specialistica `crypto:Decryption ddta:isInverseFunctionOf crypto:Encryption` riutilizza la proprietà generale del CORE. Non viene assegnato un `producesContentType` fisso a Decryption: il contenuto recuperato dipende dalla trasformazione originaria e dalle condizioni di inversione. Nessuna inferenza di tipo Plaintext o di recupero delle caratterizzazioni originarie viene effettuata automaticamente.
+
+Il caso `examples/cryptography/EXPERIMENT_INVERSE_FUNCTION_TYPES.ttl` documenta due funzioni di cifratura e una di decifratura; gli elementi di output sono collegati alle loro sorgenti informative tramite `isDerivedFrom`. La chiave compare nei contratti ma non come sorgente del messaggio trasformato. L'identità RDF dell'elemento cifrato intermedio è riutilizzata tra output e input. La query illustrativa nella sezione 21.3 della guida CORE, eseguita sul modello e sul vocabolario generato, identifica la coppia candidata EncryptA–DecryptA; EncryptB non è selezionata nello specifico caso. Questo non prova la correttezza della decifratura o l'effettivo recupero del dato; non è un'analisi di sicurezza. La continuità attraverso letture e scritture e il reasoning sul recupero dei tipi rimangono da sviluppare.

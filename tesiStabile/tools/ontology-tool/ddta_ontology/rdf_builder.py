@@ -71,6 +71,10 @@ def build_graph(records: list[Record], module: str, config: OntologyConfig) -> G
             for p in b["properties"]:
                 subject = expand_iri(p["iri"], rec.context, config)
                 graph.add((subject, RDF.type, predicate_type))
+                # Declarative OWL characteristic; no domain-specific logic or
+                # materialization of reverse assertion triples in this builder.
+                if p.get("symmetric") is True:
+                    graph.add((subject, RDF.type, OWL.SymmetricProperty))
                 for field, pred in (("domain", RDFS.domain), ("range", RDFS.range)):
                     graph.add((subject, pred, _expression(graph, subject, pred, p[field], config)))
                 if "subPropertyOf" in p:

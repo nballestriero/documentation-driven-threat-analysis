@@ -352,9 +352,26 @@ def project(graph: Graph, rules: Catalog, *, focus=None, view='association', str
         predicate = iri(relation['target'])
         if predicate is None:
             continue
-        for s,o in sorted(graph.subject_objects(predicate), key=lambda pair:(str(pair[0]),str(pair[1]))):
+        # Only one-to-one relations may use the paired container layout.
+        # For a shared target or source, retain all independent occurrences and
+        # let the declared semantic-relation renderer emit the regular symbols.
+        # Decide before modifying the tree, not according to iteration order.
+        pairs = sorted(((s,o) for s,o in graph.subject_objects(predicate)
+                        if str(s) in occurrences and str(o) in occurrences),
+                       key=lambda pair:(str(pair[0]),str(pair[1])))
+        source_counts = defaultdict(int)
+        target_counts = defaultdict(int)
+        for s,o in pairs:
+            source_counts[s] += 1
+            target_counts[o] += 1
+        for s,o in pairs:
             source_iri,target_iri=str(s),str(o)
-            roots_matching=[r for r in result_roots if r['iri']==source_iri]
+            if source_counts[s] != 1 or target_counts[o] != 1:
+                diag.append({'code':'SHARED_SEMANTIC_RELATION_LAYOUT','severity':'info',
+                             'predicate':relation['target'],'source':source_iri,'target':target_iri,
+                             'message':'Relazione condivisa: simboli separati, identità RDF e relazioni preservate.'})
+                continue
+            roots_matching=[r for r in result_roots if r.get('kind')=='individual' and r.get('iri')==source_iri]
             target_locations=[]
             def find_targets(items):
                 for idx,item in enumerate(items):

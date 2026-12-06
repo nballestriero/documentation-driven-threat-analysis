@@ -1,7 +1,7 @@
 # DDTA — Regole grafiche dell'ontologia CORE
 **Fonte semantica:** `DDTA_CORE.md` (modulo `core`).  
 **Documento:** `DDTA_CORE_VISUALIZATION.md`.  
-**Ambito:** `Function`, `hasSubFunction`, `System`, `hasPrimaryFunction`, `hasSupportFunction`, `Environment`, `hasOperationalEnvironment`, `makesAvailable`, `Store`, `stores`, `StoredContent`, `CommunicationChannel`, `CommunicationFunction`, `usesChannel`, `usesChannelForInput`, `usesChannelForOutput`, `Boundary`, `hasBoundary`, `encloses`, `Contract`, `ContractElement`, `hasContractElement`, `hasInputContract`, `hasOutputContract`, `mustPrecede`, `Resource`, `Process`, `ProcessStep`, `hasStep`, `hasNextStep`, `realizesFunction`, `hasSubContractElement`, `ContentType`, `hasContentType`.
+**Ambito:** `Function`, `hasSubFunction`, `System`, `hasPrimaryFunction`, `hasSupportFunction`, `Environment`, `hasOperationalEnvironment`, `makesAvailable`, `Store`, `stores`, `StoredContent`, `CommunicationChannel`, `CommunicationFunction`, `usesChannel`, `usesChannelForInput`, `usesChannelForOutput`, `Boundary`, `hasBoundary`, `encloses`, `Contract`, `ContractElement`, `hasContractElement`, `hasInputContract`, `hasOutputContract`, `mustPrecede`, `Resource`, `Process`, `ProcessStep`, `hasStep`, `hasNextStep`, `realizesFunction`, `hasSubContractElement`, `ContentType`, `hasContentType`, `FunctionType`, `hasFunctionType`, `isDerivedFrom`, `isInverseFunctionOf`.
 
 Questo documento stabilisce **esclusivamente regole di rappresentazione grafica**. Le classi, le proprietà e il loro significato appartengono alle ontologie DDTA. Le query SPARQL selezionano il sottografo da mostrare; queste schede ne determinano forma, colore, contenimento visivo, icone e layout. Non vengono introdotte nuove triple RDF per soddisfare esigenze grafiche.
 
@@ -984,10 +984,10 @@ children:
 
 validation:
   rejectCycles: true
-  multipleParents: error
+  multipleParents: alternate-view
 ```
 
-Il controllo `multipleParents: error` è **solo un limite prudenziale di proiezione**: un contenuto può essere collegato ontologicamente a più Store. Se lo stesso individuo deve comparire in più contenitori, il renderer non deve duplicarne l'identità RDF o inventare copie; finché non è definita una strategia visiva, segnala l'ambiguità.
+In coerenza con la scheda StoredContent del CORE, lo stesso individuo può essere presentato in più Store. `multipleParents: alternate-view` riutilizza la strategia generale delle occorrenze grafiche distinte che preservano il medesimo IRI RDF; il rapporto di proiezione segnala la condivisione. Non sono create copie RDF né nuove triple. I cicli di contenimento restano vietati.
 
 ### 9.4 Traduzione Mermaid — Store annidati e contenuti
 
@@ -1610,7 +1610,7 @@ Il contratto condiviso compare in due contesti grafici, ma mantiene **un solo IR
 
 Il `Boundary` è un **contenitore rettangolare con angoli arrotondati**, **bordo rosso tenue tratteggiato** (`#B85C5C`) e fondo chiaro neutro (`#FFFFFF`). L'intestazione mostra sempre **nome e tipo `ddta:Boundary`**, con un'icona scudo monocromatica rossa posta accanto al nome. Gli individui racchiusi mantengono lo stile definito **nelle rispettive schede** (`Store`: 8; `CommunicationChannel`: 11; `Resource`: 19); il bordo del `Boundary` non ne modifica il colore.
 
-La relazione `encloses` è proiettata come **contenimento grafico**, senza frecce. **Anche `hasBoundary` viene rappresentata come contenimento grafico:** il `System` soggetto della relazione è mostrato **dentro** il `Boundary` oggetto, conservando i suoi colori azzurri e le funzioni eventualmente contenute. **Non si disegna una freccia `hasBoundary`**. Questa scelta è *provvisoria sul piano ontologico* e sarà riesaminata: **non** implica una nuova tripla `Boundary encloses System`, né estende il range di `encloses` a `System`. Un `Boundary` con un System o risorse visibili è un contenitore; senza elementi interni visibili può essere mostrato come nodo semplice con lo stesso bordo tratteggiato.
+La relazione `encloses` è proiettata come **contenimento grafico**, senza frecce. I Boundary possono essere annidati ricorsivamente, senza cicli; la condivisione preserva le identità RDF. **Anche `hasBoundary` viene rappresentata come contenimento grafico:** il `System` soggetto della relazione è mostrato **dentro** il `Boundary` oggetto, conservando i suoi colori azzurri e le funzioni eventualmente contenute. **Non si disegna una freccia `hasBoundary`**. Questa scelta è *provvisoria sul piano ontologico* e sarà riesaminata: **non** implica una nuova tripla `Boundary encloses System`, né estende il range di `encloses` a `System`. Un `Boundary` con un System o risorse visibili è un contenitore; senza elementi interni visibili può essere mostrato come nodo semplice con lo stesso bordo tratteggiato.
 
 Un individuo `Resource` può appartenere a più Boundary e un System può avere più Boundary associati. Poiché un nodo Mermaid non può risiedere direttamente in due `subgraph` contemporaneamente, la gestione di Boundary sovrapposti o di un System con più confini visualizzati simultaneamente richiede una vista dedicata; il renderer non deve duplicare silenziosamente l'identità RDF, dedurre appartenenze o simulare gerarchie fra Boundary.
 
@@ -1697,11 +1697,12 @@ representation:
   child: object
   renderer: mermaid-subgraph
   drawEdge: false
-  recursive: false
+  recursive: true
 
 validation:
+  rejectCycles: true
   multipleParents: alternate-view
-  # Un Resource può appartenere a più Boundary: non duplicare individui RDF.
+  # Risorse e Boundary annidati possono avere più contenitori logici: preservare l'IRI.
 ```
 
 ### 14.6 Traduzione Mermaid — Boundary, System e risorse
@@ -2696,7 +2697,7 @@ flowchart TB
     linkStyle 6 stroke:transparent,stroke-width:0px,opacity:0
 ```
 
-**Limiti:** le frecce fra gli Step indicano solo `hasNextStep`; non descrivono scambi di dati. La definizione di eventuali contratti fra Step appartiene alla documentazione di `DDTA_PROCESS.md`, non a questa guida grafica CORE. Il caso illustrato contiene **una sola coppia** Function/Process: quando più processi realizzano più funzioni condivise, il renderer dovrà mantenere gli identificativi RDF unici e tutti i collegamenti selezionati, senza duplicare gli elementi nei contenitori. Il caso molti-a-molti richiede un criterio di proiezione esplicito per mantenere riconoscibili le identità e le relazioni RDF senza duplicazioni.
+**Limiti:** le frecce fra gli Step indicano solo `hasNextStep`; non descrivono scambi di dati. La definizione di eventuali contratti fra Step appartiene alla documentazione di `DDTA_PROCESS.md`, non a questa guida grafica CORE. Il caso illustrato contiene **una sola coppia** Function/Process: quando più processi realizzano più funzioni condivise, il renderer dovrà mantenere gli identificativi RDF unici e tutti i collegamenti selezionati, senza duplicare gli elementi nei contenitori. Per relazioni molti-a-uno, uno-a-molti o molti-a-molti, il contenitore di coppia è riservato ai collegamenti uno-a-uno non ambigui. Negli altri casi si conservano le occorrenze distinte e si utilizza per ogni collegamento il simbolo `realizesFunction` già definito dalla regola grafica; nessuna duplicazione RDF o scelta arbitraria della coppia. Il rapporto segnala la condivisione.
 
 ---
 
@@ -3441,4 +3442,137 @@ flowchart TB
     class O_4169d37e057b73 DDTA_C_e3649365f865
     classDef DDTA_C_bfb810e84373 fill:#FFFFFF,stroke:#374151,color:#374151,stroke-width:1.5px,rx:14px,ry:14px
     class O_ccaee90fec3aff DDTA_C_bfb810e84373
+```
+
+
+## 33. Schede grafiche — provenienza e tipologie funzionali inverse
+
+Le due relazioni utilizzano una freccia blu tratteggiata (`#2563EB`, spessore 1.8, tratteggio `6 4`) con etichetta arrotondata, fondo azzurro chiaro `#EFF6FF` e bordo/testo blu. Le frecce di precedenza `mustPrecede` rimangono grigio scuro. Il colore blu tratteggiato identifica queste relazioni semantiche, non una garanzia STRIDE, un flusso di esecuzione o l'origine dichiarata/derivata di una tripla. Quest'ultima distinzione richiede un meccanismo separato di visualizzazione della provenienza del reasoning.
+
+### 33.1 isDerivedFrom
+
+La freccia va dal ContractElement risultato al ContractElement sorgente. Attraversa i contenitori dei contratti se necessario; non collega gli store e non rappresenta una comunicazione o una copia. Le estremità sono gli elementi RDF, non i contratti nel loro insieme. Il nodo intermedio è soltanto un'etichetta grafica, non un nuovo individuo. Non si visualizzano automaticamente le derivazioni indirette.
+
+```yaml ddta-visualization
+record: relation-style
+module: core
+target: ddta:isDerivedFrom
+representation:
+  type: directed-edge
+  drawEdge: true
+  direction: subject-to-object
+  stroke: "#2563EB"
+  strokeWidth: 1.8
+  strokePattern: dashed
+  dashArray: "6 4"
+  arrowhead: target
+label:
+  text: isDerivedFrom
+  representation: rounded-inline-node
+  fill: "#EFF6FF"
+  stroke: "#2563EB"
+  color: "#2563EB"
+  cornerRadius: 12
+scope:
+  subjectClass: ddta:ContractElement
+  objectClass: ddta:ContractElement
+```
+
+<!-- DDTA-EXAMPLE-34 -->
+
+```turtle
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix ex: <https://example.org/ddta/provenance#> .
+ex:Transform a ddta:Function ;
+  ddta:hasInputContract ex:Input ; ddta:hasOutputContract ex:Output .
+ex:Input a ddta:Contract ; ddta:hasContractElement ex:A, ex:Parameter .
+ex:Output a ddta:Contract ; ddta:hasContractElement ex:B .
+ex:A a ddta:ContractElement .
+ex:Parameter a ddta:ContractElement .
+ex:B a ddta:ContractElement ; ddta:isDerivedFrom ex:A .
+```
+
+```mermaid
+%%{init: {"htmlLabels":true,"theme":"base","layout":"elk"}}%%
+flowchart TB
+    subgraph O_90e764aab62396["<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#374151'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#374151'>Transform</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#374151'>ddta:Function</span></div>"]
+        direction TB
+        subgraph G_9c40ff5d6d482b["Contracts"]
+            direction LR
+            subgraph O_2d72dcf8142c56["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNDNkEzNEQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik03IDIuN2gxMGw1IDV2MTcuNUg3YTIgMiAwIDAgMS0yLTJWNC43YTIgMiAwIDAgMSAyLTJaIi8+PHBhdGggZD0iTTE3IDIuN3Y1aDVNOSAxM2g4TTkgMTdoNE0xNC41IDIxbDIgMiA0LTQiLz48L3N2Zz4=' width='27' height='27'/><div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#C6A34D'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#C6A34D'>Input</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#C6A34D'>ddta:Contract · INPUT</span></div>"]
+                direction TB
+                O_d384bb822d2c43("<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#9CA3AF'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#9CA3AF'>A</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#9CA3AF'>ddta:ContractElement</span></div>")
+                O_2979454052b647("<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#9CA3AF'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#9CA3AF'>Parameter</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#9CA3AF'>ddta:ContractElement</span></div>")
+            end
+            subgraph O_44818fd7f0bec6["<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNDNkEzNEQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik03IDIuN2gxMGw1IDV2MTcuNUg3YTIgMiAwIDAgMS0yLTJWNC43YTIgMiAwIDAgMSAyLTJaIi8+PHBhdGggZD0iTTE3IDIuN3Y1aDVNOSAxM2g4TTkgMTdoNE0xNC41IDIxbDIgMiA0LTQiLz48L3N2Zz4=' width='27' height='27'/><div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#C6A34D'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#C6A34D'>Output</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#C6A34D'>ddta:Contract · OUTPUT</span></div>"]
+                direction TB
+                O_985426ebaeec4d("<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#9CA3AF'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#9CA3AF'>B</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#9CA3AF'>ddta:ContractElement</span></div>")
+            end
+    G_26c82c7105c011(["isDerivedFrom"])
+    O_985426ebaeec4d --- G_26c82c7105c011 --> O_d384bb822d2c43
+        end
+    end
+    classDef DDTA_C_77f933282724 fill:#EFF6FF,stroke:#2563EB,color:#2563EB,rx:12px,ry:12px
+    class G_26c82c7105c011 DDTA_C_77f933282724
+    classDef DDTA_C_79f0ec56fa96 fill:#FFF8DE,stroke:#C6A34D,color:#C6A34D,stroke-width:1.5px,rx:12px,ry:12px
+    class O_2d72dcf8142c56,O_44818fd7f0bec6 DDTA_C_79f0ec56fa96
+    classDef DDTA_C_64f33d7120fc fill:#FFF8DE,stroke:#C6A34D,color:#C6A34D,stroke-width:1.5px,rx:8px,ry:8px
+    class G_9c40ff5d6d482b DDTA_C_64f33d7120fc
+    classDef DDTA_C_e3649365f865 fill:#FFFCF0,stroke:#9CA3AF,color:#9CA3AF,stroke-width:1.2px,rx:7px,ry:7px
+    class O_2979454052b647,O_985426ebaeec4d,O_d384bb822d2c43 DDTA_C_e3649365f865
+    classDef DDTA_C_bfb810e84373 fill:#FFFFFF,stroke:#374151,color:#374151,stroke-width:1.5px,rx:14px,ry:14px
+    class O_90e764aab62396 DDTA_C_bfb810e84373
+    linkStyle 0,1 stroke:#2563EB,stroke-width:1.8px,stroke-dasharray:6 4
+```
+
+### 33.2 isInverseFunctionOf
+
+Nella vista del vocabolario, mostra la relazione fra due individui FunctionType con una freccia blu tratteggiata etichettata `isInverseFunctionOf`. Per preservare la corrispondenza con il sottografo RDF, la punta segue la direzione della tripla selezionata. La proprietà è simmetrica nella semantica OWL; il renderer non genera autonomamente l'arco reciproco. Per una vista del vocabolario selezionare le tipologie come nodi autonomi, non come riferimenti inline di funzioni. Non disegnare la relazione fra Function: la correlazione concreta è un risultato di analisi distinto. Se i tipi sono rappresentati come riferimenti inline nel grafico del sistema, non si aggiungono archi fra le funzioni che li usano.
+
+```yaml ddta-visualization
+record: relation-style
+module: core
+target: ddta:isInverseFunctionOf
+representation:
+  type: directed-edge
+  drawEdge: true
+  direction: subject-to-object
+  stroke: "#2563EB"
+  strokeWidth: 1.8
+  strokePattern: dashed
+  dashArray: "6 4"
+  arrowhead: target
+label:
+  text: isInverseFunctionOf
+  representation: rounded-inline-node
+  fill: "#EFF6FF"
+  stroke: "#2563EB"
+  color: "#2563EB"
+  cornerRadius: 12
+scope:
+  subjectClass: ddta:FunctionType
+  objectClass: ddta:FunctionType
+```
+
+<!-- DDTA-EXAMPLE-35 -->
+
+```turtle
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix ex: <https://example.org/ddta/provenance#> .
+ex:Forward a ddta:FunctionType .
+ex:Reverse a ddta:FunctionType ; ddta:isInverseFunctionOf ex:Forward .
+```
+
+```mermaid
+%%{init: {"htmlLabels":true,"theme":"base","layout":"elk"}}%%
+flowchart TB
+    O_9c78c720dbc213("<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#909090'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#909090'>Forward</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#909090'>ddta:FunctionType</span></div>")
+    O_750002e3109413("<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#909090'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#909090'>Reverse</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#909090'>ddta:FunctionType</span></div>")
+    G_11dec22e0620bf(["isInverseFunctionOf"])
+    O_750002e3109413 --- G_11dec22e0620bf --> O_9c78c720dbc213
+    classDef DDTA_C_77f933282724 fill:#EFF6FF,stroke:#2563EB,color:#2563EB,rx:12px,ry:12px
+    class G_11dec22e0620bf DDTA_C_77f933282724
+    classDef DDTA_C_41f7a2acb072 fill:#F1F5F9,stroke:#909090,color:#475569,stroke-width:1px,rx:4px,ry:4px
+    class O_750002e3109413,O_9c78c720dbc213 DDTA_C_41f7a2acb072
+    linkStyle 0,1 stroke:#2563EB,stroke-width:1.8px,stroke-dasharray:6 4
 ```
