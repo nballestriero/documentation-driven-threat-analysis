@@ -7,7 +7,7 @@ incrociati devono risolversi nell’insieme delle schede selezionate.
 from collections import Counter
 from typing import Any
 
-from rdflib import URIRef
+from rdflib import Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, XSD
 
 from .config import OntologyConfig
@@ -47,6 +47,31 @@ def _status(value: Any, ctx: str) -> None:
     """Accetta esclusivamente lo stato `approved` nei blocchi normativi."""
     require(value == "approved", f"{ctx}: status is {value!r}, expected approved")
 
+def datatype_literal(assertion: dict[str, Any], ctx: str, config: OntologyConfig,
+                     range_expression: Any) -> Literal:
+    """Resolve a literal from its declared range; delegate lexical checks to RDFLib."""
+    _fields(assertion, {"property", "value", "datatype"}, {"property", "value"}, ctx)
+    ranges = range_expression["unionOf"] if isinstance(range_expression, dict) else [range_expression]
+    allowed = {expand_iri(x, ctx, config) for x in ranges}
+    if "datatype" in assertion:
+        datatype = expand_iri(assertion["datatype"], ctx, config)
+        require(datatype in allowed or allowed == {RDFS.Literal}, f"{ctx}: datatype assertion range mismatch")
+    else:
+        require(len(allowed) == 1 and RDFS.Literal not in allowed,
+                f"{ctx}: ambiguous literal range; specify datatype explicitly")
+        datatype = next(iter(allowed))
+    value = assertion["value"]
+    require(type(value) in (str, int, float, bool),
+            f"{ctx}: expected scalar literal value; quote dates or exact lexical forms")
+    # Always pass lexical text, not a Python object: RDFLib does not perform
+    # the same lexical checks when its input is already a Python value.
+    lexical = str(value).lower() if type(value) is bool else str(value)
+    literal = Literal(lexical, datatype=datatype, normalize=False)
+    validity = getattr(literal, "ill_typed", None)
+    require(validity is not None, f"{ctx}: datatype not verifiable by RDFLib: {datatype}")
+    require(validity is False, f"{ctx}: invalid literal value {lexical!r} for {datatype}")
+    return Literal(lexical, datatype=datatype, normalize=True)
+
 def validate_records(records: list[Record], config: OntologyConfig) -> dict[str, int]:
     """Controlla tipi, duplicati, riferimenti e conta le dichiarazioni.
 
@@ -61,6 +86,7 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
     counts = Counter()
     individual_classes = {}
     property_specs = {}
+    datatype_specs = {}
     class_parents = {}
 
     def register(iri: Any, kind: str, context: str) -> None:
@@ -96,7 +122,7 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
             require(isinstance(props, list) and bool(props), f"{ctx}: expected nonempty properties list")
             for i, p in enumerate(props, 1):
                 pc = f"{ctx}.properties[{i}]"
-                _fields(p, {"iri", "status", "subPropertyOf", "domain", "range", "label", "definition", "symmetric"},
+                _fields(p, {"iri", "status", "subPropertyOf", "domain", "range", "label", "definition", "symmetric", "propertyChainAxiom"},
                         {"iri", "status", "domain", "range", "label", "definition"}, pc)
                 _status(p["status"], pc)
                 # Optional OWL characteristic, accepted for object properties only.
@@ -104,9 +130,17 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
                 if "symmetric" in p:
                     require(kind == "object-properties" and isinstance(p["symmetric"], bool),
                             f"{pc}.symmetric: expected a boolean on an object property")
+                if "propertyChainAxiom" in p:
+                    chain = p["propertyChainAxiom"]
+                    require(kind == "object-properties" and isinstance(chain, list) and len(chain) >= 2,
+                            f"{pc}.propertyChainAxiom: expected an ordered list of at least two object properties")
+                    for j, member in enumerate(chain, 1):
+                        resolve(member, f"{pc}.propertyChainAxiom[{j}]")
                 register(p["iri"], "object-property" if kind == "object-properties" else "datatype-property", pc)
                 if kind == "object-properties":
                     property_specs[resolve(p["iri"], pc)] = p
+                else:
+                    datatype_specs[resolve(p["iri"], pc)] = p
                 _texts(p["label"], f"{pc}.label")
                 _texts(p["definition"], f"{pc}.definition")
                 for field in ("domain", "range"):
@@ -122,7 +156,7 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
             require(isinstance(items, list) and bool(items), f"{ctx}: expected nonempty individuals")
             for i, p in enumerate(items, 1):
                 pc = f"{ctx}.individuals[{i}]"
-                _fields(p, {"iri", "label", "objectAssertions"}, {"iri", "label"}, pc)
+                _fields(p, {"iri", "label", "objectAssertions", "datatypeAssertions"}, {"iri", "label"}, pc)
                 register(p["iri"], "individual", pc)
                 individual_classes[resolve(p["iri"], pc)] = resolve(b["class"], pc)
                 assertions = p.get("objectAssertions", [])
@@ -133,20 +167,26 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
                     pair = (resolve(a["property"], pc), resolve(a["target"], pc))
                     require(pair not in seen, f"{pc}: duplicate object assertion")
                     seen.add(pair)
+                assertions = p.get("datatypeAssertions", [])
+                require(isinstance(assertions, list), f"{pc}: datatypeAssertions must be a list")
+                for a in assertions:
+                    _fields(a, {"property", "value", "datatype"}, {"property", "value"}, pc)
+                    resolve(a["property"], pc)
+                    if "datatype" in a:
+                        resolve(a["datatype"], pc)
                 _texts(p["label"], f"{pc}.label")
 
     # References must be either defined by one of the selected modules, or a
     # deliberately supported standard RDF/OWL/XSD term. Never create stubs.
     external_classes = {
-        str(OWL.Thing), str(RDFS.Literal), str(RDF.Property), str(XSD.string),
-        str(XSD.integer), str(XSD.nonNegativeInteger), str(XSD.positiveInteger), str(XSD.boolean),
+        str(OWL.Thing), str(RDFS.Literal), str(RDF.Property),
     }
 
     def check_ref(value: str, expected: set[str], context: str) -> None:
         """Verifica che un QName esista e abbia una categoria corretta."""
         term = str(resolve(value, context))
         actual = vocabulary.get(term)
-        require(actual in expected or (term in external_classes and "external" in expected),
+        require(actual in expected or ((term in external_classes or URIRef(term) in XSD) and "external" in expected),
                  f"{context}: unresolved or invalid reference {value!r} (type {actual!r})")
 
     def check_expr(value: Any, context: str) -> None:
@@ -179,7 +219,16 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
             for i, p in enumerate(b["properties"], 1):
                 pc = f"{ctx}.properties[{i}]"
                 check_expr(p["domain"], f"{pc}.domain")
-                check_expr(p["range"], f"{pc}.range")
+                if b["record"] == "datatype-properties":
+                    ranges = p["range"]["unionOf"] if isinstance(p["range"], dict) else [p["range"]]
+                    for entry in ranges:
+                        iri = resolve(entry, f"{pc}.range")
+                        require(iri in XSD or iri == RDFS.Literal or iri == RDF.langString,
+                                f"{pc}.range: unknown or unsupported datatype declaration {entry!r}")
+                else:
+                    check_expr(p["range"], f"{pc}.range")
+                for j, member in enumerate(p.get("propertyChainAxiom", []), 1):
+                    check_ref(member, {"object-property"}, f"{pc}.propertyChainAxiom[{j}]")
                 if "subPropertyOf" in p:
                     check_ref(p["subPropertyOf"],
                               {"object-property" if b["record"] == "object-properties" else "datatype-property"},
@@ -193,6 +242,16 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
                     spec = property_specs[resolve(a["property"], ctx)]
                     require(fits(resolve(item["iri"], ctx), spec["domain"], ctx), f"{ctx}: object assertion domain mismatch")
                     require(fits(resolve(a["target"], ctx), spec["range"], ctx), f"{ctx}: object assertion range mismatch")
+
+                seen_literals = set()
+                for a in item.get("datatypeAssertions", []):
+                    check_ref(a["property"], {"datatype-property"}, ctx)
+                    spec = datatype_specs[resolve(a["property"], ctx)]
+                    require(fits(resolve(item["iri"], ctx), spec["domain"], ctx), f"{ctx}: datatype assertion domain mismatch")
+                    literal = datatype_literal(a, ctx, config, spec["range"])
+                    pair = (resolve(a["property"], ctx), literal)
+                    require(pair not in seen_literals, f"{ctx}: duplicate datatype assertion")
+                    seen_literals.add(pair)
 
     return dict(sorted(counts.items()))
 

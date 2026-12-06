@@ -27,7 +27,7 @@ Questo documento costituisce la **guida di definizione del DDTA CORE**. Il vocab
 
 - [Parte III — Caratterizzazione semantica ed estendibilità](#ddta-core-part-iii)
   - [16. Caratterizzazione semantica dei contenuti](#ddta-core-19)
-  - [17. Caratterizzazione funzionale e derivazione dei contenuti](#ddta-core-20)
+  - [17. Caratterizzazione funzionale e contratti di riferimento](#ddta-core-20)
   - [18. Provenienza informativa e tipologie funzionali inverse](#ddta-core-21)
 
 - [Parte IV — Esempi integrativi](#ddta-core-part-iv)
@@ -579,6 +579,8 @@ La relazione `mustPrecede` collega direttamente le identità delle funzioni, sen
 
 `hasInputContract` e `hasOutputContract` collegano una `Function` ai contratti che specificano rispettivamente i requisiti sugli ingressi e sulle uscite attese.
 
+Una funzione può dichiarare al massimo un contratto di ingresso e uno di uscita. Ciascuno descrive l’intera specifica informativa della propria direzione; elementi obbligatori, facoltativi e ripetibili sono espressi mediante ContractElement. L’assenza del contratto è ammessa durante la documentazione progressiva. La cardinalità non limita il numero di sorgenti, canali o funzioni che condividono un contratto.
+
 I contratti appartengono alla specifica funzionale e definiscono gli elementi obbligatori, quelli facoltativi e gli eventuali vincoli applicabili. Non rappresentano i dati concretamente elaborati durante un'esecuzione.
 
 Gli ingressi e le uscite operative dei processi sono distinti dai contratti della funzione, ma devono essere compatibili con essi affinché la realizzazione sia conforme.
@@ -723,8 +725,8 @@ La presenza di `realizesFunction` documenta l'associazione fra processo e funzio
 | Relazione | Cardinalità | Stato |
 |---|---|---|
 | Sottofunzioni dirette | `0..*` | Facoltativo |
-| Contratti di ingresso | `0..*` | Facoltativo |
-| Contratti di uscita | `0..*` | Facoltativo |
+| Contratti di ingresso | `0..1` | Facoltativo |
+| Contratti di uscita | `0..1` | Facoltativo |
 | Precedenze funzionali | `0..*` | Facoltativo |
 | Processi realizzativi | `0..*` | Nessun vincolo di presenza |
 
@@ -739,6 +741,7 @@ Una funzione può essere elementare, non richiedere ingressi informativi, non pr
 | `FUN-02` | La decomposizione `hasSubFunction` non contiene cicli diretti o indiretti |
 | `FUN-04` | Le precedenze `mustPrecede` non contengono cicli diretti o indiretti |
 | `FUN-06` | `hasInputContract` e `hasOutputContract` collegano individui della classe `Contract` |
+| `FUN-07` | Al massimo un contratto per ciascuna direzione |
 
 I controlli sui cicli comprendono anche i collegamenti di una funzione verso sé stessa.
 
@@ -751,6 +754,7 @@ I controlli sui cicli comprendono anche i collegamenti di una funzione verso sé
 ddta:FunctionShape
     a sh:NodeShape ;
     sh:targetClass ddta:Function ;
+    sh:targetSubjectsOf ddta:hasInputContract, ddta:hasOutputContract ;
 
     sh:sparql [
         sh:message
@@ -779,13 +783,15 @@ ddta:FunctionShape
     sh:property [
         sh:path ddta:hasInputContract ;
         sh:class ddta:Contract ;
-        sh:message "FUN-06: Input must reference a Contract."@en
+        sh:maxCount 1 ;
+        sh:message "FUN-06 / FUN-07: Input must reference a Contract; at most one is allowed."@en
     ] ;
 
     sh:property [
         sh:path ddta:hasOutputContract ;
         sh:class ddta:Contract ;
-        sh:message "FUN-06: Output must reference a Contract."@en
+        sh:maxCount 1 ;
+        sh:message "FUN-06 / FUN-07: Output must reference a Contract; at most one is allowed."@en
     ] .
 ```
 
@@ -1459,7 +1465,7 @@ definition:
 
 Un `Contract` specifica i requisiti e i vincoli relativi agli ingressi o alle uscite attese di una `Function`.
 
-I contratti di ingresso e di uscita sono collegati alla funzione rispettivamente mediante `hasInputContract` e `hasOutputContract`.
+I contratti di ingresso e di uscita sono collegati alla funzione rispettivamente mediante `hasInputContract` e `hasOutputContract` (0..1 per direzione). Il medesimo vocabolario Contract e ContractElement è utilizzato anche per le specifiche di riferimento associate ai FunctionType (scheda 17).
 
 Un contratto può specificare la struttura informativa, le caratterizzazioni semantiche e le cardinalità degli elementi di ingresso o uscita.
 
@@ -3838,8 +3844,8 @@ Le interrogazioni restituiscono le relazioni disponibili nel grafo RDF interroga
 | Canali associati mediante `usesChannel` | `0..*` | Facoltativo |
 | Canali dichiarati mediante `usesChannelForInput` | `0..*` | Facoltativo |
 | Canali dichiarati mediante `usesChannelForOutput` | `0..*` | Facoltativo |
-| Contratti di ingresso | `0..*` | Facoltativo |
-| Contratti di uscita | `0..*` | Facoltativo |
+| Contratti di ingresso | `0..1` | Facoltativo |
+| Contratti di uscita | `0..1` | Facoltativo |
 | Sottofunzioni | `0..*` | Facoltativo |
 | Processi realizzativi | `0..*` | Nessun vincolo di presenza |
 
@@ -5587,6 +5593,9 @@ owner: ddta:ContentType
 properties:
   - iri: ddta:hasContentType
     status: approved
+    propertyChainAxiom:
+      - ddta:hasContentType
+      - ddta:specializesContentType
     domain:
       unionOf:
         - ddta:ContractElement
@@ -5598,12 +5607,40 @@ properties:
     definition:
       en: Relates informational content to a declared semantic category.
       it: Collega un contenuto informativo a una categoria semantica dichiarata.
+  - iri: ddta:specializesContentType
+    status: approved
+    domain: ddta:ContentType
+    range: ddta:ContentType
+    label:
+      en: specializes content type
+      it: specializza tipologia di contenuto
+    definition:
+      en: Relates a content type to a directly more general content type.
+      it: Collega una tipologia di contenuto a una tipologia direttamente più generale.
 ```
 
 Cardinalità documentale 0..*, non funzionale, non transitiva. DataBlock può utilizzare la relazione in quanto specializzazione di StoredContent. Non è una relazione di composizione. Il dominio OWL è inferenziale; la validazione documentale dell'uso richiede controlli espliciti. La sola tipologia non dimostra riservatezza, integrità, anonimato o altre garanzie; non si inferiscono tipi dal nome degli individui o dai contenitori. Le motivazioni e le valutazioni tecniche possono rimanere nelle Decision testuali.
 
 
-Le caratterizzazioni multiple di uno stesso contenuto sono congiuntive, non alternative; la loro assenza è ammessa durante la documentazione progressiva. La condivisione di una tipologia non implica identità dei contenuti. La derivazione informativa non propaga automaticamente le tipologie: un'immagine JPEG cifrata non è per questo un JPEG leggibile. Una gerarchia di individui ContentType non è introdotta senza una necessità e una semantica di inferenza definite.
+Le caratterizzazioni multiple di uno stesso contenuto sono congiuntive, non alternative; la loro assenza è ammessa durante la documentazione progressiva. La condivisione di una tipologia non implica identità dei contenuti. La derivazione informativa non propaga automaticamente le tipologie: un'immagine JPEG cifrata non è per questo un JPEG leggibile. La relazione `specializesContentType` collega individui ContentType dal tipo specifico al generale (0..*, non transitiva). Sono ammesse più generalizzazioni dirette; i cicli sono vietati. La catena OWL su `hasContentType` permette di derivare tutte le caratterizzazioni generali raggiungibili, mai quelle specifiche a partire da una generale. Non propaga tipi tra individui di contenuto distinti. Ad esempio, una chiave simmetrica caratterizzata esplicitamente può essere riconosciuta come chiave crittografica se il modulo specialistico dichiara tale specializzazione.
+
+```turtle ddta-shacl
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+ddta:ContentTypeSpecializationShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf ddta:specializesContentType ;
+    sh:class ddta:ContentType ;
+    sh:property [ sh:path ddta:specializesContentType ; sh:class ddta:ContentType ;
+        sh:message "CT-01: Specialization must reference the same type category."@en ] ;
+    sh:sparql [
+        sh:message "CT-01: Type specialization contains a cycle."@en ;
+        sh:select """
+            PREFIX ddta: <https://w3id.org/ddta/core#>
+            SELECT $this WHERE { $this ddta:specializesContentType+ $this . }
+        """
+    ] .
+```
 
 **Caratterizzazioni semantiche condivise e multiple**
 
@@ -5649,7 +5686,7 @@ JPEG e ClinicalImage sono individui illustrativi di ContentType, non nuove class
 
 <a id="ddta-core-20"></a>
 
-### 17. Caratterizzazione funzionale e derivazione dei contenuti
+### 17. Caratterizzazione funzionale e contratti di riferimento
 
 [Torna all’indice](#ddta-core-index)
 
@@ -5675,6 +5712,9 @@ owner: ddta:FunctionType
 properties:
   - iri: ddta:hasFunctionType
     status: approved
+    propertyChainAxiom:
+      - ddta:hasFunctionType
+      - ddta:specializesFunctionType
     domain: ddta:Function
     range: ddta:FunctionType
     label:
@@ -5683,34 +5723,92 @@ properties:
     definition:
       en: Characterizes the semantic responsibility of a function.
       it: Caratterizza la responsabilità semantica di una funzione.
-  - iri: ddta:producesContentType
+  - iri: ddta:hasReferenceInputContract
     status: approved
     domain: ddta:FunctionType
-    range: ddta:ContentType
+    range: ddta:Contract
     label:
-      en: produces content type
-      it: produce tipologia di contenuto
+      en: has reference input contract
+      it: ha contratto di ingresso di riferimento
     definition:
-      en: Declares a content type applicable to every direct output contract element of a function of this type.
-      it: Dichiara una tipologia applicabile a ogni elemento diretto dei contratti di output di una funzione di questa tipologia.
+      en: Relates a function type to its reusable input specification.
+      it: Collega una tipologia funzionale alla sua specifica di ingresso riutilizzabile.
+  - iri: ddta:hasReferenceOutputContract
+    status: approved
+    domain: ddta:FunctionType
+    range: ddta:Contract
+    label:
+      en: has reference output contract
+      it: ha contratto di uscita di riferimento
+    definition:
+      en: Relates a function type to its reusable output specification.
+      it: Collega una tipologia funzionale alla sua specifica di uscita riutilizzabile.
+  - iri: ddta:specializesFunctionType
+    status: approved
+    domain: ddta:FunctionType
+    range: ddta:FunctionType
+    label:
+      en: specializes function type
+      it: specializza tipologia funzionale
+    definition:
+      en: Relates a function type to a directly more general function type.
+      it: Collega una tipologia funzionale a una tipologia direttamente più generale.
 ```
 
-Entrambe le relazioni hanno cardinalità documentale 0..*, non sono funzionali né transitive. Tutte le associazioni dichiarate valgono congiuntamente, non come alternative. Il progettista sceglie i contratti di output; una funzione con risultati eterogenei va scomposta quando le associazioni non valgono per tutti gli output diretti. Il contratto superiore espone soltanto gli elementi scelti dal progettista; nessuna unione automatica degli output intermedi. Il riuso dello stesso individuo mantiene la caratterizzazione.
+#### 17.1 Semantica delle caratterizzazioni e dei riferimenti
 
-Regola generale R-CORE-FUNCTION-OUTPUT-01 (eseguibile tramite `derive_content_types.py` nell'Ontology Tool):
+`hasFunctionType` ha cardinalità 0..*; le caratterizzazioni sono congiuntive. `specializesFunctionType` ha cardinalità 0..*, descrive generalizzazioni dirette e ammette più genitori, senza cicli. La catena OWL generalizza le caratterizzazioni delle funzioni, non i contratti né i tipi dei loro elementi. Le dichiarazioni specialistiche appartengono ai moduli che estendono CORE, indipendentemente dal dominio. Una funzione specializzata può essere riconosciuta dai pattern generali senza ripetere le dichiarazioni. Nessuna garanzia di sicurezza è inferita dalla sola caratterizzazione.
 
-```text
-F hasFunctionType FT
-FT producesContentType CT
-F hasOutputContract C
-C hasContractElement E
-=> E hasContentType CT
+`hasReferenceInputContract` e `hasReferenceOutputContract` hanno cardinalità 0..1. Il riferimento è una specifica informativa riutilizzabile di un FunctionType, non un esempio minimo. Il contratto concreto ha identità propria; il suo utilizzo resta facoltativo e un contratto personalizzato è ammesso. La presenza di un tipo funzionale può consentire suggerimenti di authoring anche prima di documentare il contratto. Non sono previste proprietà di mapping, fusione automatica o modifiche automatiche al documento.
+
+Un riferimento generico deve includere le informazioni comuni note: per esempio una cifratura richiede dati in chiaro e una chiave crittografica; una specializzazione può precisare la chiave come simmetrica o pubblica. Il confronto considera il riferimento più specifico disponibile per direzione; riferimenti specifici non confrontabili sono presentati separatamente. La catena OWL non copia o eredita automaticamente i riferimenti. Responsabilità distinte suggeriscono una decomposizione in sottofunzioni; più caratterizzazioni della stessa responsabilità restano ammesse.
+
+#### 17.2 Criteri del confronto documentale
+
+| Aspetto | Criterio |
+|---|---|
+| Corrispondenza | Caratterizzazioni semantiche dichiarate o legittimamente derivate, struttura diretta e cardinalità locali; non nomi o ordine. |
+| Assenza di caratterizzazioni | Nessuna adozione riconoscibile del riferimento; non produrre attribuzioni arbitrarie. Se il FunctionType è noto, offrire il riferimento come suggerimento di authoring. |
+| Adozione parziale | Segnalare incompletezza o ambiguità; un candidato univocamente motivato resta un suggerimento. |
+| Elementi mancanti | Obbligatori mancanti da segnalare; facoltativi assenti ammessi. |
+| Elementi aggiuntivi | Segnalare le differenze, anche annidate; distinguere tipi aggiuntivi compatibili da incompatibilità esplicitamente documentate. Possibili input inattesi o output con informazioni ulteriori richiedono analisi, non costituiscono prova di vulnerabilità. |
+| Cardinalità | Per conformità al riferimento l'intervallo concreto deve essere incluso in quello di riferimento; valori mancanti non equivalgono a illimitato. Un minimo inferiore può compromettere una funzione consumatrice, un massimo superiore può ampliare i flussi informativi. |
+| Struttura | Confrontare ricorsivamente i figli diretti, senza appiattire gli annidamenti. Preservare le identità condivise tra input, output e altri contesti; IRI distinti non provano valori runtime distinti. |
+
+Il confronto è un controllo facoltativo di coerenza con una specifica, non una condizione generale di validità SHACL. Distinguere fatti dichiarati, fatti derivati con assiomi e suggerimenti: nessun tipo di contenuto viene attribuito automaticamente a un elemento sulla sola base del FunctionType. La presenza di contenitori non prova protezione crittografica dei discendenti. La caratterizzazione non dimostra l'effettiva esecuzione o la sicurezza. Il motore generico di confronto e i contratti specialistici sono oggetto della successiva integrazione; i criteri qui dichiarati ne definiscono la semantica.
+
+#### 17.3 Vincoli SHACL
+
+```turtle ddta-shacl
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ddta:FunctionTypeReferenceShape
+    a sh:NodeShape ;
+    sh:targetClass ddta:FunctionType ;
+    sh:targetSubjectsOf ddta:hasReferenceInputContract, ddta:hasReferenceOutputContract ;
+    sh:class ddta:FunctionType ;
+    sh:property [ sh:path ddta:hasReferenceInputContract ; sh:class ddta:Contract ; sh:maxCount 1 ;
+        sh:message "FT-01: At most one input reference Contract."@en ] ;
+    sh:property [ sh:path ddta:hasReferenceOutputContract ; sh:class ddta:Contract ; sh:maxCount 1 ;
+        sh:message "FT-02: At most one output reference Contract."@en ] .
+
+ddta:FunctionTypeSpecializationShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf ddta:specializesFunctionType ;
+    sh:class ddta:FunctionType ;
+    sh:property [ sh:path ddta:specializesFunctionType ; sh:class ddta:FunctionType ;
+        sh:message "FT-03: Specialization must reference the same type category."@en ] ;
+    sh:sparql [
+        sh:message "FT-03: Type specialization contains a cycle."@en ;
+        sh:select """
+            PREFIX ddta: <https://w3id.org/ddta/core#>
+            SELECT $this WHERE { $this ddta:specializesFunctionType+ $this . }
+        """
+    ] .
 ```
 
-Le tipologie e le associazioni provengono dai vocabolari specialistici selezionati. Nessun nome di operazione specialistica è cablato nel motore. I risultati sono separati dalle dichiarazioni originali e accompagnati da evidenze. La regola opera sugli elementi direttamente dichiarati nel contratto, non sui discendenti di `hasSubContractElement`. Nessuna inferenza dal nome, nessuna garanzia di sicurezza, nessuna prova di corretta implementazione. La presenza di più tipi funzionali richiede che tutte le associazioni siano pertinenti a tutti gli output diretti; eventuali incompatibilità richiedono validazione ulteriore.
-
-La copertura strutturale è distinta dalla tipologia intrinseca: cifrare integralmente un contenitore può coprire i discendenti nel contesto di quella rappresentazione senza trasformarli in ciphertext individuali. Non si presume copertura universale per qualunque tipo. La formalizzazione di regole di copertura contestuali ed estensibili è rinviata alla sperimentazione; non inferire leggibilità in chiaro dall'assenza di un tipo sul discendente.
-
+I vincoli sono verificati sul grafo dichiarato prima dell'inferenza. I riferimenti sono facoltativi. Le query SPARQL possono percorrere la gerarchia con `specializesFunctionType*` o `specializesContentType*`, anche senza materializzare i fatti derivati.
 
 **Proiezione del risultato caratterizzato**
 
@@ -5753,9 +5851,9 @@ flowchart TB
 
 <!-- /DDTA-STUDY-EXAMPLE -->
 
-La figura mostra il grafo risultante dopo la caratterizzazione (qui dichiarata esplicitamente come dato dell’esempio). La regola R-CORE-FUNCTION-OUTPUT-01 e la premessa producesContentType sono illustrate sopra; non si attribuisce al renderer il compito di effettuare inferenze.
+La figura mostra una caratterizzazione dichiarata esplicitamente come dato dell’esempio; nessuna attribuzione del tipo di contenuto segue automaticamente dalla tipologia funzionale. Il renderer non effettua inferenze.
 
-#### 17.1 Caratterizzazioni funzionali multiple
+#### 17.4 Caratterizzazioni funzionali multiple
 
 Le tipologie funzionali multiple sono congiuntive; non si propagano automaticamente alle sottofunzioni. Una sottoclasse OWL è giustificata quando introduce semantica strutturale, proprietà o vincoli propri; non è necessario introdurre una sottoclasse per ogni categoria funzionale.
 
@@ -5884,7 +5982,7 @@ WHERE {
 ORDER BY ?forward ?reverse ?source ?intermediate ?result
 ```
 
-La query considera entrambe le direzioni della dichiarazione simmetrica anche senza un reasoner OWL. I risultati sono candidati: più cammini possono essere compatibili, la documentazione può essere incompleta e non si assume il mondo chiuso. L'identificazione di una coppia candidata non prova compatibilità concreta dei parametri o recupero del contenuto originario. La conoscenza specialistica per ulteriori verifiche dovrà essere introdotta in forma dichiarativa, senza modifiche specifiche del dominio nel motore. Non è una nuova regola eseguibile di `derive_content_types.py`.
+La query considera entrambe le direzioni della dichiarazione simmetrica anche senza un reasoner OWL. I risultati sono candidati: più cammini possono essere compatibili, la documentazione può essere incompleta e non si assume il mondo chiuso. L'identificazione di una coppia candidata non prova compatibilità concreta dei parametri o recupero del contenuto originario. La conoscenza specialistica per ulteriori verifiche dovrà essere introdotta in forma dichiarativa, senza modifiche specifiche del dominio nel motore. Non è una regola di ripristino automatico delle tipologie informative.
 
 <a id="ddta-core-part-iv"></a>
 
@@ -6348,7 +6446,7 @@ I termini `network:` sono esclusivamente illustrativi. Non viene definita un'ont
 | `rdfs:subClassOf` | Specializzare una categoria strutturale quando esistono responsabilità, relazioni o vincoli propri. |
 | `rdfs:subPropertyOf` | Precisare una relazione preservando la semantica della relazione generale. |
 | `FunctionType`, `ContentType` | Introdurre individui di vocabolari specialistici per caratterizzare le entità, senza moltiplicarne le classi. |
-| Associazioni semantiche | Utilizzare punti generali come `producesContentType` e `isInverseFunctionOf` per dichiarare conoscenza specialistica. |
+| Associazioni semantiche | Utilizzare punti generali come `specializesFunctionType`, `specializesContentType`, i contratti di riferimento e `isInverseFunctionOf` per dichiarare conoscenza specialistica. |
 | Reasoning | Separare i fatti dichiarati, i fatti derivati e le evidenze; riutilizzare regole generali quando la semantica lo consente. |
 | SHACL | Dichiarare controlli documentali distinti dagli assiomi OWL, specificando il grafo e la fase di validazione. |
 | Visualizzazione | Dichiarare le convenzioni nelle guide grafiche YAML e le risorse associate, evitando comportamenti specifici del dominio nel motore generale. |

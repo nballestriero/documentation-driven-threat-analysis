@@ -18,7 +18,7 @@ class NativeShaclTests(unittest.TestCase):
 
     def test_export(self):
         self.assertEqual(self.text, extract([GUIDE])[0])
-        self.assertEqual(len(set(self.shapes.subjects(RDF.type, SH.NodeShape))), 11)
+        self.assertEqual(len(set(self.shapes.subjects(RDF.type, SH.NodeShape))), 14)
         self.assertNotIn("DDTA-STUDY-EXAMPLE", self.text)
 
     def test_cycle_queries(self):

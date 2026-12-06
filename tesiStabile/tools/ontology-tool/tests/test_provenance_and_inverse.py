@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 from ddta_ontology.workflow import validate_sources, generate_turtle
 from ddta_ontology.config import load_config_file
 from ddta_ontology.errors import OntologySourceError
-from derive_content_types import derive, D
+D = Namespace('https://w3id.org/ddta/core#')
 
 C = Namespace('https://w3id.org/ddta/cryptography#')
 X = Namespace('https://example.org/ddta/inverse-experiment#')
@@ -27,7 +27,7 @@ class ProvenanceInverseTests(unittest.TestCase):
         cls.crypto = stable / 'ontologies/cryptography/DDTA_CRYPTOGRAPHY.md'
         cls.sample = stable / 'examples/cryptography/EXPERIMENT_INVERSE_FUNCTION_TYPES.ttl'
         cls.config = load_config_file(ROOT / 'ontology-tool.yaml')
-        validated = validate_sources([cls.core, cls.crypto], cls.config)
+        validated = validate_sources([cls.core, cls.crypto, cls.crypto.with_name('DDTA_CRYPTOGRAPHY_CONTRACTS.md')], cls.config)
         cls.generated = generate_turtle(validated).turtle
         cls.query = re.search(r'<!-- DDTA-QUERY-INVERSE-CANDIDATES -->\s*```sparql\s*\n(.*?)\n```',
                               cls.core.read_text(encoding='utf-8'), re.S).group(1)
@@ -61,7 +61,7 @@ class ProvenanceInverseTests(unittest.TestCase):
         _, vocab = self.graphs()
         self.assertIn((C.Decryption, RDF.type, D.FunctionType), vocab)
         self.assertIn((C.Decryption, D.isInverseFunctionOf, C.Encryption), vocab)
-        self.assertFalse(list(vocab.objects(C.Decryption, D.producesContentType)))
+        self.assertFalse(list(vocab.objects(C.Decryption, D.hasReferenceOutputContract)))
 
     def test_candidate_query_uses_provenance_and_contract_identity(self):
         source, vocab = self.graphs()
@@ -96,18 +96,19 @@ class ProvenanceInverseTests(unittest.TestCase):
         self.assertEqual({row[0] for row in self.rows(source, vocab)},
                          {X.EncryptA, X.EncryptAlternative})
 
-    def test_existing_reasoner_keeps_source_and_does_not_restore_type(self):
+    def test_reasoner_keeps_source_and_does_not_restore_type(self):
+        import importlib.util
+        if not importlib.util.find_spec('owlrl'):
+            self.skipTest('OWL RL required')
+        from owlrl import DeductiveClosure, OWLRL_Semantics
         source, vocab = self.graphs()
         vocab.add((Y.PNG, RDF.type, D.ContentType))
         source.add((X.MessageA, D.hasContentType, Y.PNG))
         before = set(source)
-        enriched, facts, evidence = derive(source, vocab)
-        self.assertEqual(set(facts), {(X.MessageA1, D.hasContentType, C.Ciphertext),
-                                     (X.MessageB1, D.hasContentType, C.Ciphertext)})
-        self.assertEqual(len(evidence), 2)
-        self.assertFalse(list(enriched.objects(X.MessageA2, D.hasContentType)))
-        self.assertNotIn((X.MessageA1, D.hasContentType, Y.PNG), enriched)
-        self.assertFalse(list(enriched.triples((X.DecryptA, D.isInverseFunctionOf, None))))
+        enriched = source + vocab
+        DeductiveClosure(OWLRL_Semantics).expand(enriched)
+        for item in (X.MessageA1, X.MessageB1, X.MessageA2):
+            self.assertFalse(list(enriched.objects(item, D.hasContentType)))
         self.assertEqual(set(source), before)
 
     def network_schema(self, value, *, datatype=False):

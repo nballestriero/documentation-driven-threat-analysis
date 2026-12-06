@@ -12,7 +12,7 @@ from rdflib.namespace import OWL, RDF, RDFS
 
 from .config import OntologyConfig
 from .models import Record
-from .schema import expand_iri
+from .schema import expand_iri, datatype_literal
 
 def _stable_blank(*parts: str) -> BNode:
     """Genera un identificatore BNode riproducibile dai dati semantici."""
@@ -53,6 +53,11 @@ def build_graph(records: list[Record], module: str, config: OntologyConfig) -> G
     for prefix, namespace in config.prefixes.items():
         graph.bind(prefix, Namespace(namespace), override=True, replace=True)
     graph.add((URIRef(config.spec(module).ontology_iri), RDF.type, OWL.Ontology))
+    datatype_ranges = {
+        expand_iri(p["iri"], rec.context, config): p["range"]
+        for rec in records if rec.body["record"] == "datatype-properties"
+        for p in rec.body["properties"]
+    }
     for rec in records:
         if rec.module != module:
             continue
@@ -75,6 +80,14 @@ def build_graph(records: list[Record], module: str, config: OntologyConfig) -> G
                 # materialization of reverse assertion triples in this builder.
                 if p.get("symmetric") is True:
                     graph.add((subject, RDF.type, OWL.SymmetricProperty))
+                if "propertyChainAxiom" in p:
+                    chain = p["propertyChainAxiom"]
+                    nodes = [_stable_blank(str(subject), str(OWL.propertyChainAxiom), str(i))
+                             for i in range(len(chain))]
+                    graph.add((subject, OWL.propertyChainAxiom, nodes[0]))
+                    for i, member in enumerate(chain):
+                        graph.add((nodes[i], RDF.first, expand_iri(member, rec.context, config)))
+                        graph.add((nodes[i], RDF.rest, nodes[i + 1] if i + 1 < len(nodes) else RDF.nil))
                 for field, pred in (("domain", RDFS.domain), ("range", RDFS.range)):
                     graph.add((subject, pred, _expression(graph, subject, pred, p[field], config)))
                 if "subPropertyOf" in p:
@@ -91,4 +104,7 @@ def build_graph(records: list[Record], module: str, config: OntologyConfig) -> G
                 _add_texts(graph, subject, RDFS.label, p["label"])
                 for a in p.get("objectAssertions", []):
                     graph.add((subject, expand_iri(a["property"], rec.context, config), expand_iri(a["target"], rec.context, config)))
+                for a in p.get("datatypeAssertions", []):
+                    prop = expand_iri(a["property"], rec.context, config)
+                    graph.add((subject, prop, datatype_literal(a, rec.context, config, datatype_ranges[prop])))
     return graph

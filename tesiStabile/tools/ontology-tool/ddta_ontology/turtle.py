@@ -29,37 +29,38 @@ def stable_turtle(graph: Graph, module: str, records: list[Record], config: Onto
         """Serializza un singolo termine RDF con i prefissi definiti."""
         return value.n3(namespace_manager=nm)
 
-    def readable_object(value: Any) -> str:
-        """Converte OWL unionOf anonime in forma Turtle compatta."""
-        if not isinstance(value, BNode):
-            return term(value)
-        # Only the explicitly supported OWL union expression may occur in
-        # generated RDF. Never silently discard unrecognized blank nodes.
-        predicates = set(graph.predicate_objects(value))
-        require((RDF.type, OWL.Class) in predicates and len(predicates) == 2,
-                 f"{module}: unsupported anonymous OWL expression {value}")
-        heads = list(graph.objects(value, OWL.unionOf))
-        require(len(heads) == 1, f"{module}: expected one owl:unionOf expression")
+    def readable_list(head: Any, context: str) -> str:
         parts: list[str] = []
-        current = heads[0]
+        current = head
         seen: set[Any] = set()
         while current != RDF.nil:
             require(isinstance(current, BNode) and current not in seen,
-                     f"{module}: invalid or cyclic owl:unionOf list")
+                     f"{module}: invalid or cyclic {context} list")
             seen.add(current)
             members = list(graph.objects(current, RDF.first))
             rests = list(graph.objects(current, RDF.rest))
             require(len(members) == 1 and len(rests) == 1,
-                     f"{module}: malformed owl:unionOf list")
-            require(not isinstance(members[0], BNode),
-                     f"{module}: nested anonymous class expressions not supported")
+                     f"{module}: malformed {context} list")
+            require(isinstance(members[0], URIRef), f"{module}: expected IRI in {context} list")
             require(set(graph.predicate_objects(current)) ==
                      {(RDF.first, members[0]), (RDF.rest, rests[0])},
                      f"{module}: unexpected RDF list predicates")
             parts.append(term(members[0]))
             current = rests[0]
-        require(len(parts) >= 2, f"{module}: owl:unionOf needs multiple operands")
-        return "[ a owl:Class ; owl:unionOf ( " + " ".join(parts) + " ) ]"
+        require(len(parts) >= 2, f"{module}: {context} needs multiple operands")
+        return "( " + " ".join(parts) + " )"
+
+    def readable_object(value: Any, predicate: URIRef) -> str:
+        if predicate == OWL.propertyChainAxiom:
+            return readable_list(value, "owl:propertyChainAxiom")
+        if not isinstance(value, BNode):
+            return term(value)
+        predicates = set(graph.predicate_objects(value))
+        require((RDF.type, OWL.Class) in predicates and len(predicates) == 2,
+                 f"{module}: unsupported anonymous OWL expression {value}")
+        heads = list(graph.objects(value, OWL.unionOf))
+        require(len(heads) == 1, f"{module}: expected one owl:unionOf expression")
+        return "[ a owl:Class ; owl:unionOf " + readable_list(heads[0], "owl:unionOf") + " ]"
 
     predicate_order = (
         RDF.type, RDFS.subClassOf, RDFS.subPropertyOf,
@@ -79,7 +80,7 @@ def stable_turtle(graph: Graph, module: str, records: list[Record], config: Onto
             objects = sorted(grouped[predicate], key=lambda obj:
                              (0 if isinstance(obj, URIRef) else 1, term(obj)))
             label = "a" if predicate == RDF.type else term(predicate)
-            serialized = ",\n        ".join(readable_object(o) for o in objects)
+            serialized = ",\n        ".join(readable_object(o, predicate) for o in objects)
             chunks.append(f"    {label} {serialized}")
         return term(subject) + "\n" + " ;\n".join(chunks) + " .\n"
 
