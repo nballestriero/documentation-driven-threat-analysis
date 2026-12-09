@@ -1,0 +1,8 @@
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix ex: <urn:demo:> .
+ex:Measurement a d:FunctionType ; d:hasReferenceOutputContract ex:Reference .
+ex:Reading a d:ContentType .
+ex:Temperature a d:ContentType ; d:specializesContentType ex:Reading .
+ex:Pressure a d:ContentType .
+ex:Reference a d:Contract ; d:hasContractElement ex:Expected .
+ex:Expected a d:ContractElement ; d:hasContentType ex:Temperature ; d:minOccurs 1 ; d:maxOccurs 1 .

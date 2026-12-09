@@ -1,0 +1,89 @@
+{
+  "name": "ddta-authoring",
+  "displayName": "DDTA Authoring",
+  "publisher": "ddta-local",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:turtle",
+    "onCommand:ddta.analyze",
+    "onCommand:ddta.enableContracts",
+    "onCommand:ddta.disableContracts",
+    "onCommand:ddta.checkSession",
+    "workspaceContains:ddta-project.yaml"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "ddta.analyze",
+        "title": "DDTA: Analyze Entire Project"
+      },
+      {
+        "command": "ddta.enableContracts",
+        "title": "DDTA: Enable Contracts"
+      },
+      {
+        "command": "ddta.disableContracts",
+        "title": "DDTA: Disable Contracts"
+      },
+      {
+        "command": "ddta.checkSession",
+        "title": "DDTA: Check Test Session"
+      }
+    ],
+    "configuration": {
+      "title": "DDTA",
+      "properties": {
+        "ddta.python": {
+          "type": "string",
+          "default": "python",
+          "description": "Python executable"
+        },
+        "ddta.schema": {
+          "type": "string",
+          "default": "",
+          "description": "Generated vocabulary Turtle file"
+        },
+        "ddta.reportRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Report directory outside source trees"
+        },
+        "ddta.debugTrace": {
+          "type": "boolean",
+          "default": false,
+          "description": "Trace local protocol metadata and completion candidates"
+        },
+        "ddta.startupCheck": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically check the unmodified measurement demo on activation"
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[turtle]": {
+        "editor.wordBasedSuggestions": "off",
+        "editor.suggestOnTriggerCharacters": true
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ."
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.90.0",
+    "@types/node": "20.17.30",
+    "typescript": "5.8.3"
+  },
+  "extensionDependencies": [
+    "abhishekkundu25.turtle-language-server"
+  ]
+}

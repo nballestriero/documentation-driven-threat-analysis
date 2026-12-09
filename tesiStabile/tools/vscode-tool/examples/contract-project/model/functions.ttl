@@ -1,0 +1,3 @@
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix ex: <urn:demo:> .
+ex:Measure a d:Function ; d:hasFunctionType ex:Measurement ; d:hasOutputContract ex:Output .

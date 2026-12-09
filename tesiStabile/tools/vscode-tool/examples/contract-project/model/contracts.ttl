@@ -1,0 +1,3 @@
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix ex: <urn:demo:> .
+ex:Output a d:Contract ; d:hasContractElement ex:Result .

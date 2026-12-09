@@ -1,0 +1,3 @@
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix ex: <urn:demo:> .
+ex:Result a d:ContractElement ; d:hasContentType ex:Pressure ; d:minOccurs 1 ; d:maxOccurs 1 .
