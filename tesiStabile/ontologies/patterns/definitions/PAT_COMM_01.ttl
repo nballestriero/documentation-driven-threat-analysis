@@ -1,0 +1,21 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix pat: <https://example.org/ddta/pattern/comm01#> .
+
+pat:FunA a ddta:Function ; ddta:hasInputContract pat:SourceContract ; ddta:hasOutputContract pat:AOutput .
+pat:FunTA a ddta:CommunicationFunction ; ddta:hasInputContract pat:TAInput ; ddta:hasOutputContract pat:TAOutput ; ddta:usesChannelForOutput pat:Channel .
+pat:FunRB a ddta:CommunicationFunction ; ddta:hasInputContract pat:RBInput ; ddta:hasOutputContract pat:RBOutput ; ddta:usesChannelForInput pat:Channel .
+pat:FunB a ddta:Function ; ddta:hasInputContract pat:BInput ; ddta:hasOutputContract pat:DestinationContract .
+pat:SourceContract a ddta:Contract ; ddta:hasContractElement pat:SourceData .
+pat:AOutput a ddta:Contract ; ddta:hasContractElement pat:TransmittedData .
+pat:TAInput a ddta:Contract ; ddta:hasContractElement pat:TransmittedData .
+pat:TAOutput a ddta:Contract ; ddta:hasContractElement pat:TransmittedData .
+pat:RBInput a ddta:Contract ; ddta:hasContractElement pat:TransmittedData .
+pat:RBOutput a ddta:Contract ; ddta:hasContractElement pat:TransmittedData .
+pat:BInput a ddta:Contract ; ddta:hasContractElement pat:TransmittedData .
+pat:DestinationContract a ddta:Contract ; ddta:hasContractElement pat:DestinationData .
+pat:SourceData a ddta:ContractElement .
+pat:TransmittedData a ddta:ContractElement ; ddta:isDerivedFrom pat:SourceData .
+pat:DestinationData a ddta:ContractElement ; ddta:isDerivedFrom pat:TransmittedData .
+pat:Channel a ddta:CommunicationChannel ; ddta:hasSource pat:SourceEndpoint ; ddta:hasDestination pat:DestinationEndpoint .
+pat:SourceEndpoint a ddta:Resource .
+pat:DestinationEndpoint a ddta:Resource .

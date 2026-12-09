@@ -1,0 +1,5 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ex: <https://example.org/ddta/authoring#> .
+crypto:Encryption a ddta:FunctionType .
+crypto:Decryption a ddta:FunctionType .

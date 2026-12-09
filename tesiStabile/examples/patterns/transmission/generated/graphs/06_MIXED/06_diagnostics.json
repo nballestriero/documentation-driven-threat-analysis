@@ -1,0 +1,48 @@
+{
+  "regole": 38,
+  "triple": 53,
+  "statistiche": {
+    "selectedTriples": 53,
+    "rdfIndividuals": 23,
+    "roots": 7,
+    "visualOccurrences": 25,
+    "edges": 6
+  },
+  "diagnostici": [
+    {
+      "code": "MULTIPLE_GRAPHIC_PARENTS",
+      "severity": "info",
+      "subject": "https://example.org/ddta/transmission#AdditionalPlaintext",
+      "parents": [
+        "https://example.org/ddta/transmission#RBInput",
+        "https://example.org/ddta/transmission#TAOutput"
+      ],
+      "message": "Occorrenze grafiche lecite in più contesti; identità RDF invariata"
+    },
+    {
+      "code": "MULTIPLE_GRAPHIC_PARENTS",
+      "severity": "info",
+      "subject": "https://example.org/ddta/transmission#TransmittedData",
+      "parents": [
+        "https://example.org/ddta/transmission#AOutput",
+        "https://example.org/ddta/transmission#BInput",
+        "https://example.org/ddta/transmission#RBInput",
+        "https://example.org/ddta/transmission#RBOutput",
+        "https://example.org/ddta/transmission#TAInput",
+        "https://example.org/ddta/transmission#TAOutput"
+      ],
+      "message": "Occorrenze grafiche lecite in più contesti; identità RDF invariata"
+    },
+    {
+      "code": "SHARED_RDF_INDIVIDUAL",
+      "severity": "info",
+      "message": "Più occorrenze grafiche per uno stesso IRI RDF; nessun nuovo individuo RDF creato",
+      "individuals": {
+        "https://example.org/ddta/transmission#AdditionalPlaintext": 2,
+        "https://example.org/ddta/transmission#TransmittedData": 6
+      }
+    }
+  ],
+  "view": "functional-flow",
+  "note": "Le occorrenze grafiche multiple hanno lo stesso IRI RDF, non sono nuove entità."
+}

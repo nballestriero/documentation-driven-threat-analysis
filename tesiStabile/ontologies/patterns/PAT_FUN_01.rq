@@ -1,0 +1,14 @@
+PREFIX ddta: <https://w3id.org/ddta/core#>
+SELECT DISTINCT ?forward ?reverse ?source ?intermediate ?result
+WHERE {
+  ?forward a ddta:Function ;
+    ddta:hasInputContract/ddta:hasContractElement ?source ;
+    ddta:hasOutputContract/ddta:hasContractElement ?intermediate .
+  ?reverse a ddta:Function ;
+    ddta:hasInputContract/ddta:hasContractElement ?intermediate ;
+    ddta:hasOutputContract/ddta:hasContractElement ?result .
+  ?intermediate ddta:isDerivedFrom ?source .
+  ?result ddta:isDerivedFrom ?intermediate .
+  FILTER (?forward != ?reverse)
+}
+ORDER BY ?forward ?reverse ?source ?intermediate ?result

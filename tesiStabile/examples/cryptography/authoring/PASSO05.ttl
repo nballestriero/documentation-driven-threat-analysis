@@ -1,0 +1,14 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ex: <https://example.org/ddta/authoring#> .
+ex:EncryptData a ddta:Function ; ddta:hasFunctionType crypto:SymmetricEncryption ; ddta:hasInputContract ex:Input ; ddta:hasOutputContract ex:Output .
+ex:Input a ddta:Contract ; ddta:hasContractElement ex:Message .
+ex:Output a ddta:Contract ; ddta:hasContractElement ex:EncryptedMessage .
+ex:Message a ddta:ContractElement ; ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+ex:EncryptedMessage a ddta:ContractElement ; ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+ex:Message ddta:hasContentType crypto:Plaintext .
+ex:EncryptedMessage ddta:hasContentType crypto:Ciphertext .
+ex:Input ddta:hasContractElement ex:Key .
+ex:Key a ddta:ContractElement ; ddta:hasContentType crypto:SymmetricKey ; ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+ex:Input ddta:hasContractElement ex:Nonce .
+ex:Nonce a ddta:ContractElement ; ddta:minOccurs 1 ; ddta:maxOccurs 1 .

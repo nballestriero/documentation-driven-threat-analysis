@@ -1,0 +1,7 @@
+# Proiezione illustrativa del vocabolario generato, non dichiarazione di progetto.
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+crypto:SymmetricEncryption a ddta:FunctionType .
+crypto:Plaintext a ddta:ContentType .
+crypto:SymmetricKey a ddta:ContentType .
+crypto:Ciphertext a ddta:ContentType .

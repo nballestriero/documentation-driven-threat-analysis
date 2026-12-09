@@ -1,0 +1,19 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ex: <https://example.org/ddta/crypto-sheet#> .
+
+# Proiezione delle dichiarazioni di tipo del vocabolario per il renderer.
+crypto:Ciphertext a ddta:ContentType .
+crypto:Plaintext a ddta:ContentType .
+crypto:SymmetricEncryption a ddta:FunctionType .
+crypto:SymmetricKey a ddta:ContentType .
+
+# Asserzioni illustrative del progetto.
+ex:EncryptMessage a ddta:Function ; ddta:hasFunctionType crypto:SymmetricEncryption ;
+    ddta:hasInputContract ex:Input ; ddta:hasOutputContract ex:Output .
+ex:Input a ddta:Contract ; ddta:hasContractElement ex:Input1, ex:Input2 .
+ex:Input1 a ddta:ContractElement ; ddta:minOccurs 1 ; ddta:maxOccurs 1 ; ddta:hasContentType crypto:Plaintext .
+ex:Input2 a ddta:ContractElement ; ddta:minOccurs 1 ; ddta:maxOccurs 1 ; ddta:hasContentType crypto:SymmetricKey .
+ex:Output a ddta:Contract ; ddta:hasContractElement ex:Output1 .
+ex:Output1 a ddta:ContractElement ; ddta:minOccurs 1 ; ddta:maxOccurs 1 ; ddta:hasContentType crypto:Ciphertext .
+

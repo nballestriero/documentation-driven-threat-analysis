@@ -1,0 +1,18 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ex: <https://example.org/ddta/review#> .
+
+ex:EncryptData a ddta:Function ; ddta:hasFunctionType crypto:SymmetricEncryption ;
+    ddta:hasInputContract ex:InputA ; ddta:hasOutputContract ex:OutputA .
+ex:InputA a ddta:Contract ; ddta:hasContractElement ex:PlainA, ex:KeyA .
+ex:OutputA a ddta:Contract ; ddta:hasContractElement ex:CipherA .
+ex:PlainA a ddta:ContractElement ; ddta:hasContentType crypto:Plaintext ; ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+ex:CipherA a ddta:ContractElement ; ddta:hasContentType crypto:Ciphertext ; ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+ex:KeyA a ddta:ContractElement ; ddta:hasContentType crypto:SymmetricKey ; ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+
+ex:EncryptWithoutKey a ddta:Function ; ddta:hasFunctionType crypto:SymmetricEncryption ;
+    ddta:hasInputContract ex:InputB ; ddta:hasOutputContract ex:OutputB .
+ex:InputB a ddta:Contract ; ddta:hasContractElement ex:PlainB .
+ex:OutputB a ddta:Contract ; ddta:hasContractElement ex:CipherB .
+ex:PlainB a ddta:ContractElement ; ddta:hasContentType crypto:Plaintext ; ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+ex:CipherB a ddta:ContractElement ; ddta:hasContentType crypto:Ciphertext ; ddta:minOccurs 1 ; ddta:maxOccurs 1 .

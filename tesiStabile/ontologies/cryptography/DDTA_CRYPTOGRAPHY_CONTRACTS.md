@@ -14,6 +14,32 @@ Tre riferimenti per la responsabilità funzionale di cifratura, al livello astra
 
 Parametri di modalità (nonce, IV, dati associati, tag, padding), configurazione e rappresentazione del ciphertext non sono ancora specificati: questa è una proposta di riferimento a livello astratto, non una specifica completa di AES, RSA o AEAD. I futuri riferimenti più specifici dovranno dichiarare gli elementi pertinenti. Una chiave pubblica non implica autenticità; nessun riferimento implica riservatezza o corretta implementazione.
 
+### 1.1 Perché un contratto di riferimento
+
+Il riferimento appartiene alla conoscenza specialistica, non al progetto. Il CORE prevede `hasReferenceInputContract` e `hasReferenceOutputContract` da FunctionType, facoltative e al più una per direzione. La funzione concreta utilizza invece `hasInputContract` e `hasOutputContract`. Non si usa il medesimo IRI per identificare un contratto di riferimento e il contratto concreto. La presenza del riferimento non costituisce adozione implicita né obbligo SHACL. Si confrontano le specifiche logiche, non i byte del messaggio o le esecuzioni.
+
+### 1.2 Procedimento per definire altri riferimenti
+
+Individuare la responsabilità funzionale; distinguere ciò che è comune e ciò che è specifico; individuare i contenuti necessari e i loro tipi; definire gli elementi con identità proprie, struttura diretta e cardinalità motivate; dichiarare eventuali identità condivise riutilizzando lo stesso IRI dove è effettivamente la medesima entità logica; associare il contratto al tipo e alla direzione appropriati. Un minimo zero indica facoltatività; un valore assente è sconosciuto, non infinito. Una specializzazione può precisare o aggiungere informazioni: non si eredita automaticamente il contratto di un genitore. Non introdurre valori di cardinalità o tipi per colmare informazioni non conosciute.
+
+### 1.3 Come interpretare il confronto
+
+| Situazione | Comportamento R3 / limite |
+|---|---|
+| Contratto concreto assente | Suggerisce disponibilità del riferimento |
+| Contratto senza caratterizzazioni | Suggerimento dei tipi di riferimento, senza attribuzione automatica |
+| Nessuna sovrapposizione semantica | Warning predefinito `NO-SEMANTIC-OVERLAP`, non incompatibilità dimostrata |
+| Tipo concreto più specifico | Compatibile quando copre le caratterizzazioni richieste |
+| Obbligatorio mancante | `MISSING`, quando il confronto è pertinente e la struttura consente di identificarlo |
+| Elemento facoltativo assente | Ammesso |
+| Elemento aggiuntivo | Differenza riferita alla direzione; copertura rispetto ad altri riferimenti riportata separatamente |
+| Cardinalità conosciuta diversa | Verifica dell’inclusione nell’intervallo del riferimento |
+| Cardinalità assente | Sconosciuta, non illimitata |
+| Corrispondenze concorrenti | Ambiguità conservata; niente scelta basata sui nomi |
+| Struttura o identità condivisa diversa | Diagnostica specifica quando sostenuta dalle evidenze |
+
+Le regole di confronto non sono assiomi OWL; non asseriscono `owl:sameAs`, adozione, nuove tipologie o correzioni automatiche. Il comparatore usa una ricerca limitata delle corrispondenze e può restituire risultati non risolti. La [specifica tecnica](../../tools/ontology-tool/docs/REFERENCE_CONTRACT_COMPARISON.md) espone la politica effettiva e i limiti, inclusa la gestione dei riferimenti incomparabili e delle identità attraverso proprietari differenti. Gli esempi e i comandi sono nel [documento principale](DDTA_CRYPTOGRAPHY.md), Parte V.
+
 ## 2. Dichiarazioni normative YAML
 
 Selezionare questo documento insieme a CORE e DDTA_CRYPTOGRAPHY.md nella generazione. I collegamenti dei FunctionType sono dichiarati nella guida CRYPTOGRAPHY, evitando duplicati di IRI. Gli elementi e i contratti sono dichiarati qui. I datatype delle cardinalità provengono dal range delle proprietà CORE. Il generatore unico esporta RDF/OWL; nessun estrattore separato.

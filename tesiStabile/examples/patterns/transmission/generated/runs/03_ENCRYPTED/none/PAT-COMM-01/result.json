@@ -1,0 +1,513 @@
+{
+  "ancestors": [],
+  "definitionFingerprint": "e1de779583eb16f78643597160a87f160d2ec60310659de7e0113f84adebeeba",
+  "diagnostics": [],
+  "engineVersion": "0.1",
+  "inference": "none",
+  "knowledgeFiles": [
+    {
+      "name": "core.ttl",
+      "sha256": "6d13362005da307ee7d50b52a19b7be81eb1feaf7606b9fe1b927c804eddfeba"
+    },
+    {
+      "name": "cryptography.ttl",
+      "sha256": "ed2a5e5d2af30d46c921d561c1a0eca877eb5a783a1f804f90094ddcd6ff1f21"
+    }
+  ],
+  "knowledgeFingerprint": "63adc82154605610e6c164378193b5e36a5da0ea019be6e209068d419742c3c7",
+  "matchCount": 1,
+  "matches": [
+    {
+      "bindings": {
+        "https://example.org/ddta/pattern/comm01#AOutput": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#AOutput"
+        },
+        "https://example.org/ddta/pattern/comm01#BInput": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#BInput"
+        },
+        "https://example.org/ddta/pattern/comm01#Channel": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#MessageChannel"
+        },
+        "https://example.org/ddta/pattern/comm01#DestinationContract": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#DestinationContract"
+        },
+        "https://example.org/ddta/pattern/comm01#DestinationData": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#DestinationData"
+        },
+        "https://example.org/ddta/pattern/comm01#DestinationEndpoint": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#DestinationEndpoint"
+        },
+        "https://example.org/ddta/pattern/comm01#FunA": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#PrepareMessage"
+        },
+        "https://example.org/ddta/pattern/comm01#FunB": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#RecoverMessage"
+        },
+        "https://example.org/ddta/pattern/comm01#FunRB": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#ReceiveMessage"
+        },
+        "https://example.org/ddta/pattern/comm01#FunTA": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#SendMessage"
+        },
+        "https://example.org/ddta/pattern/comm01#RBInput": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#RBInput"
+        },
+        "https://example.org/ddta/pattern/comm01#RBOutput": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#RBOutput"
+        },
+        "https://example.org/ddta/pattern/comm01#SourceContract": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#SourceContract"
+        },
+        "https://example.org/ddta/pattern/comm01#SourceData": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#SourceData"
+        },
+        "https://example.org/ddta/pattern/comm01#SourceEndpoint": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#SourceEndpoint"
+        },
+        "https://example.org/ddta/pattern/comm01#TAInput": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#TAInput"
+        },
+        "https://example.org/ddta/pattern/comm01#TAOutput": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#TAOutput"
+        },
+        "https://example.org/ddta/pattern/comm01#TransmittedData": {
+          "termType": "NamedNode",
+          "value": "https://example.org/ddta/transmission#TransmittedData"
+        }
+      },
+      "evidence": [
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Contract"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#AOutput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#TransmittedData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasContractElement",
+          "subject": "https://example.org/ddta/transmission#AOutput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Contract"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#BInput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#TransmittedData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasContractElement",
+          "subject": "https://example.org/ddta/transmission#BInput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#CommunicationChannel"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#MessageChannel"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#DestinationEndpoint"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasDestination",
+          "subject": "https://example.org/ddta/transmission#MessageChannel"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#SourceEndpoint"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasSource",
+          "subject": "https://example.org/ddta/transmission#MessageChannel"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Contract"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#DestinationContract"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#DestinationData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasContractElement",
+          "subject": "https://example.org/ddta/transmission#DestinationContract"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#ContractElement"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#DestinationData"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#TransmittedData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#isDerivedFrom",
+          "subject": "https://example.org/ddta/transmission#DestinationData"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Resource"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#DestinationEndpoint"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Function"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#PrepareMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#SourceContract"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasInputContract",
+          "subject": "https://example.org/ddta/transmission#PrepareMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#AOutput"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasOutputContract",
+          "subject": "https://example.org/ddta/transmission#PrepareMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Function"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#RecoverMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#BInput"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasInputContract",
+          "subject": "https://example.org/ddta/transmission#RecoverMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#DestinationContract"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasOutputContract",
+          "subject": "https://example.org/ddta/transmission#RecoverMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#CommunicationFunction"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#ReceiveMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#RBInput"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasInputContract",
+          "subject": "https://example.org/ddta/transmission#ReceiveMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#RBOutput"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasOutputContract",
+          "subject": "https://example.org/ddta/transmission#ReceiveMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#MessageChannel"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#usesChannelForInput",
+          "subject": "https://example.org/ddta/transmission#ReceiveMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#CommunicationFunction"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#SendMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#TAInput"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasInputContract",
+          "subject": "https://example.org/ddta/transmission#SendMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#TAOutput"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasOutputContract",
+          "subject": "https://example.org/ddta/transmission#SendMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#MessageChannel"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#usesChannelForOutput",
+          "subject": "https://example.org/ddta/transmission#SendMessage"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Contract"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#RBInput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#TransmittedData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasContractElement",
+          "subject": "https://example.org/ddta/transmission#RBInput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Contract"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#RBOutput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#TransmittedData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasContractElement",
+          "subject": "https://example.org/ddta/transmission#RBOutput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Contract"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#SourceContract"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#SourceData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasContractElement",
+          "subject": "https://example.org/ddta/transmission#SourceContract"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#ContractElement"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#SourceData"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Resource"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#SourceEndpoint"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Contract"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#TAInput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#TransmittedData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasContractElement",
+          "subject": "https://example.org/ddta/transmission#TAInput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#Contract"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#TAOutput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#TransmittedData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#hasContractElement",
+          "subject": "https://example.org/ddta/transmission#TAOutput"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://w3id.org/ddta/core#ContractElement"
+          },
+          "origin": "asserted",
+          "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "subject": "https://example.org/ddta/transmission#TransmittedData"
+        },
+        {
+          "locations": [],
+          "object": {
+            "termType": "NamedNode",
+            "value": "https://example.org/ddta/transmission#SourceData"
+          },
+          "origin": "asserted",
+          "predicate": "https://w3id.org/ddta/core#isDerivedFrom",
+          "subject": "https://example.org/ddta/transmission#TransmittedData"
+        }
+      ],
+      "id": "60658a77d35471c7ed64798f40a2d762175a8618135905f5e6a4487173647566"
+    }
+  ],
+  "pattern": "https://w3id.org/ddta/patterns#PAT-COMM-01",
+  "projectFiles": [
+    {
+      "name": "03_ENCRYPTED.ttl",
+      "sha256": "b85bed4440a4bd5042a95f2f459d5cdb5fb98b5d338fc7cf92d53273a77be6a6"
+    }
+  ],
+  "projectFingerprint": "9a9da1719106c2c4c93d41c34ee99a57a5386a900e1d0ef2731dca7dd7639192",
+  "requires": [
+    "core"
+  ],
+  "schemaVersion": "0.1",
+  "status": "executed"
+}

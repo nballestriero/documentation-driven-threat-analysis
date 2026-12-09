@@ -1,0 +1,56 @@
+{
+  "function": "https://example.org/ddta/authoring#EncryptData",
+  "mode": "explore",
+  "comparisons": [
+    {
+      "direction": "input",
+      "functionType": "https://w3id.org/ddta/cryptography#SymmetricEncryption",
+      "reference": "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceInput",
+      "concrete": "https://example.org/ddta/authoring#Input",
+      "matches": [
+        {
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceKey"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/authoring#Key"
+          ],
+          "evidence": "compatibleContentType"
+        },
+        {
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceSource"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/authoring#Message"
+          ],
+          "evidence": "compatibleContentType"
+        }
+      ],
+      "status": "explored"
+    },
+    {
+      "direction": "output",
+      "functionType": "https://w3id.org/ddta/cryptography#SymmetricEncryption",
+      "reference": "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceOutput",
+      "concrete": "https://example.org/ddta/authoring#Output",
+      "matches": [
+        {
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceResult"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/authoring#EncryptedMessage"
+          ],
+          "evidence": "compatibleContentType"
+        }
+      ],
+      "status": "explored"
+    }
+  ],
+  "diagnostics": [],
+  "diagnosticPolicy": {
+    "id": "DDTA-DESIGN",
+    "version": 1
+  }
+}

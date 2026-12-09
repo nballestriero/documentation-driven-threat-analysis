@@ -1,0 +1,986 @@
+schema: ddta-compiled-graphics-v1
+records:
+- record: global-label-style
+  module: core
+  appliesTo: rdf-individual
+  label:
+    alignment: center
+    textColorSource: effective-stroke
+    textOpacity: 1
+    name:
+      line: first
+      weight: bold
+      fontSizePx: 17
+    rdfType:
+      line: second
+      source: selected-rdf-type
+      weight: normal
+      fontSizePx: 12
+      showPrefix: true
+    supplementaryText:
+      line: after-rdf-type
+      weight: normal
+      fontSizePx: 12
+    textOverflow: expand-node
+    truncate: false
+    ellipsis: false
+    wrap: false
+    paddingPx:
+      top: 8
+      right: 12
+      bottom: 8
+      left: 12
+    lineHeight: 1.4
+  mermaid:
+    htmlLabels: true
+    labelTemplate: <div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:{stroke}'><span
+      style='display:block;text-align:center;font-size:17px;font-weight:700;color:{stroke}'>{name}</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:{stroke}'>{rdfType}</span></div>
+    avoidNodeStyleFontSize: true
+    preserveFullLabelText: true
+    escapeDynamicText: true
+    backgroundOverlay: transparent
+    defaultTheme: base
+    layout:
+      minNodeWidthPx: 160
+      wrappingWidthPx: 320
+      subGraphTitleMarginPx:
+        top: 12
+        bottom: 18
+- record: class-style
+  module: core
+  target: ddta:Function
+  node:
+    shape: rounded
+    style: function
+  style:
+    fill: '#FFFFFF'
+    stroke: '#374151'
+    color: '#374151'
+    strokeWidth: 1.5
+    strokePattern: solid
+  container:
+    when: visible-children
+    visibleChildRelations:
+    - ddta:hasSubFunction
+    - ddta:hasInputContract
+    - ddta:hasOutputContract
+    renderer: mermaid-subgraph
+    shape: rounded
+    cornerRadius: 14
+- record: relation-style
+  module: core
+  target: ddta:hasSubFunction
+  representation:
+    type: containment
+    parent: subject
+    child: object
+    renderer: mermaid-subgraph
+    drawEdge: false
+    recursive: true
+  validation:
+    rejectCycles: true
+    multipleParents: error
+- record: class-style
+  module: core
+  target: ddta:System
+  node:
+    shape: rectangle
+    style: system
+  style:
+    fill: '#E8F1FF'
+    stroke: '#2563EB'
+    color: '#2563EB'
+    strokeWidth: 1.5
+    strokePattern: solid
+  container:
+    when: visible-functional-groups
+    renderer: mermaid-subgraph
+    shape: rectangle
+- record: grouped-relations-style
+  module: core
+  subjectClass: ddta:System
+  groups:
+  - id: primary-functions
+    label: Primary Functions
+    property: ddta:hasPrimaryFunction
+    representation: containment-group
+    style: system-function-group
+  - id: support-functions
+    label: Support Functions
+    property: ddta:hasSupportFunction
+    representation: containment-group
+    style: system-function-group
+  - id: role-not-yet-defined
+    label: Not Yet Defined
+    property: ddta:providesFunction
+    representation: containment-group
+    style: system-function-group
+    displayWhen: generic-relation-without-selected-specific-role
+    presentationOnly: true
+  resolution:
+    genericProperty: ddta:providesFunction
+    specificRoleProperties:
+    - ddta:hasPrimaryFunction
+    - ddta:hasSupportFunction
+    applyTo: selected-rdf-subgraph
+    preferSpecificRoles: true
+    doNotDuplicateEntailedGenericRelation: true
+    diagnosticGroupDoesNotAssertOntologyStatus: true
+    ifSameIndividualInMultipleGroups: projection-error
+  styles:
+    system-function-group:
+      inheritsFrom: system
+      strokePattern: dashed
+      strokeWidth: 1.5
+  layout:
+    direction: LR
+    arrangement: horizontal-groups
+    enforceGroupOrder: true
+    groupOrder:
+    - primary-functions
+    - support-functions
+    - role-not-yet-defined
+    mermaidLayoutConstraint:
+      type: invisible-link
+      from: primary-functions
+      to: support-functions
+      optionalNextGroup: role-not-yet-defined
+      semantic: false
+- record: class-style
+  module: core
+  target: ddta:Environment
+  node:
+    shape: rectangle
+    style: environment
+  style:
+    fill: '#EAF5EC'
+    stroke: '#45845B'
+    color: '#45845B'
+    strokeWidth: 1.5
+    strokePattern: solid
+  container:
+    when: visible-associated-systems-or-resources
+    renderer: mermaid-subgraph
+    shape: rectangle
+- record: grouped-relations-style
+  module: core
+  subjectClass: ddta:Environment
+  groups:
+  - id: associated-systems
+    label: Associated Systems
+    inverseProperty: ddta:hasOperationalEnvironment
+    style: environment-section
+  - id: available-resources
+    label: Available Resources
+    property: ddta:makesAvailable
+    style: environment-section
+    subgroups:
+    - id: communication-channels
+      label: Communication Channels
+      class: ddta:CommunicationChannel
+      style: environment-resource-group
+      icon: network
+    - id: stores
+      label: Stores
+      class: ddta:Store
+      style: environment-resource-group
+      icon: database
+    - id: other-resources
+      label: Other Resources
+      class: ddta:Resource
+      excludeSubclassesAlreadyGrouped: true
+      style: environment-resource-group
+      icon: server
+  styles:
+    environment-section:
+      inheritsFrom: environment
+      strokePattern: solid
+      strokeWidth: 1.5
+    environment-resource-group:
+      inheritsFrom: environment
+      strokePattern: dashed
+      strokeWidth: 1.5
+  layout:
+    direction: TB
+    arrangement: vertical-stack
+    enforceGroupOrder: true
+    groupOrder:
+    - associated-systems
+    - available-resources
+    resourceGroupOrder:
+    - communication-channels
+    - stores
+    - other-resources
+    resourceGroupCaption:
+      position: bottom
+      iconPosition: before-label
+      iconColor: '#45845B'
+      iconStyle: monochrome-outline
+    hideEmptyGroups: true
+  icons:
+    network:
+      svg: icons/core/270ce4b256_network.svg
+      mermaid:
+        representation: image-node
+        encoding: data-uri-base64
+        height: 32
+        constraint: 'on'
+    database:
+      svg: icons/core/91bf83877f_database.svg
+      mermaid:
+        representation: image-node
+        encoding: data-uri-base64
+        height: 32
+        constraint: 'on'
+    server:
+      svg: icons/core/d0bf4a1778_server.svg
+      mermaid:
+        representation: image-node
+        encoding: data-uri-base64
+        height: 32
+        constraint: 'on'
+- record: class-style
+  module: core
+  target: ddta:Store
+  node:
+    shape: rounded
+    style: store
+  style:
+    fill: '#F1F5F9'
+    stroke: '#64748B'
+    color: '#64748B'
+    strokeWidth: 1.5
+    strokePattern: solid
+  container:
+    when: visible-stored-children
+    renderer: mermaid-subgraph
+    shape: rounded
+    cornerRadius: 12
+    style: store-container
+    icon: database
+    iconPosition: header-left
+    iconColor: hosting-container-border
+    header:
+      renderer: mermaid-subgraph
+      direction: LR
+      iconBeforeTitle: true
+      separateFromContent: true
+    childrenLayout:
+      direction: LR
+      arrangement: horizontal-groups
+      preferSingleRow: true
+  styles:
+    store-container:
+      fill: '#F1F5F9'
+      stroke: '#64748B'
+      color: '#64748B'
+      strokeWidth: 1.5
+      strokePattern: solid
+    nested-store-container:
+      fill: '#F8FAFC'
+      stroke: '#64748B'
+      color: '#64748B'
+      strokeWidth: 1.5
+      strokePattern: solid
+- record: relation-style
+  module: core
+  target: ddta:stores
+  representation:
+    type: containment
+    parent: subject
+    child: object
+    renderer: mermaid-subgraph
+    drawEdge: false
+    recursive: true
+  layout:
+    nestedStores:
+      direction: LR
+      preferSingleRow: true
+    storedContent:
+      position: below-store-header
+  children:
+    ddta:Store:
+      representation: nested-store
+      style: nested-store-container
+    ddta:StoredContent:
+      representation: node
+      style: stored-content
+      showIcon: false
+  validation:
+    rejectCycles: true
+    multipleParents: alternate-view
+- record: class-style
+  module: core
+  target: ddta:StoredContent
+  node:
+    shape: rectangle
+    style: stored-content
+  style:
+    fill: '#F1F5F9'
+    stroke: '#94A3B8'
+    color: '#94A3B8'
+    strokeWidth: 1.0
+    strokePattern: dashed
+    cornerRadius: 5
+  icon:
+    enabled: false
+- record: class-style
+  module: core
+  target: ddta:CommunicationChannel
+  node:
+    shape: rounded
+    style: communication-channel
+  style:
+    fill: '#F0EBFA'
+    stroke: '#8870B5'
+    color: '#8870B5'
+    strokeWidth: 1.5
+    strokePattern: solid
+    cornerRadius: 12
+  label:
+    showName: true
+    showType: true
+    typeText: ddta:CommunicationChannel
+  container:
+    when: visible-children
+    renderer: mermaid-subgraph
+    shape: rounded
+    cornerRadius: 12
+- record: relation-style
+  module: core
+  target: ddta:hasSource
+  representation:
+    type: directed-edge
+    drawEdge: true
+    source: object
+    destination: subject
+    arrowhead: target
+    semanticProjection: source-resource-to-channel
+  line:
+    stroke: '#8870B5'
+    strokeWidth: 1.5
+    strokePattern: solid
+  label:
+    text: INPUT
+    representation: rounded-inline-node
+    shape: rounded
+    fill: '#F0EBFA'
+    stroke: '#8870B5'
+    color: '#8870B5'
+    strokeWidth: 1.5
+    cornerRadius: 12
+    placement: on-edge
+  projection:
+    invertRdfSubjectObjectForVisualFlow: true
+    preserveOriginalRdfTriple: true
+- record: relation-style
+  module: core
+  target: ddta:hasDestination
+  representation:
+    type: directed-edge
+    drawEdge: true
+    source: subject
+    destination: object
+    arrowhead: target
+    semanticProjection: channel-to-destination-resource
+  line:
+    stroke: '#8870B5'
+    strokeWidth: 1.5
+    strokePattern: solid
+  label:
+    text: OUTPUT
+    representation: rounded-inline-node
+    shape: rounded
+    fill: '#F0EBFA'
+    stroke: '#8870B5'
+    color: '#8870B5'
+    strokeWidth: 1.5
+    cornerRadius: 12
+    placement: on-edge
+  projection:
+    invertRdfSubjectObjectForVisualFlow: false
+    preserveOriginalRdfTriple: true
+- record: class-style
+  module: core
+  target: ddta:CommunicationFunction
+  inheritsVisualFormFrom: ddta:Function
+  node:
+    shape: rounded
+    style: communication-function
+  style:
+    fill: '#FFFFFF'
+    stroke: '#8870B5'
+    color: '#8870B5'
+    strokeWidth: 2
+    strokePattern: solid
+    cornerRadius: 14
+  label:
+    showName: true
+    showType: true
+    typeText: ddta:CommunicationFunction
+  container:
+    when: visible-children
+    renderer: mermaid-subgraph
+    shape: rounded
+    cornerRadius: 14
+- record: relation-style
+  module: core
+  target: ddta:usesChannel
+  representation:
+    type: directed-edge
+    source: subject
+    destination: object
+    drawEdge: true
+    renderer: mermaid-intermediate-label-node
+    arrowAtDestination: true
+  line:
+    stroke: '#8870B5'
+    strokeWidth: 2
+    strokePattern: solid
+  label:
+    text: usesChannel
+    shape: rounded
+    fill: '#F0EBFA'
+    stroke: '#8870B5'
+    color: '#8870B5'
+    strokeWidth: 1.5
+    placement: on-edge
+  projection:
+    intermediateNodeIsPresentationOnly: true
+    preserveSingleRdfTriple: true
+- record: relation-style
+  module: core
+  target: ddta:usesChannelForInput
+  representation:
+    type: directed-edge
+    source: subject
+    destination: object
+    drawEdge: true
+    renderer: mermaid-intermediate-label-node
+    arrowAtDestination: true
+  line:
+    stroke: '#8870B5'
+    strokeWidth: 2
+    strokePattern: solid
+  label:
+    text: usesChannelForInput
+    shape: rounded
+    fill: '#F0EBFA'
+    stroke: '#8870B5'
+    color: '#8870B5'
+    strokeWidth: 1.5
+    placement: on-edge
+  projection:
+    intermediateNodeIsPresentationOnly: true
+    preserveSingleRdfTriple: true
+- record: relation-style
+  module: core
+  target: ddta:usesChannelForOutput
+  representation:
+    type: directed-edge
+    source: subject
+    destination: object
+    drawEdge: true
+    renderer: mermaid-intermediate-label-node
+    arrowAtDestination: true
+  line:
+    stroke: '#8870B5'
+    strokeWidth: 2
+    strokePattern: solid
+  label:
+    text: usesChannelForOutput
+    shape: rounded
+    fill: '#F0EBFA'
+    stroke: '#8870B5'
+    color: '#8870B5'
+    strokeWidth: 1.5
+    placement: on-edge
+  projection:
+    intermediateNodeIsPresentationOnly: true
+    preserveSingleRdfTriple: true
+- record: projection-rule
+  module: core
+  target: ddta:CommunicationChannel
+  id: communication-functional-flow-directional
+  view: communication-functional-flow
+  inputs:
+    association: ddta:usesChannel
+    functionClass: ddta:Function
+    outputAssociation: ddta:usesChannelForOutput
+    inputAssociation: ddta:usesChannelForInput
+  conditions:
+    directionFromExplicitPropertyOnly: true
+    allowBothRolesPerFunctionPerChannel: true
+    requireContractMatch: false
+  render:
+    outputEdge:
+      from: function
+      to: declared-channel
+      label: OUTPUT
+      direction: forward
+    inputEdge:
+      from: declared-channel
+      to: function
+      label: INPUT
+      direction: forward
+    line:
+      stroke: '#8870B5'
+      strokeWidth: 2
+      strokePattern: solid
+    labelStyle:
+      representation: rounded-inline-node
+      shape: rounded
+      fill: '#F0EBFA'
+      stroke: '#8870B5'
+      color: '#8870B5'
+      strokeWidth: 1.5
+      cornerRadius: 12
+    suppressAssociationEdgeInThisView:
+    - ddta:usesChannel
+    - ddta:usesChannelForInput
+    - ddta:usesChannelForOutput
+    preserveRdfIndividualIdentity: true
+  validation:
+    unqualifiedAssociation: warn-without-direction
+- record: class-style
+  module: core
+  target: ddta:Boundary
+  node:
+    shape: rounded
+    style: boundary
+  style:
+    fill: '#FFFFFF'
+    stroke: '#B85C5C'
+    color: '#B85C5C'
+    strokeWidth: 2
+    strokePattern: dashed
+    cornerRadius: 12
+  label:
+    showName: true
+    showType: true
+    typeText: ddta:Boundary
+  icon:
+    id: boundary
+    source: icons/core/297e16dee0_boundary.svg
+    placement: header-before-name
+    colorFrom: own-border
+    mermaid:
+      representation: image-node
+      encoding: data-uri-base64
+      height: 27
+      constraint: 'on'
+  container:
+    when: visible-boundary-members
+    triggerRelations:
+    - ddta:hasBoundary
+    - ddta:encloses
+    renderer: mermaid-subgraph
+    shape: rounded
+    cornerRadius: 12
+- record: relation-style
+  module: core
+  target: ddta:hasBoundary
+  representation:
+    type: containment
+    parent: object
+    child: subject
+    renderer: mermaid-subgraph
+    drawEdge: false
+    recursive: false
+  projection:
+    containmentIsPresentationOnly: true
+    doesNotImplyEncloses: true
+    preserveOriginalRdfTriple: true
+  validation:
+    multipleParents: alternate-view
+- record: relation-style
+  module: core
+  target: ddta:encloses
+  representation:
+    type: containment
+    parent: subject
+    child: object
+    renderer: mermaid-subgraph
+    drawEdge: false
+    recursive: true
+  validation:
+    rejectCycles: true
+    multipleParents: alternate-view
+- record: class-style
+  module: core
+  target: ddta:Contract
+  node:
+    shape: rounded
+    style: contract
+  style:
+    fill: '#FFF8DE'
+    stroke: '#C6A34D'
+    color: '#C6A34D'
+    strokeWidth: 1.5
+    strokePattern: solid
+    cornerRadius: 12
+  label:
+    showName: true
+    showType: true
+    typeText: ddta:Contract
+  icon:
+    id: contract
+    source: icons/core/70bb3c76cf_contract.svg
+    placement: header-before-name
+    colorFrom: own-border
+    mermaid:
+      representation: image-node
+      encoding: data-uri-base64
+      height: 27
+      constraint: 'on'
+  container:
+    when: visible-contract-elements
+    renderer: mermaid-subgraph
+    shape: rounded
+    cornerRadius: 12
+- record: class-style
+  module: core
+  target: ddta:ContractElement
+  node:
+    shape: rounded
+    style: contract-element
+  style:
+    fill: '#FFFCF0'
+    stroke: '#9CA3AF'
+    color: '#9CA3AF'
+    strokeWidth: 1.2
+    strokePattern: solid
+    cornerRadius: 7
+  label:
+    showName: true
+    showType: true
+    typeText: ddta:ContractElement
+    showDeclaredCardinality: true
+    omitUndeclaredCardinality: true
+  container:
+    when: visible
+    renderer: mermaid-subgraph
+    cornerRadius: 7
+  layout:
+    childrenDirection: TB
+  conditionalStyles:
+  - when:
+      property: ddta:minOccurs
+      operator: equals
+      value: 0
+    stroke: '#C6A34D'
+    strokePattern: dashed
+  - when:
+      property: ddta:minOccurs
+      operator: greater-than
+      value: 0
+    stroke: '#C6A34D'
+    strokePattern: solid
+- record: relation-style
+  module: core
+  target: ddta:hasContractElement
+  representation:
+    type: containment
+    parent: subject
+    child: object
+    renderer: mermaid-subgraph
+    drawEdge: false
+    recursive: false
+  layout:
+    direction: LR
+    preferSingleRow: true
+  validation:
+    multipleParents: alternate-view
+- record: grouped-relations-style
+  module: core
+  subjectClass: ddta:Function
+  groups:
+  - id: contracts
+    label: Contracts
+    representation: containment-group
+    style:
+      fill: '#FFF8DE'
+      stroke: '#C6A34D'
+      color: '#C6A34D'
+      strokeWidth: 1.5
+      strokePattern: solid
+      cornerRadius: 8
+    relations:
+    - property: ddta:hasInputContract
+      roleLabel: INPUT
+      targetClass: ddta:Contract
+    - property: ddta:hasOutputContract
+      roleLabel: OUTPUT
+      targetClass: ddta:Contract
+    drawEdges: false
+  - id: subfunctions
+    label: Subfunctions
+    representation: containment-group
+    relations:
+    - property: ddta:hasSubFunction
+      targetClass: ddta:Function
+    drawEdges: false
+  layout:
+    direction: TB
+    groupOrder:
+    - contracts
+    - subfunctions
+    contractOrder:
+    - INPUT
+    - OUTPUT
+    contractsSideBySide: true
+    hideEmptyGroups: true
+  inheritFunctionContainerStyle: true
+  inheritSubclassContainerStyle: true
+  validation:
+    multipleParents: alternate-view
+- record: class-style
+  module: core
+  target: ddta:Resource
+  node:
+    shape: rectangle
+    style: resource
+  style:
+    fill: '#FFFFFF'
+    stroke: '#111827'
+    color: '#111827'
+    strokeWidth: 1.5
+    strokePattern: solid
+  icon:
+    required: false
+  specializations:
+    preferSpecificClassStyle: true
+- record: relation-style
+  module: core
+  target: ddta:mustPrecede
+  representation:
+    type: directed-edge
+    drawEdge: true
+    direction: subject-to-object
+    stroke: '#374151'
+    strokeWidth: 1.8
+    strokePattern: dashed
+    dashArray: 6 4
+    arrowhead: target
+  label:
+    text: mustPrecede
+    representation: rounded-inline-node
+    fill: '#F3F4F6'
+    stroke: '#374151'
+    color: '#374151'
+    cornerRadius: 12
+  scope:
+    subjectClass: ddta:Function
+    objectClass: ddta:Function
+- record: class-style
+  module: core
+  target: ddta:Process
+  node:
+    shape: rounded
+    style: process
+  style:
+    fill: '#F8FAFC'
+    stroke: '#7B8794'
+    color: '#7B8794'
+    strokeWidth: 2
+    strokePattern: solid
+  container:
+    when: visible-children
+    visibleChildRelations:
+    - ddta:hasStep
+    renderer: mermaid-subgraph
+    shape: rounded
+    cornerRadius: 8
+    drawContainmentEdges: false
+  layout:
+    childrenDirection: LR
+- record: class-style
+  module: core
+  target: ddta:ProcessStep
+  node:
+    shape: rectangle
+    style: process-step
+  style:
+    fill: '#FFFFFF'
+    stroke: '#7B8794'
+    color: '#7B8794'
+    strokeWidth: 1.5
+    strokePattern: dashed
+    dashArray: 5 4
+  placement:
+    parentRelation: ddta:hasStep
+    representation: containment
+    drawParentEdge: false
+    parentClass: ddta:Process
+- record: relation-style
+  module: core
+  target: ddta:hasNextStep
+  representation:
+    type: directed-edge
+    drawEdge: true
+    direction: subject-to-object
+    stroke: '#7B8794'
+    strokeWidth: 1.5
+    strokePattern: solid
+    arrowhead: target
+  label:
+    text: hasNextStep
+    representation: rounded-inline-node
+    fill: '#FFFFFF'
+    stroke: '#7B8794'
+    color: '#7B8794'
+    cornerRadius: 12
+  scope:
+    subjectClass: ddta:ProcessStep
+    objectClass: ddta:ProcessStep
+- record: relation-style
+  module: core
+  target: ddta:realizesFunction
+  representation:
+    type: semantic-relation-with-visual-symbol
+    rdfDirection: subject-to-object
+    semanticSubject: ddta:Process
+    semanticObject: ddta:Function
+    symbol: realizes-function
+    symbolShape: up-arrow
+    symbolColor: '#7B8794'
+    symbolSource: icons/core/ebbeb64328_realizes-function.svg
+    symbolEmbedding: data-uri-base64
+    drawRedundantEdge: false
+  label:
+    text: realizesFunction
+    fill: '#FFFFFF'
+    color: '#7B8794'
+  layout:
+    preferredDirection: BT
+    subjectBelowObject: true
+    graphicalOuterContainer: true
+    graphicalContainerIsRdfIndividual: false
+    preserveUniqueRdfIdentities: true
+    multiToMultiArrangement: pending-validation
+- record: relation-style
+  module: core
+  target: ddta:hasSubContractElement
+  representation:
+    type: containment
+    parent: subject
+    child: object
+    renderer: mermaid-subgraph
+    drawEdge: false
+    recursive: true
+  validation:
+    rejectCycles: true
+    multipleParents: alternate-view
+- record: class-style
+  module: core
+  target: ddta:ContentType
+  node:
+    shape: rounded
+    style: content-type
+  style:
+    fill: '#F1F5F9'
+    stroke: '#909090'
+    color: '#475569'
+    strokeWidth: 1
+    cornerRadius: 4
+- record: relation-style
+  module: core
+  target: ddta:hasContentType
+  scope:
+    subjectClasses:
+    - ddta:ContractElement
+    - ddta:StoredContent
+    objectClass: ddta:ContentType
+  representation:
+    type: inline-reference
+    drawEdge: false
+    label: hasContentType
+    labelColor: '#64748B'
+    fill: '#F1F5F9'
+    stroke: '#909090'
+    color: '#475569'
+    cornerRadius: 4
+    order: iri
+    display: qname-or-iri
+- record: class-style
+  module: core
+  target: ddta:FunctionType
+  node:
+    shape: rounded
+    style: function-type
+  style:
+    fill: '#F1F5F9'
+    stroke: '#909090'
+    color: '#475569'
+    strokeWidth: 1
+    cornerRadius: 4
+- record: relation-style
+  module: core
+  target: ddta:hasFunctionType
+  scope:
+    subjectClasses:
+    - ddta:Function
+    objectClass: ddta:FunctionType
+  representation:
+    type: inline-reference
+    drawEdge: false
+    label: hasFunctionType
+    labelColor: '#64748B'
+    fill: '#F1F5F9'
+    stroke: '#909090'
+    color: '#475569'
+    cornerRadius: 4
+    order: iri
+    display: qname-or-iri
+- record: relation-style
+  module: core
+  target: ddta:isDerivedFrom
+  representation:
+    type: directed-edge
+    drawEdge: true
+    direction: subject-to-object
+    stroke: '#2563EB'
+    strokeWidth: 1.8
+    strokePattern: dashed
+    dashArray: 6 4
+    arrowhead: target
+  label:
+    text: isDerivedFrom
+    representation: rounded-inline-node
+    fill: '#EFF6FF'
+    stroke: '#2563EB'
+    color: '#2563EB'
+    cornerRadius: 12
+  scope:
+    subjectClass: ddta:ContractElement
+    objectClass: ddta:ContractElement
+- record: relation-style
+  module: core
+  target: ddta:isInverseFunctionOf
+  representation:
+    type: directed-edge
+    drawEdge: true
+    direction: subject-to-object
+    stroke: '#2563EB'
+    strokeWidth: 1.8
+    strokePattern: dashed
+    dashArray: 6 4
+    arrowhead: target
+  label:
+    text: isInverseFunctionOf
+    representation: rounded-inline-node
+    fill: '#EFF6FF'
+    stroke: '#2563EB'
+    color: '#2563EB'
+    cornerRadius: 12
+  scope:
+    subjectClass: ddta:FunctionType
+    objectClass: ddta:FunctionType
+sources:
+- /tmp/ddta_pattern_demo_v2/graphs/02_PLAINTEXT/01_rules_extracted.yaml
+summary:
+  global-label-style: 1
+  class-style: 15
+  relation-style: 18
+  grouped-relations-style: 3
+  projection-rule: 1

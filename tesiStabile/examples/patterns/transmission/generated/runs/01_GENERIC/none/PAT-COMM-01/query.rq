@@ -1,0 +1,71 @@
+SELECT DISTINCT ?v000 ?v001 ?v002 ?v003 ?v004 ?v005 ?v006 ?v007 ?v008 ?v009 ?v010 ?v011 ?v012 ?v013 ?v014 ?v015 ?v016 ?v017
+WHERE {
+  ?v000 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Contract> .
+  ?v000 <https://w3id.org/ddta/core#hasContractElement> ?v017 .
+  ?v001 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Contract> .
+  ?v001 <https://w3id.org/ddta/core#hasContractElement> ?v017 .
+  ?v002 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#CommunicationChannel> .
+  ?v002 <https://w3id.org/ddta/core#hasDestination> ?v005 .
+  ?v002 <https://w3id.org/ddta/core#hasSource> ?v014 .
+  ?v003 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Contract> .
+  ?v003 <https://w3id.org/ddta/core#hasContractElement> ?v004 .
+  ?v004 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#ContractElement> .
+  ?v004 <https://w3id.org/ddta/core#isDerivedFrom> ?v017 .
+  ?v005 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Resource> .
+  ?v006 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Function> .
+  ?v006 <https://w3id.org/ddta/core#hasInputContract> ?v012 .
+  ?v006 <https://w3id.org/ddta/core#hasOutputContract> ?v000 .
+  ?v007 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Function> .
+  ?v007 <https://w3id.org/ddta/core#hasInputContract> ?v001 .
+  ?v007 <https://w3id.org/ddta/core#hasOutputContract> ?v003 .
+  ?v008 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#CommunicationFunction> .
+  ?v008 <https://w3id.org/ddta/core#hasInputContract> ?v010 .
+  ?v008 <https://w3id.org/ddta/core#hasOutputContract> ?v011 .
+  ?v008 <https://w3id.org/ddta/core#usesChannelForInput> ?v002 .
+  ?v009 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#CommunicationFunction> .
+  ?v009 <https://w3id.org/ddta/core#hasInputContract> ?v015 .
+  ?v009 <https://w3id.org/ddta/core#hasOutputContract> ?v016 .
+  ?v009 <https://w3id.org/ddta/core#usesChannelForOutput> ?v002 .
+  ?v010 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Contract> .
+  ?v010 <https://w3id.org/ddta/core#hasContractElement> ?v017 .
+  ?v011 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Contract> .
+  ?v011 <https://w3id.org/ddta/core#hasContractElement> ?v017 .
+  ?v012 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Contract> .
+  ?v012 <https://w3id.org/ddta/core#hasContractElement> ?v013 .
+  ?v013 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#ContractElement> .
+  ?v014 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Resource> .
+  ?v015 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Contract> .
+  ?v015 <https://w3id.org/ddta/core#hasContractElement> ?v017 .
+  ?v016 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#Contract> .
+  ?v016 <https://w3id.org/ddta/core#hasContractElement> ?v017 .
+  ?v017 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#ContractElement> .
+  ?v017 <https://w3id.org/ddta/core#isDerivedFrom> ?v013 .
+  FILTER (!sameTerm(?v004, ?v013))
+  FILTER (!sameTerm(?v004, ?v017))
+  FILTER (!sameTerm(?v006, ?v007))
+  FILTER (!sameTerm(?v006, ?v008))
+  FILTER (!sameTerm(?v006, ?v009))
+  FILTER (!sameTerm(?v007, ?v008))
+  FILTER (!sameTerm(?v007, ?v009))
+  FILTER (!sameTerm(?v008, ?v009))
+  FILTER (!sameTerm(?v013, ?v017))
+  FILTER (isIRI(?v000))
+  FILTER (isIRI(?v001))
+  FILTER (isIRI(?v002))
+  FILTER (isIRI(?v003))
+  FILTER (isIRI(?v004))
+  FILTER (isIRI(?v005))
+  FILTER (isIRI(?v006))
+  FILTER (isIRI(?v007))
+  FILTER (isIRI(?v008))
+  FILTER (isIRI(?v009))
+  FILTER (isIRI(?v010))
+  FILTER (isIRI(?v011))
+  FILTER (isIRI(?v012))
+  FILTER (isIRI(?v013))
+  FILTER (isIRI(?v014))
+  FILTER (isIRI(?v015))
+  FILTER (isIRI(?v016))
+  FILTER (isIRI(?v017))
+}
+ORDER BY ?v000 ?v001 ?v002 ?v003 ?v004 ?v005 ?v006 ?v007 ?v008 ?v009 ?v010 ?v011 ?v012 ?v013 ?v014 ?v015 ?v016 ?v017

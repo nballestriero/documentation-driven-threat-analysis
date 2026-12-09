@@ -1,0 +1,13 @@
+# Optional project delta for 04_INFERRED.ttl: the same logical key requirement
+# is shared between the two input contracts. No key distribution is modelled.
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ex: <https://example.org/ddta/transmission#> .
+ex:SharedKey a ddta:ContractElement ;
+    ddta:hasContentType crypto:SymmetricKey ;
+    ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+ex:SourceContract ddta:hasContractElement ex:SharedKey .
+ex:BInput ddta:hasContractElement ex:SharedKey .
+ex:SourceData ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+ex:TransmittedData ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+ex:DestinationData ddta:minOccurs 1 ; ddta:maxOccurs 1 .

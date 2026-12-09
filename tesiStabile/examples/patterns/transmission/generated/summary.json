@@ -1,0 +1,115 @@
+{
+  "cases": [
+    {
+      "case": "01_GENERIC",
+      "coreAsserted": 1,
+      "coreInferred": 1,
+      "cryptoAsserted": 0,
+      "cryptoInferred": 0
+    },
+    {
+      "case": "02_PLAINTEXT",
+      "coreAsserted": 1,
+      "coreInferred": 1,
+      "cryptoAsserted": 0,
+      "cryptoInferred": 0
+    },
+    {
+      "case": "03_ENCRYPTED",
+      "coreAsserted": 1,
+      "coreInferred": 1,
+      "cryptoAsserted": 1,
+      "cryptoInferred": 1
+    },
+    {
+      "case": "04_INFERRED",
+      "coreAsserted": 1,
+      "coreInferred": 1,
+      "cryptoAsserted": 0,
+      "cryptoInferred": 1
+    },
+    {
+      "case": "05_BROKEN",
+      "coreAsserted": 0,
+      "coreInferred": 0,
+      "cryptoAsserted": 0,
+      "cryptoInferred": 0
+    },
+    {
+      "case": "06_MIXED",
+      "coreAsserted": 1,
+      "coreInferred": 1,
+      "cryptoAsserted": 1,
+      "cryptoInferred": 1
+    }
+  ],
+  "executions": 24,
+  "graphs": [
+    {
+      "graph": "PAT-COMM-01",
+      "information": [
+        "MULTIPLE_GRAPHIC_PARENTS",
+        "SHARED_RDF_INDIVIDUAL"
+      ],
+      "warnings": []
+    },
+    {
+      "graph": "PAT-CRYPTO-TRANSMISSION-01",
+      "information": [
+        "MULTIPLE_GRAPHIC_PARENTS",
+        "SHARED_RDF_INDIVIDUAL"
+      ],
+      "warnings": []
+    },
+    {
+      "graph": "01_GENERIC",
+      "information": [
+        "MULTIPLE_GRAPHIC_PARENTS",
+        "SHARED_RDF_INDIVIDUAL"
+      ],
+      "warnings": []
+    },
+    {
+      "graph": "02_PLAINTEXT",
+      "information": [
+        "MULTIPLE_GRAPHIC_PARENTS",
+        "SHARED_RDF_INDIVIDUAL"
+      ],
+      "warnings": []
+    },
+    {
+      "graph": "03_ENCRYPTED",
+      "information": [
+        "MULTIPLE_GRAPHIC_PARENTS",
+        "SHARED_RDF_INDIVIDUAL"
+      ],
+      "warnings": []
+    },
+    {
+      "graph": "04_INFERRED",
+      "information": [
+        "MULTIPLE_GRAPHIC_PARENTS",
+        "SHARED_RDF_INDIVIDUAL"
+      ],
+      "warnings": []
+    },
+    {
+      "graph": "05_BROKEN",
+      "information": [
+        "MULTIPLE_GRAPHIC_PARENTS",
+        "SHARED_RDF_INDIVIDUAL"
+      ],
+      "warnings": []
+    },
+    {
+      "graph": "06_MIXED",
+      "information": [
+        "MULTIPLE_GRAPHIC_PARENTS",
+        "MULTIPLE_GRAPHIC_PARENTS",
+        "SHARED_RDF_INDIVIDUAL"
+      ],
+      "warnings": []
+    }
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,74 @@
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+
+<https://example.org/ddta/pattern/comm01#FunA> a ddta:Function ;
+    ddta:hasFunctionType crypto:Encryption ;
+    ddta:hasInputContract <https://example.org/ddta/pattern/comm01#SourceContract> ;
+    ddta:hasOutputContract <https://example.org/ddta/pattern/comm01#AOutput> .
+
+<https://example.org/ddta/pattern/comm01#FunB> a ddta:Function ;
+    ddta:hasFunctionType crypto:Decryption ;
+    ddta:hasInputContract <https://example.org/ddta/pattern/comm01#BInput> ;
+    ddta:hasOutputContract <https://example.org/ddta/pattern/comm01#DestinationContract> .
+
+<https://example.org/ddta/pattern/comm01#FunRB> a ddta:CommunicationFunction ;
+    ddta:hasInputContract <https://example.org/ddta/pattern/comm01#RBInput> ;
+    ddta:hasOutputContract <https://example.org/ddta/pattern/comm01#RBOutput> ;
+    ddta:usesChannelForInput <https://example.org/ddta/pattern/comm01#Channel> .
+
+<https://example.org/ddta/pattern/comm01#FunTA> a ddta:CommunicationFunction ;
+    ddta:hasInputContract <https://example.org/ddta/pattern/comm01#TAInput> ;
+    ddta:hasOutputContract <https://example.org/ddta/pattern/comm01#TAOutput> ;
+    ddta:usesChannelForOutput <https://example.org/ddta/pattern/comm01#Channel> .
+
+<https://example.org/ddta/pattern/comm01#AOutput> a ddta:Contract ;
+    ddta:hasContractElement <https://example.org/ddta/pattern/comm01#TransmittedData> .
+
+<https://example.org/ddta/pattern/comm01#BInput> a ddta:Contract ;
+    ddta:hasContractElement <https://example.org/ddta/pattern/comm01#TransmittedData> .
+
+<https://example.org/ddta/pattern/comm01#DestinationContract> a ddta:Contract ;
+    ddta:hasContractElement <https://example.org/ddta/pattern/comm01#DestinationData> .
+
+<https://example.org/ddta/pattern/comm01#DestinationData> a ddta:ContractElement ;
+    ddta:hasContentType crypto:Plaintext ;
+    ddta:isDerivedFrom <https://example.org/ddta/pattern/comm01#TransmittedData> .
+
+<https://example.org/ddta/pattern/comm01#DestinationEndpoint> a ddta:Resource .
+
+<https://example.org/ddta/pattern/comm01#RBInput> a ddta:Contract ;
+    ddta:hasContractElement <https://example.org/ddta/pattern/comm01#TransmittedData> .
+
+<https://example.org/ddta/pattern/comm01#RBOutput> a ddta:Contract ;
+    ddta:hasContractElement <https://example.org/ddta/pattern/comm01#TransmittedData> .
+
+<https://example.org/ddta/pattern/comm01#SourceContract> a ddta:Contract ;
+    ddta:hasContractElement <https://example.org/ddta/pattern/comm01#SourceData> .
+
+<https://example.org/ddta/pattern/comm01#SourceEndpoint> a ddta:Resource .
+
+<https://example.org/ddta/pattern/comm01#TAInput> a ddta:Contract ;
+    ddta:hasContractElement <https://example.org/ddta/pattern/comm01#TransmittedData> .
+
+<https://example.org/ddta/pattern/comm01#TAOutput> a ddta:Contract ;
+    ddta:hasContractElement <https://example.org/ddta/pattern/comm01#TransmittedData> .
+
+crypto:Ciphertext a ddta:ContentType .
+
+crypto:Decryption a ddta:FunctionType .
+
+crypto:Encryption a ddta:FunctionType .
+
+<https://example.org/ddta/pattern/comm01#Channel> a ddta:CommunicationChannel ;
+    ddta:hasDestination <https://example.org/ddta/pattern/comm01#DestinationEndpoint> ;
+    ddta:hasSource <https://example.org/ddta/pattern/comm01#SourceEndpoint> .
+
+<https://example.org/ddta/pattern/comm01#SourceData> a ddta:ContractElement ;
+    ddta:hasContentType crypto:Plaintext .
+
+crypto:Plaintext a ddta:ContentType .
+
+<https://example.org/ddta/pattern/comm01#TransmittedData> a ddta:ContractElement ;
+    ddta:hasContentType crypto:Ciphertext ;
+    ddta:isDerivedFrom <https://example.org/ddta/pattern/comm01#SourceData> .
+

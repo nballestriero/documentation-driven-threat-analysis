@@ -1,0 +1,44 @@
+{
+  "function": "urn:demo:Measure",
+  "mode": "explore",
+  "comparisons": [
+    {
+      "direction": "output",
+      "functionType": "urn:demo:Measurement",
+      "reference": "urn:demo:Reference",
+      "concrete": "urn:demo:Output",
+      "matches": [],
+      "status": "no-evidence"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "DDTA-RC-NO-SEMANTIC-OVERLAP",
+      "source": "reference-contract-comparison",
+      "message": "Declared content types diverge from this reference: no compatible correspondence is supported.",
+      "subject": "urn:demo:Output",
+      "evidence": {
+        "referenceTypes": [
+          "urn:demo:Temperature"
+        ],
+        "concreteTypes": [
+          "urn:demo:Pressure"
+        ]
+      },
+      "location": null,
+      "conditionalOnReference": true,
+      "adoptionAsserted": false,
+      "direction": "output",
+      "functionType": "urn:demo:Measurement",
+      "reference": "urn:demo:Reference",
+      "concrete": "urn:demo:Output",
+      "policy": "DDTA-REVIEW",
+      "severity": "error",
+      "classificationStatus": "classified"
+    }
+  ],
+  "diagnosticPolicy": {
+    "id": "DDTA-REVIEW",
+    "version": 1
+  }
+}

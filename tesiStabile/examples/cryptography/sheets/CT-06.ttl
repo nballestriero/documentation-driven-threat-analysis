@@ -1,0 +1,9 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ex: <https://example.org/ddta/crypto-sheet#> .
+
+# Proiezione delle dichiarazioni di tipo del vocabolario per il renderer.
+crypto:Ciphertext a ddta:ContentType .
+
+# Asserzioni illustrative del progetto.
+ex:EncryptedMessage a ddta:ContractElement ; ddta:hasContentType crypto:Ciphertext .

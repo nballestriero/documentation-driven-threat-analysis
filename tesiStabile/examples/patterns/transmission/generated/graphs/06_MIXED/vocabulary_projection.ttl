@@ -1,0 +1,7 @@
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+<https://w3id.org/ddta/cryptography#Ciphertext> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#ContentType> .
+<https://w3id.org/ddta/cryptography#Decryption> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#FunctionType> .
+<https://w3id.org/ddta/cryptography#Encryption> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#FunctionType> .
+<https://w3id.org/ddta/cryptography#Plaintext> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/ddta/core#ContentType> .

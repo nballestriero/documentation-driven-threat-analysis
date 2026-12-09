@@ -1,0 +1,1032 @@
+{
+  "schema": "ddta-graph-ir-v2",
+  "view": "functional-flow",
+  "roots": [
+    {
+      "kind": "individual",
+      "iri": "https://example.org/ddta/pattern/comm01#Channel",
+      "name": "Channel",
+      "rdfType": "ddta:CommunicationChannel",
+      "types": [
+        "ddta:CommunicationChannel"
+      ],
+      "attributes": {},
+      "occurrence": "O_336735a74486b8",
+      "role": null,
+      "children": []
+    },
+    {
+      "kind": "individual",
+      "iri": "https://example.org/ddta/pattern/comm01#DestinationEndpoint",
+      "name": "DestinationEndpoint",
+      "rdfType": "ddta:Resource",
+      "types": [
+        "ddta:Resource"
+      ],
+      "attributes": {},
+      "occurrence": "O_c90641a8e537d1",
+      "role": null,
+      "children": []
+    },
+    {
+      "kind": "individual",
+      "iri": "https://example.org/ddta/pattern/comm01#FunA",
+      "name": "FunA",
+      "rdfType": "ddta:Function",
+      "types": [
+        "ddta:Function"
+      ],
+      "attributes": {},
+      "occurrence": "O_ef7af798d74d2e",
+      "role": null,
+      "children": [
+        {
+          "kind": "group",
+          "key": "contracts",
+          "label": "Contracts",
+          "children": [
+            {
+              "kind": "individual",
+              "iri": "https://example.org/ddta/pattern/comm01#SourceContract",
+              "name": "SourceContract",
+              "rdfType": "ddta:Contract",
+              "types": [
+                "ddta:Contract"
+              ],
+              "attributes": {},
+              "occurrence": "O_5b3afdd0674f8f",
+              "role": "INPUT",
+              "children": [
+                {
+                  "kind": "individual",
+                  "iri": "https://example.org/ddta/pattern/comm01#SourceData",
+                  "name": "SourceData",
+                  "rdfType": "ddta:ContractElement",
+                  "types": [
+                    "ddta:ContractElement"
+                  ],
+                  "attributes": {},
+                  "occurrence": "O_8fe75c1fa75e31",
+                  "role": null,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "individual",
+              "iri": "https://example.org/ddta/pattern/comm01#AOutput",
+              "name": "AOutput",
+              "rdfType": "ddta:Contract",
+              "types": [
+                "ddta:Contract"
+              ],
+              "attributes": {},
+              "occurrence": "O_d7cd31f3f9808b",
+              "role": "OUTPUT",
+              "children": [
+                {
+                  "kind": "individual",
+                  "iri": "https://example.org/ddta/pattern/comm01#TransmittedData",
+                  "name": "TransmittedData",
+                  "rdfType": "ddta:ContractElement",
+                  "types": [
+                    "ddta:ContractElement"
+                  ],
+                  "attributes": {},
+                  "occurrence": "O_fa3d74ddfdd7ce",
+                  "role": null,
+                  "children": []
+                }
+              ]
+            }
+          ],
+          "styleRef": {
+            "fill": "#FFF8DE",
+            "stroke": "#C6A34D",
+            "color": "#C6A34D",
+            "strokeWidth": 1.5,
+            "strokePattern": "solid",
+            "cornerRadius": 8
+          },
+          "groupRuleClass": "ddta:Function",
+          "group": "contracts"
+        }
+      ]
+    },
+    {
+      "kind": "individual",
+      "iri": "https://example.org/ddta/pattern/comm01#FunB",
+      "name": "FunB",
+      "rdfType": "ddta:Function",
+      "types": [
+        "ddta:Function"
+      ],
+      "attributes": {},
+      "occurrence": "O_cdfcd82466a7dd",
+      "role": null,
+      "children": [
+        {
+          "kind": "group",
+          "key": "contracts",
+          "label": "Contracts",
+          "children": [
+            {
+              "kind": "individual",
+              "iri": "https://example.org/ddta/pattern/comm01#BInput",
+              "name": "BInput",
+              "rdfType": "ddta:Contract",
+              "types": [
+                "ddta:Contract"
+              ],
+              "attributes": {},
+              "occurrence": "O_a3a9cfa3603043",
+              "role": "INPUT",
+              "children": [
+                {
+                  "kind": "individual",
+                  "iri": "https://example.org/ddta/pattern/comm01#TransmittedData",
+                  "name": "TransmittedData",
+                  "rdfType": "ddta:ContractElement",
+                  "types": [
+                    "ddta:ContractElement"
+                  ],
+                  "attributes": {},
+                  "occurrence": "O_0d147ac4e8111c",
+                  "role": null,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "individual",
+              "iri": "https://example.org/ddta/pattern/comm01#DestinationContract",
+              "name": "DestinationContract",
+              "rdfType": "ddta:Contract",
+              "types": [
+                "ddta:Contract"
+              ],
+              "attributes": {},
+              "occurrence": "O_18730e5c71ad1f",
+              "role": "OUTPUT",
+              "children": [
+                {
+                  "kind": "individual",
+                  "iri": "https://example.org/ddta/pattern/comm01#DestinationData",
+                  "name": "DestinationData",
+                  "rdfType": "ddta:ContractElement",
+                  "types": [
+                    "ddta:ContractElement"
+                  ],
+                  "attributes": {},
+                  "occurrence": "O_f150d72ce62c82",
+                  "role": null,
+                  "children": []
+                }
+              ]
+            }
+          ],
+          "styleRef": {
+            "fill": "#FFF8DE",
+            "stroke": "#C6A34D",
+            "color": "#C6A34D",
+            "strokeWidth": 1.5,
+            "strokePattern": "solid",
+            "cornerRadius": 8
+          },
+          "groupRuleClass": "ddta:Function",
+          "group": "contracts"
+        }
+      ]
+    },
+    {
+      "kind": "individual",
+      "iri": "https://example.org/ddta/pattern/comm01#FunRB",
+      "name": "FunRB",
+      "rdfType": "ddta:CommunicationFunction",
+      "types": [
+        "ddta:CommunicationFunction"
+      ],
+      "attributes": {},
+      "occurrence": "O_92d170a24ba397",
+      "role": null,
+      "children": [
+        {
+          "kind": "group",
+          "key": "contracts",
+          "label": "Contracts",
+          "children": [
+            {
+              "kind": "individual",
+              "iri": "https://example.org/ddta/pattern/comm01#RBInput",
+              "name": "RBInput",
+              "rdfType": "ddta:Contract",
+              "types": [
+                "ddta:Contract"
+              ],
+              "attributes": {},
+              "occurrence": "O_7373d039ab601b",
+              "role": "INPUT",
+              "children": [
+                {
+                  "kind": "individual",
+                  "iri": "https://example.org/ddta/pattern/comm01#TransmittedData",
+                  "name": "TransmittedData",
+                  "rdfType": "ddta:ContractElement",
+                  "types": [
+                    "ddta:ContractElement"
+                  ],
+                  "attributes": {},
+                  "occurrence": "O_446b61e31e8183",
+                  "role": null,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "individual",
+              "iri": "https://example.org/ddta/pattern/comm01#RBOutput",
+              "name": "RBOutput",
+              "rdfType": "ddta:Contract",
+              "types": [
+                "ddta:Contract"
+              ],
+              "attributes": {},
+              "occurrence": "O_42c08577876eab",
+              "role": "OUTPUT",
+              "children": [
+                {
+                  "kind": "individual",
+                  "iri": "https://example.org/ddta/pattern/comm01#TransmittedData",
+                  "name": "TransmittedData",
+                  "rdfType": "ddta:ContractElement",
+                  "types": [
+                    "ddta:ContractElement"
+                  ],
+                  "attributes": {},
+                  "occurrence": "O_d95820c50cf728",
+                  "role": null,
+                  "children": []
+                }
+              ]
+            }
+          ],
+          "styleRef": {
+            "fill": "#FFF8DE",
+            "stroke": "#C6A34D",
+            "color": "#C6A34D",
+            "strokeWidth": 1.5,
+            "strokePattern": "solid",
+            "cornerRadius": 8
+          },
+          "groupRuleClass": "ddta:Function",
+          "group": "contracts"
+        }
+      ]
+    },
+    {
+      "kind": "individual",
+      "iri": "https://example.org/ddta/pattern/comm01#FunTA",
+      "name": "FunTA",
+      "rdfType": "ddta:CommunicationFunction",
+      "types": [
+        "ddta:CommunicationFunction"
+      ],
+      "attributes": {},
+      "occurrence": "O_e644cba9bbbfaa",
+      "role": null,
+      "children": [
+        {
+          "kind": "group",
+          "key": "contracts",
+          "label": "Contracts",
+          "children": [
+            {
+              "kind": "individual",
+              "iri": "https://example.org/ddta/pattern/comm01#TAInput",
+              "name": "TAInput",
+              "rdfType": "ddta:Contract",
+              "types": [
+                "ddta:Contract"
+              ],
+              "attributes": {},
+              "occurrence": "O_15260d3e5ed62e",
+              "role": "INPUT",
+              "children": [
+                {
+                  "kind": "individual",
+                  "iri": "https://example.org/ddta/pattern/comm01#TransmittedData",
+                  "name": "TransmittedData",
+                  "rdfType": "ddta:ContractElement",
+                  "types": [
+                    "ddta:ContractElement"
+                  ],
+                  "attributes": {},
+                  "occurrence": "O_6fc9c311c2a785",
+                  "role": null,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "kind": "individual",
+              "iri": "https://example.org/ddta/pattern/comm01#TAOutput",
+              "name": "TAOutput",
+              "rdfType": "ddta:Contract",
+              "types": [
+                "ddta:Contract"
+              ],
+              "attributes": {},
+              "occurrence": "O_249f37fbd44355",
+              "role": "OUTPUT",
+              "children": [
+                {
+                  "kind": "individual",
+                  "iri": "https://example.org/ddta/pattern/comm01#TransmittedData",
+                  "name": "TransmittedData",
+                  "rdfType": "ddta:ContractElement",
+                  "types": [
+                    "ddta:ContractElement"
+                  ],
+                  "attributes": {},
+                  "occurrence": "O_cba2ba3650031a",
+                  "role": null,
+                  "children": []
+                }
+              ]
+            }
+          ],
+          "styleRef": {
+            "fill": "#FFF8DE",
+            "stroke": "#C6A34D",
+            "color": "#C6A34D",
+            "strokeWidth": 1.5,
+            "strokePattern": "solid",
+            "cornerRadius": 8
+          },
+          "groupRuleClass": "ddta:Function",
+          "group": "contracts"
+        }
+      ]
+    },
+    {
+      "kind": "individual",
+      "iri": "https://example.org/ddta/pattern/comm01#SourceEndpoint",
+      "name": "SourceEndpoint",
+      "rdfType": "ddta:Resource",
+      "types": [
+        "ddta:Resource"
+      ],
+      "attributes": {},
+      "occurrence": "O_4e7e649f396705",
+      "role": null,
+      "children": []
+    }
+  ],
+  "nodes": {
+    "https://example.org/ddta/pattern/comm01#AOutput": {
+      "iri": "https://example.org/ddta/pattern/comm01#AOutput",
+      "name": "AOutput",
+      "rdfType": "ddta:Contract",
+      "types": [
+        "ddta:Contract"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#BInput": {
+      "iri": "https://example.org/ddta/pattern/comm01#BInput",
+      "name": "BInput",
+      "rdfType": "ddta:Contract",
+      "types": [
+        "ddta:Contract"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#Channel": {
+      "iri": "https://example.org/ddta/pattern/comm01#Channel",
+      "name": "Channel",
+      "rdfType": "ddta:CommunicationChannel",
+      "types": [
+        "ddta:CommunicationChannel"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#DestinationContract": {
+      "iri": "https://example.org/ddta/pattern/comm01#DestinationContract",
+      "name": "DestinationContract",
+      "rdfType": "ddta:Contract",
+      "types": [
+        "ddta:Contract"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#DestinationData": {
+      "iri": "https://example.org/ddta/pattern/comm01#DestinationData",
+      "name": "DestinationData",
+      "rdfType": "ddta:ContractElement",
+      "types": [
+        "ddta:ContractElement"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#DestinationEndpoint": {
+      "iri": "https://example.org/ddta/pattern/comm01#DestinationEndpoint",
+      "name": "DestinationEndpoint",
+      "rdfType": "ddta:Resource",
+      "types": [
+        "ddta:Resource"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#FunA": {
+      "iri": "https://example.org/ddta/pattern/comm01#FunA",
+      "name": "FunA",
+      "rdfType": "ddta:Function",
+      "types": [
+        "ddta:Function"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#FunB": {
+      "iri": "https://example.org/ddta/pattern/comm01#FunB",
+      "name": "FunB",
+      "rdfType": "ddta:Function",
+      "types": [
+        "ddta:Function"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#FunRB": {
+      "iri": "https://example.org/ddta/pattern/comm01#FunRB",
+      "name": "FunRB",
+      "rdfType": "ddta:CommunicationFunction",
+      "types": [
+        "ddta:CommunicationFunction"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#FunTA": {
+      "iri": "https://example.org/ddta/pattern/comm01#FunTA",
+      "name": "FunTA",
+      "rdfType": "ddta:CommunicationFunction",
+      "types": [
+        "ddta:CommunicationFunction"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#RBInput": {
+      "iri": "https://example.org/ddta/pattern/comm01#RBInput",
+      "name": "RBInput",
+      "rdfType": "ddta:Contract",
+      "types": [
+        "ddta:Contract"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#RBOutput": {
+      "iri": "https://example.org/ddta/pattern/comm01#RBOutput",
+      "name": "RBOutput",
+      "rdfType": "ddta:Contract",
+      "types": [
+        "ddta:Contract"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#SourceContract": {
+      "iri": "https://example.org/ddta/pattern/comm01#SourceContract",
+      "name": "SourceContract",
+      "rdfType": "ddta:Contract",
+      "types": [
+        "ddta:Contract"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#SourceData": {
+      "iri": "https://example.org/ddta/pattern/comm01#SourceData",
+      "name": "SourceData",
+      "rdfType": "ddta:ContractElement",
+      "types": [
+        "ddta:ContractElement"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#SourceEndpoint": {
+      "iri": "https://example.org/ddta/pattern/comm01#SourceEndpoint",
+      "name": "SourceEndpoint",
+      "rdfType": "ddta:Resource",
+      "types": [
+        "ddta:Resource"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#TAInput": {
+      "iri": "https://example.org/ddta/pattern/comm01#TAInput",
+      "name": "TAInput",
+      "rdfType": "ddta:Contract",
+      "types": [
+        "ddta:Contract"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#TAOutput": {
+      "iri": "https://example.org/ddta/pattern/comm01#TAOutput",
+      "name": "TAOutput",
+      "rdfType": "ddta:Contract",
+      "types": [
+        "ddta:Contract"
+      ],
+      "attributes": {}
+    },
+    "https://example.org/ddta/pattern/comm01#TransmittedData": {
+      "iri": "https://example.org/ddta/pattern/comm01#TransmittedData",
+      "name": "TransmittedData",
+      "rdfType": "ddta:ContractElement",
+      "types": [
+        "ddta:ContractElement"
+      ],
+      "attributes": {}
+    }
+  },
+  "occurrences": {
+    "https://example.org/ddta/pattern/comm01#AOutput": [
+      {
+        "id": "O_d7cd31f3f9808b",
+        "path": [
+          "O_ef7af798d74d2e",
+          "contracts"
+        ],
+        "role": "OUTPUT"
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#BInput": [
+      {
+        "id": "O_a3a9cfa3603043",
+        "path": [
+          "O_cdfcd82466a7dd",
+          "contracts"
+        ],
+        "role": "INPUT"
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#Channel": [
+      {
+        "id": "O_336735a74486b8",
+        "path": [],
+        "role": null
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#DestinationContract": [
+      {
+        "id": "O_18730e5c71ad1f",
+        "path": [
+          "O_cdfcd82466a7dd",
+          "contracts"
+        ],
+        "role": "OUTPUT"
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#DestinationData": [
+      {
+        "id": "O_f150d72ce62c82",
+        "path": [
+          "O_cdfcd82466a7dd",
+          "contracts",
+          "O_18730e5c71ad1f"
+        ],
+        "role": null
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#DestinationEndpoint": [
+      {
+        "id": "O_c90641a8e537d1",
+        "path": [],
+        "role": null
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#FunA": [
+      {
+        "id": "O_ef7af798d74d2e",
+        "path": [],
+        "role": null
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#FunB": [
+      {
+        "id": "O_cdfcd82466a7dd",
+        "path": [],
+        "role": null
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#FunRB": [
+      {
+        "id": "O_92d170a24ba397",
+        "path": [],
+        "role": null
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#FunTA": [
+      {
+        "id": "O_e644cba9bbbfaa",
+        "path": [],
+        "role": null
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#RBInput": [
+      {
+        "id": "O_7373d039ab601b",
+        "path": [
+          "O_92d170a24ba397",
+          "contracts"
+        ],
+        "role": "INPUT"
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#RBOutput": [
+      {
+        "id": "O_42c08577876eab",
+        "path": [
+          "O_92d170a24ba397",
+          "contracts"
+        ],
+        "role": "OUTPUT"
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#SourceContract": [
+      {
+        "id": "O_5b3afdd0674f8f",
+        "path": [
+          "O_ef7af798d74d2e",
+          "contracts"
+        ],
+        "role": "INPUT"
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#SourceData": [
+      {
+        "id": "O_8fe75c1fa75e31",
+        "path": [
+          "O_ef7af798d74d2e",
+          "contracts",
+          "O_5b3afdd0674f8f"
+        ],
+        "role": null
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#SourceEndpoint": [
+      {
+        "id": "O_4e7e649f396705",
+        "path": [],
+        "role": null
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#TAInput": [
+      {
+        "id": "O_15260d3e5ed62e",
+        "path": [
+          "O_e644cba9bbbfaa",
+          "contracts"
+        ],
+        "role": "INPUT"
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#TAOutput": [
+      {
+        "id": "O_249f37fbd44355",
+        "path": [
+          "O_e644cba9bbbfaa",
+          "contracts"
+        ],
+        "role": "OUTPUT"
+      }
+    ],
+    "https://example.org/ddta/pattern/comm01#TransmittedData": [
+      {
+        "id": "O_fa3d74ddfdd7ce",
+        "path": [
+          "O_ef7af798d74d2e",
+          "contracts",
+          "O_d7cd31f3f9808b"
+        ],
+        "role": null
+      },
+      {
+        "id": "O_0d147ac4e8111c",
+        "path": [
+          "O_cdfcd82466a7dd",
+          "contracts",
+          "O_a3a9cfa3603043"
+        ],
+        "role": null
+      },
+      {
+        "id": "O_446b61e31e8183",
+        "path": [
+          "O_92d170a24ba397",
+          "contracts",
+          "O_7373d039ab601b"
+        ],
+        "role": null
+      },
+      {
+        "id": "O_d95820c50cf728",
+        "path": [
+          "O_92d170a24ba397",
+          "contracts",
+          "O_42c08577876eab"
+        ],
+        "role": null
+      },
+      {
+        "id": "O_6fc9c311c2a785",
+        "path": [
+          "O_e644cba9bbbfaa",
+          "contracts",
+          "O_15260d3e5ed62e"
+        ],
+        "role": null
+      },
+      {
+        "id": "O_cba2ba3650031a",
+        "path": [
+          "O_e644cba9bbbfaa",
+          "contracts",
+          "O_249f37fbd44355"
+        ],
+        "role": null
+      }
+    ]
+  },
+  "edges": [
+    {
+      "kind": "directed-edge",
+      "predicate": "ddta:hasDestination",
+      "rdfSubject": "https://example.org/ddta/pattern/comm01#Channel",
+      "rdfObject": "https://example.org/ddta/pattern/comm01#DestinationEndpoint",
+      "source": "https://example.org/ddta/pattern/comm01#Channel",
+      "target": "https://example.org/ddta/pattern/comm01#DestinationEndpoint",
+      "rule": {
+        "record": "relation-style",
+        "module": "core",
+        "target": "ddta:hasDestination",
+        "representation": {
+          "type": "directed-edge",
+          "drawEdge": true,
+          "source": "subject",
+          "destination": "object",
+          "arrowhead": "target",
+          "semanticProjection": "channel-to-destination-resource"
+        },
+        "line": {
+          "stroke": "#8870B5",
+          "strokeWidth": 1.5,
+          "strokePattern": "solid"
+        },
+        "label": {
+          "text": "OUTPUT",
+          "representation": "rounded-inline-node",
+          "shape": "rounded",
+          "fill": "#F0EBFA",
+          "stroke": "#8870B5",
+          "color": "#8870B5",
+          "strokeWidth": 1.5,
+          "cornerRadius": 12,
+          "placement": "on-edge"
+        },
+        "projection": {
+          "invertRdfSubjectObjectForVisualFlow": false,
+          "preserveOriginalRdfTriple": true
+        }
+      }
+    },
+    {
+      "kind": "directed-edge",
+      "predicate": "ddta:hasSource",
+      "rdfSubject": "https://example.org/ddta/pattern/comm01#Channel",
+      "rdfObject": "https://example.org/ddta/pattern/comm01#SourceEndpoint",
+      "source": "https://example.org/ddta/pattern/comm01#SourceEndpoint",
+      "target": "https://example.org/ddta/pattern/comm01#Channel",
+      "rule": {
+        "record": "relation-style",
+        "module": "core",
+        "target": "ddta:hasSource",
+        "representation": {
+          "type": "directed-edge",
+          "drawEdge": true,
+          "source": "object",
+          "destination": "subject",
+          "arrowhead": "target",
+          "semanticProjection": "source-resource-to-channel"
+        },
+        "line": {
+          "stroke": "#8870B5",
+          "strokeWidth": 1.5,
+          "strokePattern": "solid"
+        },
+        "label": {
+          "text": "INPUT",
+          "representation": "rounded-inline-node",
+          "shape": "rounded",
+          "fill": "#F0EBFA",
+          "stroke": "#8870B5",
+          "color": "#8870B5",
+          "strokeWidth": 1.5,
+          "cornerRadius": 12,
+          "placement": "on-edge"
+        },
+        "projection": {
+          "invertRdfSubjectObjectForVisualFlow": true,
+          "preserveOriginalRdfTriple": true
+        }
+      }
+    },
+    {
+      "kind": "directed-edge",
+      "predicate": "ddta:isDerivedFrom",
+      "rdfSubject": "https://example.org/ddta/pattern/comm01#DestinationData",
+      "rdfObject": "https://example.org/ddta/pattern/comm01#TransmittedData",
+      "source": "https://example.org/ddta/pattern/comm01#DestinationData",
+      "target": "https://example.org/ddta/pattern/comm01#TransmittedData",
+      "rule": {
+        "record": "relation-style",
+        "module": "core",
+        "target": "ddta:isDerivedFrom",
+        "representation": {
+          "type": "directed-edge",
+          "drawEdge": true,
+          "direction": "subject-to-object",
+          "stroke": "#2563EB",
+          "strokeWidth": 1.8,
+          "strokePattern": "dashed",
+          "dashArray": "6 4",
+          "arrowhead": "target"
+        },
+        "label": {
+          "text": "isDerivedFrom",
+          "representation": "rounded-inline-node",
+          "fill": "#EFF6FF",
+          "stroke": "#2563EB",
+          "color": "#2563EB",
+          "cornerRadius": 12
+        },
+        "scope": {
+          "subjectClass": "ddta:ContractElement",
+          "objectClass": "ddta:ContractElement"
+        }
+      }
+    },
+    {
+      "kind": "directed-edge",
+      "predicate": "ddta:isDerivedFrom",
+      "rdfSubject": "https://example.org/ddta/pattern/comm01#TransmittedData",
+      "rdfObject": "https://example.org/ddta/pattern/comm01#SourceData",
+      "source": "https://example.org/ddta/pattern/comm01#TransmittedData",
+      "target": "https://example.org/ddta/pattern/comm01#SourceData",
+      "rule": {
+        "record": "relation-style",
+        "module": "core",
+        "target": "ddta:isDerivedFrom",
+        "representation": {
+          "type": "directed-edge",
+          "drawEdge": true,
+          "direction": "subject-to-object",
+          "stroke": "#2563EB",
+          "strokeWidth": 1.8,
+          "strokePattern": "dashed",
+          "dashArray": "6 4",
+          "arrowhead": "target"
+        },
+        "label": {
+          "text": "isDerivedFrom",
+          "representation": "rounded-inline-node",
+          "fill": "#EFF6FF",
+          "stroke": "#2563EB",
+          "color": "#2563EB",
+          "cornerRadius": 12
+        },
+        "scope": {
+          "subjectClass": "ddta:ContractElement",
+          "objectClass": "ddta:ContractElement"
+        }
+      }
+    },
+    {
+      "kind": "projection-edge",
+      "predicate": "ddta:usesChannelForOutput",
+      "rdfSubject": "https://example.org/ddta/pattern/comm01#FunTA",
+      "rdfObject": "https://example.org/ddta/pattern/comm01#Channel",
+      "source": "https://example.org/ddta/pattern/comm01#FunTA",
+      "target": "https://example.org/ddta/pattern/comm01#Channel",
+      "rule": {
+        "outputEdge": {
+          "from": "function",
+          "to": "declared-channel",
+          "label": "OUTPUT",
+          "direction": "forward"
+        },
+        "inputEdge": {
+          "from": "declared-channel",
+          "to": "function",
+          "label": "INPUT",
+          "direction": "forward"
+        },
+        "line": {
+          "stroke": "#8870B5",
+          "strokeWidth": 2,
+          "strokePattern": "solid"
+        },
+        "labelStyle": {
+          "representation": "rounded-inline-node",
+          "shape": "rounded",
+          "fill": "#F0EBFA",
+          "stroke": "#8870B5",
+          "color": "#8870B5",
+          "strokeWidth": 1.5,
+          "cornerRadius": 12
+        },
+        "suppressAssociationEdgeInThisView": [
+          "ddta:usesChannel",
+          "ddta:usesChannelForInput",
+          "ddta:usesChannelForOutput"
+        ],
+        "preserveRdfIndividualIdentity": true
+      },
+      "label": "OUTPUT",
+      "renderRole": "outputEdge"
+    },
+    {
+      "kind": "projection-edge",
+      "predicate": "ddta:usesChannelForInput",
+      "rdfSubject": "https://example.org/ddta/pattern/comm01#FunRB",
+      "rdfObject": "https://example.org/ddta/pattern/comm01#Channel",
+      "source": "https://example.org/ddta/pattern/comm01#Channel",
+      "target": "https://example.org/ddta/pattern/comm01#FunRB",
+      "rule": {
+        "outputEdge": {
+          "from": "function",
+          "to": "declared-channel",
+          "label": "OUTPUT",
+          "direction": "forward"
+        },
+        "inputEdge": {
+          "from": "declared-channel",
+          "to": "function",
+          "label": "INPUT",
+          "direction": "forward"
+        },
+        "line": {
+          "stroke": "#8870B5",
+          "strokeWidth": 2,
+          "strokePattern": "solid"
+        },
+        "labelStyle": {
+          "representation": "rounded-inline-node",
+          "shape": "rounded",
+          "fill": "#F0EBFA",
+          "stroke": "#8870B5",
+          "color": "#8870B5",
+          "strokeWidth": 1.5,
+          "cornerRadius": 12
+        },
+        "suppressAssociationEdgeInThisView": [
+          "ddta:usesChannel",
+          "ddta:usesChannelForInput",
+          "ddta:usesChannelForOutput"
+        ],
+        "preserveRdfIndividualIdentity": true
+      },
+      "label": "INPUT",
+      "renderRole": "inputEdge"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MULTIPLE_GRAPHIC_PARENTS",
+      "severity": "info",
+      "subject": "https://example.org/ddta/pattern/comm01#TransmittedData",
+      "parents": [
+        "https://example.org/ddta/pattern/comm01#AOutput",
+        "https://example.org/ddta/pattern/comm01#BInput",
+        "https://example.org/ddta/pattern/comm01#RBInput",
+        "https://example.org/ddta/pattern/comm01#RBOutput",
+        "https://example.org/ddta/pattern/comm01#TAInput",
+        "https://example.org/ddta/pattern/comm01#TAOutput"
+      ],
+      "message": "Occorrenze grafiche lecite in più contesti; identità RDF invariata"
+    },
+    {
+      "code": "SHARED_RDF_INDIVIDUAL",
+      "severity": "info",
+      "message": "Più occorrenze grafiche per uno stesso IRI RDF; nessun nuovo individuo RDF creato",
+      "individuals": {
+        "https://example.org/ddta/pattern/comm01#TransmittedData": 6
+      }
+    }
+  ],
+  "realizationPlacements": [],
+  "statistics": {
+    "selectedTriples": 40,
+    "rdfIndividuals": 18,
+    "roots": 7,
+    "visualOccurrences": 23,
+    "edges": 6
+  }
+}

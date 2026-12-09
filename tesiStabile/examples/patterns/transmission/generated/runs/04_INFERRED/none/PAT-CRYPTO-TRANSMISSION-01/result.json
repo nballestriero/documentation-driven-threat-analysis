@@ -1,0 +1,36 @@
+{
+  "ancestors": [
+    "PAT-COMM-01"
+  ],
+  "definitionFingerprint": "956dff2b4b45078fff3522749739e8da68cf59972768e6f03bdefb101bdc1afb",
+  "diagnostics": [],
+  "engineVersion": "0.1",
+  "inference": "none",
+  "knowledgeFiles": [
+    {
+      "name": "core.ttl",
+      "sha256": "6d13362005da307ee7d50b52a19b7be81eb1feaf7606b9fe1b927c804eddfeba"
+    },
+    {
+      "name": "cryptography.ttl",
+      "sha256": "ed2a5e5d2af30d46c921d561c1a0eca877eb5a783a1f804f90094ddcd6ff1f21"
+    }
+  ],
+  "knowledgeFingerprint": "63adc82154605610e6c164378193b5e36a5da0ea019be6e209068d419742c3c7",
+  "matchCount": 0,
+  "matches": [],
+  "pattern": "https://w3id.org/ddta/patterns#PAT-CRYPTO-TRANSMISSION-01",
+  "projectFiles": [
+    {
+      "name": "04_INFERRED.ttl",
+      "sha256": "b29ff4169daabd4123314ccb357a57b2cde9f62fee3baba03b722c3bfe1eb624"
+    }
+  ],
+  "projectFingerprint": "b6225b80ad85e410d4a5bfbcaa7951a99204dfae00f0038cb953fa7e49a21639",
+  "requires": [
+    "core",
+    "cryptography"
+  ],
+  "schemaVersion": "0.1",
+  "status": "executed"
+}

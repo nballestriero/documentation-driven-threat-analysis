@@ -1,0 +1,4 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ex: <https://example.org/ddta/authoring#> .
+ex:EncryptData a ddta:Function ; ddta:hasFunctionType crypto:SymmetricEncryption .

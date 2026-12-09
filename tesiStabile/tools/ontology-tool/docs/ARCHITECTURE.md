@@ -235,3 +235,7 @@ I test inclusi usano documenti temporanei e una quarta ontologia di esempio: val
 ### Disgiunzione tra classi
 
 Il campo opzionale `disjointWith` in un record `class` accetta un singolo QName di una classe dichiarata nelle sorgenti selezionate, diverso dalla classe stessa. Genera un assioma `owl:disjointWith`; non occorre dichiarare la relazione inversa. Non modifica il conteggio delle classi o proprietà. Il generatore valida la struttura, non esegue un reasoner OWL.
+
+## Comparatore di riferimento e classificazione
+
+Il comparatore possiede una propria [specifica](REFERENCE_CONTRACT_COMPARISON.md), [guida esterna](REFERENCE_CONTRACT_COMPARISON_USAGE.md) e [guida interna](REFERENCE_CONTRACT_COMPARISON_INTERNALS.md). La classificazione usa l’API del [Diagnostic Tool](../../diagnostic-tool/docs/DIAGNOSTIC_CLASSIFICATION.md); i cataloghi e le politiche dei contratti rimangono nel package ontologico. Le [convenzioni comuni di sviluppo](../../DDTA_SOFTWARE_DEVELOPMENT.md) si applicano ai due componenti.

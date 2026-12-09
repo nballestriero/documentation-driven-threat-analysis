@@ -11,13 +11,14 @@ dependencies = [
     "PyYAML>=6.0,<7",
     "rdflib>=7.0,<8",
     "markdown-it-py>=3.0,<5",
+    "ddta-diagnostics>=0.1,<1",
 ]
 
 [project.scripts]
 ontology-md = "ddta_ontology.cli:main"
 
 [tool.setuptools]
-packages = ["ddta_ontology"]
+packages = ["ddta_ontology", "ddta_ontology.contracts"]
 
 [tool.setuptools.package-data]
-ddta_ontology = ["default_config.yaml", "function_model.yaml"]
+ddta_ontology = ["default_config.yaml", "function_model.yaml", "diagnostic_catalog.yaml", "diagnostic_default.yaml", "diagnostic_review.yaml"]

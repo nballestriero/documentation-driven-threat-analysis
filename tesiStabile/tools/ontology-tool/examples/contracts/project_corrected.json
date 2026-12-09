@@ -1,0 +1,29 @@
+{
+  "function": "urn:demo:Measure",
+  "mode": "explore",
+  "comparisons": [
+    {
+      "direction": "output",
+      "functionType": "urn:demo:Measurement",
+      "reference": "urn:demo:Reference",
+      "concrete": "urn:demo:Output",
+      "matches": [
+        {
+          "referencePath": [
+            "urn:demo:Expected"
+          ],
+          "concretePath": [
+            "urn:demo:Result"
+          ],
+          "evidence": "compatibleContentType"
+        }
+      ],
+      "status": "explored"
+    }
+  ],
+  "diagnostics": [],
+  "diagnosticPolicy": {
+    "id": "DDTA-DESIGN",
+    "version": 1
+  }
+}

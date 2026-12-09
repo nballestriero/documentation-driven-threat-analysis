@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ddta-diagnostics"
+version = "0.1.0"
+description = "Declarative, domain-independent diagnostic classification"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0,<7"]
+
+[tool.setuptools]
+packages = ["ddta_diagnostics"]

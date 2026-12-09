@@ -1,22 +1,36 @@
-"""CLI adapter; all comparison logic is in ddta_ontology.reference_comparison."""
+"""Command-line adapter for the public contract-comparison API."""
 import argparse
 import json
 from rdflib import Graph, URIRef
 from ddta_ontology.reference_comparison import compare
 
 
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--project',required=True,nargs='+',help='Project Turtle files')
-    p.add_argument('--knowledge',required=True,nargs='+',help='Generated ontology Turtle files')
-    p.add_argument('--function',required=True,help='Full function IRI')
-    p.add_argument('--reference',help='Optional full reference contract IRI')
-    p.add_argument('--mode',choices=['explore','explicit'],default='explore')
-    p.add_argument('--limit',type=int,default=10000)
-    a=p.parse_args()
-    project,knowledge=Graph(),Graph()
-    for path in a.project: project.parse(path,format='turtle')
-    for path in a.knowledge: knowledge.parse(path,format='turtle')
-    print(json.dumps(compare(project,knowledge,URIRef(a.function),mode=a.mode,reference=a.reference,limit=a.limit),ensure_ascii=True,indent=2))
+def main() -> None:
+    """Load Turtle inputs, invoke the comparator and emit JSON to stdout.
 
-if __name__=='__main__': main()
+    References:
+        RC-API-04, RC-API-06.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", required=True, nargs="+", help="Project Turtle files")
+    parser.add_argument("--knowledge", required=True, nargs="+", help="Generated ontology Turtle files")
+    parser.add_argument("--function", required=True, help="Full function IRI")
+    parser.add_argument("--reference", help="Optional full reference contract IRI")
+    parser.add_argument("--mode", choices=["explore", "explicit"], default="explore")
+    parser.add_argument("--limit", type=int, default=10000)
+    parser.add_argument("--policy", help="Diagnostic policy YAML (default: DDTA-DESIGN)")
+    options = parser.parse_args()
+    project, knowledge = Graph(), Graph()
+    for path in options.project:
+        project.parse(path, format="turtle")
+    for path in options.knowledge:
+        knowledge.parse(path, format="turtle")
+    result = compare(
+        project, knowledge, URIRef(options.function), mode=options.mode,
+        reference=options.reference, limit=options.limit, policy=options.policy,
+    )
+    print(json.dumps(result, ensure_ascii=True, indent=2))
+
+
+if __name__ == "__main__":
+    main()

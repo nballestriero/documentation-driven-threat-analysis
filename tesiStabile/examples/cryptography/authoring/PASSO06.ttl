@@ -1,0 +1,28 @@
+# Non-normative reproducible regression fixture for provenance and inverse types.
+# Keep with test_provenance_and_inverse.py; not a production system model.
+# Static illustrative experiment; no runtime or security claims.
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ex: <https://example.org/ddta/inverse-experiment#> .
+
+ex:EncryptA a ddta:Function ; ddta:hasFunctionType crypto:Encryption ;
+    ddta:hasInputContract ex:InputA ; ddta:hasOutputContract ex:OutputA .
+ex:EncryptB a ddta:Function ; ddta:hasFunctionType crypto:Encryption ;
+    ddta:hasInputContract ex:InputB ; ddta:hasOutputContract ex:OutputB .
+ex:DecryptA a ddta:Function ; ddta:hasFunctionType crypto:Decryption ;
+    ddta:hasInputContract ex:DecryptInputA ; ddta:hasOutputContract ex:DecryptOutputA .
+
+ex:InputA a ddta:Contract ; ddta:hasContractElement ex:MessageA, ex:KeyA .
+ex:OutputA a ddta:Contract ; ddta:hasContractElement ex:MessageA1 .
+ex:InputB a ddta:Contract ; ddta:hasContractElement ex:MessageB, ex:KeyB .
+ex:OutputB a ddta:Contract ; ddta:hasContractElement ex:MessageB1 .
+ex:DecryptInputA a ddta:Contract ; ddta:hasContractElement ex:MessageA1, ex:KeyA .
+ex:DecryptOutputA a ddta:Contract ; ddta:hasContractElement ex:MessageA2 .
+
+ex:MessageA a ddta:ContractElement .
+ex:MessageB a ddta:ContractElement .
+ex:KeyA a ddta:ContractElement .
+ex:KeyB a ddta:ContractElement .
+ex:MessageA1 a ddta:ContractElement ; ddta:isDerivedFrom ex:MessageA .
+ex:MessageB1 a ddta:ContractElement ; ddta:isDerivedFrom ex:MessageB .
+ex:MessageA2 a ddta:ContractElement .

@@ -1,0 +1,84 @@
+{
+  "function": "https://example.org/ddta/authoring#EncryptData",
+  "mode": "explore",
+  "comparisons": [
+    {
+      "direction": "input",
+      "functionType": "https://w3id.org/ddta/cryptography#SymmetricEncryption",
+      "reference": "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceInput",
+      "concrete": "https://example.org/ddta/authoring#Input",
+      "matches": [
+        {
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceKey"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/authoring#Key"
+          ],
+          "evidence": "compatibleContentType"
+        },
+        {
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceSource"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/authoring#Message"
+          ],
+          "evidence": "compatibleContentType"
+        }
+      ],
+      "status": "explored"
+    },
+    {
+      "direction": "output",
+      "functionType": "https://w3id.org/ddta/cryptography#SymmetricEncryption",
+      "reference": "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceOutput",
+      "concrete": "https://example.org/ddta/authoring#Output",
+      "matches": [
+        {
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceResult"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/authoring#EncryptedMessage"
+          ],
+          "evidence": "compatibleContentType"
+        }
+      ],
+      "status": "explored"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "DDTA-RC-ADDITIONAL-INPUT",
+      "source": "reference-contract-comparison",
+      "message": "Input element is additional relative to this reference.",
+      "subject": "https://example.org/ddta/authoring#Nonce",
+      "evidence": {
+        "path": [
+          "https://example.org/ddta/authoring#Nonce"
+        ],
+        "relatedStructuralReferencePaths": [],
+        "coveredByOtherReferences": [],
+        "possibleOtherReferences": [],
+        "unresolvedOtherReferences": [],
+        "coverageScope": "selected-references",
+        "coverageStatus": "not-matched-in-selected-references"
+      },
+      "location": null,
+      "conditionalOnReference": true,
+      "adoptionAsserted": false,
+      "direction": "input",
+      "functionType": "https://w3id.org/ddta/cryptography#SymmetricEncryption",
+      "reference": "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceInput",
+      "concrete": "https://example.org/ddta/authoring#Input",
+      "policy": "DDTA-DESIGN",
+      "severity": "warning",
+      "classificationStatus": "classified"
+    }
+  ],
+  "diagnosticPolicy": {
+    "id": "DDTA-DESIGN",
+    "version": 1
+  }
+}

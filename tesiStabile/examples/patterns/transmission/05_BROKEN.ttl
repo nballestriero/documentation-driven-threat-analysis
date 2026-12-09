@@ -1,0 +1,30 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix ex: <https://example.org/ddta/transmission#> .
+
+ex:PrepareMessage a ddta:Function ; ddta:hasInputContract ex:SourceContract ; ddta:hasOutputContract ex:AOutput .
+ex:SendMessage a ddta:CommunicationFunction ; ddta:hasInputContract ex:TAInput ; ddta:hasOutputContract ex:TAOutput ; ddta:usesChannelForOutput ex:MessageChannel .
+ex:ReceiveMessage a ddta:CommunicationFunction ; ddta:hasInputContract ex:RBInput ; ddta:hasOutputContract ex:RBOutput ; ddta:usesChannelForInput ex:MessageChannel .
+ex:RecoverMessage a ddta:Function ; ddta:hasInputContract ex:BInput ; ddta:hasOutputContract ex:DestinationContract .
+ex:SourceContract a ddta:Contract ; ddta:hasContractElement ex:SourceData .
+ex:AOutput a ddta:Contract ; ddta:hasContractElement ex:TransmittedData .
+ex:TAInput a ddta:Contract ; ddta:hasContractElement ex:TransmittedData .
+ex:TAOutput a ddta:Contract ; ddta:hasContractElement ex:TransmittedData .
+ex:RBInput a ddta:Contract ; ddta:hasContractElement ex:TransmittedData .
+ex:RBOutput a ddta:Contract ; ddta:hasContractElement ex:TransmittedData .
+ex:BInput a ddta:Contract ; ddta:hasContractElement ex:TransmittedData .
+ex:DestinationContract a ddta:Contract ; ddta:hasContractElement ex:DestinationData .
+ex:SourceData a ddta:ContractElement .
+ex:TransmittedData a ddta:ContractElement ; ddta:isDerivedFrom ex:SourceData .
+ex:DestinationData a ddta:ContractElement .
+ex:MessageChannel a ddta:CommunicationChannel ; ddta:hasSource ex:SourceEndpoint ; ddta:hasDestination ex:DestinationEndpoint .
+ex:SourceEndpoint a ddta:Resource .
+ex:DestinationEndpoint a ddta:Resource .
+
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix ex: <https://example.org/ddta/transmission#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+ex:PrepareMessage ddta:hasFunctionType crypto:Encryption .
+ex:RecoverMessage ddta:hasFunctionType crypto:Decryption .
+ex:SourceData ddta:hasContentType crypto:Plaintext .
+ex:TransmittedData ddta:hasContentType crypto:Ciphertext .
+ex:DestinationData ddta:hasContentType crypto:Plaintext .

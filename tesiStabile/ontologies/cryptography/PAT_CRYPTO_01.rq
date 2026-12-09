@@ -1,0 +1,18 @@
+PREFIX crypto: <https://w3id.org/ddta/cryptography#>
+PREFIX ddta: <https://w3id.org/ddta/core#>
+SELECT DISTINCT ?forward ?reverse ?source ?intermediate ?result
+WHERE {
+  ?forward a ddta:Function ; ddta:hasFunctionType ?t1 ;
+           ddta:hasInputContract/ddta:hasContractElement ?source ;
+           ddta:hasOutputContract/ddta:hasContractElement ?intermediate .
+  ?reverse a ddta:Function ; ddta:hasFunctionType ?t2 ;
+           ddta:hasInputContract/ddta:hasContractElement ?intermediate ;
+           ddta:hasOutputContract/ddta:hasContractElement ?result .
+  ?t2 (ddta:isInverseFunctionOf|^ddta:isInverseFunctionOf) ?t1 .
+  ?t1 ddta:specializesFunctionType* crypto:Encryption .
+  ?t2 ddta:specializesFunctionType* crypto:Decryption .
+  ?intermediate ddta:isDerivedFrom ?source .
+  ?result ddta:isDerivedFrom ?intermediate .
+  FILTER (?forward != ?reverse)
+}
+ORDER BY ?forward ?reverse ?source ?intermediate ?result

@@ -1,0 +1,52 @@
+{
+  "function": "https://example.org/ddta/transmission#PrepareMessage",
+  "mode": "explore",
+  "comparisons": [
+    {
+      "direction": "input",
+      "functionType": "https://w3id.org/ddta/cryptography#SymmetricEncryption",
+      "reference": "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceInput",
+      "concrete": "https://example.org/ddta/transmission#SourceContract",
+      "matches": [
+        {
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceKey"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/transmission#SharedKey"
+          ],
+          "evidence": "compatibleContentType"
+        },
+        {
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceSource"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/transmission#SourceData"
+          ],
+          "evidence": "compatibleContentType"
+        }
+      ],
+      "status": "explored"
+    },
+    {
+      "direction": "output",
+      "functionType": "https://w3id.org/ddta/cryptography#SymmetricEncryption",
+      "reference": "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceOutput",
+      "concrete": "https://example.org/ddta/transmission#AOutput",
+      "matches": [
+        {
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#SymmetricEncryptionReferenceResult"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/transmission#TransmittedData"
+          ],
+          "evidence": "compatibleContentType"
+        }
+      ],
+      "status": "explored"
+    }
+  ],
+  "diagnostics": []
+}

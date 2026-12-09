@@ -1,0 +1,36 @@
+{
+  "ancestors": [
+    "PAT-COMM-01"
+  ],
+  "definitionFingerprint": "956dff2b4b45078fff3522749739e8da68cf59972768e6f03bdefb101bdc1afb",
+  "diagnostics": [],
+  "engineVersion": "0.1",
+  "inference": "rdfs-chain",
+  "knowledgeFiles": [
+    {
+      "name": "core.ttl",
+      "sha256": "6d13362005da307ee7d50b52a19b7be81eb1feaf7606b9fe1b927c804eddfeba"
+    },
+    {
+      "name": "cryptography.ttl",
+      "sha256": "ed2a5e5d2af30d46c921d561c1a0eca877eb5a783a1f804f90094ddcd6ff1f21"
+    }
+  ],
+  "knowledgeFingerprint": "63adc82154605610e6c164378193b5e36a5da0ea019be6e209068d419742c3c7",
+  "matchCount": 0,
+  "matches": [],
+  "pattern": "https://w3id.org/ddta/patterns#PAT-CRYPTO-TRANSMISSION-01",
+  "projectFiles": [
+    {
+      "name": "01_GENERIC.ttl",
+      "sha256": "aeec89928b9dced662b628e54ac8997073109b2992cc5234345c2c746a98013a"
+    }
+  ],
+  "projectFingerprint": "baf0b2a29aa69cd8bdee391e3696dd6937e5b042c556cadb1a7a05ed70909696",
+  "requires": [
+    "core",
+    "cryptography"
+  ],
+  "schemaVersion": "0.1",
+  "status": "executed"
+}
