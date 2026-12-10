@@ -1,4 +1,4 @@
-# DDTA — Data Ontology: guida di definizione e schede ontologiche (R9, vocabolario approvato)
+# DDTA — Data Ontology: guida di definizione e schede ontologiche (vocabolario approvato)
 
 Questo documento costituisce la **sorgente di authoring** della DDTA Data Ontology, estensione modulare del documento normativo `DDTA_CORE.md`, indipendente dal modulo `DDTA_PROCESS.md`, con il quale può essere utilizzata congiuntamente.
 
@@ -13,7 +13,7 @@ namespace: https://w3id.org/ddta/data#
 ontologyIRI: https://w3id.org/ddta/data
 ```
 
-**Stato della revisione:** R9 conclude la revisione del vocabolario DATA: tutte le otto dichiarazioni sono approvate. La validazione ufficiale e il consolidamento nel repository restano da eseguire.
+**Stato:** tutte le otto dichiarazioni del vocabolario DATA sono approvate. La verifica del generatore e la qualificazione delle regole di validazione sono responsabilità distinte.
 
 ---
 
@@ -30,7 +30,7 @@ DATA **non** ridefinisce `ddta:Store`, `ddta:StoredContent`, `ddta:ProcessStep`,
 
 `ddta:Store` è un deposito logico e non implica persistenza o uno specifico supporto fisico. `ddta:stores` identifica contenuti conservati direttamente oppure Store annidati; non rappresenta una lettura, una scrittura o un trasferimento. `ddta:StoredContent` identifica il contenuto e non è una sottoclasse di `ddta:Resource`.
 
-### 1.1 Inventario DATA R9
+### 1.1 Inventario DATA
 
 | Elemento DATA | Natura | Specializzazione / dominio e range |
 |---|---|---|
@@ -122,7 +122,7 @@ I controlli non creano automaticamente Store, operazioni o precedenze. Le verifi
 - `record: class` identifica le schede di classe; le proprietà sono dichiarate con `record: object-properties`, `module: data`, `owner` e campi `properties` come in CORE e PROCESS.
 - Le etichette e le definizioni sono bilingui (`en`, `it`); `status: proposed` indica una definizione ancora candidata.
 - Le query SPARQL, gli esempi Turtle e le note di verifica sono **non normativi**. La cardinalità e gli altri obblighi documentali richiederanno, quando approvati, blocchi separati `yaml ontology-validation`.
-- La dichiarazione `disjointWith` è collocata nella scheda di `ReadStep` e non viene duplicata nella scheda di `WriteStep`. Il supporto effettivo del generatore per `disjointWith` deve ancora essere verificato; il namespace DATA è stato riconosciuto nella verifica R5_NAMESPACE_FIX.
+- La dichiarazione `disjointWith` è collocata nella scheda di `ReadStep` e non viene duplicata nella scheda di `WriteStep`. Il generatore supporta `disjointWith` e il namespace DATA; la verifica di tali capacità è separata dai controlli del modello.
 
 ---
 
@@ -430,9 +430,9 @@ La **sorgente autorevole** è costituita dai blocchi `yaml ddta-ontology` delle 
 
 L'inventario dichiarato contiene **5 classi e 3 Object Property**, senza modifiche alle definizioni CORE e senza dipendenze ontologiche da PROCESS.
 
-Prima di considerare completa l'integrazione con la pipeline ufficiale, occorre verificare:
+I controlli del generatore comprendono:
 
-1. il riconoscimento del nuovo `module: data` e del relativo namespace (risolto nella verifica R5_NAMESPACE_FIX);
+1. il riconoscimento di `module: data` e del relativo namespace;
 2. il supporto di `disjointWith: data:WriteStep` nella scheda `data:ReadStep` e la sua resa come `owl:disjointWith`;
 3. la generazione del Turtle esclusivamente dalle schede, escludendo l'esempio integrativo.
 

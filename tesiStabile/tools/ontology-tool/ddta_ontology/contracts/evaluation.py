@@ -1,7 +1,8 @@
 """Interpret optimal mappings as confirmed matches and reference-relative findings."""
 from typing import Any
 
-from .cardinality import bound, check_cardinality
+from .cardinality import CardinalityError, bound, check_cardinality
+from .evidence import missing, path_anchor, resource
 from .findings import FindingCollector
 from .matching import MatchingProblem
 from .model import D, ComparisonJob, Coverage, CoverageIndex, Mapping, Mode, Occurrence, Path, text_path
@@ -52,9 +53,10 @@ def _unmatched(
     if len(ref) > 1 and not all(mapping.get((i, ref[:-1])) is not None for mapping in solutions):
         return
     try:
-        minimum = bound(graphs.knowledge, ref[-1], D.minOccurs)
-    except ValueError as error:
-        findings.add("INVALID-STRUCTURE", ref[-1], context=job.entry, reason=str(error))
+        minimum = bound(graphs.knowledge, ref[-1], D.minOccurs, role="knowledge")
+    except CardinalityError as error:
+        findings.add("INVALID-STRUCTURE", ref[-1], context=job.entry, reason=str(error),
+                     semantic_evidence=error.semantic_evidence)
         return
     elsewhere = [
         path for path in job.concrete_paths
@@ -67,13 +69,25 @@ def _unmatched(
     if elsewhere:
         findings.add(
             "STRUCTURE-DIFFERENCE", ref[-1], context=job.entry,
+            semantic_evidence=[path_anchor(job.concrete_node, path) for path in elsewhere],
             referencePath=text_path(ref), concretePaths=[text_path(path) for path in elsewhere],
             requiredAtReferencePosition=minimum != 0,
         )
     elif minimum != 0:
+        if minimum is None:
+            anchors = [missing("knowledge", ref[-1], D.minOccurs)]
+        else:
+            # Parent support was established above. Preserve every possible
+            # parent, rather than picking an arbitrary optimum.
+            parents = ({job.concrete_node} if len(ref) == 1 else
+                       {mapping[i, ref[:-1]][-1] for mapping in solutions})
+            relation = D.hasContractElement if len(ref) == 1 else D.hasSubContractElement
+            anchors = [missing("project", parent, relation,
+                               description="No supported correspondence for the required reference element.")
+                       for parent in sorted(parents, key=str) if parent is not None]
         findings.add(
             "MISSING" if minimum is not None else "CARDINALITY-UNKNOWN", ref[-1],
-            context=job.entry, referencePath=text_path(ref),
+            context=job.entry, referencePath=text_path(ref), semantic_evidence=anchors,
         )
 
 
@@ -93,6 +107,9 @@ def _evaluate_occurrence(
     if (i, ref) in conflicts:
         findings.add(
             "SHARED-IDENTITY-NOT-PRESERVED", ref[-1], context=entry,
+            semantic_evidence=[resource("project", node) for node in sorted(
+                {value[-1] for key, value in local.items()
+                 if key in conflicts and key[1][-1] == ref[-1]}, key=str)],
             occurrences=conflicts[i, ref], referencePath=text_path(ref),
         )
         used.add(local[i, ref])
@@ -100,6 +117,8 @@ def _evaluate_occurrence(
     if len(choices) > 1:
         findings.add(
             "AMBIGUOUS", ref[-1], context=entry,
+            semantic_evidence=[path_anchor(job.concrete_node, path)
+                               for path in sorted((p for p in choices if p is not None), key=text_path)],
             candidates=sorted({str(c[-1]) for c in choices if c is not None}),
             candidatePaths=sorted([text_path(c) for c in choices if c is not None]),
             referencePath=text_path(ref), unmatchedPossible=None in choices,
@@ -116,8 +135,9 @@ def _evaluate_occurrence(
         ))
         try:
             check_cardinality(graphs, ref, concrete, entry, findings)
-        except ValueError as error:
-            findings.add("INVALID-STRUCTURE", concrete[-1], context=entry, reason=str(error))
+        except CardinalityError as error:
+            findings.add("INVALID-STRUCTURE", concrete[-1], context=entry, reason=str(error),
+                         semantic_evidence=error.semantic_evidence)
     elif (
         content_types(graphs.knowledge, ref[-1])
         and not content_types(graphs.project, concrete[-1])
@@ -127,6 +147,7 @@ def _evaluate_occurrence(
     ):
         findings.add(
             "CONTENT-TYPE-SUGGESTION", concrete[-1], context=entry,
+            semantic_evidence=[missing("project", concrete[-1], D.hasContentType)],
             reference=str(ref[-1]), types=sorted(map(str, content_types(graphs.knowledge, ref[-1]))),
         )
 
@@ -163,5 +184,6 @@ def evaluate_group(
                 ]
                 findings.add(
                     "ADDITIONAL-" + entry["direction"].upper(), concrete[-1], context=entry,
+                    semantic_evidence=[path_anchor(job.concrete_node, concrete)],
                     path=text_path(concrete), relatedStructuralReferencePaths=linked,
                 )

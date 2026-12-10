@@ -1,0 +1,12 @@
+@prefix ex: <urn:demo:struct:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+ex:Element a owl:Class ; owl:disjointWith ex:Store .
+ex:Special a owl:Class ; rdfs:subClassOf ex:Element .
+ex:Store a owl:Class .
+ex:Content a owl:Class .
+ex:amount a owl:DatatypeProperty ; rdfs:domain ex:Element ; rdfs:range xsd:integer .
+ex:count a owl:DatatypeProperty ; rdfs:subPropertyOf ex:amount .
+ex:content a owl:ObjectProperty ; rdfs:domain ex:Element ; rdfs:range ex:Content .
+ex:flag a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:range xsd:boolean .

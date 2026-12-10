@@ -1,6 +1,9 @@
 """Resolve DATA graphic declarations before the shared RDF projection.
 No palette, class-specific geometry, or example identifiers are defined here.
 """
+
+from rdflib import Graph
+from .catalog import Catalog
 from copy import deepcopy
 from pathlib import Path
 from rdflib import Namespace
@@ -8,7 +11,8 @@ from .catalog import RuleError
 from .extract_guides import extract_guides
 
 
-def extend_catalog(catalog, graph, guide, extracted):
+def extend_catalog(catalog: Catalog, graph: Graph, guide: Path, extracted: Path) -> None:
+    """Extend the visual catalog using DATA declarations without changing RDF triples."""
     records = extract_guides([guide], extracted)['records']
     if any(r['module'] != 'data' for r in records):
         raise RuleError('The DATA guide must contain DATA graphic records only')

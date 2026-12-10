@@ -68,17 +68,23 @@ class AnalysisTests(unittest.TestCase):
 
     def test_isolation(self) -> None:
         """VS-MOD-01/02/03: disabled, absent, failing and healthy workers."""
-        registry = {name: EngineSpec("fixture_engine") for name in ("fail", "exit", "sleep", "ok")}
+        fixture_root = Path(__file__).resolve().parent
+        registry = {name: EngineSpec("fixture_engine", import_roots=(fixture_root,))
+                    for name in ("fail", "exit", "sleep", "ok")}
         registry["disabled"] = EngineSpec("nonexistent_module")
+        registry["missing-root"] = EngineSpec(
+            "fixture_engine", import_roots=(self.root / "not-installed",))
         manager = EngineManager(registry)
         requests = (EngineRequest("disabled", False), EngineRequest("missing"),
+                    EngineRequest("missing-root"),
                     EngineRequest("fail", options={"action": "fail"}),
                     EngineRequest("exit", options={"action": "exit"}),
                     EngineRequest("sleep", timeout=0.2, options={"action": "sleep"}),
                     EngineRequest("ok"))
         result = manager.analyze(self.resolver, requests)
         self.assertEqual([e["status"] for e in result["engines"]],
-                         ["disabled", "unavailable", "failed", "failed", "timeout", "completed"])
+                         ["disabled", "unavailable", "unavailable", "failed", "failed", "timeout", "completed"])
+        self.assertIn("Missing engine import roots", result["engines"][2]["error"])
         self.assertEqual(result["engines"][-1]["result"], {"revision": self.index.revision})
 
     def test_report(self) -> None:

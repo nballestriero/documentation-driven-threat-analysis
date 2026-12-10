@@ -1,0 +1,1 @@
+"""DDTA vocabulary package."""

@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "id": "IntegerDatatype-valid",
+      "rule": "urn:demo:IntegerDatatype",
+      "data": "@prefix demo: <urn:demo:> .\ndemo:One a demo:Measurement ; demo:amount 1 .",
+      "expected": []
+    },
+    {
+      "id": "IntegerDatatype-invalid",
+      "rule": "urn:demo:IntegerDatatype",
+      "data": "@prefix demo: <urn:demo:> .\ndemo:One a demo:Measurement ; demo:amount demo:Wrong .",
+      "expected": [
+        {
+          "focusNode": "<urn:demo:One>",
+          "resultPath": "<urn:demo:amount>",
+          "value": "<urn:demo:Wrong>",
+          "sourceShape": "<urn:demo:IntegerDatatype>",
+          "sourceConstraintComponent": "<http://www.w3.org/ns/shacl#DatatypeConstraintComponent>",
+          "resultSeverity": "<http://www.w3.org/ns/shacl#Violation>",
+          "messages": {
+            "it": "La misura deve essere un intero.",
+            "en": "The measurement must be an integer."
+          }
+        }
+      ]
+    },
+    {
+      "id": "NonNegative-valid",
+      "rule": "urn:demo:NonNegative",
+      "data": "@prefix demo: <urn:demo:> .\ndemo:One a demo:Measurement ; demo:amount 1 .",
+      "expected": []
+    },
+    {
+      "id": "NonNegative-invalid",
+      "rule": "urn:demo:NonNegative",
+      "data": "@prefix demo: <urn:demo:> .\ndemo:One a demo:Measurement ; demo:amount -1 .",
+      "expected": [
+        {
+          "focusNode": "<urn:demo:One>",
+          "resultPath": "<urn:demo:amount>",
+          "value": "\"-1\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+          "sourceShape": "<urn:demo:NonNegative>",
+          "sourceConstraintComponent": "<http://www.w3.org/ns/shacl#SPARQLConstraintComponent>",
+          "resultSeverity": "<http://www.w3.org/ns/shacl#Violation>",
+          "messages": {
+            "it": "La misura non può essere negativa.",
+            "en": "The measurement cannot be negative."
+          }
+        }
+      ]
+    }
+  ]
+}

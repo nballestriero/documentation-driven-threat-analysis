@@ -222,9 +222,14 @@ Se la nuova ontologia usa un modello di record diverso (per esempio nuovi tipi O
 
 ## 9. Test e manutenzione
 
+Dalla radice del framework, `python -B verify_framework.py` esegue tutte le suite con i percorsi delle dipendenze condivise. Per la sola suite ontologica, dalla directory `tools/ontology-tool`:
+
 ```powershell
-python -m unittest discover -s tests -v
+$env:PYTHONPATH = @((Resolve-Path '..\diagnostic-tool').Path, (Resolve-Path '..\shacl-tool').Path) -join [IO.Path]::PathSeparator
+python -B -m unittest discover -s tests -v
 ```
+
+I test SHACL utilizzano le API pubbliche dello SHACL Tool, non un estrattore o un runtime dell'Ontology Tool.
 
 I test inclusi usano documenti temporanei e una quarta ontologia di esempio: validano namespace inline, namespace da configurazione, più file per modulo, riferimenti incrociati, rifiuto di IRI duplicate e stato non approvato, determinismo RDF, assenza di scrittura in validazione e confronto non distruttivo. Per un test aggiuntivo con un corpus Markdown esterno si può impostare la variabile `DDTA_TEST_DOCS` al percorso di quella cartella; non è necessario per il normale utilizzo.
 

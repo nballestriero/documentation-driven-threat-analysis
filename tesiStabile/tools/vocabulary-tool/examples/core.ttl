@@ -1,0 +1,11 @@
+@prefix ex: <urn:demo:core:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+<urn:demo:core> a owl:Ontology .
+ex:Function a owl:Class ; rdfs:label "Funzione"@it, "Function"@en .
+ex:Store a owl:Class .
+ex:Content a owl:Class .
+ex:stores a owl:ObjectProperty ; rdfs:domain ex:Store ;
+ rdfs:range [ a owl:Class ; owl:unionOf (ex:Store ex:Content) ] .
+ex:count a owl:DatatypeProperty ; rdfs:range xsd:integer .

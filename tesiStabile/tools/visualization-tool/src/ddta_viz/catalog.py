@@ -1,5 +1,7 @@
 """Catalogo di regole DDTA: nessun nome di classe o proprietà CORE codificato."""
 from __future__ import annotations
+
+from collections.abc import Iterable
 from pathlib import Path
 from .common import load_yaml
 
@@ -7,11 +9,15 @@ KINDS = {"class-style", "relation-style", "grouped-relations-style", "global-lab
 OPERATIONS = {"containment", "directed-edge", "semantic-relation-with-visual-symbol", "inline-reference"}
 
 
-class RuleError(ValueError): pass
+class RuleError(ValueError):
+    """Invalid or ambiguous graphical declaration."""
 
 
 class Catalog:
-    def __init__(self, paths):
+    """Index graphical rules and retain their local asset provenance."""
+
+    def __init__(self, paths: Iterable[str | Path]) -> None:
+        """Load selected rule catalogs and reject conflicting or missing global rules."""
         self.paths = [Path(p) for p in paths]
         self.records = []
         self.sources = {}
@@ -30,12 +36,14 @@ class Catalog:
             raise RuleError('global-label-style assente')
 
     @staticmethod
-    def _put(target, key, rule):
+    def _put(target: dict, key: str, rule: dict) -> None:
+        """Insert one rule without silently replacing a duplicate identity."""
         if key in target:
             raise RuleError(f"Regole duplicate: {key}")
         target[key] = rule
 
-    def _add(self, r, path):
+    def _add(self, r: dict, path: Path) -> None:
+        """Validate a rule kind and index it with its declaring source directory."""
         kind = r.get('record')
         if kind not in KINDS:
             raise RuleError(f"{path}: tipo di regola non supportato: {kind}")
@@ -64,7 +72,7 @@ class Catalog:
                 raise RuleError('Più regole global-label-style: conflitto')
             self.global_label = r
 
-    def lineage(self, cls):
+    def lineage(self, cls: str) -> list[str]:
         """Restituisce classe e basi grafiche dichiarate, senza inferire gerarchie OWL."""
         result = []
         while cls:
@@ -74,10 +82,12 @@ class Catalog:
             cls = (rec.get('specializesVisualClass') or rec.get('inheritsVisualFormFrom')) if rec else None
         return result
 
-    def matches(self, individual_types, expected):
+    def matches(self, individual_types: Iterable[str], expected: str) -> bool:
+        """Check whether any graphical type has the requested declared base."""
         return any(expected in self.lineage(typ) for typ in individual_types if typ in self.classes)
 
-    def preferred_class(self, individual_types):
+    def preferred_class(self, individual_types: Iterable[str]) -> str:
+        """Select the unique most-specific graphical class or reject ambiguity."""
         candidates = sorted(set(individual_types) & self.classes.keys())
         if not candidates:
             raise RuleError(f"Individuo privo di class-style: {sorted(individual_types)}")
@@ -86,13 +96,14 @@ class Catalog:
             raise RuleError(f"Classi grafiche ambigue: {leaves}")
         return leaves[0]
 
-    def group_rule(self, cls):
+    def group_rule(self, cls: str) -> dict | None:
+        """Return the first grouping rule in the declared graphical lineage."""
         for key in self.lineage(cls):
             if key in self.groups:
                 return self.groups[key]
         return None
 
-    def icon_path(self, module, rel_path):
+    def icon_path(self, module: str, rel_path: str) -> Path | None:
         """Risoluzione di file locali della guida: mai congetture su contenuto SVG."""
         relative = Path(rel_path)
         if relative.is_absolute() or '..' in relative.parts:
@@ -103,5 +114,6 @@ class Catalog:
                 return candidate
         return None
 
-    def source_directory(self, record):
+    def source_directory(self, record: dict) -> Path:
+        """Return the recorded declaring directory for this exact rule object."""
         return self.sources[id(record)]

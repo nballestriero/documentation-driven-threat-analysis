@@ -145,7 +145,7 @@ L'organizzazione del componente è `tools/vscode-tool/`, relativa a `<DDTA_ROOT>
 
 [Torna all'indice](#index)
 
-Ogni motore ha un identificatore stabile, un adattatore e una configurazione esplicita. Il registro consente di aggiungere una capacità di analisi senza modificare gli algoritmi degli altri motori. L'aggiunta di un dominio ontologico conforme non costituisce l'aggiunta di un motore.
+Ogni motore ha un identificatore stabile, un adattatore e una configurazione esplicita. Il manifest fidato del framework registra il modulo; il profilo del progetto ne seleziona l’esecuzione. Il contratto EngineResult v1 è obbligatorio per tutti i motori. L’EngineManager e il Language Server non interpretano formati specialistici. Un nuovo motore con ingressi supportati è collegabile senza modificare il coordinatore, secondo INT-API-04 della [guida di architettura](../../DDTA_VALIDATION_ARCHITECTURE.md). L'aggiunta di un dominio ontologico conforme non costituisce l'aggiunta di un motore.
 
 Un motore disabilitato non è importato né eseguito; la disabilitazione interrompe o invalida le elaborazioni pendenti e rimuove soltanto le sue diagnostiche. Un motore abilitato riceve il contesto pertinente ed esegue in un worker separato, con gestione di eccezioni, arresti e limiti temporali. Un guasto non deve impedire la pubblicazione dei risultati degli altri motori. Un errore tecnico non equivale a un risultato semantico privo di segnalazioni.
 
@@ -163,7 +163,7 @@ Un motore disabilitato non è importato né eseguito; la disabilitazione interro
 
 Il contesto distingue le fonti del progetto dalle fonti della conoscenza. La selezione delle fonti è esplicita e relativa al workspace; non dipende dal nome del repository. Il documento analizzato è identificato dall'URI e dalla versione, insieme alla configurazione e alle dipendenze utilizzate. Le modifiche a una fonte di conoscenza o a una politica invalidano i risultati dipendenti, anche quando il documento di progetto non cambia.
 
-Il server accorpa modifiche ravvicinate e scarta risultati obsoleti. Se il Turtle in editing non è analizzabile, il server segnala il problema di parsing e non presenta vecchi risultati come risultati correnti. Nessuna elaborazione scrive sul documento originale o sui file di conoscenza. Documenti e workspace distinti non condividono implicitamente configurazioni o risultati. Per l'integrazione Contracts il formato iniziale è Turtle; l'analisi dei blocchi Markdown richiede adattatori specifici.
+Il server accorpa modifiche ravvicinate e scarta risultati obsoleti. Se il Turtle in editing non è analizzabile, il server segnala il problema di parsing e non presenta vecchi risultati come risultati correnti. Nessuna elaborazione scrive sul documento originale o sui file di conoscenza. Documenti e workspace distinti non condividono implicitamente configurazioni o risultati. Le fonti Turtle autonome e le regioni Turtle nei Markdown selezionati alimentano lo stesso indice e gli stessi motori.
 
 <a id="sec-5-1"></a>
 #### 5.1 Progetto indipendente e fonti (VS-PROJ-01–02)
@@ -173,9 +173,9 @@ Il progetto ha una radice e una configurazione esplicita, indipendenti dalla pos
 <a id="sec-5-2"></a>
 #### 5.2 Estrazione, indice e gerarchia (VS-INDEX-01–06)
 
-Il Document Manager gestisce versioni e buffer. Gli estrattori separano formato fisico e contenuto: restituiscono contributi documentali con provenienza, metadati, triple e posizioni disponibili. La prima applicazione riguarda Turtle; i futuri documenti Markdown DDTA possiedono intestazione YAML, campi testuali predefiniti e una sezione TTL a posizione strutturale fissa, identificata da delimitatori di apertura e chiusura definiti dallo standard documentale. I nomi esatti dei delimitatori e dei campi MR, DECISION e FR appartengono alle rispettive specifiche, non a questa guida. Le posizioni sono ricondotte al documento sorgente; se non disponibili, non sono inventate.
+Il Document Manager gestisce versioni e buffer. Gli estrattori separano formato fisico e contenuto: restituiscono contributi documentali con provenienza, metadati, triple e posizioni disponibili. Il supporto generico riconosce i blocchi `turtle` nei Markdown esplicitamente selezionati. I documenti strutturati Markdown DDTA possiedono intestazione YAML, campi testuali predefiniti e una sezione TTL a posizione strutturale fissa, identificata da delimitatori di apertura e chiusura definiti dallo standard documentale. I nomi esatti dei delimitatori e dei campi MR, DECISION e FR appartengono alle rispettive specifiche, non a questa guida. Le posizioni sono ricondotte al documento sorgente; se non disponibili, non sono inventate.
 
-L'indice di progetto conserva contributi per documento, identità RDF e riferimenti inversi. Un IRI può avere asserzioni in più documenti: la rimozione di un contributo non elimina asserzioni ancora presenti altrove. Le etichette dei blank node sono locali al documento. Le fonti di conoscenza sono indicizzate separatamente per ruolo; il grafo di un motore non dipende dalla suddivisione in file.
+L'indice di progetto conserva contributi per documento, identità RDF e riferimenti inversi. Un IRI può avere asserzioni in più documenti: la rimozione di un contributo non elimina asserzioni ancora presenti altrove. Le etichette dei blank node sono locali alla singola unità Turtle (file o blocco Markdown); la medesima etichetta in unità distinte non implica identità. Le fonti di conoscenza sono indicizzate separatamente per ruolo; il grafo di un motore non dipende dalla suddivisione in file.
 
 Per le gerarchie documentali future, ciascun figlio dichiara il proprio padre. Una DECISION dichiara il MR padre, un FR dichiara la DECISION padre. L'indice ricava figli e fratelli senza modificare i documenti o richiedere dichiarazioni inverse. La collocazione fisica non sostituisce le relazioni dichiarate. I riferimenti mancanti, ambigui o di tipo incompatibile sono distinguibili. I controlli specifici di MR, DECISION e FR appartengono ai rispettivi standard e motori.
 
@@ -214,16 +214,16 @@ Ogni risultato conserva l'identità del motore, il codice diagnostico, la severi
 | `information` | Information (3) |
 | `hint` | Hint (4) |
 
-Se il risultato del motore non contiene una posizione, l'adattatore può localizzare un IRI soltanto mediante un'associazione verificabile con il testo dello snapshot. In assenza di una posizione certa, la segnalazione è documentale: il server usa un intervallo convenzionale all'inizio del documento e indica esplicitamente che la localizzazione puntuale non è disponibile. Non attribuisce arbitrariamente la segnalazione a una tripla. Le informazioni semantiche complete restano disponibili nel risultato strutturato.
+Il risultato del motore può contenere evidenze semantiche comuni, indipendenti dall'editor. Il localizzatore associa identità e triple RDF alle occorrenze originali dello stesso snapshot. In assenza di una posizione certa la segnalazione può essere documentale o riferita esplicitamente al contesto di analisi; non viene attribuita arbitrariamente a una tripla. Le informazioni semantiche complete restano disponibili nel risultato strutturato.
 
 LSP sostituisce le diagnostiche precedenti di un URI quando il server pubblica un nuovo insieme. Il server DDTA aggrega quindi i risultati correnti dei motori attivi prima di pubblicarli, preservando la provenienza di ciascuna segnalazione. Se non restano diagnostiche pubblica un insieme vuoto. Non confonde assenza di risultati, analisi non eseguita ed esito privo di segnalazioni.
 
 <a id="sec-6-1"></a>
 #### 6.1 Assistenza all'authoring (VS-EDIT-01–04)
 
-Il completamento ontologico usa classi, proprietà e individui delle fonti selezionate. Domain, range, specializzazioni e vincoli applicabili orientano le proposte; non costituiscono da soli una dimostrazione di validità. La selezione delle proprietà e degli individui non contiene liste di termini DDTA codificate nel client. La ricerca di individui privilegia il contesto, mantenendo accessibili le identità compatibili dell'intero progetto. Hover mostra informazioni disponibili nella conoscenza. Un buffer sintatticamente incompleto richiede riconoscimento contestuale tollerante per il completamento, distinto dal parsing rigoroso per l'analisi.
+Il completamento ontologico usa classi, proprietà e individui delle fonti selezionate. Domain, range, specializzazioni e vincoli applicabili orientano le proposte; non costituiscono da soli una dimostrazione di validità. La selezione delle proprietà e degli individui non contiene liste di termini DDTA codificate nel client. La ricerca di individui privilegia il contesto, mantenendo accessibili le identità compatibili dell'intero progetto. Hover mostra informazioni disponibili nella conoscenza. Un buffer sintatticamente incompleto richiede riconoscimento contestuale tollerante per il completamento, distinto dal parsing rigoroso per l'analisi. Per i suggerimenti e hover, le dichiarazioni complete che precedono il primo errore nella regione Turtle del buffer corrente possono essere riutilizzate dopo parsing RDF rigoroso del prefisso. Il contributo parziale è esclusivamente di editing: non entra nel grafo di analisi, nella localizzazione o nel trasporto verso i motori. Non si conservano dichiarazioni obsolete né si inventano terminatori. Le dichiarazioni successive al primo errore nella stessa regione non sono recuperate.
 
-I servizi dichiarano le capacità offerte e operano sulla sezione pertinente. L'assistenza ontologica non dipende dall'attivazione di Contracts. In futuro un estrattore Markdown permette di instradare le richieste in YAML, testo e Turtle: i campi ammessi, obbligatori, i riferimenti e i tipi di destinazione sono ricavati dalle definizioni documentali, senza codificare MR, DECISION o FR nel server. L'assistenza LLM sul testo naturale potrà utilizzare lo stesso contesto e proporre dichiarazioni sottoposte ai motori deterministici e all'accettazione dell'autore. Non è una capacità richiesta alla prima integrazione.
+I servizi dichiarano le capacità offerte e operano sulla sezione pertinente. L'assistenza ontologica non dipende dall'attivazione di Contracts. L’estrattore Markdown instrada già le richieste relative alle regioni Turtle; l’instradamento futuro per i campi YAML e testuali segue le definizioni documentali: i campi ammessi, obbligatori, i riferimenti e i tipi di destinazione sono ricavati dalle definizioni documentali, senza codificare MR, DECISION o FR nel server. L'assistenza LLM sul testo naturale potrà utilizzare lo stesso contesto e proporre dichiarazioni sottoposte ai motori deterministici e all'accettazione dell'autore. Non è una capacità richiesta alla prima integrazione.
 
 <a id="sec-6-2"></a>
 #### 6.2 Analisi esplicita e report (VS-RPT-01–04)
@@ -327,5 +327,54 @@ Le verifiche comprendono test unitari degli adattatori, integrazione del server 
 
 ### Dipendenze dell’ambiente di authoring
 
-- **VS-ENV-01** — L’ambiente editor verifica la presenza, la versione dichiarata e l’attivazione del provider Turtle esterno. I motori autonomi non dipendono da esso.
-- **VS-ENV-02** — Il provider Turtle gestisce le diagnostiche sintattiche; DDTA conserva la verifica interna della validità RDF e sospende le analisi incomplete. I provider condividono il linguaggio standard `turtle`. La prova di avvio distingue i suggerimenti DDTA attraverso le IRI e verifica una diagnostica sintattica esterna su un documento escluso dal modello.
+- **VS-ENV-01** — L’ambiente verifica la presenza, la versione dichiarata e l’identità del binario Turtle esterno. I motori autonomi non dipendono da esso. Il server esterno opera come processo locale subordinato, senza registrarsi come estensione concorrente nell’editor.
+- **VS-ENV-02** — Il servizio Turtle produce le diagnostiche sintattiche; DDTA le associa al documento originale, conserva la verifica interna della validità RDF e sospende le analisi incomplete. In assenza di una diagnostica esterna utilizzabile, il controllo interno segnala l’incompletezza. Le diagnostiche semantiche degli altri servizi non sono delegate.
+
+### Coordinamento dell’assistenza linguistica (VS-EXT-01–04)
+
+| ID | Requisito |
+|---|---|
+| VS-EXT-01 | DDTA comunica come client LSP con un processo linguistico esterno, ne verifica le capacità e ne gestisce la terminazione. |
+| VS-EXT-02 | I candidati RDF sono selezionati e deduplicati mediante identità IRI; un’etichetta o un prefisso coincidente non costituisce evidenza di identità. |
+| VS-EXT-03 | Un unico servizio DDTA restituisce l’assistenza semantica per le fonti selezionate; la sintassi generica rimane responsabilità del servizio esterno. |
+| VS-EXT-04 | Le diagnostiche sintattiche sono accettate soltanto per la versione corrente della regione; un errore tecnico esterno resta distinguibile e non disabilita parsing e assistenza interni. |
+
+Il coordinatore riceve candidati esterni e candidati prodotti dall’EditingService. L’insieme dei candidati ontologici pertinenti è determinato dalla conoscenza DDTA, non dal numero o dalla qualità delle proposte esterne. Un IRI esterno che coincide con un candidato DDTA può corroborarlo; gli IRI non pertinenti non sono trasmessi. Un candidato DDTA assente dalla risposta esterna rimane disponibile. Una coincidenza testuale non prova equivalenza: prefissi diversi possono identificare lo stesso IRI, mentre la stessa etichetta può riferirsi a IRI diversi. Le modifiche proposte sono ricostruite da intervalli di sorgente verificati; comandi ed edit aggiuntivi esterni non vengono inoltrati automaticamente. I token grammaticali non RDF sono trattati separatamente. La politica iniziale accetta un sottoinsieme conservativo di token di direttiva e `a`; non realizza la grammatica Turtle completa né impone l’adozione di un contratto di riferimento.
+
+### Turtle incorporato nel Markdown (VS-MD-01–04)
+
+| ID | Requisito |
+|---|---|
+| VS-MD-01 | Le fonti Markdown sono selezionate esplicitamente nel progetto; sono riconosciute regioni Turtle multiple, senza interpretare il testo descrittivo. |
+| VS-MD-02 | Le posizioni delle regioni e dei risultati si riferiscono al testo originale, comprese le modifiche in memoria e le posizioni UTF-16. |
+| VS-MD-03 | L’indice e i motori consumano le medesime identità RDF indipendentemente dal formato; una regione non valida sospende le analisi che richiedono completezza. |
+| VS-MD-04 | Completamento, Hover e diagnostiche sintattiche sono disponibili all’interno delle regioni Turtle; DDTA non produce completamenti ontologici nel testo descrittivo. |
+
+La convenzione generica corrente comprende fence CommonMark non annidate a colonna zero con info string `turtle`, anche multiple. Ogni blocco ha prefissi e ambito dei blank node autonomi; l’IRI base del parsing RDF è l’URI del documento originale. I file non selezionati e le fence di altri linguaggi non contribuiscono al modello. Una fence non chiusa è disponibile all’editing ma rende incompleta l’analisi. I risultati di ciascun motore rimangono indipendenti dalla suddivisione in file e blocchi. Le regole documentali specifiche di MR, DECISION e FR non sono definite qui.
+
+
+## Localizzazione delle evidenze (VS-LOC)
+
+La mappa semantica sorgente è temporanea, incrementale a livello di documento e associata allo stesso contributo RDF. Il motore conserva le evidenze quando riconosce la situazione; non conosce coordinate, formato documentale o editor. Lo standard `semanticEvidence` è definito nella specifica del [Diagnostic Tool](../../diagnostic-tool/docs/DIAGNOSTIC_CLASSIFICATION.md). Una posizione primaria è distinta da un riferimento contestuale, che non costituisce un finding autonomo.
+
+| ID | Requisito |
+|---|---|
+| VS-LOC-01 | Localizzare mediante termini RDF e triple, non etichette. |
+| VS-LOC-02 | Conservare le occorrenze multiple di una tripla. |
+| VS-LOC-03 | Conservare distintamente gli intervalli di soggetto, predicato e oggetto. |
+| VS-LOC-04 | Riferire le coordinate al sorgente originale Turtle o Markdown in UTF-16. |
+| VS-LOC-05 | Aggiornare le mappe anche per variazioni testuali semanticamente neutre; scartare risultati di altre revisioni. |
+| VS-LOC-06 | Consumare evidenze comuni senza regole specifiche dei codici diagnostici del motore. |
+| VS-LOC-07 | Rappresentare più posizioni e collegamenti contestuali tra fonti. |
+| VS-LOC-08 | Non inventare posizioni: distinguere evidenza non localizzata e ancoraggio documentale. |
+
+
+### Contesto normativo e servizio di localizzazione
+
+L'architettura di integrazione usa la medesima selezione OWL per l'editing e il contesto dei motori. `KnowledgeService`/`KnowledgeContext` riutilizzano il registro del Vocabulary Tool; `AnalysisContext` associa la revisione normativa alla revisione documentale. Il contratto unico di ingresso è v3, con lista degli artefatti normativi obbligatoria anche se vuota; il risultato comune rimane v1. I motori restituiscono evidenze RDF, risolte dal servizio condiviso `source_locator` senza calcolo autonomo di posizioni testuali. Si vedano i requisiti INT-CTX e KC-01–08 nella [guida architetturale](../../DDTA_VALIDATION_ARCHITECTURE.md), la [guida d'uso](DDTA_VSCODE_USAGE.md) e la [guida interna](DDTA_VSCODE_INTERNALS.md).
+
+
+L’integrazione SHACL usa lo stesso manifest e protocollo, senza dipendenze tra motori. Configurazione e precondizioni: [specifica SHACL](../../shacl-tool/docs/DDTA_SHACL.md) §9. Il report espone `knowledgeComponents`; una conoscenza SHACL invalida produce `incomplete` per i soli motori dipendenti. La qualificazione normativa è distinta dal collaudo di integrazione.
+
+
+Patterns usa `requiredKnowledge: ["patterns"]`, l’artefatto catturato in request 3 e la risposta v1 senza schema parallelo. Il watcher dei file salvati ricarica cataloghi e definizioni note; un modello modificato non ricarica il catalogo. Il report conserva le occorrenze e le relative evidenze semantiche senza trasformarle in diagnostiche; PAT-INT-01–06 in [DDTA_PATTERNS](../../../ontologies/patterns/DDTA_PATTERNS.md#13-regole-di-integrazione-ddta-pat-int).

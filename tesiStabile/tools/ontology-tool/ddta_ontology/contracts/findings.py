@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from rdflib.term import Identifier
-from ddta_diagnostics import Finding
+from ddta_diagnostics import Finding, SemanticEvidence, validate_evidence
 
 from .model import Comparison, CoverageIndex
 
@@ -28,7 +28,8 @@ class FindingCollector:
 
     def add(
         self, code: str, subject: Identifier | str, *,
-        context: Comparison | None = None, **evidence: Any,
+        context: Comparison | None = None,
+        semantic_evidence: list[SemanticEvidence] | None = None, **evidence: Any,
     ) -> Finding:
         """Append a stable code, evidence and optional comparison context.
 
@@ -46,6 +47,8 @@ class FindingCollector:
                 key: context[key]
                 for key in ("direction", "functionType", "reference", "concrete")
             })
+        if semantic_evidence is not None:
+            finding["semanticEvidence"] = [validate_evidence(item) for item in semantic_evidence]
         self.diagnostics.append(finding)
         return finding
 

@@ -9,7 +9,8 @@ from rdflib.collection import Collection
 from ddta_ontology.workflow import validate_sources, generate_turtle
 from ddta_ontology.config import load_config_file
 from ddta_ontology.errors import OntologySourceError
-from shacl_from_md import extract, validate
+from ddta_shacl import Source, extract, inspect
+from ddta_shacl.runtime import execute_native, native_results
 
 ROOT = Path(__file__).resolve().parents[1]
 STABLE = ROOT.parents[1]
@@ -27,7 +28,12 @@ class FunctionTypeDerivationTests(unittest.TestCase):
         cls.config = load_config_file(ROOT/'ontology-tool.yaml')
         v = validate_sources([cls.core, cls.crypto, cls.crypto.with_name('DDTA_CRYPTOGRAPHY_CONTRACTS.md')], cls.config)
         cls.generated = generate_turtle(v).turtle
-        cls.shapes = extract([cls.core])[1]
+        vocabulary = Graph().parse(data=cls.generated['core'], format='turtle')
+        inspection = inspect(extract([Source('core', cls.core)]), vocabulary,
+                             meta=bool(importlib.util.find_spec('pyshacl')))
+        if inspection.issues:
+            raise AssertionError(inspection.issues)
+        cls.shapes = inspection.graph
         if cls.generated != generate_turtle(v).turtle:
             raise AssertionError('Nondeterministic export')
 
@@ -35,7 +41,7 @@ class FunctionTypeDerivationTests(unittest.TestCase):
         vocab = Graph()
         for ttl in self.generated.values():
             vocab.parse(data=ttl, format='turtle')
-        source = Graph().parse(STABLE/'examples/cryptography/EXPERIMENT_FUNCTION_TYPES.ttl', format='turtle')
+        source = Graph().parse(STABLE/'examples/cryptography/FUNCTION_TYPE_DERIVATION.ttl', format='turtle')
         return source, vocab
 
     def test_core_vocabulary_and_chains(self):
@@ -124,7 +130,9 @@ class FunctionTypeDerivationTests(unittest.TestCase):
             for triples,expected in cases:
                 with self.subTest(triples=triples):
                     path.write_text(pre+triples,encoding='utf-8')
-                    _,ok,_=validate([path],[ont],self.shapes)
+                    _,report=execute_native(Graph().parse(path, format="turtle"),
+                                            Graph().parse(ont, format="turtle"), self.shapes)
+                    ok=not any(report.value(node, SH.resultSeverity) == SH.Violation for node in native_results(report))
                     self.assertEqual(ok,expected)
 
     def test_wrong_range_rejected_by_yaml_validator(self):

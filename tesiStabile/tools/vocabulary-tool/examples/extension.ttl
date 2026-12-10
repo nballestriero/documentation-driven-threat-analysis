@@ -1,0 +1,8 @@
+@prefix ex: <urn:demo:core:> .
+@prefix ext: <urn:demo:extension:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+<urn:demo:extension> a owl:Ontology ; owl:imports <urn:demo:core> .
+ext:Encryption a owl:NamedIndividual, ex:Function .
+ext:SpecialFunction a owl:Class ; rdfs:subClassOf ex:Function .
+ex:Function rdfs:comment "Additional annotation"@en .

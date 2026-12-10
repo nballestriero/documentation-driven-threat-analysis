@@ -2,7 +2,7 @@
   "name": "ddta-authoring",
   "displayName": "DDTA Authoring",
   "publisher": "ddta-local",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "engines": {
     "vscode": "^1.90.0"
@@ -10,11 +10,13 @@
   "main": "./out/extension.js",
   "activationEvents": [
     "onLanguage:turtle",
+    "onLanguage:markdown",
     "onCommand:ddta.analyze",
     "onCommand:ddta.enableContracts",
     "onCommand:ddta.disableContracts",
     "onCommand:ddta.checkSession",
-    "workspaceContains:ddta-project.yaml"
+    "workspaceContains:ddta-project.yaml",
+    "onCommand:ddta.reloadKnowledge"
   ],
   "contributes": {
     "commands": [
@@ -33,6 +35,10 @@
       {
         "command": "ddta.checkSession",
         "title": "DDTA: Check Test Session"
+      },
+      {
+        "command": "ddta.reloadKnowledge",
+        "title": "DDTA: Reload Knowledge"
       }
     ],
     "configuration": {
@@ -42,11 +48,6 @@
           "type": "string",
           "default": "python",
           "description": "Python executable"
-        },
-        "ddta.schema": {
-          "type": "string",
-          "default": "",
-          "description": "Generated vocabulary Turtle file"
         },
         "ddta.reportRoot": {
           "type": "string",
@@ -62,6 +63,16 @@
           "type": "boolean",
           "default": false,
           "description": "Automatically check the unmodified measurement demo on activation"
+        },
+        "ddta.externalServer": {
+          "type": "string",
+          "default": "",
+          "description": "Standalone Turtle Language Server executable"
+        },
+        "ddta.externalRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Disposable external-language workspace outside source trees"
         }
       }
     },
@@ -70,7 +81,19 @@
         "editor.wordBasedSuggestions": "off",
         "editor.suggestOnTriggerCharacters": true
       }
-    }
+    },
+    "languages": [
+      {
+        "id": "turtle",
+        "aliases": [
+          "Turtle",
+          "turtle"
+        ],
+        "extensions": [
+          ".ttl"
+        ]
+      }
+    ]
   },
   "scripts": {
     "compile": "tsc -p ."
@@ -82,8 +105,5 @@
     "@types/vscode": "1.90.0",
     "@types/node": "20.17.30",
     "typescript": "5.8.3"
-  },
-  "extensionDependencies": [
-    "abhishekkundu25.turtle-language-server"
-  ]
+  }
 }

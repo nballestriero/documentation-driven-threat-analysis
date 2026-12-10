@@ -32,6 +32,10 @@ def write_report(result: dict, output_root: Path,
     json_path.write_text(payload + "\n", encoding="utf-8")
     lines = ["# DDTA — Project Analysis Report", "",
              f"- Project: {result['project']}", f"- Revision: {result['revision']}",
+             f"- Knowledge revision: {result.get('knowledgeRevision')}",
+             f"- Active ontology modules: {', '.join(result.get('activeModules', []))}",
+             f"- Knowledge error: {result.get('knowledgeError') or 'None'}",
+             f"- Obsolete manual result: {result.get('obsolete', False)}",
              f"- Scope: {result['scope']}", f"- Full model: {result['fullModel']}",
              f"- Parse complete: {result['parseComplete']}", "",
              "[Structured result](report.json)", "", "## Engines", ""]
@@ -42,13 +46,15 @@ def write_report(result: dict, output_root: Path,
         if "result" in engine:
             lines.extend(["```json", json.dumps(engine["result"], indent=2,
                                                   ensure_ascii=False), "```", ""])
-        for function in engine.get("result", {}).get("functions", []):
-            lines.extend([f"#### {function['function']}", ""])
-            for finding in function.get("diagnostics", []):
-                lines.extend([f"- **{finding.get('severity')}** `{finding.get('code')}`",
-                              "", "    " + json.dumps(finding, ensure_ascii=False), ""])
-            if not function.get("diagnostics"):
-                lines.extend(["No diagnostics returned.", ""])
+        if engine.get("status") == "completed" and not engine.get("findings"):
+            message = "No diagnostics returned by the selected engine."
+            lines.extend([message, ""])
+        for record in engine.get("findings", []):
+            finding = record["diagnostic"]
+            if record.get("contextResource"):
+                lines.extend([f"#### {record['contextResource']}", ""])
+            lines.extend([f"- **{finding.get('severity')}** `{finding.get('code')}`",
+                          "", "    " + json.dumps(finding, ensure_ascii=False), ""])
     lines.extend(["## Source documents", ""])
     for doc in result["documents"]:
         lines.append(f"- {doc['role']}: {doc['path']} (version: {doc['version']})"

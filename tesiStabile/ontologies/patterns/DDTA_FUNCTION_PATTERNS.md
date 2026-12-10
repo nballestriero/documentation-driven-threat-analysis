@@ -1,8 +1,8 @@
 # DDTA — Pattern funzionali generici
 
-**Stato:** proposta editoriale R1, non ontologia normativa. Le query storiche sono SPARQL nativo; in questa prova non si utilizza il motore generico R6. I campi della scheda sono una convenzione candidata.
+**Stato:** proposta editoriale, non ontologia normativa. Le query sono SPARQL nativo; in questi esempi non si utilizza il motore generico. I campi della scheda sono una convenzione candidata.
 
-**Evoluzione R6:** questa scheda conserva la prova SPARQL manuale. La [guida generale candidata](DDTA_PATTERNS.md) definisce TTL generici, metadati YAML, compilazione automatica e risultati strutturati; il prototipo R6 è disponibile per il nuovo esperimento di trasmissione. Le prove manuali storiche qui sotto non sono state migrate.
+**Ambito:** questa scheda illustra query SPARQL manuali. La [guida generale](DDTA_PATTERNS.md) definisce TTL generici, metadati YAML, compilazione automatica e risultati strutturati del motore Patterns. Le query manuali non sono schede operative del motore.
 
 ## 1. Scopo e meccanismo
 
@@ -37,7 +37,7 @@ WHERE {
 ORDER BY ?forward ?reverse ?source ?intermediate ?result
 ```
 
-[Query eseguibile](PAT_FUN_01.rq). Il caso di prova è [EXPERIMENT_INVERSE_FUNCTION_TYPES.ttl](../../examples/cryptography/EXPERIMENT_INVERSE_FUNCTION_TYPES.ttl). Pur utilizzando caratterizzazioni crittografiche, la query generica non le esamina. Risultato atteso: EncryptA, DecryptA, MessageA, MessageA1, MessageA2 (IRI del namespace `https://example.org/ddta/inverse-experiment#`). EncryptB non appare perché non condivide l'elemento intermedio documentato con DecryptA. Se si rimuove la provenienza `MessageA2 isDerivedFrom MessageA1` in una copia, il risultato diventa vuoto. Questo esempio negativo non prova l'assenza del flusso reale.
+[Query eseguibile](PAT_FUN_01.rq). Il caso di prova è [INVERSE_FUNCTION_TYPES.ttl](../../examples/cryptography/INVERSE_FUNCTION_TYPES.ttl). Pur utilizzando caratterizzazioni crittografiche, la query generica non le esamina. Risultato atteso: EncryptA, DecryptA, MessageA, MessageA1, MessageA2 (IRI del namespace `https://example.org/ddta/inverse-experiment#`). EncryptB non appare perché non condivide l'elemento intermedio documentato con DecryptA. Se si rimuove la provenienza `MessageA2 isDerivedFrom MessageA1` in una copia, il risultato diventa vuoto. Questo esempio negativo non prova l'assenza del flusso reale.
 
 ## 3. Riutilizzo da parte di un dominio specialistico
 

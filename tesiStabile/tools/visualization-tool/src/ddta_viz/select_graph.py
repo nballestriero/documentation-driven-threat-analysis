@@ -1,3 +1,4 @@
+"""Select the RDF triples used for graphical projection."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +9,8 @@ from rdflib import Graph
 from .common import ensure_spo_query, load_graph, write_graph
 
 
-def select_subgraph(ttl_inputs: list[Path], query: Path | None, out: Path):
+def select_subgraph(ttl_inputs: list[Path], query: Path | None, out: Path) -> Graph:
+    """Write and return selected RDF triples; no query selects the entire graph."""
     graph = load_graph(ttl_inputs)
     if query is None:
         write_graph(graph, out)
@@ -25,6 +27,7 @@ def select_subgraph(ttl_inputs: list[Path], query: Path | None, out: Path):
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
+    """Define the command-line arguments for this pipeline stage."""
     p = argparse.ArgumentParser(
         description='Applica una query SPARQL SELECT ?s ?p ?o a uno o più TTL e produce il sottografo selezionato.'
     )
@@ -34,7 +37,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return p
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
+    """Parse arguments, execute this pipeline stage and return zero."""
     args = build_arg_parser().parse_args(argv)
     graph = select_subgraph(args.ttl, args.query, args.out)
     print(f'Triple selezionate: {len(graph)} -> {args.out}')

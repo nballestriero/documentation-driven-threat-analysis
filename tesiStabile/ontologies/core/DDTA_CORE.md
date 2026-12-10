@@ -383,15 +383,13 @@ Il vincolo obbligatorio è identificato da `SYS-PRIMARY-01` e verifica che ogni 
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ddta:SystemShape
-    a sh:NodeShape ;
+ddta:SystemShape a sh:PropertyShape ;
     sh:targetClass ddta:System ;
-    sh:property [
-        sh:path ddta:hasPrimaryFunction ;
-        sh:minCount 1 ;
-        sh:message
-            "SYS-PRIMARY-01: System must declare at least one primary function."@en
-    ] .
+    sh:path ddta:hasPrimaryFunction ;
+    sh:minCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "SYS-PRIMARY-01: Il sistema deve dichiarare almeno una funzione primaria."@it ;
+    sh:message "SYS-PRIMARY-01: System must declare at least one primary function."@en .
 ```
 
 Il controllo è soddisfatto quando il grafo documentale contiene almeno una relazione `hasPrimaryFunction` per ciascun individuo di `System`. Non è necessaria la materializzazione delle inferenze RDFS.
@@ -757,48 +755,67 @@ I controlli sui cicli comprendono anche i collegamenti di una funzione verso sé
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ddta:FunctionShape
-    a sh:NodeShape ;
+ddta:FunctionDecompositionCycleShape a sh:NodeShape ;
     sh:targetClass ddta:Function ;
     sh:targetSubjectsOf ddta:hasInputContract, ddta:hasOutputContract ;
-
+    sh:severity sh:Violation ;
     sh:sparql [
-        sh:message
-            "FUN-02: Functional decomposition contains a cycle."@en ;
+        sh:message "FUN-02: La decomposizione funzionale contiene un ciclo."@it ;
+        sh:message "FUN-02: Functional decomposition contains a cycle."@en ;
         sh:select """
             PREFIX ddta: <https://w3id.org/ddta/core#>
-            SELECT $this
-            WHERE {
-                $this ddta:hasSubFunction+ $this .
-            }
+            SELECT $this WHERE { $this ddta:hasSubFunction+ $this . }
         """
-    ] ;
-
-    sh:sparql [
-        sh:message
-            "FUN-04: Functional precedence contains a cycle."@en ;
-        sh:select """
-            PREFIX ddta: <https://w3id.org/ddta/core#>
-            SELECT $this
-            WHERE {
-                $this ddta:mustPrecede+ $this .
-            }
-        """
-    ] ;
-
-    sh:property [
-        sh:path ddta:hasInputContract ;
-        sh:class ddta:Contract ;
-        sh:maxCount 1 ;
-        sh:message "FUN-06 / FUN-07: Input must reference a Contract; at most one is allowed."@en
-    ] ;
-
-    sh:property [
-        sh:path ddta:hasOutputContract ;
-        sh:class ddta:Contract ;
-        sh:maxCount 1 ;
-        sh:message "FUN-06 / FUN-07: Output must reference a Contract; at most one is allowed."@en
     ] .
+
+ddta:FunctionPrecedenceCycleShape a sh:NodeShape ;
+    sh:targetClass ddta:Function ;
+    sh:targetSubjectsOf ddta:hasInputContract, ddta:hasOutputContract ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "FUN-04: La precedenza funzionale contiene un ciclo."@it ;
+        sh:message "FUN-04: Functional precedence contains a cycle."@en ;
+        sh:select """
+            PREFIX ddta: <https://w3id.org/ddta/core#>
+            SELECT $this WHERE { $this ddta:mustPrecede+ $this . }
+        """
+    ] .
+
+ddta:FunctionInputContractClassShape a sh:PropertyShape ;
+    sh:targetClass ddta:Function ;
+    sh:targetSubjectsOf ddta:hasInputContract, ddta:hasOutputContract ;
+    sh:path ddta:hasInputContract ;
+    sh:class ddta:Contract ;
+    sh:severity sh:Violation ;
+    sh:message "FUN-06: Il contratto di ingresso deve appartenere alla classe Contract."@it ;
+    sh:message "FUN-06: The input contract must be a Contract."@en .
+
+ddta:FunctionInputContractMaximumShape a sh:PropertyShape ;
+    sh:targetClass ddta:Function ;
+    sh:targetSubjectsOf ddta:hasInputContract, ddta:hasOutputContract ;
+    sh:path ddta:hasInputContract ;
+    sh:maxCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "FUN-07: È ammesso al massimo un contratto di ingresso."@it ;
+    sh:message "FUN-07: At most one input contract is allowed."@en .
+
+ddta:FunctionOutputContractClassShape a sh:PropertyShape ;
+    sh:targetClass ddta:Function ;
+    sh:targetSubjectsOf ddta:hasInputContract, ddta:hasOutputContract ;
+    sh:path ddta:hasOutputContract ;
+    sh:class ddta:Contract ;
+    sh:severity sh:Violation ;
+    sh:message "FUN-06: Il contratto di uscita deve appartenere alla classe Contract."@it ;
+    sh:message "FUN-06: The output contract must be a Contract."@en .
+
+ddta:FunctionOutputContractMaximumShape a sh:PropertyShape ;
+    sh:targetClass ddta:Function ;
+    sh:targetSubjectsOf ddta:hasInputContract, ddta:hasOutputContract ;
+    sh:path ddta:hasOutputContract ;
+    sh:maxCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "FUN-07: È ammesso al massimo un contratto di uscita."@it ;
+    sh:message "FUN-07: At most one output contract is allowed."@en .
 ```
 
 I controlli `FUN-02` e `FUN-04` individuano percorsi circolari nelle rispettive relazioni.
@@ -1059,16 +1076,13 @@ Un ambiente può essere dichiarato anche senza specificare risorse disponibili o
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ddta:EnvironmentShape
-    a sh:NodeShape ;
+ddta:EnvironmentShape a sh:PropertyShape ;
     sh:targetClass ddta:Environment ;
-
-    sh:property [
-        sh:path ddta:makesAvailable ;
-        sh:class ddta:Resource ;
-        sh:message
-            "ENV-01: Resources made available by an environment must be classified as Resource."@en
-    ] .
+    sh:path ddta:makesAvailable ;
+    sh:class ddta:Resource ;
+    sh:severity sh:Violation ;
+    sh:message "ENV-01: Le risorse rese disponibili da un ambiente devono appartenere alla classe Resource."@it ;
+    sh:message "ENV-01: Resources made available by an environment must be classified as Resource."@en .
 ```
 
 Il controllo `ENV-01` verifica il tipo delle entità collegate mediante `makesAvailable`. Non impone la presenza di almeno una risorsa.
@@ -1607,15 +1621,13 @@ Non sono imposte cardinalità minime universali sulle relazioni inverse con `Fun
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ddta:ContractCompletenessShape a sh:NodeShape ;
+ddta:ContractCompletenessShape a sh:PropertyShape ;
     sh:targetClass ddta:Contract ;
-    sh:property [
-        sh:path ddta:hasContractElement ;
-        sh:minCount 1 ;
-        sh:severity sh:Warning ;
-        sh:message "CON-01: No contract elements declared."@en ;
-        sh:message "CON-01: Nessun elemento contrattuale dichiarato."@it
-    ] .
+    sh:path ddta:hasContractElement ;
+    sh:minCount 1 ;
+    sh:severity sh:Warning ;
+    sh:message "CON-01: Nessun elemento contrattuale dichiarato."@it ;
+    sh:message "CON-01: No contract elements declared."@en .
 ```
 
 Un contratto vuoto produce un Warning; un contratto con almeno un elemento non produce CON-01. Il rapporto SHACL standard può risultare non conforme anche in presenza di soli Warning; la politica DDTA consente di proseguire se non sono presenti violazioni bloccanti.
@@ -1857,7 +1869,7 @@ properties:
   - iri: ddta:minOccurs
     status: approved
     domain: ddta:ContractElement
-    range: xsd:nonNegativeInteger
+    range: xsd:integer
     label:
       en: minimum occurrences
       it: occorrenze minime
@@ -1873,7 +1885,7 @@ properties:
   - iri: ddta:maxOccurs
     status: approved
     domain: ddta:ContractElement
-    range: xsd:nonNegativeInteger
+    range: xsd:integer
     label:
       en: maximum occurrences
       it: occorrenze massime
@@ -1890,6 +1902,8 @@ properties:
 **Lettura delle proprietà.**
 
 `minOccurs` e `maxOccurs` specificano le cardinalità dell'elemento nel contratto.
+
+I valori sono letterali `xsd:integer` non negativi. La sintassi Turtle `0`, `1`, `2` dichiara direttamente il datatype richiesto; stringhe, decimali, booleani e risorse RDF non sono valori ammessi.
 
 Le cardinalità riguardano le occorrenze richieste o ammesse dalla specifica funzionale, non il numero di individui `ContractElement` presenti nel grafo RDF.
 
@@ -2229,10 +2243,12 @@ Quando entrambe le cardinalità sono presenti, il valore minimo non deve superar
 |---|---|
 | `CEL-01` | `minOccurs` non deve essere maggiore di `maxOccurs` quando entrambi sono dichiarati |
 | `CEL-02` | Nessun ciclo nella decomposizione dei ContractElement |
+| `CEL-03` | `minOccurs`, se dichiarato, deve essere non negativo |
+| `CEL-04` | `maxOccurs`, se dichiarato, deve essere non negativo |
 
 Il controllo riguarda la coerenza dei valori della specifica contrattuale.
 
-Il tipo `xsd:nonNegativeInteger` è già indicato nel range delle due Datatype Properties. Non viene aggiunto un controllo SHACL che ripeta sistematicamente il range dichiarato nell'ontologia.
+Il range `xsd:integer` è dichiarato una sola volta nelle Datatype Properties. I controlli di datatype sono derivati automaticamente dal grafo OWL mediante TR-05; i controlli di dominio e natura del valore sono derivati mediante TR-03 e TR-02. La non negatività non deriva da `xsd:integer`: è dichiarata mediante i due vincoli SHACL espliciti CEL-03 e CEL-04. I controlli sono indipendenti; un valore di tipo errato può produrre più risultati di validazione. Non viene effettuata alcuna conversione automatica del valore dichiarato.
 
 ##### Dichiarazione normativa SHACL
 
@@ -2240,24 +2256,27 @@ Il tipo `xsd:nonNegativeInteger` è già indicato nel range delle due Datatype P
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ddta:ContractElementShape
-    a sh:NodeShape ;
+ddta:ContractElementOccursIntervalShape a sh:NodeShape ;
     sh:targetClass ddta:ContractElement ;
-
+    sh:severity sh:Violation ;
     sh:sparql [
-        sh:message
-            "CEL-01: Minimum occurrences must not exceed maximum occurrences."@en ;
+        sh:message "CEL-01: Il minimo delle occorrenze non deve superare il massimo."@it ;
+        sh:message "CEL-01: Minimum occurrences must not exceed maximum occurrences."@en ;
         sh:select """
             PREFIX ddta: <https://w3id.org/ddta/core#>
-            SELECT $this
-            WHERE {
+            SELECT $this WHERE {
                 $this ddta:minOccurs ?min .
                 $this ddta:maxOccurs ?max .
                 FILTER(?min > ?max)
             }
         """
-    ] ;
+    ] .
+
+ddta:ContractElementDecompositionCycleShape a sh:NodeShape ;
+    sh:targetClass ddta:ContractElement ;
+    sh:severity sh:Violation ;
     sh:sparql [
+        sh:message "CEL-02: La decomposizione degli elementi contrattuali deve essere aciclica."@it ;
         sh:message "CEL-02: Contract element decomposition must be acyclic."@en ;
         sh:select """
             PREFIX ddta: <https://w3id.org/ddta/core#>
@@ -2265,6 +2284,31 @@ ddta:ContractElementShape
         """
     ] .
 ```
+
+```turtle ddta-shacl
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ddta:ContractElementMinOccursNonNegativeShape
+    a sh:PropertyShape ;
+    sh:targetSubjectsOf ddta:minOccurs ;
+    sh:path ddta:minOccurs ;
+    sh:minInclusive 0 ;
+    sh:severity sh:Violation ;
+    sh:message "CEL-03: minOccurs deve essere non negativo."@it ;
+    sh:message "CEL-03: minOccurs must be non-negative."@en .
+
+ddta:ContractElementMaxOccursNonNegativeShape
+    a sh:PropertyShape ;
+    sh:targetSubjectsOf ddta:maxOccurs ;
+    sh:path ddta:maxOccurs ;
+    sh:minInclusive 0 ;
+    sh:severity sh:Violation ;
+    sh:message "CEL-04: maxOccurs deve essere non negativo."@it ;
+    sh:message "CEL-04: maxOccurs must be non-negative."@en .
+```
+
+I controlli CEL-03 e CEL-04 si applicano a ogni dichiarazione della rispettiva proprietà, indipendentemente dal tipo esplicito del soggetto. Non impongono la presenza della proprietà. L'assenza di un limite conserva il significato di limite non specificato.
 
 Il controllo `CEL-02` identifica i cicli, anche indiretti. I discendenti sono interrogabili mediante `ddta:hasSubContractElement+`, senza inferire relazioni dirette.
 
@@ -2297,13 +2341,13 @@ ex:CropRequiredInputContract
 
 ex:OptionalCroppingRegion
     a ddta:ContractElement ;
-    ddta:minOccurs "0"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 0 ;
+    ddta:maxOccurs 1 .
 
 ex:RequiredCroppingRegion
     a ddta:ContractElement ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 ```
 
 **Mermaid generato dal Visualization Tool.**
@@ -2591,17 +2635,15 @@ Il controllo è applicato ai soggetti di `stores`, anche in assenza di una dichi
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ddta:StoreContainmentShape
-    a sh:NodeShape ;
+ddta:StoreContainmentShape a sh:NodeShape ;
     sh:targetSubjectsOf ddta:stores ;
     sh:severity sh:Violation ;
     sh:sparql [
+        sh:message "STO-01: Il contenimento degli store contiene un ciclo."@it ;
         sh:message "STO-01: Cyclic store containment detected."@en ;
         sh:select """
             PREFIX ddta: <https://w3id.org/ddta/core#>
-            SELECT $this WHERE {
-                $this ddta:stores+ $this .
-            }
+            SELECT $this WHERE { $this ddta:stores+ $this . }
         """
     ] .
 ```
@@ -3457,6 +3499,7 @@ ddta:BoundaryContainmentShape a sh:NodeShape ;
     sh:targetSubjectsOf ddta:encloses ;
     sh:severity sh:Violation ;
     sh:sparql [
+        sh:message "BND-01: Il contenimento dei boundary contiene un ciclo."@it ;
         sh:message "BND-01: Cyclic boundary containment detected."@en ;
         sh:select """
             PREFIX ddta: <https://w3id.org/ddta/core#>
@@ -3870,15 +3913,13 @@ Le tre proprietà hanno dominio OWL `ddta:CommunicationFunction` e range `ddta:C
 ```turtle ddta-shacl
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 
-ddta:ExplicitCommunicationFunctionShape
-    a sh:NodeShape ;
-    sh:targetSubjectsOf ddta:usesChannel,
-        ddta:usesChannelForInput, ddta:usesChannelForOutput ;
+ddta:ExplicitCommunicationFunctionShape a sh:NodeShape ;
+    sh:targetSubjectsOf ddta:usesChannel, ddta:usesChannelForInput, ddta:usesChannelForOutput ;
     sh:class ddta:CommunicationFunction ;
     sh:severity sh:Violation ;
-    sh:message "CMF-01: only CommunicationFunction instances may use communication channels."@en .
+    sh:message "CMF-01: Solo le istanze di CommunicationFunction possono utilizzare canali di comunicazione."@it ;
+    sh:message "CMF-01: Only CommunicationFunction instances may use communication channels."@en .
 ```
 
 Lo Shape è separato dal vocabolario OWL. I vincoli generali di Function continuano ad applicarsi. Il CORE non verifica automaticamente la corrispondenza tra funzione e risorsa sorgente/destinataria; le cardinalità delle estremità rimangono definite nella scheda CommunicationChannel.
@@ -4553,25 +4594,37 @@ Non vengono introdotti ulteriori controlli SHACL che ripetano sistematicamente i
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ddta:CommunicationChannelShape
-    a sh:NodeShape ;
+ddta:CommunicationChannelSourceMinimumShape a sh:PropertyShape ;
     sh:targetClass ddta:CommunicationChannel ;
+    sh:path ddta:hasSource ;
+    sh:minCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "CHN-01: Il canale deve dichiarare almeno una sorgente."@it ;
+    sh:message "CHN-01: A communication channel must declare at least one source."@en .
 
-    sh:property [
-        sh:path ddta:hasSource ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:message
-            "CHN-01: A communication channel must declare exactly one source."@en
-    ] ;
+ddta:CommunicationChannelSourceMaximumShape a sh:PropertyShape ;
+    sh:targetClass ddta:CommunicationChannel ;
+    sh:path ddta:hasSource ;
+    sh:maxCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "CHN-01: Il canale deve dichiarare al massimo una sorgente."@it ;
+    sh:message "CHN-01: A communication channel must declare at most one source."@en .
 
-    sh:property [
-        sh:path ddta:hasDestination ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:message
-            "CHN-02: A communication channel must declare exactly one destination."@en
-    ] .
+ddta:CommunicationChannelDestinationMinimumShape a sh:PropertyShape ;
+    sh:targetClass ddta:CommunicationChannel ;
+    sh:path ddta:hasDestination ;
+    sh:minCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "CHN-02: Il canale deve dichiarare almeno una destinazione."@it ;
+    sh:message "CHN-02: A communication channel must declare at least one destination."@en .
+
+ddta:CommunicationChannelDestinationMaximumShape a sh:PropertyShape ;
+    sh:targetClass ddta:CommunicationChannel ;
+    sh:path ddta:hasDestination ;
+    sh:maxCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "CHN-02: Il canale deve dichiarare al massimo una destinazione."@it ;
+    sh:message "CHN-02: A communication channel must declare at most one destination."@en .
 ```
 
 `CHN-01` verifica che il canale dichiari una sola risorsa sorgente.
@@ -5354,20 +5407,20 @@ Dichiarazioni normative SHACL, separate dal vocabolario OWL.
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ddta:ProcessStepOwnershipShape a sh:NodeShape ;
+ddta:ProcessStepOwnershipShape a sh:PropertyShape ;
     sh:targetClass ddta:ProcessStep ;
     sh:targetObjectsOf ddta:hasStep ;
-    sh:property [
-        sh:path [ sh:inversePath ddta:hasStep ] ;
-        sh:maxCount 1 ;
-        sh:severity sh:Violation ;
-        sh:message "STP-01: A ProcessStep cannot belong to multiple processes."@en
-    ] .
+    sh:path [ sh:inversePath ddta:hasStep ] ;
+    sh:maxCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "STP-01: Un ProcessStep non può appartenere a più processi."@it ;
+    sh:message "STP-01: A ProcessStep cannot belong to multiple processes."@en .
 
 ddta:ProcessStepSuccessorShape a sh:NodeShape ;
     sh:targetSubjectsOf ddta:hasNextStep ;
     sh:severity sh:Violation ;
     sh:sparql [
+        sh:message "STP-02: I passi successivi appartengono a processi differenti."@it ;
         sh:message "STP-02: Successor steps belong to different processes."@en ;
         sh:select """
             PREFIX ddta: <https://w3id.org/ddta/core#>
@@ -5633,13 +5686,27 @@ Le caratterizzazioni multiple di uno stesso contenuto sono congiuntive, non alte
 ```turtle ddta-shacl
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-ddta:ContentTypeSpecializationShape
-    a sh:NodeShape ;
+
+ddta:ContentTypeSpecializationSubjectShape a sh:NodeShape ;
     sh:targetSubjectsOf ddta:specializesContentType ;
     sh:class ddta:ContentType ;
-    sh:property [ sh:path ddta:specializesContentType ; sh:class ddta:ContentType ;
-        sh:message "CT-01: Specialization must reference the same type category."@en ] ;
+    sh:severity sh:Violation ;
+    sh:message "CT-01: Il soggetto della specializzazione deve appartenere a ContentType."@it ;
+    sh:message "CT-01: The specialization subject must be a ContentType."@en .
+
+ddta:ContentTypeSpecializationObjectShape a sh:PropertyShape ;
+    sh:targetSubjectsOf ddta:specializesContentType ;
+    sh:path ddta:specializesContentType ;
+    sh:class ddta:ContentType ;
+    sh:severity sh:Violation ;
+    sh:message "CT-01: Il tipo specializzato deve appartenere a ContentType."@it ;
+    sh:message "CT-01: Specialization must reference the same type category."@en .
+
+ddta:ContentTypeSpecializationShape a sh:NodeShape ;
+    sh:targetSubjectsOf ddta:specializesContentType ;
+    sh:severity sh:Violation ;
     sh:sparql [
+        sh:message "CT-01: La specializzazione dei tipi contiene un ciclo."@it ;
         sh:message "CT-01: Type specialization contains a cycle."@en ;
         sh:select """
             PREFIX ddta: <https://w3id.org/ddta/core#>
@@ -5793,23 +5860,70 @@ Il confronto è un controllo facoltativo di coerenza con una specifica, non una 
 @prefix ddta: <https://w3id.org/ddta/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ddta:FunctionTypeReferenceShape
-    a sh:NodeShape ;
+ddta:FunctionTypeReferenceShape a sh:NodeShape ;
     sh:targetClass ddta:FunctionType ;
     sh:targetSubjectsOf ddta:hasReferenceInputContract, ddta:hasReferenceOutputContract ;
     sh:class ddta:FunctionType ;
-    sh:property [ sh:path ddta:hasReferenceInputContract ; sh:class ddta:Contract ; sh:maxCount 1 ;
-        sh:message "FT-01: At most one input reference Contract."@en ] ;
-    sh:property [ sh:path ddta:hasReferenceOutputContract ; sh:class ddta:Contract ; sh:maxCount 1 ;
-        sh:message "FT-02: At most one output reference Contract."@en ] .
+    sh:severity sh:Violation ;
+    sh:message "FT-01 / FT-02: Il soggetto deve appartenere alla classe FunctionType."@it ;
+    sh:message "FT-01 / FT-02: The subject must be a FunctionType."@en .
 
-ddta:FunctionTypeSpecializationShape
-    a sh:NodeShape ;
+ddta:FunctionTypeInputReferenceClassShape a sh:PropertyShape ;
+    sh:targetClass ddta:FunctionType ;
+    sh:targetSubjectsOf ddta:hasReferenceInputContract, ddta:hasReferenceOutputContract ;
+    sh:path ddta:hasReferenceInputContract ;
+    sh:class ddta:Contract ;
+    sh:severity sh:Violation ;
+    sh:message "FT-01: Il contratto di riferimento in ingresso deve appartenere alla classe Contract."@it ;
+    sh:message "FT-01: The input reference contract must be a Contract."@en .
+
+ddta:FunctionTypeInputReferenceMaximumShape a sh:PropertyShape ;
+    sh:targetClass ddta:FunctionType ;
+    sh:targetSubjectsOf ddta:hasReferenceInputContract, ddta:hasReferenceOutputContract ;
+    sh:path ddta:hasReferenceInputContract ;
+    sh:maxCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "FT-01: È ammesso al massimo un contratto di riferimento in ingresso."@it ;
+    sh:message "FT-01: At most one input reference contract is allowed."@en .
+
+ddta:FunctionTypeOutputReferenceClassShape a sh:PropertyShape ;
+    sh:targetClass ddta:FunctionType ;
+    sh:targetSubjectsOf ddta:hasReferenceInputContract, ddta:hasReferenceOutputContract ;
+    sh:path ddta:hasReferenceOutputContract ;
+    sh:class ddta:Contract ;
+    sh:severity sh:Violation ;
+    sh:message "FT-02: Il contratto di riferimento in uscita deve appartenere alla classe Contract."@it ;
+    sh:message "FT-02: The output reference contract must be a Contract."@en .
+
+ddta:FunctionTypeOutputReferenceMaximumShape a sh:PropertyShape ;
+    sh:targetClass ddta:FunctionType ;
+    sh:targetSubjectsOf ddta:hasReferenceInputContract, ddta:hasReferenceOutputContract ;
+    sh:path ddta:hasReferenceOutputContract ;
+    sh:maxCount 1 ;
+    sh:severity sh:Violation ;
+    sh:message "FT-02: È ammesso al massimo un contratto di riferimento in uscita."@it ;
+    sh:message "FT-02: At most one output reference contract is allowed."@en .
+
+ddta:FunctionTypeSpecializationSubjectShape a sh:NodeShape ;
     sh:targetSubjectsOf ddta:specializesFunctionType ;
     sh:class ddta:FunctionType ;
-    sh:property [ sh:path ddta:specializesFunctionType ; sh:class ddta:FunctionType ;
-        sh:message "FT-03: Specialization must reference the same type category."@en ] ;
+    sh:severity sh:Violation ;
+    sh:message "FT-03: Il soggetto della specializzazione deve appartenere a FunctionType."@it ;
+    sh:message "FT-03: The specialization subject must be a FunctionType."@en .
+
+ddta:FunctionTypeSpecializationObjectShape a sh:PropertyShape ;
+    sh:targetSubjectsOf ddta:specializesFunctionType ;
+    sh:path ddta:specializesFunctionType ;
+    sh:class ddta:FunctionType ;
+    sh:severity sh:Violation ;
+    sh:message "FT-03: Il tipo specializzato deve appartenere a FunctionType."@it ;
+    sh:message "FT-03: Specialization must reference the same type category."@en .
+
+ddta:FunctionTypeSpecializationShape a sh:NodeShape ;
+    sh:targetSubjectsOf ddta:specializesFunctionType ;
+    sh:severity sh:Violation ;
     sh:sparql [
+        sh:message "FT-03: La specializzazione dei tipi contiene un ciclo."@it ;
         sh:message "FT-03: Type specialization contains a cycle."@en ;
         sh:select """
             PREFIX ddta: <https://w3id.org/ddta/core#>
@@ -6524,7 +6638,9 @@ python .\tools\visualization-tool\scripts\regenerate_core_guide_from_embedded_tt
 **Esportazione dei vincoli SHACL nativi (dalla radice `tesiStabile`):**
 
 ```powershell
-python .\tools\ontology-tool\shacl_from_md.py --source .\ontologies\core\DDTA_CORE.md --output core.shacl.ttl
+$env:PYTHONPATH = (Resolve-Path .\tools\shacl-tool).Path
+# core.ttl: OWL generato dal comando Ontology Tool precedente.
+python -B -m ddta_shacl export --source core=.\ontologies\core\DDTA_CORE.md --vocabulary core.ttl --output core.shacl.ttl
 ```
 
-Per validare una documentazione RDF con il vocabolario generato, aggiungere `--data system.ttl --ontology core.ttl --report report.ttl`. L'estrattore non incorpora gli Shape nel vocabolario OWL. Il rapporto RDF è esportabile; il motore usa pySHACL con inferenza disattivata.
+Per validare una documentazione RDF usare `python -B -m ddta_shacl validate --source core=.\ontologies\core\DDTA_CORE.md --vocabulary core.ttl --data system.ttl --output report.ttl`. Usare destinazioni nuove. Il verificatore non incorpora le shape nel vocabolario OWL. Il report RDF nativo conserva tutte le severità; il runtime condiviso usa pySHACL senza inferenza.

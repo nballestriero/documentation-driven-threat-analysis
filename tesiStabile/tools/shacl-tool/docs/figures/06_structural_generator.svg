@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590" role="img" aria-labelledby="title desc">
+<title id="title">Derivazione automatica dei controlli SHACL</title><desc id="desc">OWL e profilo dichiarativo alimentano il generatore; SHACL esplicito e derivato convergono nel verificatore comune e nel motore SHACL, che serve l'editor.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#53657a"/></marker><style>text{font-family:Arial,sans-serif;fill:#172b44;font-size:18px;text-anchor:middle}.small{font-size:14px;fill:#44566e}.head{font-size:20px;font-weight:bold}.b{fill:#fff;stroke:#8799ae;stroke-width:1.6}.g{fill:#e9f4f0;stroke:#598b78;stroke-width:1.6}.a{stroke:#53657a;stroke-width:1.6;fill:none;marker-end:url(#arrow)}</style></defs>
+<rect width="1000" height="590" fill="#fff"/><text x="500" y="32" class="head">Una sola conoscenza normativa, due origini dei controlli</text>
+<rect x="35" y="60" width="280" height="75" rx="8" class="b"/><text x="175" y="87">Grafo OWL asserito</text><text x="175" y="111" class="small">Assiomi e gerarchie</text>
+<rect x="360" y="60" width="280" height="75" rx="8" class="b"/><text x="500" y="87">Profilo YAML</text><text x="500" y="111" class="small">SELECT + CONSTRUCT</text>
+<rect x="685" y="60" width="280" height="75" rx="8" class="b"/><text x="825" y="87">Guide ontologiche</text><text x="825" y="111" class="small">SHACL esplicito</text>
+<path d="M175 135V158H337V180" class="a"/><path d="M500 135V158H337V180" class="a"/><path d="M825 135V180" class="a"/>
+<rect x="130" y="181" width="415" height="75" rx="8" class="g"/><text x="337" y="211">Structural Generator</text><text x="337" y="235" class="small">Shape, identità, provenienza, copertura</text>
+<rect x="685" y="181" width="280" height="75" rx="8" class="b"/><text x="825" y="211">Extractor</text><text x="825" y="235" class="small">Blocchi e provenienza</text>
+<path d="M337 256V282H500V305" class="a"/><path d="M825 256V282H500V305" class="a"/>
+<rect x="230" y="306" width="540" height="76" rx="8" class="b"/><text x="500" y="337">Standard Validator + Rule Tester</text><text x="500" y="361" class="small">Verifica comune e qualificazione delle regole</text>
+<path d="M500 382V417" class="a"/><rect x="230" y="418" width="540" height="60" rx="8" class="g"/><text x="500" y="455">Motore SHACL e catalogo attivo</text>
+<path d="M500 478V500H175V520" class="a"/><path d="M500 478V520" class="a"/><path d="M500 478V500H825V520" class="a"/>
+<rect x="35" y="521" width="280" height="47" rx="7" class="b"/><text x="175" y="550">VS Code</text><rect x="360" y="521" width="280" height="47" rx="7" class="b"/><text x="500" y="550">Motori di analisi</text><rect x="685" y="521" width="280" height="47" rx="7" class="b"/><text x="825" y="550">CLI e report</text></svg>

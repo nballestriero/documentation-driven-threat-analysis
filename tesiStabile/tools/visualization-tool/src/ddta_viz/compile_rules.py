@@ -7,7 +7,8 @@ from .common import dump_yaml, load_yaml
 from .catalog import Catalog, RuleError
 
 
-def compile_rules(inputs, output):
+def compile_rules(inputs: list[Path], output: Path) -> dict:
+    """Compile graphical records and copy their declared local SVG assets."""
     cat = Catalog(inputs)
     output = Path(output)
     out_records = copy.deepcopy(cat.records)
@@ -38,7 +39,8 @@ def compile_rules(inputs, output):
     return result
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
+    """Parse arguments, execute this pipeline stage and return zero."""
     ap = argparse.ArgumentParser(description='Compila più YAML grafici, verifica collisioni e copia gli SVG delle guide.')
     ap.add_argument('--inputs', nargs='+', type=Path, required=True, help='Cataloghi YAML estratti')
     ap.add_argument('--out', type=Path, required=True, help='YAML compilato')

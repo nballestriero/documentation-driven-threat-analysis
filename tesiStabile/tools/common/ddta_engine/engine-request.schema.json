@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "protocolVersion",
+    "module",
+    "options",
+    "revision",
+    "documents",
+    "scope",
+    "fullModel",
+    "knowledge"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "protocolVersion": {
+      "type": "integer",
+      "const": 3
+    },
+    "module": {
+      "type": "string",
+      "minLength": 1
+    },
+    "options": {
+      "type": "object"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "role",
+          "text",
+          "version",
+          "error",
+          "triples"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "model",
+              "knowledge"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "triples": {
+            "$ref": "#/$defs/triples"
+          }
+        }
+      }
+    },
+    "scope": {
+      "enum": [
+        "local",
+        "contextual",
+        "project"
+      ]
+    },
+    "fullModel": {
+      "type": "boolean"
+    },
+    "knowledge": {
+      "type": "object",
+      "required": [
+        "revision",
+        "activeModules",
+        "sources",
+        "artifacts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "activeModules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "module",
+              "document",
+              "triples",
+              "terms"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "module": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "document": {
+                "type": "string",
+                "minLength": 1
+              },
+              "triples": {
+                "$ref": "#/$defs/triples"
+              },
+              "terms": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "iri",
+                    "categories"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "iri": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "categories": {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "triples",
+              "metadata",
+              "error"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "triples": {
+                "$ref": "#/$defs/triples"
+              },
+              "metadata": {
+                "type": "object"
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "triples": {
+                      "maxItems": 0
+                    },
+                    "metadata": {
+                      "maxProperties": 0
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "term": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "iri",
+                "blank"
+              ]
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value",
+            "language",
+            "datatype"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "literal"
+            },
+            "value": {
+              "type": "string"
+            },
+            "language": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "datatype": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "language": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "properties": {
+                "datatype": {
+                  "type": "null"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "triples": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/term"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "iri",
+                      "blank"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/term"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "iri"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$ref": "#/$defs/term"
+          }
+        ],
+        "minItems": 3,
+        "maxItems": 3
+      }
+    }
+  }
+}

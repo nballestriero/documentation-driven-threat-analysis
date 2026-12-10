@@ -1,9 +1,13 @@
 """Select references and determine whether each comparison is eligible."""
 from rdflib.term import Identifier
 
+from ddta_diagnostics import GraphRole
+
+from .evidence import assertions, missing, resource, triple
 from .findings import FindingCollector
 from .model import D, Comparison, ComparisonJob, Direction, text_path
-from .structure import ContractGraphs, ancestors, objects, content_types, contract_paths
+from .structure import (ContractGraphs, ContractStructureError, ancestors, objects,
+                        content_types, contract_paths)
 
 
 def _less_specific(
@@ -30,20 +34,34 @@ def _eligible_job(
     if concrete is None:
         findings.add(
             "REFERENCE-AVAILABLE", function, context=entry,
+            semantic_evidence=[missing("project", function,
+                                       D.hasInputContract if entry["direction"] == "input" else D.hasOutputContract),
+                               resource("knowledge", reference, role="context")],
             direction=entry["direction"], reference=str(reference),
         )
         return None
+    graph_role: GraphRole = "knowledge"
+    root = reference
     try:
         reference_paths = contract_paths(graphs.knowledge, reference, limit)
+        graph_role, root = "project", concrete
         concrete_paths = contract_paths(graphs.project, concrete, limit)
     except (ValueError, RecursionError) as error:
-        findings.add("INVALID-STRUCTURE", concrete, context=entry, reason=str(error))
+        anchors = [resource(graph_role, root)]
+        if isinstance(error, ContractStructureError) and error.edge is not None:
+            anchors = [triple(graph_role, *error.edge)]
+        findings.add("INVALID-STRUCTURE", concrete, context=entry, reason=str(error),
+                     semantic_evidence=anchors)
         entry["status"] = "unresolved"
         return None
     if not any(content_types(graphs.project, path[-1]) for path in concrete_paths):
         entry["status"] = "not-adopted"
         findings.add(
             "CONTENT-TYPES-UNDOCUMENTED", concrete, context=entry,
+            semantic_evidence=[resource("project", concrete)] + [
+                missing("project", element, D.hasContentType)
+                for element in sorted({path[-1] for path in concrete_paths}, key=str)
+            ],
             referenceElements=[
                 dict(path=text_path(path), types=sorted(map(str, content_types(graphs.knowledge, path[-1]))))
                 for path in reference_paths
@@ -56,11 +74,15 @@ def _eligible_job(
         entry["status"] = "no-evidence"
         findings.add(
             "NO-SEMANTIC-OVERLAP", concrete, context=entry,
+            semantic_evidence=[anchor
+                for element in sorted({path[-1] for path in concrete_paths}, key=str)
+                for anchor in assertions(graphs.project, "project", element, D.hasContentType)
+            ],
             referenceTypes=sorted({str(t) for r in reference_paths for t in content_types(graphs.knowledge, r[-1])}),
             concreteTypes=sorted({str(t) for c in concrete_paths for t in content_types(graphs.project, c[-1])}),
         )
         return None
-    return ComparisonJob(entry, reference_paths, concrete_paths)
+    return ComparisonJob(entry, reference_paths, concrete_paths, reference, concrete)
 
 
 def select_jobs(
@@ -99,13 +121,15 @@ def select_jobs(
         }
         actual = objects(graphs.project, function, concrete_property)
         if len(actual) > 1:
-            findings.add("INVALID-STRUCTURE", function, reason="multiple concrete contracts", direction=direction)
+            findings.add("INVALID-STRUCTURE", function, reason="multiple concrete contracts", direction=direction,
+                         semantic_evidence=assertions(graphs.project, "project", function, concrete_property))
             continue
         for owner in sorted(owners, key=str):
             if reference is None and _less_specific(graphs, owner, owners):
                 continue
             if len(owners[owner]) != 1:
-                findings.add("INVALID-STRUCTURE", owner, reason="multiple reference contracts")
+                findings.add("INVALID-STRUCTURE", owner, reason="multiple reference contracts",
+                             semantic_evidence=assertions(graphs.knowledge, "knowledge", owner, ref_property))
                 continue
             ref = owners[owner][0]
             if reference is not None and str(ref) != str(reference):
@@ -121,5 +145,6 @@ def select_jobs(
             if job is not None:
                 jobs.append(job)
     if reference is not None and not comparisons:
-        findings.add("REFERENCE-NOT-AVAILABLE", function, reference=str(reference))
+        findings.add("REFERENCE-NOT-AVAILABLE", function, reference=str(reference),
+                     semantic_evidence=[resource("project", function)])
     return jobs

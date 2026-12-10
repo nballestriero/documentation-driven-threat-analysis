@@ -1,6 +1,6 @@
-# DDTA PROCESS — Guida di visualizzazione R6 (candidata, deterministica)
+# DDTA PROCESS — Guida di visualizzazione (candidata, deterministica)
 
-Questa guida proietta gli individui RDF e le relazioni dichiarate in ontologia PROCESS R6 attraverso regole YAML. Mantiene le convenzioni visive PROCESS R7.9 per gli elementi ancora attivi e **riutilizza le regole CORE** per `Contract`, `ContractElement` e `ProcessStep`. Nessuna icona, contenimento o relazione viene dedotta dai nomi degli individui.
+Questa guida proietta gli individui RDF e le relazioni dichiarate in ontologia PROCESS attraverso regole YAML. Applica le convenzioni visive PROCESS e **riutilizza le regole CORE** per `Contract`, `ContractElement` e `ProcessStep`. Nessuna icona, contenimento o relazione viene dedotta dai nomi degli individui.
 
 ## Decisioni grafiche rappresentate
 
@@ -13,7 +13,7 @@ Questa guida proietta gli individui RDF e le relazioni dichiarate in ontologia P
 - Le risorse implementative compaiono tramite `implementedBy`; non vengono modellate posizioni in Store o modalità di caricamento.
 - I rami senza provenienza RDF dichiarata non vengono inventati. Le regole della vista candidata non impongono nuove semantiche di attacco o memorizzazione.
 
-**Limiti della candidata:** l'output Python conserva il renderer di composizione CORE+PROCESS R4.5 aggiornato, non un motore IR unificato futuro. In modalità offline la vista CORE deriva da uno snapshot immutato. Il layout finale dipende anche dalla versione e dal motore Mermaid dell'editor.
+**Limiti della candidata:** l'output Python conserva il renderer di composizione CORE+PROCESS, non un motore IR unificato futuro. In modalità offline la vista CORE deriva da uno snapshot immutato. Il layout finale dipende anche dalla versione e dal motore Mermaid dell'editor.
 
 ## Dichiarazioni YAML della proiezione
 
@@ -1845,7 +1845,7 @@ flowchart TB
 
 
 
-### process:referencesResource — Proposta grafica R2 da approvare
+### process:referencesResource — Proposta grafica da approvare
 
 Questa regola candidata rende visibile **solo quando richiesto nella vista del processo**
 il riferimento RDF dell’Operand a una risorsa operativa. Non indica caricamento,

@@ -87,7 +87,7 @@ Questo esempio elenca soltanto gli individui con IRI e tipizzazione esplicita `F
 
 L'applicazione chiamante può utilizzare RDF prodotto con qualsiasi strumento, purché le informazioni sottoposte al confronto siano espresse secondo il vocabolario e le relazioni richiesti dal [CORE](../../../ontologies/core/DDTA_CORE.md). Un file Turtle sintatticamente valido non è necessariamente una descrizione DDTA utilizzabile: per esempio, una funzione priva di `hasFunctionType` non permette al comparatore di selezionare un riferimento mediante quella caratterizzazione.
 
-Per le ontologie redatte secondo lo standard Markdown/YAML DDTA, il [generatore ontologico](../README.md) verifica le dichiarazioni supportate e produce Turtle. Per verificare grafi RDF rispetto a vincoli espliciti, lo strumento `shacl_from_md.py` estrae le dichiarazioni SHACL dai documenti normativi selezionati e può eseguire la validazione dei grafi. Il rapporto vale per le forme SHACL effettivamente selezionate, non per ogni possibile proprietà del modello. Queste verifiche sono distinte dal confronto dei contratti.
+Per le ontologie redatte secondo lo standard Markdown/YAML DDTA, il [generatore ontologico](../README.md) verifica le dichiarazioni supportate e produce Turtle. Per verificare grafi RDF rispetto a vincoli espliciti, lo [SHACL Tool](../../shacl-tool/docs/DDTA_SHACL_USAGE.md) estrae le dichiarazioni SHACL dai documenti normativi selezionati e può eseguire la validazione dei grafi. Il rapporto vale per le forme SHACL effettivamente selezionate, non per ogni possibile proprietà del modello. Queste verifiche sono distinte dal confronto dei contratti.
 
 Un'ontologia esterna che utilizza un vocabolario differente richiede, se necessario, una mappatura semantica esplicita e verificata prima dell'utilizzo. Il comparatore non produce tale mappatura né certifica l'intera ontologia. La selezione delle conoscenze da utilizzare è responsabilità del chiamante.
 
@@ -237,6 +237,23 @@ Il comparatore seleziona il riferimento di output `Reference`, tenta di trovare 
       "functionType": "urn:demo:Measurement",
       "reference": "urn:demo:Reference",
       "concrete": "urn:demo:Output",
+      "semanticEvidence": [
+        {
+          "kind": "triple",
+          "graph": "project",
+          "subject": {
+            "kind": "iri",
+            "value": "urn:demo:Result"
+          },
+          "predicate": "https://w3id.org/ddta/core#hasContentType",
+          "object": {
+            "kind": "iri",
+            "value": "urn:demo:Pressure"
+          },
+          "focus": "object",
+          "role": "primary"
+        }
+      ],
       "policy": "DDTA-DESIGN",
       "severity": "warning",
       "classificationStatus": "classified"
@@ -343,7 +360,7 @@ L'uscita della CLI rimane positiva se il confronto è stato eseguito correttamen
 
 Una diagnostica contiene il codice stabile `code`, un messaggio leggibile `message`, il soggetto RDF `subject`, la provenienza software `source` e le informazioni su cui si basa il risultato (`evidence`). Quando disponibili, `direction`, `functionType`, `reference` e `concrete` indicano il contesto preciso del confronto.
 
-`conditionalOnReference: true` chiarisce che la segnalazione è relativa al riferimento selezionato. `adoptionAsserted: false` significa che il motore non ha dichiarato l'adozione del riferimento da parte del progetto, nemmeno quando la modalità è `explicit`. `location: null` significa che il comparatore non ha individuato un intervallo di righe o caratteri nel file sorgente; conosce invece gli IRI degli individui RDF coinvolti. Un adattatore esterno può collegarli al testo sorgente.
+`conditionalOnReference: true` chiarisce che la segnalazione è relativa al riferimento selezionato. `adoptionAsserted: false` significa che il motore non ha dichiarato l'adozione del riferimento da parte del progetto, nemmeno quando la modalità è `explicit`. `location: null` significa che il comparatore non ha individuato un intervallo di righe o caratteri nel file sorgente; conosce invece gli IRI degli individui RDF coinvolti. Il campo additivo `semanticEvidence` conserva i termini e le triple, il ruolo del grafo e il focus; un consumatore esterno può collegarli al testo sorgente. Le evidenze contestuali non sono segnalazioni autonome. I consumer preesistenti possono ignorare il nuovo campo.
 
 ### 5.2 Percorsi degli elementi
 
@@ -421,7 +438,8 @@ L'applicazione o l'adattatore editor ha la responsabilità di costruire i grafi,
 Gli esempi sono verificati da `tests/test_contract_regression.py` (`test_cli_examples`). Per eseguire i test dalla cartella dello strumento, con le dipendenze configurate:
 
 ```powershell
-& $py -m unittest discover -s tests -v
+$env:PYTHONPATH = @((Resolve-Path '..\diagnostic-tool').Path, (Resolve-Path '..\shacl-tool').Path) -join [IO.Path]::PathSeparator
+& $py -B -m unittest discover -s tests -v
 ```
 
 La [specifica funzionale](REFERENCE_CONTRACT_COMPARISON.md) contiene la matrice di tracciabilità; la [guida interna](REFERENCE_CONTRACT_COMPARISON_INTERNALS.md) descrive i moduli e gli algoritmi per chi deve manutenere il software.

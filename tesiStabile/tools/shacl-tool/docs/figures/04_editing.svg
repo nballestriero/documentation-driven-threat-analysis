@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" role="img" aria-labelledby="title desc"><title id="title">Collaborazione durante l’editing</title><desc id="desc">Due flussi: validazione del progetto e interrogazione preventiva dei vincoli.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#526579"/></marker></defs><rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<text x="500.0" y="36" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#21364b" text-anchor="middle">Collaborazione durante l’editing</text>
+<rect x="25" y="65" width="290" height="95" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="170.0" y="91" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Guide normative</text>
+<text x="170.0" y="114" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Salvataggio o reload</text>
+<text x="170.0" y="134" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Verifica della nuova composizione</text>
+<rect x="355" y="65" width="290" height="95" rx="9" fill="#e9f4ed" stroke="#4b8665" stroke-width="1.5"/>
+<text x="500.0" y="91" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Conoscenza attiva</text>
+<text x="500.0" y="114" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Catalogo e vocabolario</text>
+<text x="500.0" y="134" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Versione coerente</text>
+<rect x="685" y="65" width="290" height="95" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="830.0" y="91" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Documenti del progetto</text>
+<text x="830.0" y="114" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Modifiche anche non salvate</text>
+<text x="830.0" y="134" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Project Index + occorrenze</text>
+<polyline points="315,112 355,112" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="85" y="225" width="370" height="95" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="270.0" y="251" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">SHACL Engine</text>
+<text x="270.0" y="274" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Grafo asserito + regole attive</text>
+<text x="270.0" y="294" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Report RDF nativo</text>
+<rect x="545" y="225" width="370" height="95" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="730.0" y="251" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Constraint Query API</text>
+<text x="730.0" y="274" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Contesto e vincoli applicabili</text>
+<text x="730.0" y="294" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Informazioni per il completamento</text>
+<polyline points="500,160 500,190 270,190 270,225" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="500,160 500,190 730,190 730,225" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="830,160 830,208 420,208 420,225" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="830,160 830,225" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="85" y="385" width="370" height="85" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="270.0" y="411" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Finding e localizzazione</text>
+<text x="270.0" y="434" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Diagnostic Tool + Source Locator</text>
+<rect x="545" y="385" width="370" height="85" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="730.0" y="411" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Suggerimenti contestuali</text>
+<text x="730.0" y="434" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Tipi, valori, cardinalità, limiti</text>
+<polyline points="270,320 270,385" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="730,320 730,385" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="265" y="525" width="470" height="95" rx="9" fill="#f5f6f7" stroke="#8695a3" stroke-width="1.5"/>
+<text x="500.0" y="551" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Ambiente di authoring (VS Code)</text>
+<text x="500.0" y="574" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Diagnostiche localizzate e assistenza preventiva</text>
+<polyline points="270,470 270,500 400,500 400,525" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="730,470 730,500 600,500 600,525" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+</svg>

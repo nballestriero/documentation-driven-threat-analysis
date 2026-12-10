@@ -3,7 +3,7 @@
 **Fonte semantica:** `DDTA_DATA.md` (modulo `data`), con riuso di `DDTA_CORE.md`.  
 **Documento:** `DDTA_DATA_VISUALIZATION.md`.  
 **Ambito:** `StableStore`, `RunningStore`, `StoredContent` composto, `DataBlock`, `hasDataBlock`, `ReadStep`, `readsFrom`, `WriteStep`, `writesTo`.
-**Riferimento grafico:** pipeline integrata CORE + PROCESS + DATA, revisione R2, esempio plate-gate, passo 15.
+**Riferimento grafico:** pipeline integrata CORE + PROCESS + DATA, esempio plate-gate, passo 15.
 
 ## 1. Principi di rappresentazione
 
@@ -13,7 +13,7 @@ Le specializzazioni riutilizzano la forma grafica della classe CORE di riferimen
 
 La relazione CORE `ddta:stores` conserva la propria rappresentazione mediante contenimento. DATA aggiunge un ulteriore livello di contenimento per i blocchi di dati identificabili all'interno di uno `StoredContent`. Non sono disegnate frecce per le relazioni di contenimento.
 
-Il riferimento di regressione è il Mermaid integrato R2 approvato visivamente. La R3 ha verificato il caricamento dichiarativo delle regole DATA (30 output identici). La revisione R4 conserva la grafica e aggiunge il riconoscimento della specializzazione DataBlock da StoredContent. In particolare, le dichiarazioni di ereditarietà grafica devono essere risolte copiando la forma CORE, e l'estensione di `StoredContent` deve essere applicata senza duplicare la scheda CORE.
+Il riferimento di regressione è il Mermaid integrato approvato visivamente. La pipeline carica le regole DATA dichiarate e riconosce la specializzazione DataBlock da StoredContent. In particolare, le dichiarazioni di ereditarietà grafica devono essere risolte copiando la forma CORE, e l'estensione di `StoredContent` deve essere applicata senza duplicare la scheda CORE.
 
 ---
 
@@ -103,7 +103,7 @@ render:
       childrenDirection: TB
 ```
 
-Il record estende la scheda `class-style` CORE esistente, mantenendo gli altri campi invariati. `classStyleExtension` è la forma dichiarativa utilizzata dalla pipeline: corrisponde ai due campi `container` e `layout` impostati dal renderer R2. Non costituisce una seconda definizione `class-style` per `ddta:StoredContent`. La proiezione a contenitore dipende dalla presenza di figli visibili tramite la regola di contenimento della sezione 6.
+Il record estende la scheda `class-style` CORE esistente, mantenendo gli altri campi invariati. `classStyleExtension` è la forma dichiarativa utilizzata dalla pipeline: imposta i due campi `container` e `layout`. Non costituisce una seconda definizione `class-style` per `ddta:StoredContent`. La proiezione a contenitore dipende dalla presenza di figli visibili tramite la regola di contenimento della sezione 6.
 
 ---
 
@@ -138,7 +138,7 @@ style:
   strokePattern: solid
 ```
 
-La specializzazione seleziona DataBlock anche in presenza del tipo CORE esplicito, senza ereditarne la forma tratteggiata. I valori corrispondono alla regola R2; la generazione delle etichette rimane quella del renderer condiviso con CORE.
+La specializzazione seleziona DataBlock anche in presenza del tipo CORE esplicito, senza ereditarne la forma tratteggiata. I valori corrispondono alla regola dichiarata; la generazione delle etichette rimane quella del renderer condiviso con CORE.
 
 ---
 
@@ -199,7 +199,7 @@ ex:OCRRetrainingThresholdRuntime a ddta:StoredContent, data:DataBlock .
 ex:OCRDisagreementCounterRuntime a ddta:StoredContent, data:DataBlock .
 ```
 
-**Mermaid generato dalla pipeline dichiarativa R4 (`--data-guide`):**
+**Mermaid generato dalla pipeline dichiarativa (`--data-guide`):**
 
 ```mermaid
 %%{init: {"htmlLabels":true,"theme":"base","layout":"elk"}}%%

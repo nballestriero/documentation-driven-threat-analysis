@@ -63,6 +63,15 @@ class ContractGraphs:
         return bool(required and required <= closure)
 
 
+class ContractStructureError(ValueError):
+    """A malformed path or path-limit condition, with optional observed edge."""
+
+    def __init__(self, message: str,
+                 edge: tuple[Identifier, Identifier, Identifier] | None = None) -> None:
+        super().__init__(message)
+        self.edge = edge
+
+
 def contract_paths(graph: Graph, contract: Identifier, limit: int) -> list[Path]:
     """Enumerate contract occurrence paths in depth-first parent-first order.
 
@@ -86,9 +95,9 @@ def contract_paths(graph: Graph, contract: Identifier, limit: int) -> list[Path]
     def visit(parent: Identifier, path: Path, predicate: Identifier) -> None:
         for element in objects(graph, parent, predicate):
             if element in path:
-                raise ValueError("cyclic contract structure")
+                raise ContractStructureError("cyclic contract structure", (parent, predicate, element))
             if len(rows) >= limit:
-                raise ValueError("structure limit exceeded")
+                raise ContractStructureError("structure limit exceeded")
             new_path = path + (element,)
             rows.append(new_path)
             visit(element, new_path, D.hasSubContractElement)

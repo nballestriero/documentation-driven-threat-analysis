@@ -108,7 +108,7 @@ Possibili utilizzi: presentare suggerimenti al progettista; raggruppare diagnost
 
 Principio trasversale: separare il riconoscimento delle situazioni e le evidenze dalla severità configurata da una politica diagnostica. La R7 lo applica al comparatore dei contratti; gli altri motori non sono ancora migrati. Una classificazione mancante è un errore di configurazione da risolvere dichiarativamente. La severità non coincide con un vincolo ontologico né con un blocco operativo. Ogni comportamento significativo specificato deve essere collegato a test riproducibili; guide di utilizzo e documentazione per manutentori saranno consolidate a decisioni logiche stabili.
 
-Il [caso CRYPTOGRAPHY, §10.1](ontologies/cryptography/DDTA_CRYPTOGRAPHY.md) mostra un comando reale, un estratto del JSON prodotto e un esempio di lettura programmatica. La specifica del formato corrente del comparatore è nella [documentazione tecnica R3](tools/ontology-tool/docs/REFERENCE_CONTRACT_COMPARISON.md). Questa guida generale rimane provvisoria fino al consolidamento delle scelte progettuali.
+Il [caso CRYPTOGRAPHY, §10.1](ontologies/cryptography/DDTA_CRYPTOGRAPHY.md) mostra un comando reale, un estratto del JSON prodotto e un esempio di lettura programmatica. La specifica del formato corrente del comparatore è nella [documentazione tecnica](tools/ontology-tool/docs/REFERENCE_CONTRACT_COMPARISON.md). Questa guida generale rimane provvisoria fino al consolidamento delle scelte progettuali.
 
 Per lo standard dichiarativo dei pattern, il riconoscimento TTL → SPARQL e il futuro collegamento con VS Code, consultare la [guida generale candidata DDTA_PATTERNS.md](ontologies/patterns/DDTA_PATTERNS.md). Il formato JSON 0.1 è disponibile; source map e adattatore LSP sono da implementare.
 
@@ -165,7 +165,7 @@ python $tool --source $core --source $extension --generate --output-dir $out
 python $tool --source $core --source $extension --check --output-dir $out
 ```
 
-Il comando di validazione non scrive file. La generazione esporta i moduli selezionati in Turtle; il check confronta gli artefatti già generati. Se si definiscono Shape nativi, estrarli separatamente con `shacl_from_md.py`. Per un pattern utilizzare SPARQL sul grafo pertinente, con risultati attesi espliciti. Per rappresentazioni grafiche partire dalla guida CORE e dalle dichiarazioni supportate: se una nuova convenzione richiede un'estensione del renderer, documentarla come proposta prima di implementarla.
+Il comando di validazione non scrive file. La generazione esporta i moduli selezionati in Turtle; il check confronta gli artefatti già generati. Se si definiscono Shape nativi, verificarli separatamente con [SHACL Tool](tools/shacl-tool/docs/DDTA_SHACL_USAGE.md). Per un pattern utilizzare SPARQL sul grafo pertinente, con risultati attesi espliciti. Per rappresentazioni grafiche partire dalla guida CORE e dalle dichiarazioni supportate: se una nuova convenzione richiede un'estensione del renderer, documentarla come proposta prima di implementarla.
 
 ## Verifica e criteri di accettazione
 

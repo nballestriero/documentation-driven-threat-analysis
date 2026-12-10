@@ -1,0 +1,40 @@
+{
+  "protocolVersion": 1,
+  "engines": {
+    "contracts": {
+      "module": "ddta_ontology.contracts_adapter",
+      "requiresFullModel": true,
+      "importRoots": [
+        "../../ontology-tool"
+      ]
+    },
+    "vocabulary": {
+      "module": "ddta_vocabulary.adapter",
+      "requiresFullModel": false,
+      "requiresFreshCatalog": true,
+      "importRoots": [
+        "../../vocabulary-tool"
+      ]
+    },
+    "shacl": {
+      "module": "ddta_shacl.adapter",
+      "requiresFullModel": true,
+      "requiredKnowledge": [
+        "shacl"
+      ],
+      "importRoots": [
+        "../../shacl-tool"
+      ]
+    },
+    "patterns": {
+      "module": "pattern_adapter",
+      "requiresFullModel": true,
+      "requiredKnowledge": [
+        "patterns"
+      ],
+      "importRoots": [
+        "../../pattern-tool"
+      ]
+    }
+  }
+}

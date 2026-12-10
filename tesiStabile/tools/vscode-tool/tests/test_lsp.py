@@ -45,12 +45,19 @@ class ProtocolTests(unittest.TestCase):
         server.published = set()
         notifications = []
         server.notify = lambda method, params: notifications.append(params)
-        server.external_syntax = False
+        server.external = None
         server.publish()
         self.assertEqual(notifications[-1]['diagnostics'][0]['code'], 'DDTA-PARSE')
-        server.external_syntax = True
+        syntax = {'code': 'syntax', 'source': 'turtle', 'severity': 1,
+                  'message': 'Expected dot', 'range': {
+                      'start': {'line': 0, 'character': 1},
+                      'end': {'line': 0, 'character': 2}}}
+        server.external = SimpleNamespace(diagnostics=lambda *args: [syntax])
         server.publish()
-        self.assertEqual(notifications[-1]['diagnostics'], [])
+        self.assertEqual(notifications[-1]['diagnostics'], [syntax])
+        server.external = None
+        server.publish()
+        self.assertEqual(notifications[-1]['diagnostics'][0]['code'], 'DDTA-PARSE')
         self.assertEqual(doc.error, 'invalid syntax')
 
     def test_session(self):
@@ -62,12 +69,18 @@ class ProtocolTests(unittest.TestCase):
             config = project / 'ddta-project.yaml'
             framework = Path(os.environ['DDTA_ONTOLOGY_TOOL']).resolve().parents[1]
             config.write_text(config.read_text().replace('../../../..', json.dumps(str(framework))), encoding='utf-8')
-            schema = root / 'schema.ttl'
+            schema = project / 'schema.ttl'
+            with config.open('a', encoding='utf-8') as stream:
+                stream.write('\nontologyModules: {core: schema.ttl}\nactiveModules: [core]\n')
             schema.write_text('@prefix d: <https://w3id.org/ddta/core#> . @prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> . d:Function a owl:Class . d:Contract a owl:Class . d:hasOutputContract a owl:ObjectProperty ; rdfs:domain d:Function ; rdfs:range d:Contract ; rdfs:comment \"contract description\" .', encoding='utf-8')
-            # Match the extension's environment: only the server on PYTHONPATH.
+            # Match the extension's environment: server and common on PYTHONPATH.
             # The worker must resolve dependencies from the project configuration.
-            env = dict(os.environ, PYTHONPATH=str(ROOT / 'server'))
-            process = subprocess.Popen([sys.executable, '-B', '-m', 'ddta_workspace.lsp_server', '--project', str(project), '--schema', str(schema), '--output', str(root / 'reports')], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, cwd=project)
+            deployment = root / 'deployment'
+            shutil.copytree(ROOT / 'server', deployment / 'server')
+            shutil.copytree(ROOT.parent / 'common', deployment / 'common')
+            env = dict(os.environ, PYTHONPATH=os.pathsep.join((
+                str(deployment / 'server'), str(deployment / 'common'))))
+            process = subprocess.Popen([sys.executable, '-B', '-m', 'ddta_workspace.lsp_server', '--project', str(project), '--output', str(root / 'reports')], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, cwd=project)
             messages = Queue()
             def read():
                 while (message := receive(process.stdout)) is not None:
@@ -126,9 +139,21 @@ class ProtocolTests(unittest.TestCase):
                 self.assertEqual(wait(lambda m: m.get('id') == 20)['result']['contents']['value'], 'contract description')
                 send('ddta/health', id=21)
                 self.assertFalse(wait(lambda m: m.get('id') == 21)['result']['parseComplete'])
+                # VS-EDIT-02/03: an identity declared in the same unsaved file.
+                local = original + '\r\n# 😀\r\nex:LocalOutput a d:Contract .'
+                partial = local + '\r\nex:New a d:Function ; d:hasOutputContract ex:LocalOut'
+                send('textDocument/didChange', {'textDocument': {'uri': functions_uri, 'version': 5}, 'contentChanges': [{'text': partial}]})
+                send('textDocument/completion', {'textDocument': {'uri': functions_uri}, 'position': position(partial, len(partial))}, 23)
+                response = wait(lambda m: m.get('id') == 23)
+                self.assertEqual([s['label'] for s in response['result']], ['ex:LocalOutput'])
+                edit = response['result'][0]['textEdit']
+                self.assertEqual(partial[offset(partial, edit['range']['start']):
+                                         offset(partial, edit['range']['end'])], 'ex:LocalOut')
+                send('ddta/health', id=24)
+                self.assertFalse(wait(lambda m: m.get('id') == 24)['result']['parseComplete'])
                 completed = original + '\r\nex:New a d:Function ; d:hasOutputContract ex:Output .'
-                send('textDocument/didChange', {'textDocument': {'uri': functions_uri, 'version': 5}, 'contentChanges': [{'text': completed}]})
-                cleared = wait(lambda m: m.get('method') == 'textDocument/publishDiagnostics' and m.get('params', {}).get('uri') == functions_uri and m['params'].get('version') == 5)
+                send('textDocument/didChange', {'textDocument': {'uri': functions_uri, 'version': 6}, 'contentChanges': [{'text': completed}]})
+                cleared = wait(lambda m: m.get('method') == 'textDocument/publishDiagnostics' and m.get('params', {}).get('uri') == functions_uri and m['params'].get('version') == 6)
                 self.assertEqual(cleared['params']['diagnostics'], [])
                 send('ddta/health', id=22)
                 self.assertTrue(wait(lambda m: m.get('id') == 22)['result']['parseComplete'])

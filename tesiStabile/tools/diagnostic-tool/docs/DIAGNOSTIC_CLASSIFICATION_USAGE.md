@@ -61,3 +61,20 @@ Per rendere la stessa situazione un errore, modificare soltanto la mappa YAML e 
 ## 3. Uso da un altro motore
 
 Il motore mantiene il proprio catalogo, genera le evidenze in modo indipendente, carica una politica esplicitamente selezionata e classifica i findings. Non importa moduli di altri motori. Per cambiare la conoscenza o il criterio di riconoscimento non si modifica il classificatore. Si veda la [specifica](DIAGNOSTIC_CLASSIFICATION.md) per i requisiti e la [guida interna](DIAGNOSTIC_CLASSIFICATION_INTERNALS.md) per la manutenzione.
+
+## 4. Evidenze semantiche
+
+Un motore può aggiungere `semanticEvidence` al proprio finding, usando `validate_evidence(record)` per validare i singoli record. La libreria non interpreta RDF né riconosce la situazione. Esempio di un valore non valido:
+
+```json
+{
+  "kind": "triple",
+  "graph": "project",
+  "subject": {"kind": "iri", "value": "urn:demo:Result"},
+  "predicate": "https://w3id.org/ddta/core#maxOccurs",
+  "object": {"kind": "iri", "value": "urn:demo:Pressure"},
+  "focus": "object"
+}
+```
+
+Il record è aggiunto all'elenco di evidenze, insieme agli eventuali record correlati. `classify()` continua a modificare soltanto la classificazione. Il chiamante può utilizzare le evidenze per un report o per localizzare le dichiarazioni nell'editor.

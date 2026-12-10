@@ -58,6 +58,8 @@ class ComparisonJob:
     entry: Comparison
     reference_paths: list[Path]
     concrete_paths: list[Path]
+    reference_node: Identifier | None = None
+    concrete_node: Identifier | None = None
 
 
 @dataclass(frozen=True)

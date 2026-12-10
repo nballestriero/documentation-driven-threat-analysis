@@ -5,7 +5,9 @@ import unittest
 from pathlib import Path
 from rdflib import Graph, Namespace, RDF
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from shacl_from_md import extract, validate
+from ddta_shacl import Source, extract, inspect
+from ddta_shacl.runtime import execute_native, native_results
+from rdflib.compare import isomorphic
 
 DD = Namespace("https://w3id.org/ddta/core#")
 SH = Namespace("http://www.w3.org/ns/shacl#")
@@ -14,12 +16,20 @@ GUIDE = Path(__file__).resolve().parents[3] / "ontologies/core/DDTA_CORE.md"
 class NativeShaclTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.text, cls.shapes = extract([GUIDE])
+        cls.blocks = extract([Source("core", GUIDE)])
+        cls.inspection = inspect(cls.blocks, meta=bool(importlib.util.find_spec("pyshacl")))
+        if cls.inspection.issues:
+            raise AssertionError(cls.inspection.issues)
+        cls.shapes = cls.inspection.graph
 
     def test_export(self):
-        self.assertEqual(self.text, extract([GUIDE])[0])
-        self.assertEqual(len(set(self.shapes.subjects(RDF.type, SH.NodeShape))), 14)
-        self.assertNotIn("DDTA-STUDY-EXAMPLE", self.text)
+        again = extract([Source("core", GUIDE)])
+        self.assertEqual(self.blocks, again)
+        self.assertTrue(isomorphic(self.shapes, inspect(again, meta=False).graph))
+        self.assertEqual(len(set(self.shapes.subjects(RDF.type, SH.NodeShape))), 13)
+        self.assertEqual(len(set(self.shapes.subjects(RDF.type, SH.PropertyShape))), 20)
+        self.assertFalse(list(self.shapes.triples((None, SH.property, None))))
+        self.assertNotIn("DDTA-STUDY-EXAMPLE", "\n".join(block.content for block in self.blocks))
 
     def test_cycle_queries(self):
         for name, prop in [("StoreContainmentShape", "stores"), ("BoundaryContainmentShape", "encloses")]:
@@ -39,7 +49,8 @@ class NativeShaclTests(unittest.TestCase):
             for triples, expected, code in cases:
                 with self.subTest(code=code, triples=triples):
                     path.write_text(prefix+triples,encoding="utf8")
-                    _,ok,report=validate([path],[],self.shapes)
+                    _,report=execute_native(Graph().parse(path, format="turtle"), Graph(), self.shapes)
+                    ok=not any(report.value(node, SH.resultSeverity) == SH.Violation for node in native_results(report))
                     self.assertEqual(ok,expected)
                     messages=[str(m) for m in report.objects(None,SH.resultMessage)]
                     if code: self.assertTrue(any(code in m for m in messages), messages)
@@ -63,12 +74,14 @@ class NativeShaclTests(unittest.TestCase):
                 for cls, expected in (("Function", False), ("CommunicationFunction", True), ("NetworkSend", True)):
                     with self.subTest(prop=prop, cls=cls):
                         path.write_text(prefix+hierarchy+f"d:F a d:{cls} ; d:{prop} d:C .", encoding="utf8")
-                        _, ok, report = validate([path], [], self.shapes)
+                        _, report = execute_native(Graph().parse(path, format="turtle"), Graph(), self.shapes)
+                        ok = not any(report.value(node, SH.resultSeverity) == SH.Violation for node in native_results(report))
                         self.assertEqual(ok, expected)
                         messages = [str(m) for m in report.objects(None, SH.resultMessage)]
                         self.assertEqual(any("CMF-01" in m for m in messages), not expected)
             path.write_text(prefix+hierarchy+"d:F a d:CommunicationFunction .", encoding="utf8")
-            _, ok, report = validate([path], [], self.shapes)
+            _, report = execute_native(Graph().parse(path, format="turtle"), Graph(), self.shapes)
+            ok = not any(report.value(node, SH.resultSeverity) == SH.Violation for node in native_results(report))
             self.assertTrue(ok)
             self.assertFalse(list(report.subjects(RDF.type, SH.ValidationResult)))
 

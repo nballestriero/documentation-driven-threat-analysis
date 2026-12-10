@@ -3,6 +3,7 @@ from rdflib import Graph, URIRef
 from ddta_diagnostics import PolicySource, classify
 
 from ..diagnostic_policy import load_policy
+from .evidence import resource
 from .evaluation import evaluate_group
 from .findings import FindingCollector, annotate_coverage
 from .matching import build_problem, optimal_mappings
@@ -62,7 +63,8 @@ def compare(
             # RC-LIMIT-02: never present a partial search optimum as confirmed.
             for job in group:
                 job.entry["status"] = "unresolved"
-                findings.add("MATCH-LIMIT", job.entry["reference"], context=job.entry)
+                findings.add("MATCH-LIMIT", job.entry["reference"], context=job.entry,
+                             semantic_evidence=[resource("project", function)])
             continue
         evaluate_group(graphs, group, problem, solutions, mode, coverage, findings)
     annotate_coverage(result["diagnostics"], result["comparisons"], coverage)

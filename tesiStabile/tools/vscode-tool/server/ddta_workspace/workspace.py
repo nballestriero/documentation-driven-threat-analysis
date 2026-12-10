@@ -3,13 +3,18 @@
 References: VS-DOC-01–04, VS-INDEX-01–06, VS-CTX-01–03.
 """
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Protocol
+
+import re
 
 import yaml
 from rdflib import BNode, Graph, URIRef
 from rdflib.term import Identifier
+
+from .document_regions import TurtleRegion, turtle_regions
+from .source_index import IncompleteRegion, Occurrence, parse_region
 
 Triple = tuple[Identifier, Identifier, Identifier]
 
@@ -23,6 +28,16 @@ class ProjectConfig:
     project: str
     model_patterns: tuple[str, ...]
     knowledge_patterns: tuple[str, ...]
+    ontology_modules: tuple[tuple[str, Path], ...] = ()
+    active_modules: tuple[str, ...] = ()
+    shacl_enabled: bool = False
+    generate_shapes: bool = False
+    shape_sources: tuple[tuple[str, Path], ...] = ()
+    shacl_mode: str = "candidate"
+    shacl_cases: Path | None = None
+    patterns_enabled: bool = False
+    pattern_sources: tuple[tuple[str, Path], ...] = ()
+    pattern_experimental: bool = False
 
     @classmethod
     def load(cls, root: Path) -> "ProjectConfig":
@@ -30,19 +45,126 @@ class ProjectConfig:
         root = root.resolve()
         data = yaml.safe_load((root / "ddta-project.yaml").read_text(encoding="utf-8"))
         keys = {"project", "frameworkRoot", "model", "knowledge"}
-        if not isinstance(data, dict) or set(data) != keys:
+        optional = {"ontologyModules", "activeModules", "moduleKnowledge", "shacl", "patterns"}
+        if (not isinstance(data, dict) or not keys <= set(data)
+                or set(data) - keys - optional):
             raise ValueError("Expected project, frameworkRoot, model, knowledge")
         for key in ("project", "frameworkRoot"):
             if not isinstance(data[key], str) or not data[key].strip():
                 raise ValueError(f"Invalid {key}")
         for key in ("model", "knowledge"):
-            if not isinstance(data[key], list) or not data[key] or any(
+            if not isinstance(data[key], list) or (key == "model" and not data[key]) or any(
                 not isinstance(p, str) or not p or Path(p).is_absolute()
                 or ".." in Path(p).parts for p in data[key]
             ):
                 raise ValueError(f"Invalid project-relative patterns: {key}")
+        modules = data.get("ontologyModules", {})
+        active = data.get("activeModules", [])
+        if (("ontologyModules" in data) != ("activeModules" in data)
+                or not isinstance(modules, dict) or not isinstance(active, list)
+                or ("ontologyModules" in data and not modules)
+                or any(not isinstance(m, str) or not re.fullmatch(
+                    r"[a-z][a-z0-9_-]*", m) for m in modules)
+                or any(not isinstance(m, str) or m not in modules for m in active)
+                or len(active) != len(set(active))):
+            raise ValueError("Invalid explicit ontology module selection")
+        module_paths = []
+        for module, value in sorted(modules.items()):
+            if (not isinstance(value, str) or not value
+                    or Path(value).is_absolute() or ".." in Path(value).parts):
+                raise ValueError(f"Invalid local ontology path: {module}")
+            path = (root / value).resolve()
+            if not path.is_relative_to(root) or path.suffix.lower() != ".ttl":
+                raise ValueError(f"Expected project-relative OWL TTL: {module}")
+            module_paths.append((module, path))
+        if len({path for _, path in module_paths}) != len(module_paths):
+            raise ValueError("Ontology source assigned to multiple modules")
+        scoped = data.get("moduleKnowledge", {})
+        if not isinstance(scoped, dict) or set(scoped) - modules.keys():
+            raise ValueError("Unknown module in moduleKnowledge")
+        patterns = list(data["knowledge"])
+        for module, values in scoped.items():
+            if not isinstance(values, list) or any(
+                not isinstance(p, str) or not p or Path(p).is_absolute()
+                or ".." in Path(p).parts for p in values
+            ):
+                raise ValueError(f"Invalid module knowledge patterns: {module}")
+            if module in active:
+                patterns.extend(values)
+        shape_sources = []
+        generate_shapes = False
+        shacl_mode = "candidate"
+        shacl_cases = None
+        if "shacl" in data:
+            shapes = data["shacl"]
+            if (not modules or not isinstance(shapes, dict)
+                    or not {"generate", "moduleSources", "mode"} <= set(shapes)
+                    or set(shapes) - {"generate", "moduleSources", "mode", "cases"}
+                    or shapes["mode"] not in ("candidate", "qualified")
+                    or (shapes["mode"] == "qualified") != ("cases" in shapes)
+                    or type(shapes["generate"]) is not bool
+                    or not isinstance(shapes["moduleSources"], dict)
+                    or set(shapes["moduleSources"]) - modules.keys()):
+                raise ValueError("Invalid explicit SHACL selection")
+            generate_shapes = shapes["generate"]
+            shacl_mode = shapes["mode"]
+            if "cases" in shapes:
+                value = shapes["cases"]
+                if (not isinstance(value, str) or not value
+                        or Path(value).is_absolute() or ".." in Path(value).parts):
+                    raise ValueError("Invalid project-relative SHACL cases path")
+                shacl_cases = (root / value).resolve()
+                if not shacl_cases.is_relative_to(root) or shacl_cases.suffix.lower() != ".json":
+                    raise ValueError("SHACL cases must be local JSON")
+            owners = {}
+            for module, values in sorted(shapes["moduleSources"].items()):
+                if not isinstance(values, list):
+                    raise ValueError("SHACL moduleSources requires file lists")
+                for value in values:
+                    if (not isinstance(value, str) or not value
+                            or Path(value).is_absolute() or ".." in Path(value).parts):
+                        raise ValueError("Invalid project-relative SHACL path")
+                    path = (root / value).resolve()
+                    if not path.is_relative_to(root) or path.suffix.lower() != ".md":
+                        raise ValueError("SHACL source must be local Markdown")
+                    if path in owners:
+                        raise ValueError("Duplicate SHACL source ownership")
+                    owners[path] = module
+                    if module in active:
+                        shape_sources.append((module, path))
+        pattern_sources = []
+        pattern_experimental = False
+        if "patterns" in data:
+            selection = data["patterns"]
+            if (not modules or not isinstance(selection, dict)
+                    or set(selection) != {"moduleSources", "experimental"}
+                    or type(selection["experimental"]) is not bool
+                    or not isinstance(selection["moduleSources"], dict)
+                    or set(selection["moduleSources"]) - modules.keys()):
+                raise ValueError("Invalid explicit Patterns selection")
+            pattern_experimental = selection["experimental"]
+            owners = set()
+            for module, values in sorted(selection["moduleSources"].items()):
+                if not isinstance(values, list):
+                    raise ValueError("Patterns moduleSources requires file lists")
+                for value in values:
+                    if (not isinstance(value, str) or not value
+                            or Path(value).is_absolute() or ".." in Path(value).parts):
+                        raise ValueError("Invalid project-relative pattern catalog")
+                    path = (root / value).resolve()
+                    if not path.is_relative_to(root) or path.suffix.lower() != ".md":
+                        raise ValueError("Pattern catalog must be local Markdown")
+                    if path in owners or path in {source for _, source in shape_sources}:
+                        raise ValueError("Duplicate normative source ownership")
+                    owners.add(path)
+                    if module in active:
+                        pattern_sources.append((module, path))
         return cls(root, (root / data["frameworkRoot"]).resolve(), data["project"],
-                   tuple(data["model"]), tuple(data["knowledge"]))
+                   tuple(data["model"]), tuple(patterns),
+                   tuple(module_paths), tuple(sorted(active)),
+                   "shacl" in data, generate_shapes, tuple(shape_sources),
+                   shacl_mode, shacl_cases, "patterns" in data,
+                   tuple(pattern_sources), pattern_experimental)
 
     def sources(self) -> dict[Path, str]:
         """Discover explicitly selected files; reject ambiguous source roles."""
@@ -52,11 +174,17 @@ class ProjectConfig:
             for pattern in patterns:
                 matches = sorted(self.root.glob(pattern))
                 for path in matches:
-                    if not path.is_file() or path.suffix.lower() != ".ttl":
+                    if not path.is_file() or path.suffix.lower() not in {".ttl", ".md"}:
                         continue
                     path = path.resolve()
                     if not path.is_relative_to(self.root):
                         raise ValueError(f"Source outside project: {path}")
+                    if path in {source for _, source in self.shape_sources}:
+                        raise ValueError(f"SHACL source also indexed as document: {path}")
+                    if path in {source for _, source in self.pattern_sources}:
+                        raise ValueError(f"Pattern catalog also indexed as document: {path}")
+                    if path in {source for _, source in self.ontology_modules}:
+                        raise ValueError(f"OWL source also indexed as document: {path}")
                     if path in result and result[path] != role:
                         raise ValueError(f"Source has two roles: {path}")
                     result[path] = role
@@ -73,6 +201,11 @@ class ExtractedDocument:
     version: int | None
     triples: frozenset[Triple]
     error: str | None = None
+    regions: tuple[TurtleRegion, ...] = ()
+    occurrences: tuple[Occurrence, ...] = ()
+    location_errors: tuple[str, ...] = ()
+    # VS-EDIT-02/03: never indexed, localized, or transported to a worker.
+    editing_triples: frozenset[Triple] = frozenset()
 
 
 class Extractor(Protocol):
@@ -85,22 +218,55 @@ class Extractor(Protocol):
 
 
 class TurtleExtractor:
-    """Extract complete Turtle; invalid buffers contribute no stale triples."""
+    """Extract RDF from standalone and embedded Turtle without stale triples.
+
+    Notes:
+        Valid Markdown blocks remain available to editing even when another
+        block is incomplete; Snapshot.graph rejects the incomplete document.
+        References: VS-MD-01, VS-DOC-03.
+    """
 
     def extract(self, path: Path, role: str, text: str,
                 version: int | None) -> ExtractedDocument:
         """Parse one text snapshot with the document URI as base IRI.
 
         Notes:
-            Blank nodes are scoped to this parse by RDFLib. Exact token ranges
-            are not supplied by this extractor; the source URI is retained.
+            Blank nodes are scoped to this parse by RDFLib. Locations and
+            triples are produced together from the same parse. No positions
+            are invented if the positional adapter cannot provide them.
         """
-        graph = Graph()
         try:
-            graph.parse(data=text, format="turtle", publicID=path.as_uri())
-        except Exception as exc:
+            regions = turtle_regions(path, text)
+        except ValueError as exc:
             return ExtractedDocument(path, role, text, version, frozenset(), str(exc))
-        return ExtractedDocument(path, role, text, version, frozenset(graph))
+        triples: set[Triple] = set()
+        editing_triples: set[Triple] = set()
+        errors = []
+        location_errors = []
+        occurrences = []
+        for number, region in enumerate(regions, 1):
+            if not region.closed:
+                errors.append(f'Turtle block {number}: missing closing fence')
+            try:
+                graph, locations, location_error = parse_region(path, region)
+            except IncompleteRegion as exc:
+                errors.append(f'Turtle block {number}: {exc}')
+                if role == 'model':
+                    editing_triples.update(exc.editing_triples)
+            except Exception as exc:
+                errors.append(f'Turtle block {number}: {exc}')
+            else:
+                if region.closed:
+                    triples.update(graph)
+                    occurrences.extend(locations)
+                    if location_error is not None:
+                        location_errors.append(f"Turtle block {number}: {location_error}")
+                elif role == 'model':
+                    editing_triples.update(graph)
+        return ExtractedDocument(path, role, text, version, frozenset(triples),
+                                 '\n'.join(errors) or None, regions,
+                                 tuple(occurrences) if not errors else (),
+                                 tuple(location_errors), frozenset(editing_triples))
 
 
 @dataclass(frozen=True)
@@ -195,7 +361,7 @@ class ProjectIndex:
         if old is not None and old.text == text and old.role == role:
             if old.version == version:
                 return False
-            new = ExtractedDocument(path, role, text, version, old.triples, old.error)
+            new = replace(old, version=version)
         else:
             new = self.extractor.extract(path, role, text, version)
             self.parse_count += 1

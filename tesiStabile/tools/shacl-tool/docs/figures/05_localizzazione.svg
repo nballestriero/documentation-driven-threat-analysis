@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="505" viewBox="0 0 1000 505" role="img" aria-labelledby="title desc"><title id="title">Dalla violazione RDF alla posizione nel documento</title><desc id="desc">Il localizzatore distingue la sorgente normativa dal codice del progetto.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#526579"/></marker></defs><rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<text x="500.0" y="36" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#21364b" text-anchor="middle">Dalla violazione RDF alla posizione nel documento</text>
+<rect x="25" y="65" width="290" height="110" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="170.0" y="91" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Report SHACL</text>
+<text x="170.0" y="114" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">focusNode = ex:Result</text>
+<text x="170.0" y="134" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">resultPath = ddta:maxOccurs</text>
+<text x="170.0" y="154" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">value = ex:Pressure</text>
+<rect x="355" y="65" width="290" height="110" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="500.0" y="91" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Catalogo delle regole</text>
+<text x="500.0" y="114" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">sourceShape</text>
+<text x="500.0" y="134" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Modulo, guida, intervallo</text>
+<rect x="685" y="65" width="290" height="110" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="830.0" y="91" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Semantic Source Index</text>
+<text x="830.0" y="114" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Triple e occorrenze</text>
+<text x="830.0" y="134" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Documento, riga, colonna</text>
+<rect x="295" y="235" width="410" height="85" rx="9" fill="#f0f5fa" stroke="#5c7996" stroke-width="1.5"/>
+<text x="500.0" y="261" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Finding e Source Locator</text>
+<text x="500.0" y="284" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Corrispondenza RDF, non testuale</text>
+<polyline points="170,175 170,205 500,205 500,235" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="500,175 500,205 500,205 500,235" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="830,175 830,205 500,205 500,235" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="25" y="380" width="465" height="95" rx="9" fill="#fceeee" stroke="#b75a5a" stroke-width="1.5"/>
+<text x="257.5" y="406" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Dichiarazione del progetto</text>
+<text x="257.5" y="429" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">ddta:maxOccurs ex:Pressure .</text>
+<text x="257.5" y="449" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Ancoraggio sul valore responsabile</text>
+<rect x="510" y="380" width="465" height="95" rx="9" fill="#f5f6f7" stroke="#8695a3" stroke-width="1.5"/>
+<text x="742.5" y="406" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#21364b" text-anchor="middle">Sorgente normativa</text>
+<text x="742.5" y="429" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">DDTA_CORE.md • IRI della shape</text>
+<text x="742.5" y="449" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#21364b" text-anchor="middle">Riferimento alla definizione del controllo</text>
+<polyline points="500,320 500,350 257,350 257,380" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="500,320 500,350 742,350 742,380" fill="none" stroke="#526579" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+</svg>

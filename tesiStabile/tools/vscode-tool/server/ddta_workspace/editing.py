@@ -11,6 +11,7 @@ from rdflib.namespace import OWL, RDF, RDFS
 from rdflib.term import Identifier
 
 from .workspace import ProjectIndex
+from .knowledge import KnowledgeContext
 
 # A bounded lexical subset for incomplete, flat Turtle statements. Strings and
 # IRIs are consumed as single tokens so their punctuation cannot change state.
@@ -183,7 +184,28 @@ class EditingService:
         self._revision = -1
         self._graph = Graph()
         self._entities: set[URIRef] = set()
+        self._editing_locations: dict[URIRef, set[Path]] = {}
         self._view_builds = 0
+        self._managed_knowledge = False
+        self._knowledge: KnowledgeContext | None = None
+
+    def set_knowledge(self, context: KnowledgeContext | None) -> None:
+        """Use the captured normative facade instead of an independent schema.
+
+        Args:
+            context: Current valid knowledge, or None before first activation.
+
+        Notes:
+            Standalone EditingService remains supported with an explicit graph.
+            Managed editing uses only active declared ontology terms and the
+            same reference assertions that are sent to the engines (KC-01/02).
+        """
+        self._managed_knowledge = True
+        if self._knowledge is context:
+            return
+        self._knowledge = context
+        self.schema = context.ontology_graph() if context else Graph()
+        self._revision = -1
 
     @property
     def view_builds(self) -> int:
@@ -191,18 +213,29 @@ class EditingService:
         return self._view_builds
 
     def _refresh(self) -> None:
-        """Build a view once per revision, using valid contributions only."""
+        """Build a revision-keyed view from valid RDF and editing-only prefixes."""
         if self._revision == self.index.revision:
             return
         self._graph = Graph()
         self._entities = set()
+        self._editing_locations = {}
         for triple in self.schema:
             self._graph.add(triple)
-        for doc in self.index.documents.values():
-            for triple in doc.triples:
+        if self._managed_knowledge and self._knowledge is not None:
+            for triple in self._knowledge.reference_triples:
                 self._graph.add(triple)
                 if isinstance(triple[0], URIRef):
                     self._entities.add(triple[0])
+            self._entities.update(URIRef(term.iri) for term in
+                                  self._knowledge.vocabulary.search(category='individual'))
+        for doc in self.index.documents.values():
+            if self._managed_knowledge and doc.role == 'knowledge':
+                continue
+            for triple in doc.triples | doc.editing_triples:
+                self._graph.add(triple)
+                if isinstance(triple[0], URIRef):
+                    self._entities.add(triple[0])
+                    self._editing_locations.setdefault(triple[0], set()).add(doc.path)
         self._revision = self.index.revision
         self._view_builds += 1
 
@@ -279,6 +312,8 @@ class EditingService:
             VS-EDIT-01–04.
         """
         context = cursor_context(text, offset)
+        if self._managed_knowledge and self._knowledge is None:
+            return []
         if context is None:
             return []
         self._refresh()
@@ -304,6 +339,18 @@ class EditingService:
             ranges = list(self._graph.objects(context.predicate, RDFS.range))
             candidates = {iri for iri in self._entities if ranges and all(
                 self._matches(self._types(iri), constraint) for constraint in ranges)}
+        if self._managed_knowledge and self._knowledge is not None:
+            registry = self._knowledge.vocabulary
+            if context.kind in {'class', 'predicate'}:
+                categories = ({'class'} if context.kind == 'class' else
+                              {'object-property', 'datatype-property', 'property'})
+                candidates = {iri for iri in candidates if any(
+                    categories.intersection(term.categories)
+                    for term in registry.lookup(str(iri)))}
+            else:
+                candidates = {iri for iri in candidates if
+                              registry.lookup(str(iri)) or not
+                              registry.lookup(str(iri), active_only=False)}
         result = []
         for iri in candidates:
             rendered = self._render(iri, context.prefixes)
@@ -319,16 +366,24 @@ class EditingService:
                                      context.start, context.end, self._description(iri)))
         path = path.resolve()
         return sorted(result, key=lambda item: (
-            path not in self.index.locations(URIRef(item.iri)), item.text, item.iri))
+            path not in self._editing_locations.get(URIRef(item.iri), ())
+            and path not in self.index.locations(URIRef(item.iri)), item.text, item.iri))
 
     def hover(self, text: str, offset: int) -> str | None:
         """Return an explicit vocabulary description for a token under the cursor."""
         if not 0 <= offset <= len(text):
             raise ValueError('Offset outside document')
+        if self._managed_knowledge and self._knowledge is None:
+            return None
         self._refresh()
         for match in _tokens(text):
             if match.start() <= offset < match.end():
                 iri = _resolve(match.group(), _prefixes(text))
                 if iri is not None and any(self._graph.triples((iri, None, None))):
+                    if self._managed_knowledge and self._knowledge is not None:
+                        registry = self._knowledge.vocabulary
+                        if (registry.lookup(str(iri), active_only=False)
+                                and not registry.lookup(str(iri))):
+                            return None
                     return self._description(iri)
         return None

@@ -24,7 +24,7 @@ Individuare la responsabilità funzionale; distinguere ciò che è comune e ciò
 
 ### 1.3 Come interpretare il confronto
 
-| Situazione | Comportamento R3 / limite |
+| Situazione | Comportamento / limite |
 |---|---|
 | Contratto concreto assente | Suggerisce disponibilità del riferimento |
 | Contratto senza caratterizzazioni | Suggerimento dei tipi di riferimento, senza attribuzione automatica |

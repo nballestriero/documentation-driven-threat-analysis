@@ -4,10 +4,10 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from rdflib import Graph
-
 from .editing import EditingService
 from .workspace import ProjectConfig, ProjectIndex
+from .context import ContextResolver
+from rdflib import Graph
 
 
 def main() -> int:
@@ -18,14 +18,14 @@ def main() -> int:
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project', required=True, type=Path)
-    parser.add_argument('--schema', required=True, type=Path, action='append')
     args = parser.parse_args()
     index = ProjectIndex(ProjectConfig.load(args.project))
     index.refresh()
-    schema = Graph()
-    for path in args.schema:
-        schema.parse(path, format='turtle')
-    service = EditingService(index, schema)
+    context = ContextResolver(index).resolve()
+    if context.knowledge is None or context.knowledge_error is not None:
+        raise ValueError(context.knowledge_error or 'Missing knowledge context')
+    service = EditingService(index, Graph())
+    service.set_knowledge(context.knowledge)
     path = args.project / 'model/functions.ttl'
     prefixes = ('@prefix d: <https://w3id.org/ddta/core#> .\n'
                 '@prefix ex: <urn:demo:> .\n')

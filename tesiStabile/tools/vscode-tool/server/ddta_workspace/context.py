@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .workspace import ProjectIndex, Snapshot
+from .knowledge import KnowledgeContext, KnowledgeService
 
 
 @dataclass(frozen=True)
@@ -16,13 +17,18 @@ class AnalysisContext:
     scope: str
     documents: tuple[Path, ...]
     full_model: bool
+    knowledge: KnowledgeContext | None = None
+    knowledge_error: str | None = None
+    catalog_dirty: bool = False  # Coordinator-only freshness, not worker input.
 
 
 class ContextResolver:
     """Resolve scopes using indexed references, not filesystem scans."""
 
-    def __init__(self, index: ProjectIndex) -> None:
+    def __init__(self, index: ProjectIndex,
+                 knowledge: KnowledgeService | None = None) -> None:
         self.index = index
+        self.knowledge = knowledge or KnowledgeService(index.config)
 
     def resolve(self, scope: str = "project",
                 path: Path | None = None) -> AnalysisContext:
@@ -63,5 +69,7 @@ class ContextResolver:
             raise ValueError(f"Unknown scope: {scope}")
         documents = tuple(doc for doc in snapshot.documents
                           if doc.role == "knowledge" or doc.path in selected)
+        knowledge = self.knowledge.refresh(snapshot)
         return AnalysisContext(Snapshot(snapshot.revision, documents), scope,
-                               tuple(sorted(selected)), selected == model)
+                               tuple(sorted(selected)), selected == model,
+                               knowledge, self.knowledge.error)

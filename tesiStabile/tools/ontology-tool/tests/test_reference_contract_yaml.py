@@ -4,7 +4,9 @@ from rdflib import Graph, Namespace, RDF, OWL, RDFS
 from rdflib.compare import isomorphic
 from ddta_ontology.workflow import validate_sources, generate_turtle
 from ddta_ontology.config import load_config_file
-from shacl_from_md import extract
+from ddta_shacl import Source, extract, inspect
+from ddta_shacl.runtime import execute_native, native_results
+from ddta_shacl.standard_validator import SH
 D=Namespace('https://w3id.org/ddta/core#')
 C=Namespace('https://w3id.org/ddta/cryptography#')
 TOOL=Path(__file__).resolve().parents[1]
@@ -27,18 +29,18 @@ crypto:EncryptionReferenceOutput a ddta:Contract ;
 
 crypto:EncryptionReferenceSource a ddta:ContractElement ;
     ddta:hasContentType crypto:Plaintext ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 
 crypto:EncryptionReferenceKey a ddta:ContractElement ;
     ddta:hasContentType crypto:CryptographicKey ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 
 crypto:EncryptionReferenceResult a ddta:ContractElement ;
     ddta:hasContentType crypto:Ciphertext ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 
 crypto:SymmetricEncryption
     ddta:hasReferenceInputContract crypto:SymmetricEncryptionReferenceInput ;
@@ -51,18 +53,18 @@ crypto:SymmetricEncryptionReferenceOutput a ddta:Contract ;
 
 crypto:SymmetricEncryptionReferenceSource a ddta:ContractElement ;
     ddta:hasContentType crypto:Plaintext ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 
 crypto:SymmetricEncryptionReferenceKey a ddta:ContractElement ;
     ddta:hasContentType crypto:SymmetricKey ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 
 crypto:SymmetricEncryptionReferenceResult a ddta:ContractElement ;
     ddta:hasContentType crypto:Ciphertext ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 
 crypto:AsymmetricEncryption
     ddta:hasReferenceInputContract crypto:AsymmetricEncryptionReferenceInput ;
@@ -75,18 +77,18 @@ crypto:AsymmetricEncryptionReferenceOutput a ddta:Contract ;
 
 crypto:AsymmetricEncryptionReferenceSource a ddta:ContractElement ;
     ddta:hasContentType crypto:Plaintext ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 
 crypto:AsymmetricEncryptionReferenceKey a ddta:ContractElement ;
     ddta:hasContentType crypto:PublicKey ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 
 crypto:AsymmetricEncryptionReferenceResult a ddta:ContractElement ;
     ddta:hasContentType crypto:Ciphertext ;
-    ddta:minOccurs "1"^^xsd:nonNegativeInteger ;
-    ddta:maxOccurs "1"^^xsd:nonNegativeInteger .
+    ddta:minOccurs 1 ;
+    ddta:maxOccurs 1 .
 
 """
 class ReferenceYamlTests(unittest.TestCase):
@@ -117,7 +119,9 @@ class ReferenceYamlTests(unittest.TestCase):
         self.assertEqual(self.generated,generate_turtle(self.validation).turtle)
     @unittest.skipUnless(importlib.util.find_spec('pyshacl'),'pySHACL required')
     def test_native_shacl(self):
-        from pyshacl import validate
-        _,shapes=extract([CORE]);ok,_,report=validate(self.vocab,shacl_graph=shapes,inference='none',allow_warnings=True)
-        self.assertTrue(ok,report)
+        inspection = inspect(extract([Source('core', CORE)]), self.vocab)
+        self.assertTrue(inspection.ok, inspection.issues)
+        _, report = execute_native(self.vocab, Graph(), inspection.graph)
+        self.assertFalse(any(report.value(node, SH.resultSeverity) == SH.Violation
+                             for node in native_results(report)), report)
 if __name__=='__main__': unittest.main()

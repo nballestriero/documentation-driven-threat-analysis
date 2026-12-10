@@ -1,8 +1,4 @@
-"""Regression: immutable CORE prefix and normative PROCESS R6 projection.
-
-The older R79 fixture is retained as historical test data elsewhere. This
-snapshot intentionally uses the current PROCESS visualization guide.
-"""
+"""Regression: immutable CORE prefix and normative PROCESS projection."""
 import sys
 import unittest
 from pathlib import Path

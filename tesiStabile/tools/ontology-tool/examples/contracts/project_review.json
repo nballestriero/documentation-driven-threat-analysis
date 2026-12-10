@@ -32,6 +32,23 @@
       "functionType": "urn:demo:Measurement",
       "reference": "urn:demo:Reference",
       "concrete": "urn:demo:Output",
+      "semanticEvidence": [
+        {
+          "kind": "triple",
+          "graph": "project",
+          "subject": {
+            "kind": "iri",
+            "value": "urn:demo:Result"
+          },
+          "predicate": "https://w3id.org/ddta/core#hasContentType",
+          "object": {
+            "kind": "iri",
+            "value": "urn:demo:Pressure"
+          },
+          "focus": "object",
+          "role": "primary"
+        }
+      ],
       "policy": "DDTA-REVIEW",
       "severity": "error",
       "classificationStatus": "classified"

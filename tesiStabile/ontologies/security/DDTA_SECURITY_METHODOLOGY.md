@@ -1,6 +1,6 @@
 # DDTA — Security Analysis Methodology
 
-**Stato:** proposta R7 per revisione metodologica — 28 novembre 2026. Le scelte di indirizzo condivise sono distinte dai costrutti candidati. È condivisa la scelta di rappresentare la dichiarazione di sicurezza come individuo autonomo (SecurityPropertyStatement, alternativa B); la sua formalizzazione, le cardinalità e le regole eseguibili restano da discutere.
+**Stato:** proposta per revisione metodologica. Le scelte di indirizzo condivise sono distinte dai costrutti candidati. È condivisa la scelta di rappresentare la dichiarazione di sicurezza come individuo autonomo (SecurityPropertyStatement, alternativa B); la sua formalizzazione, le cardinalità e le regole eseguibili restano da discutere.
 
 ## 1. Obiettivo
 

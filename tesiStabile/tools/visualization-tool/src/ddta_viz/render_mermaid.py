@@ -54,12 +54,12 @@ def shape(item_type):
     raise RuleError(f'Forma Mermaid non supportata dallo standard: {item_type}')
 
 
-def render(ir, rules:Catalog):
+def render(ir: dict, rules: Catalog) -> str:
+    """Render the graphical intermediate representation without inventing RDF identities."""
     if ir.get('schema')!='ddta-graph-ir-v2':
         raise RuleError('IR non riconosciuto: atteso ddta-graph-ir-v2')
     ll=rules.global_label['mermaid']['labelTemplate']
-    # DDTA-SINGLE-RENDERER-R10: one deterministic final rendering path.
-    # The approved R9 experiment used ELK and did not override title margins.
+    # Use one deterministic rendering path with ELK and default title margins.
     # Icons, labels and styles still come from the compiled graphical guides.
     mermaid_spec = rules.global_label.get('mermaid', {})
     diagram_init = {
@@ -511,7 +511,8 @@ def render(ir, rules:Catalog):
     return '\n'.join(lines)+'\n'
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
+    """Render the supplied intermediate representation to Mermaid and Markdown."""
     ap=argparse.ArgumentParser(description='Renderizza IR JSON con sole primitive e colori dichiarati nelle guide YAML.')
     ap.add_argument('--projection',type=Path,required=True,help='IR JSON')
     ap.add_argument('--rules',type=Path,nargs='+',required=True,help='YAML compilati')

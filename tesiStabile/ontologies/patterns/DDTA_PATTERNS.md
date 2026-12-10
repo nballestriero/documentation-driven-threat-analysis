@@ -1,6 +1,6 @@
 # DDTA — Standard generale dei pattern
 
-**Stato R6:** prima implementazione sperimentale dello standard candidato. Il motore generico, il compilatore TTL→SPARQL, la specializzazione additiva e il JSON Schema 0.1 sono disponibili nei limiti del §12. L’integrazione editor e il motore di sicurezza restano futuri. Le query sperimentali R4 sono conservate.
+**Stato — integrazione candidata:** il motore generico, il compilatore TTL→SPARQL e la specializzazione additiva sono integrati nel contesto comune (§12–13). JSON Schema nativo 0.2; collaudo grafico e motore di sicurezza restano futuri. Le query SPARQL manuali sono esempi distinti dal motore generico.
 
 ## 1. Scopo e principi
 
@@ -120,13 +120,13 @@ Il reasoner è separato dal riconoscimento. Un pattern CORE può riconoscere una
 
 ## 7. Contratto dei risultati JSON e interoperabilità editor
 
-Il formato DDTA rimane indipendente da VS Code. Una futura API/CLI serializza risultati versionati, non testo da interpretare. L'adattatore editor converte solo le diagnostiche pertinenti in oggetti del Language Server Protocol (LSP); un'occorrenza positiva non è un warning. Il formato del comparatore R2 resta invariato; un'eventuale busta comune per strumenti diversi è da progettare.
+Il formato DDTA rimane indipendente da VS Code. API e CLI serializzano risultati versionati, non testo da interpretare. L'adattatore editor converte solo le diagnostiche pertinenti in oggetti del Language Server Protocol (LSP); un'occorrenza positiva non è un warning. Il formato del comparatore resta invariato; EngineResult v1 costituisce la busta comune.
 
 Esempio illustrativo, non risultato di una reale esecuzione:
 
 ```json
 {
-  "schemaVersion": "0.1-proposed",
+  "schemaVersion": "0.2",
   "pattern": "https://w3id.org/ddta/patterns#PAT-COMM-01",
   "status": "executed",
   "inference": "none",
@@ -150,8 +150,7 @@ Esempio illustrativo, non risultato di una reale esecuzione:
           "subject": "https://example.org/project#Send",
           "predicate": "https://w3id.org/ddta/core#usesChannelForOutput",
           "object": {"termType": "NamedNode", "value": "https://example.org/project#Channel"},
-          "origin": "asserted",
-          "locations": []
+          "origin": "asserted"
         }
       ]
     }
@@ -160,7 +159,7 @@ Esempio illustrativo, non risultato di una reale esecuzione:
 }
 ```
 
-L'evidenza è mostrata in forma parziale a scopo didattico; il risultato reale deve conservare tutte le triple richieste dal match, o dichiarare esplicitamente le evidenze non disponibili. Conservare IRI complete, tipi RDF, datatype e lingua dei letterali quando pertinenti, identità dei ruoli, identificativo del pattern e dipendenze risolte. Gli ID delle occorrenze saranno derivati deterministicamente da pattern e binding canonici, non casuali. Registrare inoltre fingerprint del grafo e delle definizioni, versioni dei motori e snapshot dei documenti. Le posizioni sorgente sono una lista di URI e range; se non disponibili, lista vuota, senza attribuzione a righe inventate. Il JSON Schema 0.1 è ora disponibile nel pattern-tool. Source map e test LSP restano attività successive.
+L'evidenza è mostrata in forma parziale a scopo didattico; il risultato reale deve conservare tutte le triple richieste dal match, o dichiarare esplicitamente le evidenze non disponibili. Conservare IRI complete, tipi RDF, datatype e lingua dei letterali quando pertinenti, identità dei ruoli, identificativo del pattern e dipendenze risolte. Gli ID delle occorrenze saranno derivati deterministicamente da pattern e binding canonici, non casuali. Registrare inoltre fingerprint del grafo e delle definizioni, versioni dei motori e snapshot dei documenti. Il risultato nativo non contiene coordinate. Le evidenze comuni sono fornite dall’adattatore e risolte dal Source Location Service; le inferenze non hanno coordinate inventate. JSON Schema 0.2 è l’unica versione nativa corrente. La presentazione grafica delle occorrenze resta successiva.
 
 Stati da distinguere: esecuzione completata con zero match; esecuzione completata con match; errore di configurazione; errore di esecuzione; analisi annullata o incompleta. Zero match non significa inesistenza reale né violazione. Non presentare risultati parziali come completi.
 
@@ -190,9 +189,9 @@ Riferimenti tecnici ufficiali: [VS Code Language Server Extension Guide](https:/
 
 Le identità di pattern e occorrenze devono permettere a regole esterne di riferirsi alle configurazioni riconosciute. La conoscenza sulle debolezze, sulle mitigazioni e sull'equivalenza funzionale è separata dai pattern. Esempio: PatA è debole rispetto a S, PatA1 è una alternativa funzionalmente equivalente entro condizioni definite e affronta S; ChannelT può mitigare S nell'ambito pertinente. Se le evidenze mostrano una mitigazione sufficiente nel contesto, la sostituzione con PatA1 potrebbe essere non necessaria. Distinguere debolezza intrinseca, mitigazione contestuale, rischio residuo, informazioni insufficienti, requisiti di difesa in profondità e costi. La cifratura in transito non protegge automaticamente dati agli endpoint. Non dedurre sicurezza da un mancato match né assenza di una protezione dalla sua mancata documentazione. STRIDE sarà una metodologia dichiarativa applicativa, non una dipendenza del motore dei pattern. Non si definiscono ora proprietà SECURITY o trasformazioni del grafo.
 
-## 10. Piano sperimentale e accettazione
+## 10. Criteri di accettazione ed estensione
 
-1. Revisionare questa guida e approvare i costrutti minimi. Conservare gli identificativi delle prove preesistenti.
+1. Revisionare questa guida e approvare i costrutti minimi. Mantenere identificativi stabili delle prove.
 2. Definire il TTL CORE completo di comunicazione e il delta CRYPTOGRAPHY di trasmissione cifrata, verificando contratti e continuità informativa; creare casi positivi, in chiaro e incompleti.
 3. Implementare scoperta YAML, validazione, risoluzione delle dipendenze e compilazione generica delle triple in SPARQL. Definire condizioni di distinzione e test di collisioni, costanti, identità condivise, cicli e file mancanti.
 4. Generare TTL risolti e Mermaid con gli strumenti DDTA; verificare la resa senza modifiche manuali agli output. Generare query e JSON riproducibili, con comandi CLI documentati.
@@ -202,27 +201,41 @@ Le identità di pattern e occorrenze devono permettere a regole esterne di rifer
 
 ## 11. Guide collegate e stato corrente
 
-- [Pattern funzionali](DDTA_FUNCTION_PATTERNS.md): esperimento precedente con query SPARQL manuale.
+- [Pattern funzionali](DDTA_FUNCTION_PATTERNS.md): esempio con query SPARQL manuale.
 - [Pattern CRYPTOGRAPHY](../cryptography/DDTA_CRYPTOGRAPHY_PATTERNS.md): associazione inversa candidata, non il nuovo pattern di trasmissione cifrata.
 - [Guida documentale](../../DDTA_DOCUMENTATION_GUIDE.md): risultati strutturati e authoring (provvisoria).
 
-Le schede e le query sperimentali R4 sono conservate. La definizione completa dei nuovi pattern è nei cataloghi collegati al §12. Nessuna modifica alle dichiarazioni ontologiche, alle guide grafiche o ai tool precedenti.
+Le definizioni acquisibili dal motore sono nei cataloghi collegati al §12; le query manuali non sono schede operative.
 
 
-## 12. Implementazione sperimentale R6 e perimetro effettivo
+## 12. Implementazione e perimetro effettivo
 
 - [Pattern CORE comunicativo](DDTA_COMMUNICATION_PATTERNS.md) e [specializzazione CRYPTOGRAPHY](../cryptography/DDTA_CRYPTOGRAPHY_PATTERNS.md): schede `yaml ddta-pattern` effettivamente acquisibili.
 - [Pattern-tool](../../tools/pattern-tool/README.md): CLI, API Python, requisiti, formato e limiti.
 - [Esperimento completo](../../examples/patterns/transmission/README.md): sei TTL concreti, due modalità di inferenza, risultati e grafici generati.
 
-La scoperta utilizza MarkdownIt per leggere solo fence con info string esatta `yaml ddta-pattern`. YAML valida i campi e rifiuta chiavi duplicate. `extends` ammette un genitore; eredita namespace, condizioni di distinzione e dipendenze; i moduli sono uniti. Il motore verifica le classi e proprietà fisse contro il vocabolario OWL generato. Il catalogo è scelto dall’utente; nessuna tabella di pattern nel codice. Ogni esecuzione seleziona un pattern con `--pattern`; non è ancora presente un orchestratore multi-pattern per progetti arbitrari. Le dipendenze sono controllate in risoluzione del pattern selezionato. I moduli forniti sono dichiarati esplicitamente con `--module` dal chiamante; la verifica di una mappatura modulo→IRI formale resta futura.
+La scoperta utilizza MarkdownIt per leggere solo fence con info string esatta `yaml ddta-pattern`. YAML valida i campi e rifiuta chiavi duplicate. `extends` ammette un genitore; eredita namespace, condizioni di distinzione e dipendenze; i moduli sono uniti. Il motore verifica le classi e proprietà fisse contro il vocabolario OWL generato. Il catalogo è scelto dall’utente; nessuna tabella di pattern nel codice. La CLI autonoma seleziona un pattern con `--pattern`; l’adattatore integrato esegue il catalogo selezionato o gli ID esplicitamente richiesti. Le dipendenze sono controllate in risoluzione del pattern selezionato. I moduli forniti sono dichiarati esplicitamente con `--module` dal chiamante; la verifica di una mappatura modulo→IRI formale resta futura.
 
-I ruoli della R6 sono individui RDF nominati (IRI), non letterali né blank node. Le classi e i predicati devono essere fissi, le proprietà dichiarate come OWL ObjectProperty o DatatypeProperty. I letterali nelle triple di pattern possono essere costanti. IRI di ruolo multiple con lo stesso nome locale non collidono perché la query usa variabili numerate per IRI ordinate. `distinct` è ereditato. Un risultato non deve contenere individui del vocabolario come ruoli del progetto. Il TTL risolto è una serializzazione Turtle ordinata di triple a IRI estese; non viene aggiunto al grafo concreto.
+I ruoli sono individui RDF nominati (IRI), non letterali né blank node. Le classi e i predicati devono essere fissi, le proprietà dichiarate come OWL ObjectProperty o DatatypeProperty. I letterali nelle triple di pattern possono essere costanti. IRI di ruolo multiple con lo stesso nome locale non collidono perché la query usa variabili numerate per IRI ordinate. `distinct` è ereditato. Un risultato non deve contenere individui del vocabolario come ruoli del progetto. Il TTL risolto è una serializzazione Turtle ordinata di triple a IRI estese; non viene aggiunto al grafo concreto.
 
 `none` interroga soltanto le triple del progetto. `rdfs-chain` è un profilo limitato, non un reasoner OWL completo: espande sottoclassi e sottoproprietà nominate, proprietà transitive e catene di proprietà dichiarate nel vocabolario fornito; parte da fatti del progetto e utilizza il vocabolario come contesto per le catene. Non implementa domain/range, sameAs, inconsistenze, classi anonime, restrizioni esistenziali né una chiusura OWL RL generale. Non dimostra correttezza o sicurezza. È possibile sostituirlo in futuro con un profilo di reasoning più ampio esplicitamente definito. Il parametro CLI `--inference` può scegliere il profilo per l'esperimento; il risultato registra quello effettivo.
 
 La query generata è SPARQL standard positivo (BGP, SELECT DISTINCT, FILTER, ORDER BY). Per evitare prodotti cartesiani nell'ordine statico di RDFLib, il motore usa un valutatore BGP generico che sceglie adattivamente la tripla con meno candidati secondo gli indici RDF. Non cambia la semantica dei filtri o della query; test di confronto con SPARQL standard su piccoli grafi inclusi. Questo è un prototipo locale a esecuzione serializzata, non un servizio concorrente o un'implementazione per grafi di grandi dimensioni.
 
-JSON 0.1 registra l'IRI del pattern, profilo, antenati, fingerprint dei grafi e della definizione, binding, evidenze per tutte le triple richieste e origine asserted/inferred. La scelta dei nomi dei file sorgente e i loro hash sono registrati dalla CLI; non sono ancora disponibili range o source map, quindi `locations` resta vuoto. Le evidenze inferite non hanno una traccia di prova completa. Le diagnostiche di esecuzione distinguono errori e zero match, senza produrre warning di sicurezza. Il JSON Schema è implementato, non ancora un protocollo LSP. Estensione di più pattern indipendenti, condizioni negative, alternative e trasformazioni automatiche restano da studiare.
+JSON 0.2 registra l'IRI del pattern, profilo, antenati, fingerprint dei grafi e della definizione, binding, evidenze per tutte le triple richieste e origine asserted/inferred. La scelta dei nomi dei file sorgente e i loro hash sono registrati dalla CLI; il risultato nativo non contiene coordinate, delegate al servizio comune. Le evidenze inferite non hanno una traccia di prova completa. Le diagnostiche di esecuzione distinguono errori e zero match, senza produrre warning di sicurezza. Il JSON Schema è implementato, non ancora un protocollo LSP. Estensione di più pattern indipendenti, condizioni negative, alternative e trasformazioni automatiche restano da studiare.
 
 Il visualization-tool continua a ricevere un TTL risolto. Per renderizzare tipi specialistici si aggiunge una proiezione delle dichiarazioni di tipo effettive estratte dall'ontologia generata; questa proiezione serve esclusivamente al renderer e non introduce condizioni nel pattern. I grafici sono generati senza modificarne manualmente il Mermaid. Le occorrenze grafiche multiple di uno stesso ContractElement preservano l'identità RDF. La verifica grafica visiva resta da effettuare in VS Code.
+
+
+## 13. Regole di integrazione DDTA (PAT-INT)
+
+| ID | Regola normativa | Verifica automatica |
+|---|---|---|
+| PAT-INT-01 | Acquisizione esplicita per modulo attivo; unicità delle identità, ruoli dei file disgiunti, opt-in per `proposed`. | `test_selection_and_isolation`, test autonomi YAML/TTL |
+| PAT-INT-02 | KnowledgeContext cattura i grafi risolti, la provenienza e gli hash; separa l'appartenenza delle triple a ciascun pattern e trasporta il tutto senza riparsing nel worker. | `test_native_equivalence_and_transport` |
+| PAT-INT-03 | Adapter e Template Method comuni, request 3 unica, result 1, equivalenza completa del risultato nativo con la API esistente. Nessun accesso autonomo ai cataloghi nel worker. | `test_native_equivalence_and_transport` |
+| PAT-INT-04 | Riconoscimento distinto da diagnostica; evidenze RDF dichiarate per il localizzatore comune, inferenze conservate senza posizione fittizia. | `test_location_and_model_edit` |
+| PAT-INT-05 | Revisione coerente, riuso su modifica del modello, reload mirato di cataloghi/definizioni, errore selettivo e riparazione. | `test_saved_dependency_reload_and_repair`, `test_selection_and_isolation` |
+| PAT-INT-06 | Nuove schede senza modifiche Python e motori eseguiti indipendentemente sullo stesso snapshot. | `test_new_card_and_joint_profile`, `test_joint_shacl_profile` (richiede pySHACL) |
+
+Le regole si aggiungono senza mutare l'algoritmo di riconoscimento positivo. La configurazione è descritta nel [README del tool](../../tools/pattern-tool/README.md). L'artefatto `patterns` contiene l'unione dei grafi e l'appartenenza per pattern, non una congiunzione di tutte le definizioni. In assenza di artefatto valido non si certifica alcuna esecuzione. La localizzazione delle evidenze è una responsabilità vincolante dell'infrastruttura comune, non del motore. I risultati positivi non devono essere trasformati in warning per ottenere coordinate. La classificazione degli eventuali futuri rilievi avverrà attraverso il Diagnostic Service.

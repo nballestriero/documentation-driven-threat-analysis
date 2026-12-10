@@ -14,19 +14,22 @@ import re
 from pathlib import Path
 
 
-def _process_sid(iri):
+def _process_sid(iri: object) -> str:
+    """Return the stable graphical PROCESS identifier."""
     import hashlib
     return 'PX_'+hashlib.sha256(str(iri).encode('utf-8')).hexdigest()[:12]
 
 
-def _edges_from(line):
+def _edges_from(line: str) -> int:
+    """Count connectors, excluding Mermaid declarations and styles."""
     l=line.strip()
     if l.startswith(('class ', 'classDef ', 'style ', 'subgraph ', 'flowchart ', 'direction ', 'linkStyle ', '%%')):
         return 0
     return len(re.findall(r'~~~|-->|---|-\.->',l))
 
 
-def _edge_occurrences(lines):
+def _edge_occurrences(lines: list[str]) -> list[tuple[str, int]]:
+    """Identify repeated connector occurrences without collapsing them."""
     counts=collections.Counter()
     result=[]
     for line in lines:
@@ -38,7 +41,8 @@ def _edge_occurrences(lines):
     return result
 
 
-def _split_styles(lines):
+def _split_styles(lines: list[str]) -> tuple[list[str], list[str], list[str]]:
+    """Separate graph statements, node styles and link-style declarations."""
     i=next((i for i,line in enumerate(lines) if line.strip().startswith('classDef ')),len(lines))
     prefix,tail=lines[:i],lines[i:]
     styles=[line for line in tail if line.strip() and not line.strip().startswith('linkStyle ')]
@@ -46,7 +50,8 @@ def _split_styles(lines):
     return prefix,styles,links
 
 
-def _map_styles(styles,edges):
+def _map_styles(styles: list[str], edges: list[tuple[str, int]]) -> dict[tuple[str, int], str]:
+    """Resolve relative link-style indices against ordered edge occurrences."""
     out={}
     for line in styles:
         hit=re.match(r'^\s*linkStyle\s+([\d,]+)\s+(.*)$',line)
@@ -58,13 +63,14 @@ def _map_styles(styles,edges):
     return out
 
 
-def _replace_ids(line,translation):
+def _replace_ids(line: str, translation: dict[str, str]) -> str:
+    """Replace complete graphical identifiers according to the supplied mapping."""
     for prev,current in translation.items():
         line=re.sub(r'\b'+re.escape(prev)+r'\b',current,line)
     return line
 
 
-def _blocks(lines,ids):
+def _blocks(lines: list[str], ids: list[str]) -> tuple[dict[str, list[str]], set[int]]:
     """Find balanced process subgraphs, preserving the renderer's source text."""
     blocks={};occupied=set()
     for pid in ids:
@@ -82,7 +88,7 @@ def _blocks(lines,ids):
     return blocks,occupied
 
 
-def compose_integrated(core_mmd,process_fragment,ir,diag,core_guide=None,process_guide=None,data_guide=None):
+def compose_integrated(core_mmd: str | Path, process_fragment: str, ir: dict, diag: dict, core_guide: str | Path | None = None, process_guide: str | Path | None = None, data_guide: str | Path | None = None) -> str:
     """Splice PROCESS structure into CORE Process occurrences, preserve links.
 
     Requires the CORE graph to be rendered from the internal projection that

@@ -1,20 +1,14 @@
-﻿# tesiStabile
+# DDTA — Framework
 
-Repository delle specifiche definitive del metodo
-Documentation-Driven Threat Analysis (DDTA).
+Documentation-Driven Threat Analysis (DDTA): specifiche normative, strumenti e esempi correnti. Lo stato di approvazione delle singole dichiarazioni è indicato nelle schede normative; l'inclusione di un esempio non promuove automaticamente una proposta.
 
-## Ontologie
+- [Guida documentale](DDTA_DOCUMENTATION_GUIDE.md)
+- [Architettura di validazione](tools/DDTA_VALIDATION_ARCHITECTURE.md)
+- [Sviluppo software](tools/DDTA_SOFTWARE_DEVELOPMENT.md)
+- [Servizi comuni](tools/common/docs/DDTA_COMMON_SERVICES.md) e [sviluppo dei motori](tools/common/docs/DDTA_ENGINE_DEVELOPMENT.md)
+- [CORE](ontologies/core/DDTA_CORE.md), [PROCESS](ontologies/process/DDTA_PROCESS.md), [DATA](ontologies/data/DDTA_DATA.md), [CRYPTOGRAPHY](ontologies/cryptography/DDTA_CRYPTOGRAPHY.md), [SECURITY](ontologies/security/DDTA_SECURITY_METHODOLOGY.md) e [Patterns](ontologies/patterns/DDTA_PATTERNS.md)
+- [VS Code](tools/vscode-tool/README.md) e [visualizzazione](tools/visualization-tool/README.md)
 
-Le ontologie approvate sono organizzate in tre moduli:
+## Verifica autonoma
 
-- ontologies/core/DDTA_CORE.md
-- ontologies/process/DDTA_PROCESS.md
-- ontologies/security/DDTA_SECURITY.md
-
-I documenti Markdown costituiscono le specifiche
-di riferimento delle rispettive ontologie.
-
-Ogni modulo potra contenere ulteriori artefatti,
-inclusi i file Turtle.
-
-Il repository raccoglie materiale approvato.
+Installare le dipendenze Python con `python -m pip install -r requirements.txt` in un ambiente virtuale. Eseguire `python -B verify_framework.py` dalla radice. Il verificatore avvia le suite in processi distinti, senza richiedere pacchetti incrementali. Non sostituisce il collaudo grafico VS Code né la qualificazione dei singoli cataloghi SHACL. Per la compilazione del client e il server Turtle esterno seguire la guida VS Code.

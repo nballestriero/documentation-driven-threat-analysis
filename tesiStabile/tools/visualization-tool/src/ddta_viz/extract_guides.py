@@ -5,7 +5,8 @@ from pathlib import Path
 from .common import YAML_BLOCK_PATTERN, sha256_file, dump_yaml
 
 
-def extract_guides(guides, out):
+def extract_guides(guides: list[Path], out: Path) -> dict:
+    """Extract normative visual YAML and copy its declared assets without changing the guide."""
     out = Path(out)
     records = []
     provenance = []
@@ -42,7 +43,8 @@ def extract_guides(guides, out):
     return result
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
+    """Parse arguments, execute this pipeline stage and return zero."""
     ap = argparse.ArgumentParser(description='Estrae le regole YAML normative da una o più guide Markdown.')
     ap.add_argument('--guides', nargs='+', required=True, type=Path, help='Una o più guide .md')
     ap.add_argument('--out', required=True, type=Path, help='Catalogo YAML estratto')

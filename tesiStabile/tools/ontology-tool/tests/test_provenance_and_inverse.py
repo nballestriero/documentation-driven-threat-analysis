@@ -25,7 +25,7 @@ class ProvenanceInverseTests(unittest.TestCase):
         stable = ROOT.parents[1]
         cls.core = stable / 'ontologies/core/DDTA_CORE.md'
         cls.crypto = stable / 'ontologies/cryptography/DDTA_CRYPTOGRAPHY.md'
-        cls.sample = stable / 'examples/cryptography/EXPERIMENT_INVERSE_FUNCTION_TYPES.ttl'
+        cls.sample = stable / 'examples/cryptography/INVERSE_FUNCTION_TYPES.ttl'
         cls.config = load_config_file(ROOT / 'ontology-tool.yaml')
         validated = validate_sources([cls.core, cls.crypto, cls.crypto.with_name('DDTA_CRYPTOGRAPHY_CONTRACTS.md')], cls.config)
         cls.generated = generate_turtle(validated).turtle

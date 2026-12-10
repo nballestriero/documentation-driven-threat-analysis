@@ -6,8 +6,22 @@ import sys
 import unittest
 from rdflib import Graph, URIRef
 from ddta_ontology.reference_comparison import compare
+from ddta_diagnostics import validate_evidence
+from ddta_ontology.contracts.evidence import rdf_term
 
 TOOL = Path(__file__).resolve().parents[1]
+
+
+def legacy_result(result: dict) -> dict:
+    """Validate additive evidence while preserving every frozen legacy field."""
+    result = json.loads(json.dumps(result))
+    for finding in result["diagnostics"]:
+        evidence = finding.pop("semanticEvidence")
+        if not evidence:
+            raise AssertionError(f"Empty semantic evidence: {finding['code']}")
+        for item in evidence:
+            validate_evidence(item)
+    return result
 
 
 class ContractRegressionTests(unittest.TestCase):
@@ -21,7 +35,18 @@ class ContractRegressionTests(unittest.TestCase):
                 knowledge = Graph().parse(data="\n".join(case["knowledge"]), format="nt")
                 before = set(project), set(knowledge)
                 result = compare(project, knowledge, URIRef(case["function"]), **case["options"])
-                self.assertEqual(result, case["expected"])
+                self.assertEqual(legacy_result(result), case["expected"])
+                # Every observed triple must be present in the stated input graph.
+                graphs = {"project": project, "knowledge": knowledge}
+                for finding in result["diagnostics"]:
+                    for item in finding["semanticEvidence"]:
+                        if item["kind"] != "triple":
+                            continue
+                        self.assertTrue(any(
+                            rdf_term(s) == item["subject"] and str(p) == item["predicate"]
+                            and rdf_term(o) == item["object"]
+                            for s, p, o in graphs[item["graph"]]
+                        ), item)
                 self.assertEqual(before, (set(project), set(knowledge)))
 
     def test_cli_examples(self) -> None:
@@ -38,4 +63,5 @@ class ContractRegressionTests(unittest.TestCase):
                     "--project", str(examples / filename), "--knowledge", str(examples / "knowledge.ttl"),
                     "--function", "urn:demo:Measure", "--policy", str(TOOL / "ddta_ontology" / policy),
                 ], text=True)
-                self.assertEqual(json.loads(raw), json.loads((examples / output).read_text(encoding="utf-8")))
+                self.assertEqual(json.loads(raw),
+                                 json.loads((examples / output).read_text(encoding="utf-8")))

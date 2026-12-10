@@ -67,7 +67,8 @@ def _order_declared_sibling_edges(items, edges, predicates, diagnostics, group_n
     lookup = {item['iri']:item for item in items}
     return [lookup[iri] for iri in ordered]
 
-def project(graph: Graph, rules: Catalog, *, focus=None, view='association', strict=False):
+def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: str = 'association', strict: bool = False) -> dict:
+    """Build the graphical intermediate representation from the selected RDF and declared rules."""
     diag = []
     defs = {}
     def curie(value):
@@ -541,7 +542,8 @@ def project(graph: Graph, rules: Catalog, *, focus=None, view='association', str
                                             'edges':len(edges)}}
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
+    """Project the selected Turtle graph into a JSON intermediate representation."""
     ap=argparse.ArgumentParser(description='Proietta un modello TTL selezionato sul catalogo grafico (IR JSON).')
     ap.add_argument('--ttl',nargs='+',required=True,type=Path,help='TTL già selezionati dalla query')
     ap.add_argument('--rules',nargs='+',required=True,type=Path,help='YAML compilati')

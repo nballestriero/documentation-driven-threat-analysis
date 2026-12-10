@@ -4,7 +4,7 @@
   ],
   "definitionFingerprint": "956dff2b4b45078fff3522749739e8da68cf59972768e6f03bdefb101bdc1afb",
   "diagnostics": [],
-  "engineVersion": "0.1",
+  "engineVersion": "0.2",
   "inference": "rdfs-chain",
   "knowledgeFiles": [
     {
@@ -96,7 +96,6 @@
       },
       "evidence": [
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Contract"
@@ -106,7 +105,6 @@
           "subject": "https://example.org/ddta/transmission#AOutput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#TransmittedData"
@@ -116,7 +114,6 @@
           "subject": "https://example.org/ddta/transmission#AOutput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Contract"
@@ -126,7 +123,6 @@
           "subject": "https://example.org/ddta/transmission#BInput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#TransmittedData"
@@ -136,7 +132,6 @@
           "subject": "https://example.org/ddta/transmission#BInput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#CommunicationChannel"
@@ -146,7 +141,6 @@
           "subject": "https://example.org/ddta/transmission#MessageChannel"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#DestinationEndpoint"
@@ -156,7 +150,6 @@
           "subject": "https://example.org/ddta/transmission#MessageChannel"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#SourceEndpoint"
@@ -166,7 +159,6 @@
           "subject": "https://example.org/ddta/transmission#MessageChannel"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Contract"
@@ -176,7 +168,6 @@
           "subject": "https://example.org/ddta/transmission#DestinationContract"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#DestinationData"
@@ -186,7 +177,6 @@
           "subject": "https://example.org/ddta/transmission#DestinationContract"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#ContractElement"
@@ -196,7 +186,6 @@
           "subject": "https://example.org/ddta/transmission#DestinationData"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/cryptography#Plaintext"
@@ -206,7 +195,6 @@
           "subject": "https://example.org/ddta/transmission#DestinationData"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#TransmittedData"
@@ -216,7 +204,6 @@
           "subject": "https://example.org/ddta/transmission#DestinationData"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Resource"
@@ -226,7 +213,6 @@
           "subject": "https://example.org/ddta/transmission#DestinationEndpoint"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Function"
@@ -236,7 +222,6 @@
           "subject": "https://example.org/ddta/transmission#PrepareMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/cryptography#Encryption"
@@ -246,7 +231,6 @@
           "subject": "https://example.org/ddta/transmission#PrepareMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#SourceContract"
@@ -256,7 +240,6 @@
           "subject": "https://example.org/ddta/transmission#PrepareMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#AOutput"
@@ -266,7 +249,6 @@
           "subject": "https://example.org/ddta/transmission#PrepareMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Function"
@@ -276,7 +258,6 @@
           "subject": "https://example.org/ddta/transmission#RecoverMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/cryptography#Decryption"
@@ -286,7 +267,6 @@
           "subject": "https://example.org/ddta/transmission#RecoverMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#BInput"
@@ -296,7 +276,6 @@
           "subject": "https://example.org/ddta/transmission#RecoverMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#DestinationContract"
@@ -306,7 +285,6 @@
           "subject": "https://example.org/ddta/transmission#RecoverMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#CommunicationFunction"
@@ -316,7 +294,6 @@
           "subject": "https://example.org/ddta/transmission#ReceiveMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#RBInput"
@@ -326,7 +303,6 @@
           "subject": "https://example.org/ddta/transmission#ReceiveMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#RBOutput"
@@ -336,7 +312,6 @@
           "subject": "https://example.org/ddta/transmission#ReceiveMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#MessageChannel"
@@ -346,7 +321,6 @@
           "subject": "https://example.org/ddta/transmission#ReceiveMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#CommunicationFunction"
@@ -356,7 +330,6 @@
           "subject": "https://example.org/ddta/transmission#SendMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#TAInput"
@@ -366,7 +339,6 @@
           "subject": "https://example.org/ddta/transmission#SendMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#TAOutput"
@@ -376,7 +348,6 @@
           "subject": "https://example.org/ddta/transmission#SendMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#MessageChannel"
@@ -386,7 +357,6 @@
           "subject": "https://example.org/ddta/transmission#SendMessage"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Contract"
@@ -396,7 +366,6 @@
           "subject": "https://example.org/ddta/transmission#RBInput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#TransmittedData"
@@ -406,7 +375,6 @@
           "subject": "https://example.org/ddta/transmission#RBInput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Contract"
@@ -416,7 +384,6 @@
           "subject": "https://example.org/ddta/transmission#RBOutput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#TransmittedData"
@@ -426,7 +393,6 @@
           "subject": "https://example.org/ddta/transmission#RBOutput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Contract"
@@ -436,7 +402,6 @@
           "subject": "https://example.org/ddta/transmission#SourceContract"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#SourceData"
@@ -446,7 +411,6 @@
           "subject": "https://example.org/ddta/transmission#SourceContract"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#ContractElement"
@@ -456,7 +420,6 @@
           "subject": "https://example.org/ddta/transmission#SourceData"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/cryptography#Plaintext"
@@ -466,7 +429,6 @@
           "subject": "https://example.org/ddta/transmission#SourceData"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Resource"
@@ -476,7 +438,6 @@
           "subject": "https://example.org/ddta/transmission#SourceEndpoint"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Contract"
@@ -486,7 +447,6 @@
           "subject": "https://example.org/ddta/transmission#TAInput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#TransmittedData"
@@ -496,7 +456,6 @@
           "subject": "https://example.org/ddta/transmission#TAInput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#Contract"
@@ -506,7 +465,6 @@
           "subject": "https://example.org/ddta/transmission#TAOutput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#TransmittedData"
@@ -516,7 +474,6 @@
           "subject": "https://example.org/ddta/transmission#TAOutput"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/core#ContractElement"
@@ -526,7 +483,6 @@
           "subject": "https://example.org/ddta/transmission#TransmittedData"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://w3id.org/ddta/cryptography#Ciphertext"
@@ -536,7 +492,6 @@
           "subject": "https://example.org/ddta/transmission#TransmittedData"
         },
         {
-          "locations": [],
           "object": {
             "termType": "NamedNode",
             "value": "https://example.org/ddta/transmission#SourceData"
@@ -561,6 +516,6 @@
     "core",
     "cryptography"
   ],
-  "schemaVersion": "0.1",
+  "schemaVersion": "0.2",
   "status": "executed"
 }

@@ -1,6 +1,6 @@
 # DDTA — CRYPTOGRAPHY
 
-**Stato:** bozza sperimentale — vocabolario minimo; revisione editoriale candidata R4. Le schede normative già esistenti sono abilitate nel generatore per la sperimentazione. La presente revisione non aggiunge assiomi né garanzie di sicurezza.
+**Stato:** bozza sperimentale — vocabolario minimo; specifica editoriale candidata. Le schede normative già esistenti sono abilitate nel generatore per la sperimentazione. Il vocabolario non implica garanzie di sicurezza.
 
 ## Indice
 
@@ -216,7 +216,7 @@ L'esempio B mostra il meccanismo comune. La caratterizzazione riguarda il conten
 | Hashing | Calcolo di digest | — |
 | Signing | Produzione di firma | — |
 
-I primi tre tipi hanno riferimenti espliciti di input e output. Gli altri non hanno ancora riferimenti. La funzione concreta rimane una Function con la propria identità. Il caso progressivo seguente mostra l'utilità di questa distinzione. Gli esempi individuali R2 restano disponibili come archivio di regressione, non come percorso obbligatorio di lettura.
+I primi tre tipi hanno riferimenti espliciti di input e output. Gli altri non hanno ancora riferimenti. La funzione concreta rimane una Function con la propria identità. Il caso progressivo seguente mostra l'utilità di questa distinzione. Gli esempi individuali esercitano le schede e sono complementari al caso progressivo.
 
 ## Parte III — Caratterizzazione semantica e conoscenza riutilizzabile
 
@@ -246,7 +246,7 @@ Un pattern riconosce una configurazione di entità e relazioni già documentate;
 
 Un esempio generico identifica due funzioni collegate attraverso la stessa identità RDF di un elemento di contratto e due trasformazioni informative documentate. La query CORE §18.3 aggiunge l’associazione fra le tipologie funzionali inverse ed è riutilizzabile da qualunque dominio che dichiari tipi inversi. Il pattern specialistico CRYPTOGRAPHY aggiunge a sua volta due condizioni sui tipi Encryption e Decryption: è un esempio di specializzazione della query, non del motore. Il [catalogo di pattern generici](../patterns/DDTA_FUNCTION_PATTERNS.md) e il [caso specialistico CRYPTOGRAPHY](DDTA_CRYPTOGRAPHY_PATTERNS.md) mostrano la query, il legame esplicito tra variabili, gli esempi positivi e negativi e i limiti. Questi due pattern storici sono esperimenti SPARQL manuali. La R6 introduce il motore generico con TTL e specializzazione additiva nel [nuovo esperimento di trasmissione](../../examples/patterns/transmission/README.md), senza sostituire le query storiche. Non sono introdotte nuove dichiarazioni ontologiche.
 
-La stessa metodologia può essere applicata alle strutture operative usando PROCESS, ai trasferimenti usando DATA o a configurazioni che attraversano più moduli. Questo non significa che il confronto di contratti R2 sia già un confronto tra processi. Un futuro riferimento operativo dovrà definire autonomamente il proprio significato e i propri criteri di corrispondenza.
+La stessa metodologia può essere applicata alle strutture operative usando PROCESS, ai trasferimenti usando DATA o a configurazioni che attraversano più moduli. Questo non significa che il confronto di contratti sia già un confronto tra processi. Un futuro riferimento operativo dovrà definire autonomamente il proprio significato e i propri criteri di corrispondenza.
 
 ## Parte IV — Esempi integrativi: dal progetto ai suggerimenti e alle analisi
 
@@ -254,7 +254,7 @@ La stessa metodologia può essere applicata alle strutture operative usando PROC
 
 Un autore può sapere che una funzione cifra un messaggio senza avere ancora documentato tutti gli ingressi. Il riferimento rappresenta conoscenza riutilizzabile del dominio: consente di suggerire cosa documentare e di confrontare ciò che è stato dichiarato con una specifica conosciuta. Non vogliamo imporre a tutte le funzioni una struttura identica. Una funzione può avere ingressi ulteriori o responsabilità multiple; una differenza può essere legittima. Per questo la validità rispetto al linguaggio CORE (SHACL) è separata dal confronto R3. Le decisioni sul contratto restano dell'autore; il tool non riscrive il TTL.
 
-Il caso seguente mantiene la stessa identità `EncryptData` in cinque versioni alternative successive, da leggere separatamente (non unire i TTL). I risultati sono ottenuti realmente dal comparatore R3 in modalità explore; i grafici sono prodotti dal renderer, che non visualizza automaticamente le diagnostiche.
+Il caso seguente mantiene la stessa identità `EncryptData` in cinque versioni alternative successive, da leggere separatamente (non unire i TTL). I risultati sono ottenuti realmente dal comparatore in modalità explore; i grafici sono prodotti dal renderer, che non visualizza automaticamente le diagnostiche.
 
 #### Passo 01 — Solo caratterizzazione
 
@@ -333,7 +333,7 @@ flowchart TB
 
 *Mermaid generato automaticamente dal DDTA visualization-tool secondo la guida grafica CORE.*
 
-**Risultato effettivo R3:** due hint DDTA-RC-CONTENT-TYPES-UNDOCUMENTED; nessuna attribuzione automatica. [JSON completo](../../examples/cryptography/authoring/PASSO02.json).
+**Risultato effettivo:** due hint DDTA-RC-CONTENT-TYPES-UNDOCUMENTED; nessuna attribuzione automatica. [JSON completo](../../examples/cryptography/authoring/PASSO02.json).
 
 #### Passo 03 — Caratterizzazione dei contenuti e chiave non documentata
 
@@ -493,7 +493,7 @@ flowchart TB
 
 ### 10.1 Ottenere, leggere e utilizzare il risultato strutturato del confronto
 
-Il comparatore non estrae un JSON già presente nel TTL: elabora il grafo RDF del progetto insieme alla conoscenza specialistica, applica i criteri di confronto R3 e serializza il risultato in JSON. Il Mermaid è invece una rappresentazione grafica del progetto; non è l’ingresso del comparatore. Il principio generale è spiegato nella [guida DDTA, Risultati strutturati degli strumenti](../../DDTA_DOCUMENTATION_GUIDE.md#risultati-strutturati-degli-strumenti).
+Il comparatore non estrae un JSON già presente nel TTL: elabora il grafo RDF del progetto insieme alla conoscenza specialistica, applica i criteri di confronto e serializza il risultato in JSON. Il Mermaid è invece una rappresentazione grafica del progetto; non è l’ingresso del comparatore. Il principio generale è spiegato nella [guida DDTA, Risultati strutturati degli strumenti](../../DDTA_DOCUMENTATION_GUIDE.md#risultati-strutturati-degli-strumenti).
 
 **Riproduzione dei passi 03 e 04.** Dalla radice `tesiStabile`, generare i vocabolari e lanciare il comparatore sulla medesima funzione prima e dopo l’integrazione della chiave. I report vengono salvati in una directory temporanea, non nei sorgenti. In Windows PowerShell il comando `Set-Content -Encoding UTF8` può aggiungere un BOM, gestito da `Get-Content` nella lettura successiva.
 
@@ -804,7 +804,7 @@ I [risultati del passo 07](../../examples/cryptography/authoring/PASSO07.json) s
 
 ### 12. Come studiare le decisioni del comparatore
 
-La prova progressiva non esaurisce le decisioni del comparatore. Per riprendere la revisione, usare la [specifica tecnica R3](../../tools/ontology-tool/docs/REFERENCE_CONTRACT_COMPARISON.md) e le [regole dei riferimenti](DDTA_CRYPTOGRAPHY_CONTRACTS.md). La suite `test_reference_comparison.py` contiene le verifiche di regressione.
+La prova progressiva non esaurisce le decisioni del comparatore. Per riprendere la revisione, usare la [specifica tecnica](../../tools/ontology-tool/docs/REFERENCE_CONTRACT_COMPARISON.md) e le [regole dei riferimenti](DDTA_CRYPTOGRAPHY_CONTRACTS.md). La suite `test_reference_comparison.py` contiene le verifiche di regressione.
 
 | Decisione | Utilità concreta |
 |---|---|
@@ -819,7 +819,7 @@ La prova progressiva non esaurisce le decisioni del comparatore. Per riprendere 
 | Tipi multipli | Conservare riferimenti incomparabili separati, non fonderli |
 | Limite di ricerca | Restituire non risolto, non una scelta parziale |
 
-Questi criteri sono politiche implementate da revisionare, non nuovi assiomi OWL. Explore ed explicit mantengono le stesse regole di ammissibilità; le differenze sono warning condizionati al riferimento nella politica predefinita R3, non errori normativi. Non esiste ancora un adapter VS Code. Per studiare i singoli casi, leggere il JSON completo, individuare i percorsi e le identità che giustificano la diagnostica e decidere se la politica è adeguata; non basta contare i warning.
+Questi criteri sono politiche implementate da revisionare, non nuovi assiomi OWL. Explore ed explicit mantengono le stesse regole di ammissibilità; le differenze sono warning condizionati al riferimento nella politica predefinita, non errori normativi. L’adattatore Contracts è disponibile nel framework comune; il collaudo grafico VS Code è distinto. Per studiare i singoli casi, leggere il JSON completo, individuare i percorsi e le identità che giustificano la diagnostica e decidere se la politica è adeguata; non basta contare i warning.
 
 Per i pattern, leggere dopo il passo 07 il [pattern generico](../patterns/DDTA_FUNCTION_PATTERNS.md) e quello [specialistico](DDTA_CRYPTOGRAPHY_PATTERNS.md). Il risultato positivo restituisce forward=EncryptA, reverse=DecryptA, source=MessageA, intermediate=MessageA1, result=MessageA2. Si può usare questa riga per selezionare la parte del progetto da analizzare; eventuali regole di sicurezza sono ancora da definire. Le query storiche sono eseguibili direttamente; la R6 dispone anche di un motore generico per strutture TTL e specializzazioni additive. La composizione di pattern indipendenti resta futura. PROCESS e DATA potranno fornire ulteriori strutture da riconoscere senza modificare il significato del pattern corrente.
 
@@ -845,8 +845,10 @@ Risultato atteso per la baseline: 15 classi, 2 datatype property, 30 object prop
 Esportazione degli Shape CORE e validazione della prova didattica (SHACL senza inferenza, secondo CORE):
 
 ```powershell
-$project = '.\examples\cryptography\REVIEW_REFERENCE_EXAMPLE.ttl'
-python .\tools\ontology-tool\shacl_from_md.py --source $core --output "$out\core.shacl.ttl" --data $project --ontology "$out\core.ttl" --ontology "$out\cryptography.ttl" --report "$out\report.ttl"
+$project = '.\examples\cryptography\REFERENCE_CONTRACT_EXAMPLE.ttl'
+$env:PYTHONPATH = (Resolve-Path .\tools\shacl-tool).Path
+python -B -m ddta_shacl export --source "core=$core" --vocabulary "$out\core.ttl" --vocabulary "$out\cryptography.ttl" --output "$out\core.shacl.ttl"
+python -B -m ddta_shacl validate --source "core=$core" --vocabulary "$out\core.ttl" --vocabulary "$out\cryptography.ttl" --data $project --output "$out\report.ttl"
 ```
 
 Questo controllo non esegue il confronto dei contratti. Eventuali obblighi documentali CORE sono indipendenti dal riferimento specialistico. Il confronto si esegue separatamente:
@@ -859,14 +861,14 @@ python $compare --project $project --knowledge "$out\core.ttl" "$out\cryptograph
 
 Il JSON riporta riferimenti selezionati, corrispondenze e diagnostiche; nessun file del progetto viene modificato. La prova di inversione è riproducibile con la query e il comando del documento dei pattern specialistici.
 
-Per la visualizzazione del progetto utilizzare le regole CORE effettivamente supportate, senza presupporre che la guida grafica specialistica candidata sia già implementata. Le caratterizzazioni inline richiedono la dichiarazione della classe dei tipi nel grafo di ingresso. Nel caso didattico si aggiunge al grafo di visualizzazione una piccola proiezione delle dichiarazioni di tipo del vocabolario generato (`REVIEW_VISUALIZATION_TYPES.ttl`); non sono nuove asserzioni di progetto. Non si introduce l'intero vocabolario nel grafo da rappresentare, che contiene anche strutture prive di regole grafiche pertinenti.
+Per la visualizzazione del progetto utilizzare le regole CORE effettivamente supportate, senza presupporre che la guida grafica specialistica candidata sia già implementata. Le caratterizzazioni inline richiedono la dichiarazione della classe dei tipi nel grafo di ingresso. Nel caso didattico si aggiunge al grafo di visualizzazione una piccola proiezione delle dichiarazioni di tipo del vocabolario generato (`VISUALIZATION_TYPES.ttl`); non sono nuove asserzioni di progetto. Non si introduce l'intero vocabolario nel grafo da rappresentare, che contiene anche strutture prive di regole grafiche pertinenti.
 
 ```powershell
-python .\tools\visualization-tool\scripts\pipeline.py --guides-md .\ontologies\core\DDTA_CORE_VISUALIZATION.md --ttl $project .\examples\cryptography\REVIEW_VISUALIZATION_TYPES.ttl --out-dir "$out\viz"
+python .\tools\visualization-tool\scripts\pipeline.py --guides-md .\ontologies\core\DDTA_CORE_VISUALIZATION.md --ttl $project .\examples\cryptography\VISUALIZATION_TYPES.ttl --out-dir "$out\viz"
 ```
 
 L’output grafico descrive soltanto i fatti del grafo di ingresso. Le figure illustrative non sono proiezioni normative. Per la regressione del generatore, entrare in `tools/ontology-tool` ed eseguire `python -m unittest discover -s tests -p "test_*.py" -v`. Il controllo SHACL con dati richiede anche pySHACL; il reasoning OWL è un’operazione distinta e richiede un reasoner appropriato.
 
 ### 14. Stato e limiti
 
-Vocabolario, riferimenti e confronto R3 sono presenti e testati; le query SPARQL sono utilizzabili direttamente. Lo standard candidato R6 e il motore sperimentale per pattern TTL e specializzazioni additive sono disponibili; la composizione di pattern indipendenti, le associazioni grafiche specialistiche candidate, i riferimenti operativi e l’integrazione VS Code non sono dichiarati completati. Nessun risultato del caso didattico stabilisce la sicurezza di un sistema.
+Vocabolario, riferimenti e confronto sono presenti e testati; le query SPARQL sono utilizzabili direttamente. Il motore per pattern TTL e specializzazioni additive è integrato nel framework comune. La composizione di pattern indipendenti, le associazioni grafiche specialistiche candidate, i riferimenti operativi e il collaudo grafico VS Code restano distinti e non sono dichiarati completati. Nessun risultato del caso didattico stabilisce la sicurezza di un sistema.

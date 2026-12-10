@@ -31,7 +31,7 @@ def all_cases():
         g.add((EX.RecognizePlateNumberProcess,PR.hasInitialStep,EX.UnknownExternalStep))
     yield 'start_outside_process',foreign_initial,False,'PRC-COMP-02'
     def subprocess_cycle(g):
-        g.parse(str(ROOT/'examples/03_R8_COMPOSITION_TEST.ttl'),format='turtle')
+        g.parse(str(ROOT/'examples/03_COMPOSITION_TEST.ttl'),format='turtle')
         g.add((EX.ChildProcessTest,PR.hasSubProcess,EX.ParentProcessTest))
     yield 'subprocess_cycle',subprocess_cycle,False,'PRC-COMP-01'
     def invalid_operator(g):

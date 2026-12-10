@@ -2,10 +2,10 @@
 import os
 import time
 
-from ddta_workspace import Snapshot
+from ddta_workspace.context import AnalysisContext
 
 
-def analyze(snapshot: Snapshot, options: dict) -> dict:
+def analyze(context: AnalysisContext, options: dict) -> dict:
     """Simulate success, failure, abrupt exit or timeout."""
     action = options.get("action")
     if action == "fail":
@@ -15,4 +15,5 @@ def analyze(snapshot: Snapshot, options: dict) -> dict:
     if action == "sleep":
         time.sleep(10)
     print("fixture console output")
-    return {"revision": snapshot.revision}
+    return {"protocolVersion": 1, "findings": [],
+            "payload": {"revision": context.snapshot.revision}}

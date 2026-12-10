@@ -1,0 +1,25 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+[] a sh:ValidationReport ;
+    sh:conforms false ;
+    sh:result [ a sh:ValidationResult ;
+            sh:focusNode <urn:demo:One> ;
+            sh:resultMessage "La misura non può essere negativa.",
+                "The measurement cannot be negative." ;
+            sh:resultPath <urn:demo:amount> ;
+            sh:resultSeverity sh:Violation ;
+            sh:sourceConstraint [ sh:message "The measurement cannot be negative."@en,
+                        "La misura non può essere negativa."@it ;
+                    sh:select """
+            PREFIX demo: <urn:demo:>
+            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+            SELECT $this ?path ?value WHERE {
+                $this demo:amount ?value .
+                FILTER(datatype(?value) = xsd:integer && ?value < 0)
+                BIND(demo:amount AS ?path)
+            }
+        """ ] ;
+            sh:sourceConstraintComponent sh:SPARQLConstraintComponent ;
+            sh:sourceShape <urn:demo:NonNegative> ;
+            sh:value -1 ] .

@@ -47,7 +47,7 @@ def run():
     test.append(('threshold_3_of_2',violations(g,shapes),{'PRC-SYNC-06'}))
     g=graph();g.add((EX.RecognizePlateNumberProcess,PR.hasInitialStep,EX.NonMember))
     test.append(('nonmember_start',violations(g,shapes),{'PRC-COMP-02'}))
-    g=graph();g.parse(str(ROOT/'examples/03_R8_COMPOSITION_TEST.ttl'),format='turtle');g.add((EX.ChildProcessTest,PR.hasSubProcess,EX.ParentProcessTest))
+    g=graph();g.parse(str(ROOT/'examples/03_COMPOSITION_TEST.ttl'),format='turtle');g.add((EX.ChildProcessTest,PR.hasSubProcess,EX.ParentProcessTest))
     test.append(('cyclic_subprocess',violations(g,shapes),{'PRC-COMP-01'}))
     g=graph();g.add((EX.InvokeRetrainingStep,PR.invokesProcess,EX.AnotherProcess))
     test.append(('too_many_invocations',violations(g,shapes),{'PRC-COMP-03_P1'}))

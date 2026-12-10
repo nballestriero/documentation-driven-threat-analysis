@@ -152,3 +152,32 @@ L'errore indica una classificazione mancante, non una nuova evidenza sul contrat
 | DG-CLS-03 | Modificare solo metadati diagnostici; nuova classificazione rimuove l’errore precedente | `classify` | `test_missing_and_repair`, `test_policy_switch` |
 
 Il codice mancante genera `configurationError.code: DDTA-DIAG-MISSING-CLASSIFICATION` e un messaggio contenente il codice e la politica da completare. È un metadato di configurazione, non un finding ricorsivo da classificare. Codici sconosciuti nella politica, livelli non ammessi, forma non valida o lettura impossibile causano eccezioni. Un finding con codice non presente nella mappa riceve il medesimo fallback `error`, anche se il chiamante non lo ha registrato: non viene ignorato. L’API non valida tutti i campi arbitrari delle evidenze e non controlla il blocco operativo.
+
+## 5. Evidenze semantiche comuni (DG-EVD)
+
+`semanticEvidence` è un campo additivo opzionale del finding. È un elenco di record che il motore produce nel momento del riconoscimento; non sostituisce `evidence` specialistico né attribuisce severità o posizioni. Il classificatore non lo interpreta e lo conserva inalterato. Lo standard riguarda le informazioni RDF effettivamente coinvolte, non l'interfaccia utente.
+
+| Campo | Valori e significato |
+|---|---|
+| `kind` | `resource`: identità coinvolta; `triple`: affermazione osservata; `missing`: relazione o corrispondenza attesa, da ancorare al soggetto. |
+| `graph` | `project` oppure `knowledge`; non intercambiabili. |
+| `subject` | Termine RDF serializzato. |
+| `predicate` | IRI della proprietà, obbligatorio per `triple` e `missing`. |
+| `object` | Termine RDF osservato, obbligatorio per `triple`. |
+| `focus` | `subject`, `predicate` o `object`, obbligatorio per `triple`. |
+| `role` | `primary` (default) o `context` (evidenza esplicativa, non segnalazione autonoma). |
+| `description` | Descrizione facoltativa prodotta dal riconoscitore. |
+
+Un termine RDF è `{kind: iri, value: <IRI>}`, `{kind: blank, value: <identificatore>}` oppure `{kind: literal, value: <forma lessicale>, datatype: <IRI o null>, language: <lingua o null>}`. Gli identificatori blank sono validi nello snapshot che li ha prodotti; non costituiscono identificatori permanenti. `missing` non significa che la proprietà non abbia alcun oggetto: può indicare che nessun oggetto costituisce la corrispondenza richiesta. Il motore conserva il dettaglio specialistico della corrispondenza in `evidence`. Non si costruisce una tripla concreta sostituendo l'IRI del riferimento.
+
+| ID | Requisito |
+|---|---|
+| DG-EVD-01 | Modello dati indipendente da editor e motori. |
+| DG-EVD-02 | Identità RDF e metadati dei letterali preservati. |
+| DG-EVD-03 | Ruolo del grafo esplicito. |
+| DG-EVD-04 | Più evidenze e distinzione primaria/contesto. |
+| DG-EVD-05 | Aspettative mancanti senza inventare triple. |
+| DG-EVD-06 | Classificazione indipendente dalle evidenze. |
+| DG-EVD-07 | Compatibilità additiva con i finding preesistenti. |
+
+Il modulo opzionale `ddta_diagnostics.rdf` offre `rdf_term(term)` per serializzare i termini RDFLib nel contratto DG-EVD-01/02. I consumatori che già usano RDFLib riutilizzano questo codec; il nucleo di policy e il validatore di evidenza restano indipendenti dalla libreria RDF. Il codec non attribuisce posizione, provenienza o severità.

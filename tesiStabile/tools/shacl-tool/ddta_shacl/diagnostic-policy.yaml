@@ -1,0 +1,8 @@
+record: diagnostic-policy
+id: DDTA-SHACL-DEFAULT
+version: 1
+severity:
+  SHACL-VIOLATION: error
+  SHACL-WARNING: warning
+  SHACL-INFO: information
+  SHACL-PROJECTION-ERROR: error

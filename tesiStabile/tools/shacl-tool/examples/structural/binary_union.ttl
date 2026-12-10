@@ -1,0 +1,12 @@
+@prefix e: <urn:demo:union:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+e:A a owl:Class .
+e:B a owl:Class .
+e:C a owl:Class .
+e:SubA a owl:Class ; rdfs:subClassOf e:A .
+e:p a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf (e:A e:B) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf (e:A e:B) ] .
+e:q a owl:ObjectProperty ; rdfs:subPropertyOf e:p .

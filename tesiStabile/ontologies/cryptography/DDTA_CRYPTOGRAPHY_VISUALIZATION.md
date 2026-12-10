@@ -1,4 +1,4 @@
-# DDTA CRYPTOGRAPHY — Guida grafica (bozza R2)
+# DDTA CRYPTOGRAPHY — Guida grafica (proposta)
 
 ## 1. Icone specialistiche
 

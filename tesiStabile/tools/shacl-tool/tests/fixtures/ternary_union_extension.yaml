@@ -1,0 +1,63 @@
+version: 1
+rules:
+- id: TEST-UNION-3
+  match: |-
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX sh: <http://www.w3.org/ns/shacl#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    SELECT DISTINCT ?s ?p ?o ?property ?class1 ?class2 ?class3 ?context_s ?context_p ?context_o
+    WHERE {
+        ?s rdfs:domain ?o .
+        FILTER(isIRI(?s) && isBlank(?o))
+        BIND(rdfs:domain AS ?p)
+        ?o owl:unionOf ?head .
+        FILTER NOT EXISTS { ?o owl:unionOf ?otherHead . FILTER(!sameTerm(?otherHead, ?head)) }
+        ?head rdf:first ?class1 ; rdf:rest ?cell2 .
+        FILTER(isIRI(?class1) && ?head != rdf:nil)
+        FILTER NOT EXISTS { ?head rdf:first ?otherFirst . FILTER(!sameTerm(?otherFirst, ?class1)) }
+        FILTER NOT EXISTS { ?head rdf:rest ?otherRest . FILTER(!sameTerm(?otherRest, ?cell2)) }
+        ?cell2 rdf:first ?class2 ; rdf:rest ?cell3 .
+        FILTER(isIRI(?class2) && ?cell2 != rdf:nil)
+        FILTER NOT EXISTS { ?cell2 rdf:first ?otherFirst . FILTER(!sameTerm(?otherFirst, ?class2)) }
+        FILTER NOT EXISTS { ?cell2 rdf:rest ?otherRest . FILTER(!sameTerm(?otherRest, ?cell3)) }
+        ?cell3 rdf:first ?class3 ; rdf:rest rdf:nil .
+        FILTER(isIRI(?class3) && ?cell3 != rdf:nil)
+        FILTER NOT EXISTS { ?cell3 rdf:first ?otherFirst . FILTER(!sameTerm(?otherFirst, ?class3)) }
+        FILTER NOT EXISTS { ?cell3 rdf:rest ?otherRest . FILTER(!sameTerm(?otherRest, rdf:nil)) }
+        FILTER(?head != ?cell2 && ?head != ?cell3 && ?cell2 != ?cell3)
+        ?property rdfs:subPropertyOf* ?s .
+        { ?property a owl:ObjectProperty } UNION { ?property a owl:DatatypeProperty }
+        FILTER(isIRI(?property))
+        BIND(?o AS ?context_s)
+        BIND(owl:unionOf AS ?context_p)
+        BIND(?head AS ?context_o)
+    }
+  construct: |-
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX sh: <http://www.w3.org/ns/shacl#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    CONSTRUCT {
+        ?shape a sh:NodeShape ;
+            sh:targetSubjectsOf ?property ;
+            sh:or ?list1 ;
+            sh:severity sh:Violation ;
+            sh:message ?it, ?en .
+        ?list1 rdf:first ?aux1 ; rdf:rest ?list2 .
+        ?aux1 sh:class ?class1 .
+        ?list2 rdf:first ?aux2 ; rdf:rest ?list3 .
+        ?aux2 sh:class ?class2 .
+        ?list3 rdf:first ?aux3 ; rdf:rest rdf:nil .
+        ?aux3 sh:class ?class3 .
+    }
+    WHERE {
+        BIND(IRI(CONCAT(STR(?shape), ":list1")) AS ?list1)
+        BIND(IRI(CONCAT(STR(?shape), ":aux1")) AS ?aux1)
+        BIND(IRI(CONCAT(STR(?shape), ":list2")) AS ?list2)
+        BIND(IRI(CONCAT(STR(?shape), ":aux2")) AS ?aux2)
+        BIND(IRI(CONCAT(STR(?shape), ":list3")) AS ?list3)
+        BIND(IRI(CONCAT(STR(?shape), ":aux3")) AS ?aux3)
+        BIND(STRLANG(CONCAT("Il soggetto di ", STR(?property), " deve appartenere ad almeno una delle classi: ", STR(?class1), " oppure ", STR(?class2), " oppure ", STR(?class3), "."), "it") AS ?it)
+        BIND(STRLANG(CONCAT("The subject of ", STR(?property), " must belong to at least one of the classes: ", STR(?class1), " or ", STR(?class2), " or ", STR(?class3), "."), "en") AS ?en)
+    }

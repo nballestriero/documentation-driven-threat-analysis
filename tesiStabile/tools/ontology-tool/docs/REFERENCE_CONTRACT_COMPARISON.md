@@ -320,3 +320,7 @@ I requisiti seguenti identificano comportamenti osservabili e il punto di implem
 ## 9. Confini operativi
 
 Il comparatore riceve grafi in memoria. Non gestisce documenti non salvati, associazione delle entità RDF a posizioni testuali, cache incrementali, cancellazione o protocollo LSP. Il campo `location` è nullo; un adattatore esterno può associarlo a un intervallo sorgente. Le analisi di più funzioni e la gestione dell’editor sono responsabilità del chiamante. Le funzionalità indicate come escluse non sono prerequisiti per l’uso autonomo del comparatore.
+
+## Evidenze semantiche per i consumatori
+
+Il comparatore conserva `evidence` specialistico, `subject`, contesto, codice e classificazione; aggiunge `semanticEvidence` secondo lo standard comune del [Diagnostic Tool](../../diagnostic-tool/docs/DIAGNOSTIC_CLASSIFICATION.md). I record RDF sono costruiti quando sono riconosciute le situazioni, con ruolo `project` o `knowledge`. Per i limiti di cardinalità non validi si conservano le proprietà e i termini effettivamente osservati, anche multipli; per un intervallo invertito entrambi i limiti. Una divergenza di cardinalità indica il valore concreto come evidenza primaria e il valore del riferimento come contesto. Un elemento obbligatorio mancante indica il contenitore concreto possibile, non una tripla inesistente. Le informazioni sulla posizione del riferimento restano nelle evidenze specialistiche. La selezione, il matching, gli stati e la politica di severità non cambiano. Le posizioni testuali rimangono responsabilità del consumatore.

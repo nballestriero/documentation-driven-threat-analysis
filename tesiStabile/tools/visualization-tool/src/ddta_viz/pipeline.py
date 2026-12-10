@@ -12,7 +12,8 @@ from .render_mermaid import render
 from .common import dump_json, qname_or_uri
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
+    """Run the declared extraction, compilation, selection, projection and rendering stages."""
     ap=argparse.ArgumentParser(description='Pipeline DDTA: guide Markdown/YAML + TTL + query SPARQL opzionale -> IR -> Mermaid.')
     src=ap.add_mutually_exclusive_group(required=True)
     src.add_argument('--guides-md',nargs='+',type=Path,help='Una o più guide Markdown da cui estrarre YAML')

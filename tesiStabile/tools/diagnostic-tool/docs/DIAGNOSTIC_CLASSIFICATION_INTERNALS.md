@@ -290,3 +290,7 @@ python -m unittest discover -s tests -v
 ```
 
 I test non importano Contracts né RDFLib. Gli esempi di questa guida integrano i test esistenti, ma non costituiscono nuovi test automatici del package. Per manutenere il componente si preservano le API pubbliche e i riferimenti DG. Un nuovo codice diagnostico richiede soltanto configurazione nel motore; una modifica dello schema o della semantica della classificazione richiede invece revisione della specifica, implementazione e test.
+
+## Evidenze semantiche
+
+`ddta_diagnostics/evidence.py` dichiara `RdfTerm`, `SemanticEvidence`, `GraphRole`, `Focus`, `EvidenceRole` e `validate_evidence()`. Il modulo non importa RDFLib, non accede al filesystem e non conosce i codici di un dominio. Valida struttura, discriminanti, metadati dei letterali, ruolo e focus, senza normalizzare i termini. Non verifica la presenza della tripla nel grafo: questa responsabilità appartiene al produttore e al consumatore del relativo snapshot. `policy.py` rimane invariato. `test_evidence.py` verifica i record validi, il rifiuto delle strutture non conformi e l'invarianza durante la riclassificazione (DG-EVD-01–07).

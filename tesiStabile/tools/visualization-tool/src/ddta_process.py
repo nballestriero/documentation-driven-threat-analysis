@@ -2,12 +2,14 @@
 """DDTA PROCESS extension: RDF -> Process IR -> Mermaid fragment.
 
 CORE generator is never imported, patched, or called here. The last composition
-stage consumes an immutable R10.1 CORE Mermaid file and the Process fragment.
+stage consumes an immutable CORE Mermaid file and the Process fragment.
 Supported: Step containment, direct Step successors, AtomicCondition XOR,
 concurrent control, implementedBy and invokesProcess.
 Unsupported PROCESS declarations are reported (not silently invented).
 """
 from __future__ import annotations
+
+from rdflib.term import Identifier
 import argparse, base64, collections, hashlib, html, json, re
 from pathlib import Path
 from rdflib import Graph, RDF, RDFS, Namespace, Literal, URIRef
@@ -25,7 +27,7 @@ _DEPRECATED_PROCESS_NAMES = (
     'SynchronizationNode', 'hasActivationCondition',
 )
 
-def reject_deprecated_process_vocabulary(graph):
+def reject_deprecated_process_vocabulary(graph: Graph) -> None:
     """Fail closed even when obsolete triples are disconnected from a Process."""
     found=[]
     for name in _DEPRECATED_PROCESS_NAMES:
@@ -37,10 +39,17 @@ def reject_deprecated_process_vocabulary(graph):
     if found:
         raise ValueError('Vocabolario PROCESS obsoleto: '+', '.join('process:'+name for name in found))
 
-def local(iri): return str(iri).rsplit('#',1)[-1]
-def stable(key, prefix='PX'): return prefix+'_'+hashlib.sha256(str(key).encode('utf-8')).hexdigest()[:12]
-def quote(text): return json.dumps(str(text),ensure_ascii=False)
-def exactly(g,s,p,required=True):
+def local(iri: object) -> str:
+    """Return the final fragment of an RDF name."""
+    return str(iri).rsplit('#',1)[-1]
+def stable(key: object, prefix: str = 'PX') -> str:
+    """Generate a deterministic graphical identifier from the key."""
+    return prefix+'_'+hashlib.sha256(str(key).encode('utf-8')).hexdigest()[:12]
+def quote(text: object) -> str:
+    """Encode text as a JSON-quoted Mermaid label."""
+    return json.dumps(str(text),ensure_ascii=False)
+def exactly(g: Graph, s: Identifier, p: Identifier, required: bool = True) -> Identifier | None:
+    """Require a single RDF value, or allow absence when explicitly optional."""
     xs=sorted(set(g.objects(s,p)),key=str)
     if len(xs)!=(1 if required else 0):
         if not required and len(xs)==1:return xs[0]
@@ -56,7 +65,7 @@ def optional_single(g, subject, predicate, default=None):
     return values[0] if values else default
 
 
-def deterministic_label(g, subject, default):
+def deterministic_label(g: Graph, subject: Identifier, default: str) -> str:
     """Stable preference for Italian, untagged then English RDFS labels.
 
     Multiple different labels in the same language are invalid: selecting one
@@ -75,7 +84,8 @@ def deterministic_label(g, subject, default):
     return sorted((lang,sorted(vals)[0]) for lang,vals in grouped.items())[0][1]
 
 
-def guide_rules(path):
+def guide_rules(path: str | Path) -> dict:
+    """Read declared PROCESS graphic rules and check mandatory rule identities."""
     content=Path(path).read_text(encoding='utf-8')
     raw=re.findall(r'```yaml ddta-visualization\s*\n(.*?)\n```',content,re.S)
     rules=[yaml.safe_load(x) for x in raw]
@@ -88,7 +98,7 @@ def guide_rules(path):
 
 
 
-def data_step_graphic_rules(path):
+def data_step_graphic_rules(path: str | Path | None) -> tuple[dict, dict]:
     """DATA graphic declarations used by the integrated Step owner.
 
     All display names, relation labels and styles originate in the guide.
@@ -112,7 +122,7 @@ def data_step_graphic_rules(path):
     return classes,relations
 
 
-def core_contract_rules(path):
+def core_contract_rules(path: str | Path) -> dict:
     """Read-only CORE visual semantics. No CORE generator code is imported."""
     content=Path(path).read_text(encoding='utf-8')
     raw=re.findall(r'```yaml ddta-visualization\s*\n(.*?)\n```', content, re.S)
@@ -130,7 +140,8 @@ def core_contract_rules(path):
         raise ValueError('CORE Contracts group incompatibile')
     return {'classes':classes,'containment':relation,'group':contracts,'guidePath':str(Path(path))}
 
-def mermaid_style(style):
+def mermaid_style(style: dict) -> str:
+    """Translate the supported style fields into Mermaid CSS declarations."""
     parts=[]
     for k in ('fill','stroke','color'):
         if k in style:parts.append(k+':'+str(style[k]))
@@ -140,7 +151,7 @@ def mermaid_style(style):
         parts += ['rx:'+str(style['cornerRadius'])+'px','ry:'+str(style['cornerRadius'])+'px']
     return ','.join(parts)
 
-def contract_role_label(name, role, rule, core_guide):
+def contract_role_label(name: str, role: str, rule: dict, core_guide: str | Path) -> str:
     """Resolve CORE icon and title presentation from CORE class-style YAML."""
     color=rule['style']['color']
     title=(f"<div style='display:inline-block;text-align:center;line-height:1.4;padding:6px 10px;color:{color}'>"
@@ -155,7 +166,7 @@ def contract_role_label(name, role, rule, core_guide):
         title=f"<img src='{source}' width='{icon.get('mermaid',{}).get('height',27)}' height='{icon.get('mermaid',{}).get('height',27)}'/>"+title
     return quote(title)
 
-def contract_element_style(rule, element):
+def contract_element_style(rule: dict, element: dict) -> dict:
     """CORE conditional style is evaluated from declared RDF cardinality only."""
     st=dict(rule['style'])
     value=element.get('minOccurs')
@@ -167,7 +178,8 @@ def contract_element_style(rule, element):
             st.update({k:v for k,v in spec.items() if k!='when'})
     return st
 
-def project(core_ttl,process_ttl,guide,data_guide=None):
+def project(core_ttl: str | Path, process_ttl: str | Path, guide: str | Path, data_guide: str | Path | None = None) -> dict:
+    """Build the PROCESS intermediate representation from the supplied model and graphical declarations."""
     guide_rules(guide)
     data_classes,data_relations=data_step_graphic_rules(data_guide)
     g=Graph().parse(str(core_ttl),format='turtle'); baseline=set(g)
@@ -409,7 +421,10 @@ def project(core_ttl,process_ttl,guide,data_guide=None):
     return result
 
 class ProcessRenderer:
-    def __init__(self,ir,guide,core_guide,contract_view="compact",show_operand_resource_references=False,data_guide=None):
+    """Render declared PROCESS occurrences using the selected graphical rules."""
+
+    def __init__(self, ir: dict, guide: str | Path, core_guide: str | Path, contract_view: str = "compact", show_operand_resource_references: bool = False, data_guide: str | Path | None = None) -> None:
+        """Initialize the rendering state and load the explicitly selected visual rules."""
         if contract_view not in ('compact','extended'):raise ValueError('contract_view: compact oppure extended')
         self.contract_view=contract_view
         self.show_operand_resource_references=bool(show_operand_resource_references)
@@ -1070,7 +1085,8 @@ class ProcessRenderer:
         for child in subs:
             self.render_process(by_iri[child],depth+1,by_iri)
         self.add('end',depth);self.style('process',pid)
-    def render(self):
+    def render(self) -> tuple[str, dict]:
+        """Render the PROCESS fragment and return its projection diagnostics."""
         if self.ir['schema']!='ddta-process-ir-v1':raise ValueError('Process IR non valido')
         by_iri={p['iri']:p for p in self.ir['processes']}
         parents={child for p in self.ir['processes'] for child in p.get('subProcesses',[])}
@@ -1177,14 +1193,15 @@ class ProcessRenderer:
                  'internalContracts':len(self.ir['contracts']),'contractView':self.contract_view,'operandProvenance':self.ir['operandProvenance'],
                  'processEdgeCount':self.emitted_links,'processLinkStylesRelative':self.linkstyles,'omitNeutralInvocationLinkStyle':self.rules[('relation-style','process:invokesProcess')]['representation'].get('emitMermaidLinkStyle') is False,'allProcessStepsShown':True, **({'storedContentReferenceOccurrences': {iri:sorted(set(ids)) for iri,ids in sorted(self.operand_occurrences.items()) if self.ir['operands'][iri].get('storedContentReferences')}} if any(o.get('storedContentReferences') for o in self.ir['operands'].values()) else {})}
 
-def count_mermaid_edges(code):
+def count_mermaid_edges(code: str) -> int:
+    """Count rendered connectors to offset relative Mermaid link-style indices."""
     n=0
     for line in code.splitlines():
         if line.strip().startswith(('%%','class ','classDef ','linkStyle ','style ','subgraph ','flowchart ')):continue
         n+=len(re.findall(r'~~~|-->|---|-\.->',line))
     return n
 
-def _core_function_occurrence(core_mermaid, function_iri, core_guide):
+def _core_function_occurrence(core_mermaid: str | Path, function_iri: str, core_guide: str | Path) -> str | None:
     """Resolve a CORE graphical occurrence by RDF IRI and System role, not by label.
 
     Multiple graphical occurrences are legitimate when the same Function is
@@ -1220,7 +1237,8 @@ def _core_function_occurrence(core_mermaid, function_iri, core_guide):
     raise ValueError('Più occorrenze grafiche CORE per IRI, nessuna occorrenza di ruolo univoca: '+function_iri)
 
 
-def compose(core_mmd,process_fragment,ir,diag,core_guide=None):
+def compose(core_mmd: str | Path, process_fragment: str, ir: dict, diag: dict, core_guide: str | Path | None = None) -> str:
+    """Compose the separate CORE and PROCESS graphical fragments and adjust link indices."""
     base=Path(core_mmd).read_text(encoding='utf-8')
     if base.count('flowchart')!=1:raise ValueError('CORE base non univoco')
     if 'ProcessStep' in base:raise ValueError('CORE base include Step: evitare duplicazione prima di combinare')
@@ -1250,8 +1268,9 @@ def compose(core_mmd,process_fragment,ir,diag,core_guide=None):
         else:raise ValueError('Funzione CORE ambigua: '+fn['name'])
     return '\n'.join(lines)+'\n'
 
-def main():
-    ap=argparse.ArgumentParser(description='Modular DDTA PROCESS projector/renderer (CORE R10.1 unchanged)')
+def main() -> None:
+    """Run the PROCESS rendering CLI and write the requested output artifacts."""
+    ap=argparse.ArgumentParser(description='Modular DDTA PROCESS projector/renderer (CORE input unchanged)')
     ap.add_argument('--core-ttl',type=Path,required=True)
     ap.add_argument('--process-ttl',type=Path,required=True)
     ap.add_argument('--process-guide',type=Path,required=True)

@@ -1,9 +1,13 @@
 {
-  "extensions": [
+  "languageServers": [
     {
-      "id": "abhishekkundu25.turtle-language-server",
+      "id": "turtle-lsp",
+      "extensionId": "abhishekkundu25.turtle-language-server",
       "version": "0.24.0",
-      "language": "turtle"
+      "language": "turtle",
+      "platform": "win32-x64",
+      "executable": "turtle-lsp.exe",
+      "sha256": "70FE72915008BABB25547E305BD366FFFFD87BE1D3D345118B0862F97CEABE23"
     }
   ]
 }

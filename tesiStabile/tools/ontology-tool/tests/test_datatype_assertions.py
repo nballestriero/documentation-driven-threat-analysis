@@ -135,7 +135,7 @@ individuals:
             dd=Namespace('https://w3id.org/ddta/core#')
             subject=Namespace('https://example.org/ddta/extension#').Element
             for prop, value in ((dd.minOccurs,0),(dd.maxOccurs,1)):
-                self.assertIn((subject,prop,Literal(value,datatype=XSD.nonNegativeInteger)),graph)
+                self.assertIn((subject,prop,Literal(value,datatype=XSD.integer)),graph)
     def test_wrong_property_and_range(self):
         for kwargs in [{'prop':'network:connectsTo'},{'prop':'network:Unknown'},{'datatype':'xsd:integer'}]:
             with self.subTest(kwargs=kwargs),self.assertRaises(OntologySourceError):

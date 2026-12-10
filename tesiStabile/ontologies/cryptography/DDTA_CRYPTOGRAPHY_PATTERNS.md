@@ -1,8 +1,8 @@
 # DDTA — CRYPTOGRAPHY: pattern e analisi
 
-**Stato:** proposta editoriale R1. Un caso di utilizzo riproducibile di SPARQL; non introduce assiomi o un motore generale di pattern. La query specialistica riprende la query non normativa CORE §18.3 e aggiunge due condizioni di dominio per restringere il riconoscimento a cifratura e decifratura.
+**Stato:** proposta editoriale. Un caso di utilizzo riproducibile di SPARQL; non introduce assiomi o un motore generale di pattern. La query specialistica riprende la query non normativa CORE §18.3 e aggiunge due condizioni di dominio per restringere il riconoscimento a cifratura e decifratura.
 
-**Evoluzione R6:** questa scheda conserva la prova SPARQL manuale. La [guida generale candidata](../patterns/DDTA_PATTERNS.md) definisce TTL generici, metadati YAML, compilazione automatica e risultati strutturati; il prototipo R6 è disponibile per il nuovo esperimento di trasmissione. Le prove manuali storiche qui sotto non sono state migrate.
+**Ambito:** questa scheda illustra query SPARQL manuali. La [guida generale](../patterns/DDTA_PATTERNS.md) definisce TTL generici, metadati YAML, compilazione automatica e risultati strutturati del motore Patterns. Le query manuali non sono schede operative del motore.
 
 ## 1. PAT-CRYPTO-01 — Associazione inversa candidata
 
@@ -44,7 +44,7 @@ ORDER BY ?forward ?reverse ?source ?intermediate ?result
 Generare CORE e CRYPTOGRAPHY secondo il documento principale. Dalla radice `tesiStabile`, con l'output in `$env:TEMP/DDTA_CRYPTO_REVIEW`, eseguire il piccolo script didattico Python (non un nuovo tool di produzione):
 
 ```powershell
-python .\examples\cryptography\REVIEW_RUN_PATTERNS.py --knowledge "$env:TEMP\DDTA_CRYPTO_REVIEW\core.ttl" "$env:TEMP\DDTA_CRYPTO_REVIEW\cryptography.ttl"
+python .\examples\cryptography\run_function_patterns.py --knowledge "$env:TEMP\DDTA_CRYPTO_REVIEW\core.ttl" "$env:TEMP\DDTA_CRYPTO_REVIEW\cryptography.ttl"
 ```
 
 Lo script usa RDFLib, esegue entrambe le query, verifica l'unica riga attesa e prova due varianti in memoria: rimozione della provenienza (nessun match per entrambe) e rimozione della dichiarazione di tipo inverso (il pattern generico rimane riconosciuto, quello specialistico no). I file sorgente non vengono modificati. La variante negativa dimostra la differenza tra la struttura generica e l'ulteriore conoscenza specialistica, non l'inesistenza di un comportamento reale.

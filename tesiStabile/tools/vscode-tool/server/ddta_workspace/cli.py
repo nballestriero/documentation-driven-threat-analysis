@@ -4,6 +4,7 @@ from pathlib import Path
 
 from .analysis import EngineManager, load_profile
 from .context import ContextResolver
+from .knowledge import KnowledgeService
 from .reports import write_report
 from .workspace import ProjectConfig, ProjectIndex
 
@@ -20,7 +21,7 @@ def main() -> int:
     index.refresh()
     requests = load_profile(args.profile or config.root / "analysis-profile.yaml")
     result = EngineManager(framework_root=config.framework_root).analyze(
-        ContextResolver(index), requests)
+        ContextResolver(index, KnowledgeService(config)), requests)
     paths = write_report(result, args.output, (config.root, config.framework_root))
     for path in paths:
         print(path)

@@ -7,7 +7,8 @@ import sys
 import tempfile
 import unittest
 
-from rdflib import Graph
+from rdflib import Graph, URIRef
+from rdflib.compare import isomorphic
 from ddta_workspace import ProjectConfig, ProjectIndex
 from ddta_workspace.editing import EditingService, cursor_context
 
@@ -70,6 +71,61 @@ class EditingTests(unittest.TestCase):
         self.assertNotIn('ex:Output', self.suggestions(statement))
         self.index.update_buffer(target, 'invalid !!!', 2)
         self.assertNotIn('ex:NewOutput', self.suggestions(statement))
+
+    def test_same_file_incomplete(self) -> None:
+        """VS-EDIT-02/03: local candidates survive a missing dot, never stale RDF."""
+        prefix = PREFIX.replace('urn:demo:', 'urn:ddta:authoring:')
+        base = (prefix + 'ex:Probe a d:Function ; d:hasOutputContract ex:Output .\n'
+                'ex:Output a d:Contract ; d:hasContractElement ex:Element .\n'
+                'ex:Element a d:ContractElement ; d:minOccurs 1 ; d:maxOccurs 1 .\n')
+        suffix = 'ex:New a d:Function;\n d:hasOutputContract ex:Out'
+        self.index.update_buffer(self.path, base, 1)
+        for version, ending in enumerate(('', '.', ' ;'), 2):
+            with self.subTest(ending=ending):
+                text = base + suffix + ending
+                self.index.update_buffer(self.path, text, version)
+                candidates = self.service.complete(self.path, text, len(base + suffix))
+                item = next(s for s in candidates if s.iri == 'urn:ddta:authoring:Output')
+                self.assertEqual(item.text, 'ex:Output')
+                self.assertEqual(text[item.start:item.end], 'ex:Out')
+                if ending != '.':
+                    doc = self.index.documents[self.path]
+                    self.assertFalse(self.index.snapshot().complete)
+                    self.assertFalse(doc.triples)
+                    self.assertFalse(doc.occurrences)
+                    self.assertEqual(self.index.locations(URIRef(item.iri)), ())
+                    with self.assertRaises(ValueError):
+                        self.index.snapshot().graph('model')
+        for version, updated in enumerate((base.replace('ex:Output a d:Contract ; d:hasContractElement ex:Element .\n', ''),
+                                          base.replace('ex:Output a d:Contract', 'ex:Output a d:Function')), 5):
+            text = updated + suffix
+            self.index.update_buffer(self.path, text, version)
+            self.assertNotIn('urn:ddta:authoring:Output', [s.iri for s in
+                self.service.complete(self.path, text, len(text))])
+        # Never use assertions emitted by an unfinished statement.
+        text = prefix + 'ex:Output a d:Contract ; ex:broken ex:Missing'
+        self.index.update_buffer(self.path, text, 7)
+        self.assertFalse(self.index.documents[self.path].editing_triples)
+
+    def test_prefix_boundaries(self) -> None:
+        """VS-EDIT-02/03: use RDF grammar boundaries, not textual dots."""
+        base = (PREFIX + '@base <https://example.test/> .\n'
+                'ex:Local a d:Contract ; ex:note "a.b" ; ex:number 1.5 ; '
+                'ex:list ( <relative> ex:Other ) . # comment .\n')
+        text = base + 'ex:Broken a d:Contract ; ex:number 2.5 ; ???\n' \
+               'ex:Later a d:Contract .'
+        self.index.update_buffer(self.path, text, 1)
+        doc = self.index.documents[self.path]
+        self.assertTrue(doc.error)
+        self.assertFalse(doc.triples)
+        self.assertFalse(doc.occurrences)
+        recovered = Graph()
+        for triple in doc.editing_triples:
+            recovered.add(triple)
+        self.assertTrue(isomorphic(recovered, Graph().parse(
+            data=base, format='turtle', publicID=self.path.as_uri())))
+        self.assertFalse(any(str(s) in ('urn:demo:Broken', 'urn:demo:Later')
+                             for s in recovered.subjects()))
 
     def test_hover_and_cache(self):
         """VS-EDIT-03/04: ontology description without an engine or reparse."""
