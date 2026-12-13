@@ -97,3 +97,20 @@ Pattern requirements reuse SE-04A evaluation. See `integration/SE04B_README.md`.
 ### SE-04C
 
 Candidate-scoped goal evaluation uses the existing common PROCESS service and SE-04A/B evaluator. See `integration/SE04C_README.md`. Expected cumulative regression: 233 tests in 18 suites.
+
+### SE-05A
+
+Goal findings reuse the common diagnostic classifier and EngineResult protocol. See `integration/SE05A_README.md`. Expected cumulative regression: 244 tests in 19 suites. Source-range localization and additional issue diagnostics remain subsequent work.
+
+### SE-05B
+
+The existing source locator and generic LSP publisher accept SECURITY goal
+findings without production code changes. See `integration/SE05B_README.md`.
+Expected cumulative regression: 253 tests in 20 suites. Worker activation
+remains SE-07; additional issue diagnostics remain SE-05C.
+
+### SE-05C
+
+Existing analysis observations can be exported through the common diagnostic
+adapter with `include_analysis_issues=True`. See `integration/SE05C_README.md`.
+Expected cumulative regression: 261 tests in 21 suites.
