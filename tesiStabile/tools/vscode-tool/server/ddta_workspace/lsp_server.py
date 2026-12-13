@@ -11,13 +11,14 @@ from threading import Thread
 from time import monotonic
 from urllib.parse import urlparse
 from urllib.request import url2pathname
+from typing import Any, BinaryIO
 from uuid import uuid4
 
 from rdflib import Graph, URIRef
 
-from .analysis import EngineManager, load_profile
+from .analysis import EngineManager, EngineRequest, load_profile
 from .assistance import coordinate, syntax_items
-from .context import ContextResolver
+from .context import AnalysisContext, ContextResolver
 from .knowledge import KnowledgeService
 from .editing import EditingService, cursor_context
 from .reports import write_report
@@ -40,8 +41,19 @@ def file_path(uri: str) -> Path:
     return Path(url2pathname(uri_path)).resolve()
 
 
-def receive(stream):
-    """Read one Content-Length framed JSON-RPC message, or EOF."""
+def receive(stream: BinaryIO) -> Any:
+    """Read one Content-Length framed JSON-RPC value, or EOF.
+
+    Args:
+        stream: Binary protocol input, owned by the caller.
+    Returns:
+        Decoded JSON value, or None when no frame header is available.
+    Raises:
+        ValueError: Invalid framing, size or JSON.
+        KeyError: Required Content-Length header is missing.
+    Notes:
+        The framing layer does not validate JSON-RPC method semantics.
+    """
     headers = {}
     while True:
         line = stream.readline()
@@ -68,14 +80,33 @@ class FrozenResolver:
     """Expose a captured context to the existing synchronous EngineManager."""
 
     def __init__(self, index: ProjectIndex, knowledge: KnowledgeService,
-                 *, catalog_dirty: bool = False):
+                 *, catalog_dirty: bool = False) -> None:
+        """Capture the context for an analysis job before it is dispatched.
+
+        Args:
+            index: Project index at the coordinator's current revision.
+            knowledge: Shared normative knowledge service.
+            catalog_dirty: Whether inactive catalog sources changed.
+        Notes:
+            Subsequent resolve() calls return this captured context, not a
+            new snapshot of buffers edited while the job runs.
+        """
         self.index = index
         self.context = replace(
             ContextResolver(index, knowledge).resolve('project'),
             catalog_dirty=catalog_dirty)
 
-    def resolve(self, scope='project', path=None):
-        """Return the immutable context, never reading live document buffers."""
+    def resolve(self, scope: str = 'project',
+                path: Path | None = None) -> AnalysisContext:
+        """Return the captured context without reading live buffers.
+
+        Args:
+            scope: Accepted for compatibility with the resolver interface.
+            path: Accepted for compatibility with the resolver interface.
+        Returns:
+            The context captured at construction; scope and path do not
+            trigger a second selection.
+        """
         return self.context
 
 
@@ -91,7 +122,22 @@ class Server:
     def __init__(self, project: Path, output: Path,
                  trace: bool = False,
                  external_command: list[str] | None = None,
-                 external_root: Path | None = None):
+                 external_root: Path | None = None) -> None:
+        """Initialize the project coordinator and its editing services.
+
+        Args:
+            project: Directory containing the DDTA project configuration.
+            output: Destination used for analysis reports.
+            trace: Enable diagnostic tracing of the coordinator.
+            external_command: Optional external Turtle server argument vector.
+            external_root: Dedicated external-server workspace when enabled.
+        Raises:
+            ValueError: Invalid configuration or missing external workspace.
+        Notes:
+            Establish initial source and knowledge revisions before handling
+            requests. The coordinator owns worker scheduling and publication,
+            not specialist recognition algorithms (VS-ARCH-02).
+        """
         self.config = ProjectConfig.load(project)
         self.index = ProjectIndex(self.config)
         self.index.refresh()
@@ -149,7 +195,8 @@ class Server:
 
     def _refresh_knowledge(self, *, reload_ontology: bool = False,
                            reload_shapes: bool = False,
-                           reload_patterns: bool = False) -> bool:
+                           reload_patterns: bool = False,
+                           reload_security: bool = False) -> bool:
         """Publish an atomic knowledge change, never reparsing on model edits.
 
         Returns:
@@ -159,7 +206,8 @@ class Server:
         current = self.knowledge.refresh(self.index.snapshot(),
                                          reload_ontology=reload_ontology,
                                          reload_shapes=reload_shapes,
-                                         reload_patterns=reload_patterns)
+                                         reload_patterns=reload_patterns,
+                                         reload_security=reload_security)
         changed = ((before.revision if before else None)
                    != (current.revision if current else None))
         if reload_ontology and self.knowledge.error is None:
@@ -317,6 +365,67 @@ class Server:
             self.notify('textDocument/publishDiagnostics', {'uri': uri, 'diagnostics': []})
         self.published = current
 
+    def engine_states(self) -> list[dict[str, Any]]:
+        """List registered and configured engines without importing workers.
+
+        The project profile is the initial selection; omitted engines are
+        inactive. Unavailable configured IDs remain visible (VS-MOD-01/04).
+        """
+        registry = EngineManager(
+            framework_root=self.config.framework_root).registry
+        configured = {request.id: request for request in self.requests}
+        return [
+            {'id': name, 'registered': name in registry,
+             'enabled': configured[name].enabled if name in configured else False,
+             'configured': name in configured}
+            for name in sorted(registry.keys() | configured.keys())
+        ]
+
+    def set_engine_enabled(self, params: dict) -> list[dict[str, Any]]:
+        """Change one engine's session state, preserving other engine options.
+
+        Args:
+            params: Engine ID and strictly Boolean enabled flag.
+        Returns:
+            Updated engine states.
+        Raises:
+            ValueError: Invalid parameters, unknown ID or unavailable engine
+                selected for activation.
+        Notes:
+            VS-MOD-04: invalidate pending jobs and retain current peer findings.
+            An explicitly selected, registered but unconfigured engine receives
+            EngineRequest defaults. Never rewrite the project profile.
+        """
+        if (not isinstance(params, dict) or set(params) != {'id', 'enabled'}
+                or not isinstance(params['id'], str)
+                or type(params['enabled']) is not bool):
+            raise ValueError('Expected engine id and Boolean enabled')
+        name, enabled = params['id'], params['enabled']
+        states = self.engine_states()
+        state = next((item for item in states if item['id'] == name), None)
+        if state is None or (enabled and not state['registered']):
+            raise ValueError(f'Engine is not registered: {name}')
+        if state['enabled'] == enabled:
+            return states
+        if state['configured']:
+            self.requests = tuple(
+                replace(request, enabled=enabled) if request.id == name
+                else request for request in self.requests)
+        else:
+            self.requests += (EngineRequest(name, enabled=enabled),)
+        # Unlike a document edit, an activation change does not invalidate
+        # the source revision of completed findings from unaffected peers.
+        self.generation += 1
+        if self.last_results is not None:
+            self.last_results = {
+                **self.last_results,
+                'engines': [item for item in self.last_results['engines']
+                            if item['id'] != name],
+            }
+        self.publish(self.last_results)
+        self.due = monotonic() + 0.6
+        return self.engine_states()
+
     def changed(self) -> None:
         """Invalidate pending semantic output and debounce the next analysis."""
         self._refresh_knowledge()
@@ -375,8 +484,24 @@ class Server:
                 'knowledgeComponents': {item.name: item.error
                     for item in current.artifacts} if current else {}}
 
-    def handle(self, method: str, params: dict, request_id):
-        """Dispatch the supported LSP subset and DDTA commands."""
+    def handle(self, method: str, params: dict,
+               request_id: str | int | None) -> dict | list | None:
+        """Dispatch the supported LSP subset and DDTA commands.
+
+        Args:
+            method: Protocol method name.
+            params: Decoded method-specific parameters.
+            request_id: JSON-RPC identifier, or None for a notification.
+        Returns:
+            Immediate result, or None for notifications and queued analysis.
+        Raises:
+            NotImplementedError: Unknown method of an identified request.
+            ValueError: An analysis request is already queued.
+        Notes:
+            Document edits advance the indexed revision. The coordinator
+            checks freshness before publishing worker results; it does not
+            perform specialist recognition here (VS-MOD-03/04).
+        """
         if method == 'initialize':
             return {'capabilities': {'textDocumentSync': {'openClose': True, 'change': 1}, 'positionEncoding': 'utf-16',
                 'completionProvider': {'triggerCharacters': [':', ' ', '@']}, 'hoverProvider': True}}
@@ -426,7 +551,8 @@ class Server:
             knowledge_changed = self._refresh_knowledge(
                 reload_ontology=reload,
                 reload_shapes=bool(paths & self.knowledge.shape_paths()),
-                reload_patterns=bool(paths & self.knowledge.pattern_paths()))
+                reload_patterns=bool(paths & self.knowledge.pattern_paths()),
+                reload_security=self.knowledge.security_sources_changed(paths))
             if updated or knowledge_changed or was_dirty != self.catalog_dirty:
                 self.changed()
         elif method == 'ddta/reloadKnowledge':
@@ -510,9 +636,10 @@ class Server:
             return {'externalStatus': self.external_status,
                     'regions': self.external.status(path, doc.version)
                     if self.external is not None and doc is not None else []}
-        elif method == 'ddta/setContracts':
-            self.requests = tuple(replace(r, enabled=params['enabled']) if r.id == 'contracts' else r for r in self.requests)
-            self.changed()
+        elif method == 'ddta/listEngines':
+            return self.engine_states()
+        elif method == 'ddta/setEngineEnabled':
+            return self.set_engine_enabled(params)
         elif method == 'ddta/analyze':
             if self.manual is not None:
                 raise ValueError('An analysis is already queued')
@@ -524,7 +651,14 @@ class Server:
     def run(self) -> None:
         """Read messages independently of engine execution and serialize updates."""
         messages = Queue()
-        def reader():
+        def reader() -> None:
+            """Queue framed input and signal the end of the reader stream.
+
+            Notes:
+                This thread only receives input. Dispatch, revision checks and
+                publication remain with the coordinator. Always enqueue the end
+                marker even when input reception raises an exception.
+            """
             try:
                 while (message := receive(sys.stdin.buffer)) is not None:
                     messages.put(message)

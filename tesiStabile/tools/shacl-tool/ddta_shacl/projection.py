@@ -33,7 +33,19 @@ def evidence_for(project: Graph, shapes: Graph, shape: URIRef,
         semantic anchors, not inferred violations of individual triples.
         No parser, document path, range or coordinate is used here.
     """
-    def triple_record(triple: tuple, position: str) -> SemanticEvidence:
+    def triple_record(
+        triple: tuple[Identifier, Identifier, Identifier], position: str,
+    ) -> SemanticEvidence:
+        """Encode an asserted triple as semantic evidence (SH-INT-04).
+
+        Args:
+            triple: Observed project subject, predicate and object.
+            position: Semantic focus within that triple.
+        Returns:
+            Validated evidence preserving RDF term kinds and project role.
+        Notes:
+            Source coordinates are resolved later by the shared locator.
+        """
         subject, predicate, obj = triple
         return validate_evidence({"kind": "triple", "graph": "project",
             "subject": rdf_term(subject), "predicate": str(predicate),

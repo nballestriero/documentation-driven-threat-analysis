@@ -38,6 +38,9 @@ class ProjectConfig:
     patterns_enabled: bool = False
     pattern_sources: tuple[tuple[str, Path], ...] = ()
     pattern_experimental: bool = False
+    security_enabled: bool = False
+    security_policy_sources: tuple[Path, ...] = ()
+    security_semantics_manifest: Path | None = None
 
     @classmethod
     def load(cls, root: Path) -> "ProjectConfig":
@@ -45,7 +48,7 @@ class ProjectConfig:
         root = root.resolve()
         data = yaml.safe_load((root / "ddta-project.yaml").read_text(encoding="utf-8"))
         keys = {"project", "frameworkRoot", "model", "knowledge"}
-        optional = {"ontologyModules", "activeModules", "moduleKnowledge", "shacl", "patterns"}
+        optional = {"ontologyModules", "activeModules", "moduleKnowledge", "shacl", "patterns", "security"}
         if (not isinstance(data, dict) or not keys <= set(data)
                 or set(data) - keys - optional):
             raise ValueError("Expected project, frameworkRoot, model, knowledge")
@@ -159,12 +162,45 @@ class ProjectConfig:
                     owners.add(path)
                     if module in active:
                         pattern_sources.append((module, path))
+        # SEC-POL: explicit local policies; absence leaves existing projects unchanged.
+        security_sources = []
+        semantics_manifest = None
+        if "security" in data:
+            selection = data["security"]
+            if ("security" not in active or not isinstance(selection, dict)
+                    or "policySources" not in selection
+                    or set(selection) - {"policySources", "semanticsManifest"}
+                    or not isinstance(selection["policySources"], list)):
+                raise ValueError("Invalid SECURITY selection")
+            for value in selection["policySources"]:
+                if (not isinstance(value, str) or not value
+                        or Path(value).is_absolute() or ".." in Path(value).parts):
+                    raise ValueError("Invalid project-relative security policy")
+                path = (root / value).resolve()
+                if (not path.is_relative_to(root)
+                        or path.suffix.lower() not in {".yaml", ".yml"}
+                        or path in security_sources):
+                    raise ValueError("Expected unique local YAML security policies")
+                security_sources.append(path)
+            if "semanticsManifest" in selection:
+                value = selection["semanticsManifest"]
+                if (not isinstance(value, str) or not value
+                        or Path(value).is_absolute() or ".." in Path(value).parts):
+                    raise ValueError("Invalid project-relative security semantics manifest")
+                semantics_manifest = (root / value).resolve()
+                if (not semantics_manifest.is_relative_to(root)
+                        or semantics_manifest.suffix.lower() not in {".yaml", ".yml"}
+                        or semantics_manifest in security_sources):
+                    raise ValueError("Expected a separate local YAML semantics manifest")
+            if security_sources and "patterns" not in data:
+                raise ValueError("Security policies require configured patterns")
         return cls(root, (root / data["frameworkRoot"]).resolve(), data["project"],
                    tuple(data["model"]), tuple(patterns),
                    tuple(module_paths), tuple(sorted(active)),
                    "shacl" in data, generate_shapes, tuple(shape_sources),
                    shacl_mode, shacl_cases, "patterns" in data,
-                   tuple(pattern_sources), pattern_experimental)
+                   tuple(pattern_sources), pattern_experimental,
+                   "security" in data, tuple(security_sources), semantics_manifest)
 
     def sources(self) -> dict[Path, str]:
         """Discover explicitly selected files; reject ambiguous source roles."""
@@ -304,7 +340,17 @@ class ProjectIndex:
         No filesystem output is produced.
     """
 
-    def __init__(self, config: ProjectConfig, extractor: Extractor | None = None):
+    def __init__(self, config: ProjectConfig,
+                 extractor: Extractor | None = None) -> None:
+        """Initialize the incremental source index (VS-INDEX-01/06).
+
+        Args:
+            config: Explicit project source and knowledge configuration.
+            extractor: Injected parser adapter, or the default Turtle extractor.
+        Notes:
+            Start with no indexed documents. Separate subject and reference
+            indexes support later context selection and revision updates.
+        """
         self.config = config
         self.extractor = extractor or TurtleExtractor()
         self.documents: dict[Path, ExtractedDocument] = {}

@@ -1,0 +1,23 @@
+id: SEC-R6-TARGET
+version: '1.0'
+description: Interpret declared TargetOnly coverage.
+phase: effect-coverage
+match:
+  query: queries/coverage-target.rq
+resolve:
+  service: target-only
+  inputs:
+    function: ?function
+    effect: ?effect
+  outputs:
+    target: ?target
+    originEvidence: ?originEvidence
+    concretePath: ?concretePath
+produce:
+  kind: derivedCoverage
+  goal: ?goal
+  target: ?target
+  effect: ?effect
+  originEvidence: ?originEvidence
+  concretePath: ?concretePath
+  coverageSemantics: ?coverageSemantics

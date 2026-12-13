@@ -2,7 +2,7 @@
 
 ## 1. Ambiente
 
-Da `<DDTA_ROOT>/tools/shacl-tool`, Python con RDFLib, markdown-it-py e pyparsing. pySHACL è indispensabile per la verifica completa e le prove dinamiche. `requirements.txt` dichiara gli intervalli di compatibilità delle dipendenze; i log di verifica registrano le versioni effettivamente utilizzate. Non installare o aggiornare automaticamente le dipendenze di altri tool.
+Da `<DDTA_ROOT>/tools/shacl-tool`, Python con RDFLib, markdown-it-py e pyparsing. pySHACL è indispensabile per la verifica completa e le prove dinamiche. `requirements.txt` dichiara gli intervalli di compatibilità delle dipendenze; i log di verifica registrano le versioni effettivamente utilizzate. Non installare o aggiornare automaticamente le dipendenze di altri tool. Per l’API di generazione strutturale installare anche il servizio comune `python -m pip install -e ../common` oppure includere `tools/common` in `PYTHONPATH`.
 
 ## 2. Estrazione e verifica
 

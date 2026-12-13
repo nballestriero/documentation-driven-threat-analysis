@@ -53,7 +53,22 @@ class SyntaxAdapter:
     """
 
     def __init__(self, command: list[str], root: Path, schema: Path | Graph,
-                 timeout: float = 3.0):
+                 timeout: float = 3.0) -> None:
+        """Prepare the isolated external Turtle service workspace.
+
+        Args:
+            command: External language-server argument vector.
+            root: New directory for its virtual documents and schema.
+            schema: Graph or Turtle file supplied to the external service.
+            timeout: Request timeout in seconds after initialization.
+        Raises:
+            OSError: Workspace creation, schema copy or process startup fails.
+            ValueError: Unsupported server identity or missing capability.
+        Notes:
+            VS-EXT-01/04: validate the supported external server and close
+            its client on initialization failure. DDTA retains semantic
+            authority independently of external syntax assistance.
+        """
         root.mkdir(parents=True, exist_ok=False)
         self.root = root.resolve()
         if isinstance(schema, Graph):

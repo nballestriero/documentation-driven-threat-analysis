@@ -1,0 +1,33 @@
+id: SEC-R2
+version: '1.0'
+description: Bind an ideal functional effect to its concrete output contract or element.
+phase: effect-resolution
+match:
+  query: queries/function-effect.rq
+resolve:
+  service: reference-target
+  inputs:
+    function: ?function
+    effect: ?effect
+    referenceTarget: ?referenceTarget
+  outputs:
+    target: ?target
+    referenceContract: ?referenceContract
+    concreteContract: ?concreteContract
+    referencePath: ?referencePath
+    concretePath: ?concretePath
+produce:
+  kind: representationProtection
+  goal: ?goal
+  effect: ?effect
+  target: ?target
+  origin:
+    entity: ?function
+  occurrence:
+    operation: ?function
+    direction: output
+  binding:
+    referenceContract: ?referenceContract
+    concreteContract: ?concreteContract
+    referencePath: ?referencePath
+    concretePath: ?concretePath

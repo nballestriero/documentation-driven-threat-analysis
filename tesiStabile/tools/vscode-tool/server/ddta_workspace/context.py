@@ -27,6 +27,15 @@ class ContextResolver:
 
     def __init__(self, index: ProjectIndex,
                  knowledge: KnowledgeService | None = None) -> None:
+        """Bind source indexing and normative knowledge acquisition.
+
+        Args:
+            index: Current project source index.
+            knowledge: Shared knowledge service, or None to create one.
+        Notes:
+            VS-CTX-01/03: context selection reuses the index and knowledge
+            service instead of rebuilding independent project graphs.
+        """
         self.index = index
         self.knowledge = knowledge or KnowledgeService(index.config)
 

@@ -9,6 +9,7 @@ Il catalogo orienta la realizzazione di nuovi adattatori e l'uso delle API esist
 | `EngineOutput`, `EngineResult`, `FindingRecord` | `common/ddta_engine/result.py` | Record tipizzati → rappresentazione JSON | Output, envelope ed evidenze diagnostiche. |
 | `validate(kind, data)` | `common/ddta_engine/protocol.py` | Tipo di contratto e oggetto → successo o `ValueError` | Controlla schema locale e compatibilità JSON. |
 | `validate_result(data)` | `common/ddta_engine/protocol.py` | EngineResult → successo o `ValueError` | Verifica output e richiama il validatore di evidenze esistente. |
+| [`load_yaml(source, *, key_policy, eager)`](DDTA_YAML_USAGE.md) | `common/ddta_yaml` | Testo, byte o stream → valore Python | Caricamento sicuro, chiavi univoche, politica esplicita, senza validazione di dominio. |
 | `decode_json(payload)` | `common/ddta_engine/protocol.py` | JSON testo/byte → valore | Rifiuta chiavi duplicate e costanti non finite. |
 | `encode_request(module, context, options)` / `decode_request(payload)` | `vscode-tool/server/ddta_workspace/worker_protocol.py` | AnalysisContext ↔ JSON v3 | Conserva identità RDF, datatype, lingua, sorgenti, registro e revisioni. Non riparsa Turtle. |
 | `load_registry(path)` | `ddta_workspace.analysis` | Manifest → mappa `EngineSpec` | Carica registrazione fidata e risolve i percorsi di importazione. |

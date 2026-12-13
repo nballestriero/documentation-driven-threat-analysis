@@ -228,7 +228,12 @@ I servizi dichiarano le capacità offerte e operano sulla sezione pertinente. L'
 <a id="sec-6-2"></a>
 #### 6.2 Analisi esplicita e report (VS-RPT-01–04)
 
-La Command Palette (`Ctrl+Shift+P`) espone i comandi DDTA. Non sono necessarie scorciatoie personalizzate o pannelli dedicati. Il comando di analisi completa utilizza il profilo predefinito del progetto, con ambito globale, motori selezionati e parametri dichiarati. Un motore non disponibile o un contesto incompleto è indicato nel risultato; l'assenza di diagnostiche non equivale a successo di un'analisi non eseguita.
+La Command Palette (`Ctrl+Shift+P`) espone i comandi DDTA. Non sono necessarie scorciatoie personalizzate o pannelli dedicati. Il comando di analisi completa utilizza la configurazione corrente della sessione,
+inizializzata dal profilo del progetto, con ambito globale, motori selezionati e
+parametri dichiarati. `DDTA: Manage Analysis Engines` espone l'attivazione
+indipendente già prevista da VS-MOD-04 per ogni motore registrato. La selezione
+esplicita di un motore registrato ma assente dal profilo usa i valori predefiniti;
+non modifica il profilo persistente. Un motore non disponibile o un contesto incompleto è indicato nel risultato; l'assenza di diagnostiche non equivale a successo di un'analisi non eseguita.
 
 L'analisi opera su uno snapshot coerente. Il report strutturato JSON conserva parametri, revisione, ambito, risultati originali, severità, provenienza e stato per motore; il Markdown è derivato dallo stesso risultato, senza nuova analisi. I report vengono scritti in una directory temporanea esterna al progetto e al framework; il Markdown viene aperto dall'editor. L'esportazione permanente è una scelta dell'utente. L'esecuzione onerosa non blocca l'editing; risultati obsoleti non sostituiscono le diagnostiche correnti.
 

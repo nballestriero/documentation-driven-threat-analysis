@@ -149,8 +149,16 @@ Aprire la cartella del progetto con `code --extensionDevelopmentPath=<extension>
 l’estensione Turtle che registra un proprio provider. Il client DDTA associa
 `.ttl` al linguaggio `turtle` e i documenti `.md` al linguaggio `markdown`.
 Utilizzare `Ctrl+Space` per richiedere i completamenti e il puntatore per Hover.
-La Command Palette offre `DDTA: Analyze Entire Project`, `DDTA: Enable Contracts`
-e `DDTA: Disable Contracts`. La modifica dell’attivazione vale per la sessione.
+La Command Palette offre `DDTA: Analyze Entire Project` e
+`DDTA: Manage Analysis Engines`. Selezionare un motore per invertire il suo
+stato di attivazione nella sessione. La lista è ricavata da `engines.json`,
+non da nomi incorporati nel client. Il file `analysis-profile.yaml` resta la
+configurazione persistente: selezione iniziale, timeout e opzioni. Il comando
+non lo riscrive; al riavvio si ripristina il profilo. Un motore registrato ma
+assente dal profilo è inizialmente disattivato; l'attivazione esplicita usa
+le opzioni vuote e il timeout predefinito di `EngineRequest` (30 s).
+Un motore configurato ma non registrato può essere disattivato, non attivato.
+Il comando di analisi globale usa la selezione corrente della sessione.
 Il report Markdown è aperto in anteprima. Le diagnostiche semantiche con evidenze verificabili sono ancorate al termine RDF coinvolto; se la posizione non è disponibile viene indicata esplicitamente la localizzazione documentale o il contesto di analisi.
 
 ### Verifica della sessione di esempio
@@ -206,3 +214,16 @@ Per attivare il candidato SHACL seguire [la configurazione SHACL](../../shacl-to
 
 
 Per attivare Patterns seguire [la configurazione del tool](../../pattern-tool/README.md#integrazione-nel-framework-ddta). Il profilo usa `id: patterns`; il report JSON contiene i risultati nativi e le evidenze dei match. Le occorrenze non vengono pubblicate come errori in Problems. Il collaudo grafico e l’interfaccia di navigazione delle occorrenze non sono ancora completati.
+
+
+### Collaudo integrato SECURITY (SE-07 FINAL)
+
+Nella distribuzione di verifica ricostruita, `integration/prepare_final_trial.py`
+prepara una nuova directory esterna con tutti i cinque motori attivi, il
+modello plate-gate `01_PLAIN.ttl` e una misura demo non conforme a SHACL.
+Il lanciatore Windows della distribuzione verifica le regressioni esistenti,
+compila l'estensione e configura il binario Turtle autonomo verificato secondo
+`editor-dependencies.json`. Nessuna installazione dell'estensione Turtle
+concorrente nella sessione editor. La prova manuale è descritta in
+`integration/SE07_FINAL_README.md` nella distribuzione di verifica; non è un
+sostituto del percorso T01–T18. Il comando generale non riscrive il profilo.

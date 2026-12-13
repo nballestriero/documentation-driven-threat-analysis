@@ -1,0 +1,14 @@
+- id: BETWEEN-TRANSFORMATIONS
+  pattern: PAT-COMM-01
+  goal: https://w3id.org/ddta/security#Confidentiality
+  where: {}
+  scope:
+    kind: path
+    start:
+      operation: https://example.org/ddta/pattern/comm01#FunA
+      direction: output
+      element: https://example.org/ddta/pattern/comm01#TransmittedData
+    end:
+      operation: https://example.org/ddta/pattern/comm01#FunB
+      direction: input
+      element: https://example.org/ddta/pattern/comm01#TransmittedData

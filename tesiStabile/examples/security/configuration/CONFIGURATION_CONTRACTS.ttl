@@ -1,0 +1,9 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix process: <https://w3id.org/ddta/process#> .
+@prefix ex: <https://example.org/ddta/plate-gate#> .
+
+ex:ReadOCRConfigurationStep process:declaresOutputContract ex:OCRConfigurationTransferContract .
+ex:WriteOCRConfigurationStep process:declaresInputContract ex:OCRConfigurationTransferContract .
+ex:OCRConfigurationTransferContract a ddta:Contract ;
+    ddta:hasContractElement ex:OCRConfigurationTransferData .
+ex:OCRConfigurationTransferData a ddta:ContractElement .

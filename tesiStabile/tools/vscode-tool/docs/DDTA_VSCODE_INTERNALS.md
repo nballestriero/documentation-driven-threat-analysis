@@ -273,3 +273,46 @@ Patterns usa `requiredKnowledge: ["patterns"]`, l’artefatto catturato in reque
 ### Editing di una regione Turtle incompleta (VS-EDIT-02/03, VS-DOC-03)
 
 `LocatedParser.directiveOrStatement` osserva il termine delle produzioni RDFLib concluse con punto. Se anche il parser ordinario rifiuta la regione, il prefisso fino all’ultima produzione completa viene riparsato rigorosamente in un grafo indipendente; le triple eventualmente emesse dalla produzione fallita non vengono riutilizzate. `IncompleteRegion` trasferisce soltanto tale contributo a `TurtleExtractor`, che lo memorizza in `ExtractedDocument.editing_triples` per i documenti di modello. `EditingService` unisce questo contributo alla propria vista revisionata, anche per la priorità locale. Non entra in `triples`, negli indici semantici, nelle occorrenze o nel contratto worker. `Snapshot.complete` resta falso e la diagnostica sintattica rimane. I test coprono identità locali, cancellazione e cambio di tipo nel buffer, delimitatori dentro letterali, numeri e commenti, Markdown e richiesta LSP con range UTF-16. Il recupero si ferma al primo errore nella regione; non è un parser di riparazione generale.
+
+
+### Attivazione dinamica dei motori (VS-MOD-04, INT-API-04)
+
+`ddta/listEngines` restituisce ID, registrazione, presenza nella configurazione
+corrente e stato di attivazione, senza importare adattatori. Il client costruisce
+il selettore a partire dalla risposta. `ddta/setEngineEnabled` accetta un ID e
+un Boolean; modifica un solo `EngineRequest` (o crea la richiesta predefinita
+per un motore registrato selezionato esplicitamente). Gli ID non registrati
+non sono attivabili. Il profilo su disco rimane invariato. Il comando non
+richiede un nuovo protocollo worker né un metodo specialistico.
+
+Il server incrementa la generazione di analisi, esclude il risultato del
+motore modificato dalle diagnostiche correnti e conserva i risultati dei
+peer relativi alla revisione corrente. I job precedenti non possono pubblicare
+risultati dopo il cambio di generazione; il normale debounce pianifica un
+nuovo snapshot. I cambi di stato identici sono no-op. L'eventuale job in corso
+non viene terminato anticipatamente: rimane soggetto al timeout comune.
+
+```mermaid
+sequenceDiagram
+    participant E as VS Code
+    participant L as Language Server
+    participant M as Engine Manager
+    participant W as Worker registrato
+    E->>L: listEngines
+    L-->>E: Stati dal registro e profilo corrente
+    E->>L: setEngineEnabled(id, enabled)
+    L->>L: Invalida generazione e filtra risultato interessato
+    L-->>E: publishDiagnostics / stati aggiornati
+    L->>M: Analisi snapshot e richieste correnti
+    M->>W: Contratto worker comune
+    W-->>M: Risultato standard DDTA
+    M-->>L: Risultati
+    alt Generazione corrente
+        L->>L: Localizzazione semantica
+        L-->>E: publishDiagnostics
+    else Generazione superata
+        L->>L: Scarta pubblicazione obsoleta
+    end
+```
+
+*Diagramma di sequenza generato da ChatGPT.*

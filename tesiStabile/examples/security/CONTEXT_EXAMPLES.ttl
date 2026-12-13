@@ -1,0 +1,10 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix sec: <https://w3id.org/ddta/security#> .
+@prefix ex: <urn:ddta:security:example:> .
+ex:Channel a ddta:CommunicationChannel ;
+    ddta:hasSource ex:Source ; ddta:hasDestination ex:Destination ;
+    ddta:hasResourceType ex:EncryptedChannel ; sec:requiresGoal sec:Confidentiality .
+ex:Source a ddta:Resource .
+ex:Destination a ddta:Resource .
+ex:Store a ddta:Store ; ddta:stores ex:Content .
+ex:Content a ddta:StoredContent .

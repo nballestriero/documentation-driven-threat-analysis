@@ -7,7 +7,7 @@ name = "ddta-diagnostics"
 version = "0.1.0"
 description = "Declarative, domain-independent diagnostic classification"
 requires-python = ">=3.11"
-dependencies = ["PyYAML>=6.0,<7"]
+dependencies = ["ddta-yaml>=0.1,<1"]
 
 [tool.setuptools]
 packages = ["ddta_diagnostics"]

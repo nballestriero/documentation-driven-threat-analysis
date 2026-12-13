@@ -176,7 +176,16 @@ class EditingService:
         supported; OWL reasoning and SHACL validation remain separate services.
     """
 
-    def __init__(self, index: ProjectIndex, schema: Graph):
+    def __init__(self, index: ProjectIndex, schema: Graph) -> None:
+        """Initialize a revision-aware editing view (VS-EDIT-01/04).
+
+        Args:
+            index: Project index supplying model and buffer revisions.
+            schema: Initial RDF vocabulary, copied into a private graph.
+        Notes:
+            Cache state starts invalid; later knowledge and model revisions
+            determine when the completion view must be rebuilt.
+        """
         self.index = index
         self.schema = Graph()
         for triple in schema:

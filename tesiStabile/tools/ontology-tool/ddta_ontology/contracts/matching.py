@@ -69,9 +69,25 @@ def optimal_mappings(
 
     def visit(
         index: int, mapping: Mapping,
-        identity: dict[Identifier, Identifier], reverse: dict[Identifier, Identifier],
+        identity: dict[Identifier, Identifier],
+        reverse: dict[Identifier, Identifier],
         score: int,
     ) -> None:
+        """Explore one candidate assignment (RC-MATCH-04, RC-LIMIT-02).
+
+        Args:
+            index: Next reference occurrence in the ordered search problem.
+            mapping: Partial occurrence mapping on the current search branch.
+            identity: Reference-to-concrete resource assignments.
+            reverse: Concrete-to-reference resource assignments.
+            score: Accumulated weight of matches selected on this branch.
+        Raises:
+            OverflowError: The configured search-state limit is exceeded.
+        Notes:
+            Update the shared search state with all optimal solutions. Parent
+            paths and both identity maps constrain candidates; a bounded
+            search is not treated as an exhaustive result.
+        """
         state.visits += 1
         if state.visits > limit:
             raise OverflowError

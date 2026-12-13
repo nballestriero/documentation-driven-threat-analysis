@@ -1,0 +1,322 @@
+{
+  "root": "https://example.org/ddta/plate-gate#RecognizePlateNumberProcess",
+  "processes": [
+    {
+      "process": "https://example.org/ddta/plate-gate#PlateRetrainingProcess",
+      "paths": [],
+      "issues": [
+        "missing-initial-step"
+      ],
+      "complete": false
+    },
+    {
+      "process": "https://example.org/ddta/plate-gate#RecognizePlateNumberProcess",
+      "paths": [
+        {
+          "id": "PATH-13e5c24e3dbea9f0fcab462ecec3e87d57d974b8f96706e8676a1b88f2002bb3",
+          "steps": [
+            "https://example.org/ddta/plate-gate#ReceivePlateImageStep",
+            "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+            "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+            "https://example.org/ddta/plate-gate#VerifyPlateNumberStep",
+            "https://example.org/ddta/plate-gate#ModelAgreementXor",
+            "https://example.org/ddta/plate-gate#EndAgreement"
+          ],
+          "branches": [
+            {
+              "step": "https://example.org/ddta/plate-gate#ModelAgreementXor",
+              "target": "https://example.org/ddta/plate-gate#EndAgreement",
+              "outcome": "TRUE",
+              "condition": "https://example.org/ddta/plate-gate#ModelResultsAgree"
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [
+            {
+              "control": "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+              "participants": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "policy": "N_OF_M",
+              "criterion": "SUCCESS",
+              "minimum": 2,
+              "eligible": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "undetermined": []
+            }
+          ],
+          "invocations": []
+        },
+        {
+          "id": "PATH-e7b47607ef479111ccacbfb1e4ddfe15955ad6807535f04896ea4344fee644a4",
+          "steps": [
+            "https://example.org/ddta/plate-gate#ReceivePlateImageStep",
+            "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+            "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+            "https://example.org/ddta/plate-gate#VerifyPlateNumberStep",
+            "https://example.org/ddta/plate-gate#ModelAgreementXor",
+            "https://example.org/ddta/plate-gate#ReportDiscordanceStep",
+            "https://example.org/ddta/plate-gate#IncrementDiscordanceCountStep",
+            "https://example.org/ddta/plate-gate#RetrainingThresholdXor",
+            "https://example.org/ddta/plate-gate#InvokeRetrainingStep",
+            "https://example.org/ddta/plate-gate#EndRetrainingRequested"
+          ],
+          "branches": [
+            {
+              "step": "https://example.org/ddta/plate-gate#ModelAgreementXor",
+              "target": "https://example.org/ddta/plate-gate#ReportDiscordanceStep",
+              "outcome": "FALSE",
+              "condition": "https://example.org/ddta/plate-gate#ModelResultsAgree"
+            },
+            {
+              "step": "https://example.org/ddta/plate-gate#RetrainingThresholdXor",
+              "target": "https://example.org/ddta/plate-gate#InvokeRetrainingStep",
+              "outcome": "TRUE",
+              "condition": "https://example.org/ddta/plate-gate#AtLeastTenDiscordances"
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [
+            {
+              "control": "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+              "participants": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "policy": "N_OF_M",
+              "criterion": "SUCCESS",
+              "minimum": 2,
+              "eligible": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "undetermined": []
+            }
+          ],
+          "invocations": [
+            {
+              "step": "https://example.org/ddta/plate-gate#InvokeRetrainingStep",
+              "process": "https://example.org/ddta/plate-gate#PlateRetrainingProcess"
+            }
+          ]
+        },
+        {
+          "id": "PATH-17d9b0b4d99cf54024c1368cabae22f489c291e77a2613b9dacc7b8b0919bb60",
+          "steps": [
+            "https://example.org/ddta/plate-gate#ReceivePlateImageStep",
+            "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+            "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+            "https://example.org/ddta/plate-gate#VerifyPlateNumberStep",
+            "https://example.org/ddta/plate-gate#ModelAgreementXor",
+            "https://example.org/ddta/plate-gate#ReportDiscordanceStep",
+            "https://example.org/ddta/plate-gate#IncrementDiscordanceCountStep",
+            "https://example.org/ddta/plate-gate#RetrainingThresholdXor",
+            "https://example.org/ddta/plate-gate#EndDiscordance"
+          ],
+          "branches": [
+            {
+              "step": "https://example.org/ddta/plate-gate#ModelAgreementXor",
+              "target": "https://example.org/ddta/plate-gate#ReportDiscordanceStep",
+              "outcome": "FALSE",
+              "condition": "https://example.org/ddta/plate-gate#ModelResultsAgree"
+            },
+            {
+              "step": "https://example.org/ddta/plate-gate#RetrainingThresholdXor",
+              "target": "https://example.org/ddta/plate-gate#EndDiscordance",
+              "outcome": "FALSE",
+              "condition": "https://example.org/ddta/plate-gate#AtLeastTenDiscordances"
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [
+            {
+              "control": "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+              "participants": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "policy": "N_OF_M",
+              "criterion": "SUCCESS",
+              "minimum": 2,
+              "eligible": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "undetermined": []
+            }
+          ],
+          "invocations": []
+        },
+        {
+          "id": "PATH-9ac49eca9f83838f83797c1b1da92bddb88ceb823141d4d05ccd8a17969f4d7b",
+          "steps": [
+            "https://example.org/ddta/plate-gate#ReceivePlateImageStep",
+            "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+            "https://example.org/ddta/plate-gate#VerifyPlateNumberStep",
+            "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+            "https://example.org/ddta/plate-gate#ModelAgreementXor",
+            "https://example.org/ddta/plate-gate#EndAgreement"
+          ],
+          "branches": [
+            {
+              "step": "https://example.org/ddta/plate-gate#ModelAgreementXor",
+              "target": "https://example.org/ddta/plate-gate#EndAgreement",
+              "outcome": "TRUE",
+              "condition": "https://example.org/ddta/plate-gate#ModelResultsAgree"
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [
+            {
+              "control": "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+              "participants": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "policy": "N_OF_M",
+              "criterion": "SUCCESS",
+              "minimum": 2,
+              "eligible": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "undetermined": []
+            }
+          ],
+          "invocations": []
+        },
+        {
+          "id": "PATH-9ffbf3100573773c66f5a915c30eb46f8700c1f3896ee00507114b15aeff71b1",
+          "steps": [
+            "https://example.org/ddta/plate-gate#ReceivePlateImageStep",
+            "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+            "https://example.org/ddta/plate-gate#VerifyPlateNumberStep",
+            "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+            "https://example.org/ddta/plate-gate#ModelAgreementXor",
+            "https://example.org/ddta/plate-gate#ReportDiscordanceStep",
+            "https://example.org/ddta/plate-gate#IncrementDiscordanceCountStep",
+            "https://example.org/ddta/plate-gate#RetrainingThresholdXor",
+            "https://example.org/ddta/plate-gate#InvokeRetrainingStep",
+            "https://example.org/ddta/plate-gate#EndRetrainingRequested"
+          ],
+          "branches": [
+            {
+              "step": "https://example.org/ddta/plate-gate#ModelAgreementXor",
+              "target": "https://example.org/ddta/plate-gate#ReportDiscordanceStep",
+              "outcome": "FALSE",
+              "condition": "https://example.org/ddta/plate-gate#ModelResultsAgree"
+            },
+            {
+              "step": "https://example.org/ddta/plate-gate#RetrainingThresholdXor",
+              "target": "https://example.org/ddta/plate-gate#InvokeRetrainingStep",
+              "outcome": "TRUE",
+              "condition": "https://example.org/ddta/plate-gate#AtLeastTenDiscordances"
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [
+            {
+              "control": "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+              "participants": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "policy": "N_OF_M",
+              "criterion": "SUCCESS",
+              "minimum": 2,
+              "eligible": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "undetermined": []
+            }
+          ],
+          "invocations": [
+            {
+              "step": "https://example.org/ddta/plate-gate#InvokeRetrainingStep",
+              "process": "https://example.org/ddta/plate-gate#PlateRetrainingProcess"
+            }
+          ]
+        },
+        {
+          "id": "PATH-1851608f51ce6e9337122b56e9e64cf291be98eb8d24d2d449944c812fa3fb8a",
+          "steps": [
+            "https://example.org/ddta/plate-gate#ReceivePlateImageStep",
+            "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+            "https://example.org/ddta/plate-gate#VerifyPlateNumberStep",
+            "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+            "https://example.org/ddta/plate-gate#ModelAgreementXor",
+            "https://example.org/ddta/plate-gate#ReportDiscordanceStep",
+            "https://example.org/ddta/plate-gate#IncrementDiscordanceCountStep",
+            "https://example.org/ddta/plate-gate#RetrainingThresholdXor",
+            "https://example.org/ddta/plate-gate#EndDiscordance"
+          ],
+          "branches": [
+            {
+              "step": "https://example.org/ddta/plate-gate#ModelAgreementXor",
+              "target": "https://example.org/ddta/plate-gate#ReportDiscordanceStep",
+              "outcome": "FALSE",
+              "condition": "https://example.org/ddta/plate-gate#ModelResultsAgree"
+            },
+            {
+              "step": "https://example.org/ddta/plate-gate#RetrainingThresholdXor",
+              "target": "https://example.org/ddta/plate-gate#EndDiscordance",
+              "outcome": "FALSE",
+              "condition": "https://example.org/ddta/plate-gate#AtLeastTenDiscordances"
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [
+            {
+              "control": "https://example.org/ddta/plate-gate#ConcurrentOCRSplit",
+              "participants": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "policy": "N_OF_M",
+              "criterion": "SUCCESS",
+              "minimum": 2,
+              "eligible": [
+                "https://example.org/ddta/plate-gate#ExtractPlateNumberStep",
+                "https://example.org/ddta/plate-gate#VerifyPlateNumberStep"
+              ],
+              "undetermined": []
+            }
+          ],
+          "invocations": []
+        }
+      ],
+      "issues": [],
+      "complete": true
+    }
+  ],
+  "calls": [
+    {
+      "caller": "https://example.org/ddta/plate-gate#RecognizePlateNumberProcess",
+      "path": "PATH-9ffbf3100573773c66f5a915c30eb46f8700c1f3896ee00507114b15aeff71b1",
+      "step": "https://example.org/ddta/plate-gate#InvokeRetrainingStep",
+      "callee": "https://example.org/ddta/plate-gate#PlateRetrainingProcess",
+      "recursive": false
+    },
+    {
+      "caller": "https://example.org/ddta/plate-gate#RecognizePlateNumberProcess",
+      "path": "PATH-e7b47607ef479111ccacbfb1e4ddfe15955ad6807535f04896ea4344fee644a4",
+      "step": "https://example.org/ddta/plate-gate#InvokeRetrainingStep",
+      "callee": "https://example.org/ddta/plate-gate#PlateRetrainingProcess",
+      "recursive": false
+    }
+  ],
+  "issues": [
+    "https://example.org/ddta/plate-gate#PlateRetrainingProcess:missing-initial-step"
+  ],
+  "complete": false
+}

@@ -1,0 +1,15 @@
+id: SEC-R4-RESOURCE
+version: '1.0'
+description: Recognize a protection declared on a concrete resource, not on its payload.
+phase: effect-resolution
+match:
+  query: queries/resource-goal.rq
+produce:
+  kind: contextProtection
+  goal: ?goal
+  target: ?resource
+  origin:
+    entity: ?resource
+  context:
+    kind: resource
+    resource: ?resource

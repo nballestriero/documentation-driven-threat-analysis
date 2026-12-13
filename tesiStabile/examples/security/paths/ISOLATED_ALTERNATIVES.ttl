@@ -1,0 +1,21 @@
+@prefix ex: <urn:ddta:se034:> .
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix p: <https://w3id.org/ddta/process#> .
+@prefix data: <https://w3id.org/ddta/data#> .
+
+ex:Process a d:Process ; d:hasStep ex:A, ex:B, ex:C, ex:Z ; p:hasInitialStep ex:A .
+ex:A a p:ControlNode ; p:controlKind "XOR_SPLIT" ; p:hasTrueNextStep ex:B ;
+    p:hasFalseNextStep ex:C .
+ex:B a data:ReadStep ; data:readsFrom ex:ContentB ;
+    p:declaresOutputContract ex:ContractB ; d:hasNextStep ex:Z .
+ex:C a data:ReadStep ; data:readsFrom ex:ContentC ;
+    p:declaresOutputContract ex:ContractC ; d:hasNextStep ex:Z .
+ex:Z a p:ControlNode ; p:controlKind "END_PROCESS" .
+ex:StoreB a data:RunningStore ; d:hasResourceType ex:ProtectedStore ; d:stores ex:ContentB .
+ex:StoreC a data:RunningStore ; d:hasResourceType ex:ProtectedStore ; d:stores ex:ContentC .
+ex:ContentB a d:StoredContent .
+ex:ContentC a d:StoredContent .
+ex:ContractB a d:Contract ; d:hasContractElement ex:ValueB .
+ex:ContractC a d:Contract ; d:hasContractElement ex:ValueC .
+ex:ValueB a d:ContractElement .
+ex:ValueC a d:ContractElement .

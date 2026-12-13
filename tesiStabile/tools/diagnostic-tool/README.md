@@ -7,4 +7,4 @@ Libreria Python indipendente per classificare situazioni già riconosciute da un
 - [Funzionamento interno](docs/DIAGNOSTIC_CLASSIFICATION_INTERNALS.md)
 - [Guida generale allo sviluppo](../DDTA_SOFTWARE_DEVELOPMENT.md)
 
-Da questa cartella: `python -m pip install -e .`, poi `python -m unittest discover -s tests -v`.
+Da questa cartella: `python -m pip install -e ../common -e .`, poi `python -m unittest discover -s tests -v`.

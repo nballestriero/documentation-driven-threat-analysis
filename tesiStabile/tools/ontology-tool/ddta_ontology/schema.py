@@ -80,6 +80,16 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
     """
     # The QName namespace registry is resolved per execution, not globally.
     def resolve(iri: Any, context: str) -> URIRef:
+        """Resolve an IRI using the selected ontology configuration.
+
+        Args:
+            iri: Qualified name in a source declaration.
+            context: Source context used in validation errors.
+        Returns:
+            Expanded RDF URIRef.
+        Raises:
+            OntologySourceError: The IRI or prefix is invalid.
+        """
         return expand_iri(iri, context, config)
 
     vocabulary: dict[str, str] = {}
@@ -197,8 +207,25 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
         else:
             check_ref(value, {"class", "external"}, context)
 
-    def fits(individual, expression, ctx):
-        allowed = {resolve(x, ctx) for x in (expression["unionOf"] if isinstance(expression, dict) else [expression])}
+    def fits(individual: URIRef, expression: Any, ctx: str) -> bool:
+        """Check an individual's declared class against an expression.
+
+        Args:
+            individual: Registered individual IRI.
+            expression: Named class or declared unionOf expression.
+            ctx: Source context used to resolve class names.
+        Returns:
+            Whether its class or a declared ancestor satisfies the expression.
+        Notes:
+            This source check follows the configured class-parent relation;
+            it is not a general OWL reasoner. A visited set bounds cycles.
+        """
+        allowed = {
+            resolve(x, ctx) for x in (
+                expression["unionOf"] if isinstance(expression, dict)
+                else [expression]
+            )
+        }
         current = individual_classes[individual]
         visited = set()
         while current is not None and current not in visited:
@@ -258,6 +285,16 @@ def validate_records(records: list[Record], config: OntologyConfig) -> dict[str,
 def _check_expression(value: Any, ctx: str, config: OntologyConfig) -> None:
     """Valida un tipo semplice oppure una unionOf con almeno due classi."""
     def resolve(value: Any, ctx: str) -> URIRef:
+        """Expand a source value in the datatype-validation context.
+
+        Args:
+            value: Qualified name to resolve.
+            ctx: Source context used in validation errors.
+        Returns:
+            Expanded RDF URIRef.
+        Raises:
+            OntologySourceError: The IRI or prefix is invalid.
+        """
         return expand_iri(value, ctx, config)
     if isinstance(value, str):
         resolve(value, ctx)

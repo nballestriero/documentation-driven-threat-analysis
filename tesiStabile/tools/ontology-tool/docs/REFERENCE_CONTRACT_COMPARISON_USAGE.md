@@ -115,7 +115,7 @@ Per installare i package in un ambiente isolato:
 ```powershell
 python -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -e ../diagnostic-tool -e .
+& $py -m pip install -e ../common -e ../diagnostic-tool -e .
 & $py compare_reference_contracts.py --help
 ```
 
@@ -123,7 +123,7 @@ Tutti i comandi successivi sono relativi a `tools/ontology-tool` e utilizzano `$
 
 ```powershell
 $py = "python"
-$env:PYTHONPATH = (Resolve-Path "..\diagnostic-tool").Path
+$env:PYTHONPATH = @((Resolve-Path "..\common").Path, (Resolve-Path "..\diagnostic-tool").Path) -join [IO.Path]::PathSeparator
 ```
 
 ## 4. Esempio guidato: una funzione di misurazione
@@ -438,7 +438,7 @@ L'applicazione o l'adattatore editor ha la responsabilità di costruire i grafi,
 Gli esempi sono verificati da `tests/test_contract_regression.py` (`test_cli_examples`). Per eseguire i test dalla cartella dello strumento, con le dipendenze configurate:
 
 ```powershell
-$env:PYTHONPATH = @((Resolve-Path '..\diagnostic-tool').Path, (Resolve-Path '..\shacl-tool').Path) -join [IO.Path]::PathSeparator
+$env:PYTHONPATH = @((Resolve-Path '..\common').Path, (Resolve-Path '..\diagnostic-tool').Path, (Resolve-Path '..\shacl-tool').Path) -join [IO.Path]::PathSeparator
 & $py -B -m unittest discover -s tests -v
 ```
 

@@ -15,6 +15,14 @@ class CardinalityError(ValueError):
     """An invalid declared interval, retaining the assertions that establish it."""
 
     def __init__(self, message: str, semantic_evidence: list[SemanticEvidence]) -> None:
+        """Retain the semantic evidence of a cardinality failure.
+
+        Args:
+            message: Explanation of the invalid bound.
+            semantic_evidence: Evidence supplied by the cardinality check.
+        Notes:
+            RC-CARD-01 distinguishes invalid bounds from missing bounds.
+        """
         super().__init__(message)
         self.semantic_evidence = semantic_evidence
 

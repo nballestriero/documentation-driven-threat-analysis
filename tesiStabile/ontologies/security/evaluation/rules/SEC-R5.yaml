@@ -1,0 +1,29 @@
+id: SEC-R5
+version: '1.1'
+description: Resolve removal of the specific effect on a uniquely identified inverse
+  occurrence.
+phase: effect-removal
+match:
+  query: queries/removal-effect.rq
+resolve:
+  service: inverse-removal
+  inputs:
+    function: ?function
+    effect: ?effect
+  outputs:
+    target: ?target
+    inputTarget: ?inputTarget
+    origin: ?origin
+    originEvidence: ?originEvidence
+produce:
+  kind: effectRemoval
+  goal: ?goal
+  effect: ?effect
+  target: ?target
+  inputTarget: ?inputTarget
+  originEvidence: ?originEvidence
+  origin:
+    entity: ?origin
+  occurrence:
+    operation: ?function
+    direction: output

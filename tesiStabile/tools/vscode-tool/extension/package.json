@@ -12,8 +12,7 @@
     "onLanguage:turtle",
     "onLanguage:markdown",
     "onCommand:ddta.analyze",
-    "onCommand:ddta.enableContracts",
-    "onCommand:ddta.disableContracts",
+    "onCommand:ddta.manageEngines",
     "onCommand:ddta.checkSession",
     "workspaceContains:ddta-project.yaml",
     "onCommand:ddta.reloadKnowledge"
@@ -25,12 +24,8 @@
         "title": "DDTA: Analyze Entire Project"
       },
       {
-        "command": "ddta.enableContracts",
-        "title": "DDTA: Enable Contracts"
-      },
-      {
-        "command": "ddta.disableContracts",
-        "title": "DDTA: Disable Contracts"
+        "command": "ddta.manageEngines",
+        "title": "DDTA: Manage Analysis Engines"
       },
       {
         "command": "ddta.checkSession",

@@ -1,0 +1,24 @@
+@prefix ex: <urn:ddta:invocation:> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix process: <https://w3id.org/ddta/process#> .
+
+ex:Caller a ddta:Process ;
+    ddta:hasStep ex:A, ex:Call, ex:Z ;
+    process:hasInitialStep ex:A .
+ex:A a ddta:ProcessStep, process:ControlNode ;
+    process:controlKind "XOR_SPLIT" ;
+    process:hasTrueNextStep ex:Call ;
+    process:hasFalseNextStep ex:Z .
+ex:Call a ddta:ProcessStep ;
+    process:invokesProcess ex:Callee ;
+    ddta:hasNextStep ex:Z .
+ex:Z a ddta:ProcessStep, process:ControlNode ;
+    process:controlKind "END_PROCESS" .
+
+ex:Callee a ddta:Process ;
+    ddta:hasStep ex:B, ex:C, ex:End ;
+    process:hasInitialStep ex:B .
+ex:B a ddta:ProcessStep ; ddta:hasNextStep ex:C .
+ex:C a ddta:ProcessStep ; ddta:hasNextStep ex:End .
+ex:End a ddta:ProcessStep, process:ControlNode ;
+    process:controlKind "END_PROCESS" .

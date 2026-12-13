@@ -1,0 +1,11 @@
+PREFIX d: <https://w3id.org/ddta/core#>
+PREFIX sec: <https://w3id.org/ddta/security#>
+SELECT DISTINCT ?function ?effect ?goal ?coverageSemantics WHERE {
+  GRAPH <urn:ddta:security:project> {
+    ?function a d:Function ; sec:appliesEffect ?effect .
+  }
+  GRAPH <urn:ddta:security:knowledge> {
+    ?effect a sec:SecurityEffect ; sec:hasGoal ?goal ; sec:hasCoverageSemantics ?coverageSemantics .
+    FILTER (?coverageSemantics = sec:TargetOnly)
+  }
+}

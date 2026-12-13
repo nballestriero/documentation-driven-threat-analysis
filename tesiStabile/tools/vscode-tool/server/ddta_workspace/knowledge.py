@@ -135,6 +135,15 @@ class KnowledgeService:
     """
 
     def __init__(self, config: ProjectConfig) -> None:
+        """Initialize the project-scoped normative knowledge service.
+
+        Args:
+            config: Explicit project configuration and framework root.
+        Notes:
+            KC-01/05: start with no acquired revision and pending reload.
+            Register available framework import roots for the existing
+            integration services. This constructor does not acquire RDF.
+        """
         self.config = config
         self.current: KnowledgeContext | None = None
         self.error: str | None = None
@@ -150,7 +159,8 @@ class KnowledgeService:
         self.pattern_loads = 0
         # The extension distribution contains the server and common library;
         # the configured framework supplies the shared vocabulary and RDF codec.
-        for name in ('vocabulary-tool', 'diagnostic-tool', 'shacl-tool', 'pattern-tool'):
+        for name in ('vocabulary-tool', 'diagnostic-tool', 'shacl-tool', 'pattern-tool',
+                     'security-tool'):
             root = config.framework_root / 'tools' / name
             if root.is_dir() and str(root) not in sys.path:
                 sys.path.insert(0, str(root))
@@ -232,8 +242,45 @@ class KnowledgeService:
         except Exception as exc:
             return (NormativeArtifact('patterns', error=str(exc) or type(exc).__name__),)
 
+    def security_sources_changed(self, paths: set[Path]) -> bool:
+        """Detect saved sources, including invalid or newly referenced files.
+
+        Watching the selected catalog subtree is only a reload trigger. The
+        loader still acquires exclusively manifest-listed sources (SE-02).
+        """
+        if paths.intersection(self.config.security_policy_sources):
+            return True
+        manifest = self.config.security_semantics_manifest
+        return manifest is not None and any(
+            path.is_relative_to(manifest.parent)
+            and path.suffix.lower() in {'.yaml', '.yml', '.rq'}
+            for path in paths)
+
+    def _load_security(self, snapshot: Snapshot) -> tuple[NormativeArtifact, ...]:
+        """Capture SEC-EXT/SEC-POL knowledge, isolating component failures (KC-08)."""
+        if not self.config.security_enabled:
+            return ()
+        try:
+            from ddta_security.knowledge import acquire
+
+            patterns = next((item for item in self._artifacts
+                             if item.name == "patterns"), None)
+            knowledge = self._registry.graph()
+            for doc in _reference_documents(snapshot):
+                if doc.error is not None:
+                    raise ValueError("Incomplete normative reference document")
+                for triple in doc.triples:
+                    knowledge.add(triple)
+            graph, metadata = acquire(
+                knowledge, self.config.security_policy_sources, patterns,
+                semantics_manifest=self.config.security_semantics_manifest)
+            return (NormativeArtifact.capture("security", graph, metadata),)
+        except Exception as exc:
+            return (NormativeArtifact("security", error=str(exc) or type(exc).__name__),)
+
     def refresh(self, snapshot: Snapshot, *, reload_ontology: bool = False,
-                reload_shapes: bool = False, reload_patterns: bool = False) -> KnowledgeContext | None:
+                reload_shapes: bool = False, reload_patterns: bool = False,
+                reload_security: bool = False) -> KnowledgeContext | None:
         """Return the current context or retain the last valid one on failure.
 
         Args:
@@ -241,6 +288,7 @@ class KnowledgeService:
             reload_ontology: Explicit or active-source reload request.
             reload_shapes: Saved active SHACL source changed.
             reload_patterns: Saved pattern catalog or definition changed.
+            reload_security: Saved security requirement or evaluation source changed.
 
         Returns:
             Last successfully captured knowledge, or None before first success.
@@ -259,7 +307,7 @@ class KnowledgeService:
         if reload_ontology:
             self._reload_pending = True
         if (not self._reload_pending and not reload_shapes and not reload_patterns
-                and references == self._references):
+                and not reload_security and references == self._references):
             return self.current
         self._references = references
         if self._reload_pending:
@@ -285,6 +333,8 @@ class KnowledgeService:
             if reload_patterns:
                 self._artifacts = tuple(item for item in self._artifacts
                                         if item.name != "patterns") + self._load_patterns(snapshot)
+            self._artifacts = tuple(item for item in self._artifacts
+                                    if item.name != "security") + self._load_security(snapshot)
             candidate = KnowledgeContext.capture(self._registry, snapshot,
                                                  self._artifacts)
         except Exception as exc:

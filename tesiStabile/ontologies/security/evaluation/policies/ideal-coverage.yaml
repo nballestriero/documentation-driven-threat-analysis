@@ -1,0 +1,26 @@
+id: DDTA-IDEAL-COVERAGE
+version: '1.0'
+description: Recognize one pertinent ideal contribution at each resolved point; evaluate
+  the complete required scope.
+pointCriteria:
+  representation:
+    anyOf:
+    - - representationProtection
+  transit:
+    anyOf:
+    - - representationProtection
+    - - contextProtection
+  stored:
+    anyOf:
+    - - representationProtection
+    - - contextProtection
+  resource:
+    anyOf:
+    - - contextProtection
+outcomes:
+  allCovered: covered
+  partialCoverage: partiallyCovered
+  noCoverage: notDemonstrated
+  unresolved: notEvaluated
+  noPoints: notEvaluated
+  explicitContradiction: contradicted

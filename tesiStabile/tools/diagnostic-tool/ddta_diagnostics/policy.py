@@ -6,7 +6,7 @@ Specification: docs/DIAGNOSTIC_CLASSIFICATION.md (DG-*).
 from pathlib import Path
 from typing import Any, Literal, TypedDict, cast
 
-import yaml
+from ddta_yaml import YAMLKeyError, load_yaml
 
 Severity = Literal["hint", "information", "warning", "error"]
 LEVELS = frozenset(("hint", "information", "warning", "error"))
@@ -25,31 +25,16 @@ class Policy(TypedDict):
 PolicySource = str | Path | dict[str, Any]
 
 
-class _UniqueLoader(yaml.SafeLoader):
-    """Safe YAML loader that rejects duplicate mapping keys (DG-CFG-03)."""
-
-
-def _mapping(loader: _UniqueLoader, node: yaml.MappingNode) -> dict[Any, Any]:
-    """Construct a mapping without silently overwriting a previous entry."""
-    result: dict[Any, Any] = {}
-    for key, value in node.value:
-        name = loader.construct_object(key)
-        if name in result:
-            raise ValueError(f"Duplicate policy key: {name}")
-        result[name] = loader.construct_object(value)
-    return result
-
-
-_UniqueLoader.add_constructor(
-    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping,
-)
-
-
 def _read(source: PolicySource) -> Any:
     """Read a YAML file or use an already supplied dictionary."""
     if isinstance(source, (str, Path)):
         with Path(source).open(encoding="utf-8") as stream:
-            return yaml.load(stream, Loader=_UniqueLoader)
+            try:
+                return load_yaml(stream)
+            except YAMLKeyError as exc:
+                if exc.reason == "duplicate":
+                    raise ValueError(f"Duplicate policy key: {exc.key}") from exc
+                raise
     return source
 
 

@@ -35,6 +35,19 @@
       "importRoots": [
         "../../pattern-tool"
       ]
+    },
+    "security": {
+      "module": "ddta_security.adapter",
+      "requiresFullModel": true,
+      "requiresFreshCatalog": true,
+      "requiredKnowledge": [
+        "security"
+      ],
+      "importRoots": [
+        "../../security-tool",
+        "../../ontology-tool",
+        "../../pattern-tool"
+      ]
     }
   }
 }

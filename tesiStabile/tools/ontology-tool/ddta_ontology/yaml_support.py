@@ -1,33 +1,32 @@
-"""Safe YAML parsing with duplicate-key detection; shared by config and sources."""
+"""Adapt the common YAML service to ontology source errors."""
 from typing import Any
+
 import yaml
-from .errors import OntologySourceError, require
+from ddta_yaml import YAMLKeyError, load_yaml as load_strict_yaml
 
-
-class UniqueKeysSafeLoader(yaml.SafeLoader):
-    """PyYAML SafeLoader that refuses repeated keys, instead of overwriting them."""
-
-
-def _mapping(loader: UniqueKeysSafeLoader, node: yaml.MappingNode) -> dict[Any, Any]:
-    """Create a YAML mapping while preserving the uniqueness of its keys."""
-    mapping: dict[Any, Any] = {}
-    for key_node, value_node in node.value:
-        key = loader.construct_object(key_node, deep=True)
-        try:
-            repeated = key in mapping
-        except TypeError as exc:
-            raise OntologySourceError(f"Unhashable YAML key: {key!r}") from exc
-        require(not repeated, f"Duplicate YAML key: {key!r}")
-        mapping[key] = loader.construct_object(value_node, deep=True)
-    return mapping
-
-
-UniqueKeysSafeLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
+from .errors import OntologySourceError
 
 
 def load_yaml(text: str, context: str) -> Any:
-    """Parse trusted-format YAML safely and report its location on failure."""
+    """Parse ontology YAML using the shared unique-key contract.
+
+    Args:
+        text: Selected YAML source text.
+        context: Source description for syntax and construction errors.
+
+    Returns:
+        Parsed value for subsequent ontology schema validation.
+
+    Raises:
+        OntologySourceError: Invalid YAML or mapping-key constraint.
+
+    References:
+        YAML-02–05; DDTA_SOFTWARE_DEVELOPMENT.md §1.
+    """
     try:
-        return yaml.load(text, Loader=UniqueKeysSafeLoader)
+        return load_strict_yaml(text, key_policy="hashable", eager=True)
+    except YAMLKeyError as exc:
+        label = "Duplicate" if exc.reason == "duplicate" else "Unhashable"
+        raise OntologySourceError(f"{label} YAML key: {exc.key!r}") from exc
     except yaml.YAMLError as exc:
         raise OntologySourceError(f"{context}: invalid YAML: {exc}") from exc

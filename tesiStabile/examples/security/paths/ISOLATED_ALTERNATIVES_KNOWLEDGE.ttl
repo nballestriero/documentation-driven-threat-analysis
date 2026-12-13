@@ -1,0 +1,6 @@
+@prefix ex: <urn:ddta:se034:> .
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix sec: <https://w3id.org/ddta/security#> .
+
+# Synthetic specialist knowledge, not asserted by the project.
+ex:ProtectedStore a d:ResourceType ; sec:protectsGoal sec:Integrity .

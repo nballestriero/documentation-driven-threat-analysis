@@ -22,7 +22,7 @@ Aprire la cartella generata in una sessione VS Code DDTA isolata (vedere la guid
 | T11 | Report: cercare `PAT-COMM-01` e `PAT-CRYPTO-TRANSMISSION-01`; poi in `transmission.ttl` sostituire `ex:DestinationData a ddta:ContractElement ; ddta:isDerivedFrom ex:TransmittedData .` con `ex:DestinationData a ddta:ContractElement .` | Un match iniziale per ciascuno, poi zero; ripristinare |
 | T12–13 | Durante T08 o T10, aggiungere una riga vuota prima della dichiarazione errata, senza salvare | La posizione segue il termine; ripristinare e verificare aggiornamento dopo il debounce |
 | T14–15 | Cambiare `crypto:Ciphertext` in `crypto:Plaintext` nel blocco di `characterization.md`, senza salvare | Il modello distribuito TTL/Markdown viene rianalizzato, il match specializzato deve sparire; ripristinare |
-| T16 | `DDTA: Disable Contracts`, poi `DDTA: Enable Contracts`; per gli altri motori modificare `enabled` nel profilo e riavviare la finestra | Il motore disabilitato non produce nuove diagnostiche; gli altri restano indipendenti |
+| T16 | `DDTA: Manage Analysis Engines`: selezionare Contracts per disattivarlo, poi riattivarlo; ripetere con un altro motore registrato | Il motore disabilitato non produce nuove diagnostiche; gli altri restano indipendenti |
 | T17 | `DDTA: Analyze Entire Project` | Report JSON e Markdown fuori dal progetto, con i quattro stati |
 | T18 | Aggiungere una scheda nel catalogo `normative/patterns/DDTA_COMMUNICATION_PATTERNS.md` e il relativo TTL conforme allo standard `DDTA_PATTERNS.md`; salvare e usare `DDTA: Reload Knowledge` | Il nuovo pattern compare nel report senza modifiche Python; eliminare la prova e ricaricare |
 

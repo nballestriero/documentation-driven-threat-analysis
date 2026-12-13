@@ -23,7 +23,16 @@ def load_cases(path: Path) -> list[dict[str, Any]]:
     Raises:
         ValueError: Invalid suite or duplicate identifiers.
     """
-    def unique(pairs):
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        """Reject ambiguous JSON case fields before schema checks.
+
+        Args:
+            pairs: Decoded object members in source order.
+        Returns:
+            Case object with unique keys.
+        Raises:
+            ValueError: A duplicate key is encountered.
+        """
         result = {}
         for key, value in pairs:
             if key in result:

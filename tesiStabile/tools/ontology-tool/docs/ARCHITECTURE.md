@@ -225,7 +225,7 @@ Se la nuova ontologia usa un modello di record diverso (per esempio nuovi tipi O
 Dalla radice del framework, `python -B verify_framework.py` esegue tutte le suite con i percorsi delle dipendenze condivise. Per la sola suite ontologica, dalla directory `tools/ontology-tool`:
 
 ```powershell
-$env:PYTHONPATH = @((Resolve-Path '..\diagnostic-tool').Path, (Resolve-Path '..\shacl-tool').Path) -join [IO.Path]::PathSeparator
+$env:PYTHONPATH = @((Resolve-Path '..\common').Path, (Resolve-Path '..\diagnostic-tool').Path, (Resolve-Path '..\shacl-tool').Path) -join [IO.Path]::PathSeparator
 python -B -m unittest discover -s tests -v
 ```
 

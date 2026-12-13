@@ -1,0 +1,10 @@
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix ex: <https://example.org/ddta/plate-gate#> .
+@prefix net: <urn:ddta:security:example:> .
+ex:CameraSystem d:hasSupportFunction ex:SendStatus .
+ex:PlateRecognitionSystem d:hasSupportFunction ex:ReceiveStatus .
+ex:SendStatus a d:CommunicationFunction ; d:hasInputContract ex:StatusContract ; d:hasOutputContract ex:StatusContract ; d:usesChannelForOutput ex:StatusChannel .
+ex:ReceiveStatus a d:CommunicationFunction ; d:hasInputContract ex:StatusContract ; d:hasOutputContract ex:StatusContract ; d:usesChannelForInput ex:StatusChannel .
+ex:StatusContract a d:Contract ; d:hasContractElement ex:StatusPayload .
+ex:StatusPayload a d:ContractElement .
+ex:StatusChannel a d:CommunicationChannel ; d:hasSource ex:CameraEndpoint ; d:hasDestination ex:ProcessingEndpoint ; d:hasResourceType net:PlainChannel .

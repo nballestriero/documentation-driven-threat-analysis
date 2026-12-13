@@ -1,0 +1,19 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix sec: <https://w3id.org/ddta/security#> .
+@prefix alt: <urn:ddta:review:other:> .
+
+# Synthetic acceptance fixture, not a claim about a real technology.
+alt:Goal a sec:SecurityGoal .
+alt:SourceType a ddta:ContentType .
+alt:ResultType a ddta:ContentType .
+alt:AuxiliaryType a ddta:ContentType .
+alt:Apply a ddta:FunctionType ;
+    ddta:hasReferenceOutputContract alt:Output ;
+    sec:appliesEffect alt:Effect .
+alt:Undo a ddta:FunctionType ;
+    ddta:isInverseFunctionOf alt:Apply ; sec:removesEffect alt:Effect .
+alt:Output a ddta:Contract ; ddta:hasContractElement alt:Result .
+alt:Result a ddta:ContractElement ; ddta:hasContentType alt:ResultType ;
+    ddta:minOccurs 1 ; ddta:maxOccurs 1 .
+alt:Effect a sec:SecurityEffect ; sec:hasGoal alt:Goal ;
+    sec:referenceTarget alt:Result .

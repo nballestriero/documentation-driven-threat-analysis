@@ -30,6 +30,18 @@ def stable_turtle(graph: Graph, module: str, records: list[Record], config: Onto
         return value.n3(namespace_manager=nm)
 
     def readable_list(head: Any, context: str) -> str:
+        """Serialize the supported ordered list of named OWL operands.
+
+        Args:
+            head: RDF list head in the graph being serialized.
+            context: Expression name for meaningful error messages.
+        Returns:
+            Turtle collection syntax in the original operand order.
+        Raises:
+            OntologySourceError: Malformed, cyclic or unsupported list.
+        Notes:
+            Reject extra list predicates rather than silently dropping triples.
+        """
         parts: list[str] = []
         current = head
         seen: set[Any] = set()
@@ -51,6 +63,19 @@ def stable_turtle(graph: Graph, module: str, records: list[Record], config: Onto
         return "( " + " ".join(parts) + " )"
 
     def readable_object(value: Any, predicate: URIRef) -> str:
+        """Render a named value or a supported anonymous OWL expression.
+
+        Args:
+            value: RDF object to serialize.
+            predicate: Predicate determining the supported expression form.
+        Returns:
+            Turtle text for the object, union or ordered property chain.
+        Raises:
+            OntologySourceError: Unsupported anonymous expression or list.
+        Notes:
+            Serialization is not inference; unsupported triples are not
+            approximated by a different OWL construct.
+        """
         if predicate == OWL.propertyChainAxiom:
             return readable_list(value, "owl:propertyChainAxiom")
         if not isinstance(value, BNode):

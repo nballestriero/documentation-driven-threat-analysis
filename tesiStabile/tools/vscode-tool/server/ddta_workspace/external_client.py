@@ -58,7 +58,21 @@ class ExternalLanguageClient:
         timeout: Maximum seconds per request or diagnostic wait.
     """
 
-    def __init__(self, command: list[str], root: Path, timeout: float = 20):
+    def __init__(
+        self, command: list[str], root: Path, timeout: float = 20,
+    ) -> None:
+        """Start the external language-server transport (VS-EXT-04).
+
+        Args:
+            command: Argument vector used to launch the subprocess.
+            root: Workspace directory and location of the stderr log.
+            timeout: Default response timeout in seconds.
+        Raises:
+            OSError: The log or subprocess cannot be opened.
+        Notes:
+            Owns a subprocess, log stream and reader thread. Use close()
+            to release these resources; no DDTA semantic analysis occurs here.
+        """
         self.root = root.resolve()
         self.timeout = timeout
         self.inbox: Queue = Queue()

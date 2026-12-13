@@ -1,0 +1,26 @@
+id: DDTA-DUAL-TRANSIT-EXPERIMENTAL
+version: '1.0'
+description: Experimental strategy requiring both protection kinds at every evaluated
+  transit point.
+pointCriteria:
+  representation:
+    anyOf:
+    - - representationProtection
+  transit:
+    anyOf:
+    - - representationProtection
+      - contextProtection
+  stored:
+    anyOf:
+    - - representationProtection
+    - - contextProtection
+  resource:
+    anyOf:
+    - - contextProtection
+outcomes:
+  allCovered: covered
+  partialCoverage: partiallyCovered
+  noCoverage: notDemonstrated
+  unresolved: notEvaluated
+  noPoints: notEvaluated
+  explicitContradiction: contradicted

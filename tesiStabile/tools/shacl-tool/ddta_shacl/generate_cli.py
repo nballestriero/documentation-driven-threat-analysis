@@ -5,6 +5,10 @@ from pathlib import Path
 import sys
 
 from rdflib import Graph
+# Direct source-tree invocation shares the same normative YAML service.
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
+
 from .structural_generator import OntologySource, generate, load_rules
 
 

@@ -23,7 +23,12 @@ from rdflib.plugins.sparql.parserutils import CompValue
 from rdflib.plugins.sparql.sparql import AlreadyBound, FrozenBindings, QueryContext
 from rdflib.query import ResultRow
 from rdflib.term import Identifier
-from yaml.nodes import MappingNode
+# Source-tree CLI: use the common service from this distribution.
+# Library clients configure the import path or install the package explicitly.
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'common'))
+
+from ddta_yaml import YAMLKeyError, load_yaml
 
 _QUERY_LOCK = RLock()
 Triple = tuple[Identifier, Identifier, Identifier]
@@ -49,19 +54,6 @@ def iri(s: object) -> bool:
 def strings(x: object) -> bool:
     """Check that a value is a list of nonempty strings."""
     return isinstance(x,list) and all(isinstance(v,str) and v for v in x)
-class UniqueLoader(yaml.SafeLoader):
-    """Load card YAML with strict unique string keys."""
-
-    pass
-def unique_mapping(loader: UniqueLoader, node: MappingNode) -> dict[str, Any]:
-    """Construct a YAML mapping, rejecting non-string or duplicate keys."""
-    out={}
-    for key,value in node.value:
-        k=loader.construct_object(key)
-        require(isinstance(k,str) and k not in out, "Duplicate or invalid YAML key")
-        out[k]=loader.construct_object(value)
-    return out
-UniqueLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, unique_mapping)
 
 def triples(g: Graph) -> list[Triple]:
     """Order RDF triples by their N3 term spelling for deterministic output."""
@@ -103,7 +95,9 @@ def discover(
             if token.type!='fence' or token.info.strip()!='yaml ddta-pattern':
                 continue
             try:
-                d=yaml.load(token.content,Loader=UniqueLoader)
+                d = load_yaml(token.content, key_policy="string")
+            except YAMLKeyError as e:
+                raise ConfigError("Duplicate or invalid YAML key") from e
             except yaml.YAMLError as e:
                 raise ConfigError(f"{f}: invalid YAML: {e}") from e
             required={'record','id','iri','module','category','status','requires','definition','inference'}

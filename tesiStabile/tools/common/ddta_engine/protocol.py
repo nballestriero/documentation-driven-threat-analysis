@@ -2,7 +2,7 @@
 from functools import lru_cache
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
@@ -20,7 +20,16 @@ def decode_json(payload: str | bytes) -> Any:
     Raises:
         ValueError: Invalid or ambiguous JSON.
     """
-    def unique_pairs(pairs: list[tuple[str, Any]]) -> dict:
+    def unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        """Build an unambiguous JSON object (INT-API-03).
+
+        Args:
+            pairs: Ordered decoded object members, before dictionary construction.
+        Returns:
+            Dictionary containing each key once.
+        Raises:
+            ValueError: A key occurs more than once.
+        """
         result = {}
         for key, value in pairs:
             if key in result:
@@ -28,7 +37,14 @@ def decode_json(payload: str | bytes) -> Any:
             result[key] = value
         return result
 
-    def reject_constant(value: str) -> Any:
+    def reject_constant(value: str) -> NoReturn:
+        """Reject nonfinite JSON constants at the transport boundary.
+
+        Args:
+            value: NaN, Infinity or -Infinity supplied by the JSON decoder.
+        Raises:
+            ValueError: The constant is outside the interoperable JSON contract.
+        """
         raise ValueError(f"Nonfinite JSON number: {value}")
 
     return json.loads(payload, object_pairs_hook=unique_pairs,

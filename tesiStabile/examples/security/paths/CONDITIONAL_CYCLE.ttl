@@ -1,0 +1,25 @@
+@prefix ex: <urn:ddta:path:> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix process: <https://w3id.org/ddta/process#> .
+
+ex:Process a ddta:Process ;
+    ddta:hasStep ex:A, ex:B, ex:C, ex:Z ;
+    process:hasInitialStep ex:A .
+ex:A a ddta:ProcessStep ; ddta:hasNextStep ex:B .
+ex:B a ddta:ProcessStep ; ddta:hasNextStep ex:C .
+ex:C a ddta:ProcessStep, process:ControlNode ;
+    process:controlKind "XOR_SPLIT" ;
+    process:evaluatesCondition ex:Repeat ;
+    process:hasTrueNextStep ex:B ;
+    process:hasFalseNextStep ex:Z .
+ex:Z a ddta:ProcessStep, process:ControlNode ;
+    process:controlKind "END_PROCESS" .
+
+# A structurally documented criterion, not evaluated by the path service.
+ex:Repeat a process:AtomicCondition ;
+    process:comparisonOperator "LT" ;
+    process:hasLeftOperand ex:CurrentCount ;
+    process:hasRightOperand ex:Limit .
+ex:CurrentCount a process:Operand ; process:referencesContractElement ex:Count .
+ex:Count a ddta:ContractElement .
+ex:Limit a process:Operand ; process:literalValue 3 .

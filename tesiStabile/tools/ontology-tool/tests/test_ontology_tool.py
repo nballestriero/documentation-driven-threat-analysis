@@ -3,7 +3,6 @@ from __future__ import annotations
 import contextlib
 import io
 import shutil
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -18,7 +17,6 @@ from ddta_ontology.source import discover_sources
 from ddta_ontology.workflow import validate_sources, generate_turtle, check_outputs, write_outputs
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = Path(os.environ['DDTA_TEST_DOCS']) if os.environ.get('DDTA_TEST_DOCS') else None
 SAMPLE = ROOT / 'tests' / 'fixtures' / 'NETWORK_SAMPLE.md'
 
 
@@ -229,17 +227,39 @@ definition:
             b = generate_turtle(val)
             self.assertEqual(a.turtle, b.turtle)
 
-    @unittest.skipUnless(DOCS is not None and DOCS.exists(), 'optional reference ontology Markdown unavailable')
     def test_reference_ontologies(self):
-        files = discover_sources([], [DOCS])
-        result = validate_sources(files, load_config_file(ROOT / 'ontology-tool.yaml'))
-        self.assertEqual(result.modules, ('core', 'process', 'security'))
-        self.assertEqual(result.counts, {'class': 31, 'datatype-property':26,
-                                         'individual':12, 'object-property':53})
+        """Verify the current distributed normative Markdown baseline.
+
+        SECURITY candidate declarations are acquired separately by the
+        integration suites; this test covers the four stable OWL modules.
+        The expected counts are frozen for this distribution, not inferred
+        from the generator's own result.
+        """
+        docs = ROOT.parents[1] / 'ontologies'
+        files = discover_sources([], [docs])
+        self.assertEqual({p.relative_to(docs).as_posix() for p in files}, {
+            'core/DDTA_CORE.md',
+            'cryptography/DDTA_CRYPTOGRAPHY.md',
+            'cryptography/DDTA_CRYPTOGRAPHY_CONTRACTS.md',
+            'data/DDTA_DATA.md',
+            'process/DDTA_PROCESS.md',
+        })
+        result = validate_sources(
+            files, load_config_file(ROOT / 'ontology-tool.yaml')
+        )
+        self.assertEqual(result.modules,
+                         ('core', 'cryptography', 'data', 'process'))
+        self.assertEqual(result.counts, {
+            'class': 24, 'datatype-property': 14,
+            'individual': 29, 'object-property': 50,
+        })
         output = generate_turtle(result)
+        self.assertEqual(set(output.turtle), set(result.modules))
+        self.assertEqual(output.turtle, generate_turtle(result).turtle)
         for module, ttl in output.turtle.items():
-            g = Graph().parse(data=ttl, format='turtle')
-            self.assertIn((URIRef(result.config.spec(module).ontology_iri), RDF.type, OWL.Ontology), g)
+            graph = Graph().parse(data=ttl, format='turtle')
+            ontology = URIRef(result.config.spec(module).ontology_iri)
+            self.assertIn((ontology, RDF.type, OWL.Ontology), graph)
 
 
 if __name__ == '__main__':

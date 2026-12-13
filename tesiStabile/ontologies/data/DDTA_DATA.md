@@ -1,4 +1,6 @@
-# DDTA — Data Ontology: guida di definizione e schede ontologiche (vocabolario approvato)
+# DDTA — DATA: revisione documentale R2 (candidata)
+
+**Solo per revisione.** Vocabolario OWL invariato. Le nuove regole DATA-04/05/06 sono proposte da integrare nella baseline dopo la verifica; le shape esistenti non vengono sostituite in questa consegna.
 
 Questo documento costituisce la **sorgente di authoring** della DDTA Data Ontology, estensione modulare del documento normativo `DDTA_CORE.md`, indipendente dal modulo `DDTA_PROCESS.md`, con il quale può essere utilizzata congiuntamente.
 
@@ -24,7 +26,7 @@ DATA estende esclusivamente CORE. Il vocabolario CORE e DATA è sufficiente per 
 - depositi logici destinati alla conservazione (`StableStore`) e depositi logici destinati all'uso operativo (`RunningStore`);
 - passi di processo dedicati esclusivamente alla lettura (`ReadStep`) o alla scrittura (`WriteStep`);
 - l'identità precisa del contenuto letto o scritto (`ddta:StoredContent`);
-- operazioni di copia mediante lettura e scrittura, mantenendo distinte le identità della sorgente e della destinazione.
+- continuità informativa mediante lettura e scrittura, mantenendo distinte le identità della sorgente e della destinazione.
 
 DATA **non** ridefinisce `ddta:Store`, `ddta:StoredContent`, `ddta:ProcessStep`, `ddta:stores`, i contratti né i meccanismi di comunicazione di CORE. Non introduce nuove classi di funzione remota, protocolli, formati di file o un modello delle esecuzioni avvenute.
 
@@ -81,9 +83,9 @@ Per l'analisi delle minacce si distinguono contenuto stabile, operazione di acce
 | DATA-01 | Ogni oggetto di `process:referencesStoredContent` deve essere raggiungibile da un RunningStore per contenimento diretto o indiretto (violazione bloccante). |
 | DATA-02 | È identificabile come il contenuto operativo diventa disponibile, quando nel perimetro di analisi. |
 | DATA-03 | La disponibilità precede l'utilizzo previsto. |
-| DATA-04 | Ogni ReadStep identifica almeno un StoredContent da leggere. |
-| DATA-05 | Ogni WriteStep identifica almeno un StoredContent da scrivere (1..*). |
-| DATA-06 | La dipendenza informativa tra lettura e scrittura è documentata quando il valore scritto deriva dalla lettura (meccanismo da definire). |
+| DATA-04 | Ogni ReadStep identifica esattamente un StoredContent da leggere (1..1). |
+| DATA-05 | Ogni WriteStep identifica esattamente un StoredContent da scrivere (1..1). |
+| DATA-06 | La dipendenza informativa si documenta con i contratti esistenti e la topologia: stesso ContractElement (anche tramite lo stesso Contract) per continuità, isDerivedFrom per trasformazioni. Nel profilo con PROCESS, un ReadStep ha un contratto di output pertinente e un WriteStep un contratto di input pertinente, con un elemento radice che rappresenta il contenuto letto/scritto; se la provenienza non è univoca, non inferire il percorso. |
 
 **Query diagnostica illustrativa DATA-01 (profilo congiunto CORE + DATA + PROCESS).** Restituisce gli operandi con riferimenti espliciti a contenuti senza collocazione operativa dichiarata. Non controlla l'avvenuto caricamento, la precedenza o la politica di accesso. Il vincolo bloccante equivalente è nella shape congiunta `data-process-shapes.ttl`; la query diagnostica non introduce dipendenze OWL.
 
@@ -101,14 +103,16 @@ SELECT DISTINCT ?operand ?content WHERE {
 ORDER BY ?operand ?content
 ```
 
-**Query diagnostica illustrativa DATA-04 (CORE + DATA).** Restituisce i ReadStep senza un contenuto letto dichiarato.
+**Query diagnostica illustrativa DATA-04 (CORE + DATA).** Restituisce i ReadStep con zero o più di un contenuto letto.
 
 ```sparql
 PREFIX data: <https://w3id.org/ddta/data#>
 SELECT DISTINCT ?step WHERE {
   ?step a data:ReadStep .
-  FILTER NOT EXISTS { ?step data:readsFrom ?content . }
+  OPTIONAL { ?step data:readsFrom ?content . }
 }
+GROUP BY ?step
+HAVING (COUNT(DISTINCT ?content) != 1)
 ORDER BY ?step
 ```
 
@@ -285,7 +289,7 @@ WHERE {
 
 ### 6.4 Vincoli di completezza e coerenza documentale
 
-**Vincolo OWL approvato:** `ReadStep` e `WriteStep` sono classi disgiunte. La dichiarazione normativa `disjointWith` è contenuta unicamente nella sezione 6.1. Il requisito documentale DATA-04 richiede almeno un contenuto letto (1..*); non costituisce una restrizione OWL. La shape SHACL e le verifiche di località restano da implementare.
+**Vincolo OWL approvato:** `ReadStep` e `WriteStep` sono classi disgiunte. La dichiarazione normativa `disjointWith` è contenuta unicamente nella sezione 6.1. Il requisito documentale DATA-04 richiede esattamente un contenuto letto (1..1); non costituisce una restrizione OWL. La shape SHACL e le verifiche di località restano da implementare.
 
 ### 6.5 Esempio illustrativo (escluso dal TTL generato)
 
@@ -364,7 +368,7 @@ WHERE {
 
 ### 7.4 Vincoli di completezza e coerenza documentale
 
-Un `WriteStep` può scrivere un contenuto precedentemente letto da un **distinto** `ReadStep`. La separazione è ontologica: non si assegna allo stesso individuo contemporaneamente il tipo `data:ReadStep` e `data:WriteStep`. La disgiunzione è dichiarata una sola volta nella scheda `ReadStep`. Il requisito documentale DATA-05 richiede almeno un contenuto scritto (1..*). La scrittura può avere come destinazione un contenuto in StableStore o RunningStore; il diritto di scrittura non è implicito.
+Un `WriteStep` può scrivere un contenuto precedentemente letto da un **distinto** `ReadStep`. La separazione è ontologica: non si assegna allo stesso individuo contemporaneamente il tipo `data:ReadStep` e `data:WriteStep`. La disgiunzione è dichiarata una sola volta nella scheda `ReadStep`. Il requisito documentale DATA-05 richiede esattamente un contenuto scritto (1..1). La scrittura può avere come destinazione un contenuto in StableStore o RunningStore; il diritto di scrittura non è implicito.
 
 ### 7.5 Esempio illustrativo (escluso dal TTL generato)
 
@@ -372,9 +376,9 @@ Nell'esempio integrativo (sezione 9), `ex:WriteCounter` è un `data:WriteStep` e
 
 ---
 
-## 8. Copia mediante operazioni di lettura e scrittura
+## 8. Continuità informativa mediante operazioni di lettura e scrittura
 
-La copia è descritta mediante un ReadStep e un WriteStep che scrive il valore letto senza trasformazioni. Le identità RDF della sorgente e della destinazione restano distinte; la copia non implica sincronizzazione successiva. La sola successione degli Step non garantisce il trasferimento dello stesso valore. La verifica della dipendenza informativa resta da definire. Non si introduce una relazione statica di copia.
+Una lettura seguita da una scrittura senza trasformazioni è descritta mediante un ReadStep e un WriteStep con contratto condiviso o elemento condiviso. Le identità RDF della sorgente e della destinazione restano distinte; la copia non implica sincronizzazione successiva. La sola successione degli Step non garantisce il trasferimento dello stesso valore. La dipendenza informativa prevista è risolta con i contratti secondo DATA-06; una coincidenza di tipo, una precedenza o una derivazione non sono da sole sufficienti. Non si introduce una relazione statica di copia.
 
 ---
 
@@ -479,3 +483,11 @@ properties:
 
 DataBlock specializza StoredContent, non Resource. Può essere collocato indirettamente in uno Store tramite il contenuto padre. Il dominio di hasDataBlock ammette ora anche DataBlock come soggetto per inferenza; non si impongono cardinalità, ricorsione obbligatoria o transività. La rappresentazione grafica della composizione ricorsiva non è ancora stabilita.
 I range di readsFrom e writesTo restano invariati e ammettono DataBlock per specializzazione. PROCESS può riferire StoredContent senza dipendere da DATA.
+
+## Addendum R2 — accessi logici e percorso informativo
+
+Un accesso logico riguarda un singolo StoredContent, eventualmente composto. Più contenuti distinti richiedono più Step; non si impone il numero di chiamate fisiche. Per seguire un accesso nel profilo CORE+PROCESS+DATA si usa il contratto pertinente, con un unico elemento radice (eventualmente composto). Questo è un vincolo documentale di risoluzione per il caso semplice, non una nuova cardinalità OWL né un obbligo globale su tutti i contratti.
+
+Il medesimo elemento in un contratto di uscita e in un contratto di ingresso identifica continuità informativa prevista, quando la topologia e la provenienza documentate la rendono univoca. Una trasformazione deve collegare i suoi elementi con isDerivedFrom. Una funzione di comunicazione associa i dati al canale attraverso le direzioni CORE; se sono utilizzati più canali e la corrispondenza è ambigua, non selezionarne uno arbitrariamente. Nessuna relazione nuova di copia, flusso o sicurezza. Nessuna dipendenza ontologica DATA da PROCESS.
+
+Gli esempi storici nella guida restano validi come illustrazioni locali di accesso; non tutti sono completi per DATA-06. Vedere examples/configuration e examples/plate-gate nel pacchetto di revisione. Il verificatore mirato non sostituisce le shape SHACL della baseline.

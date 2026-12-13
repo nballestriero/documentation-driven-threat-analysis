@@ -1,0 +1,15 @@
+record: diagnostic-policy
+id: DDTA-SECURITY-DESIGN
+version: 1
+severity:
+  SEC-GOAL-PARTIAL: warning
+  SEC-GOAL-NOT-DEMONSTRATED: warning
+  SEC-GOAL-NOT-EVALUATED: information
+  SEC-GOAL-CONTRADICTED: warning
+  SEC-ANALYSIS-AMBIGUOUS: warning
+  SEC-ANALYSIS-UNRESOLVED: warning
+  SEC-ANALYSIS-UNSUPPORTED: information
+  SEC-ACCESS-CONTENT-COUNT: warning
+  SEC-ACCESS-CONTRACT-UNRESOLVED: warning
+  SEC-PATH-INCOMPLETE: information
+  SEC-FUNCTIONAL-LIMITATION: information

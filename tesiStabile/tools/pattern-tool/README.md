@@ -6,6 +6,7 @@ Motore generico per pattern RDF positivi. Legge schede `yaml ddta-pattern` nei c
 
 ```powershell
 python -m pip install -r .\tools\pattern-tool\requirements.txt
+python -m pip install -e .\tools\common
 python -m unittest discover -s .\tools\pattern-tool\tests -v
 $out = Join-Path $env:TEMP "DDTA_PATTERN_DEMO"
 python .\examples\patterns\transmission\run_demo.py --out-dir $out

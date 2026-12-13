@@ -5,11 +5,11 @@
 La libreria richiede Python 3.11 o successivo e PyYAML; non richiede RDFLib, ontologie, Contracts o VS Code. Da `tools/diagnostic-tool`:
 
 ```powershell
-python -m pip install -e .
+python -m pip install -e ../common -e .
 python -m unittest discover -s tests -v
 ```
 
-È possibile eseguire i sorgenti senza installazione impostando `PYTHONPATH` alla directory `tools/diagnostic-tool`, se PyYAML è già disponibile. Per un’integrazione stabile è preferibile installare il package.
+È possibile eseguire i sorgenti senza installazione impostando `PYTHONPATH` alle directory `tools/common` e `tools/diagnostic-tool`, se PyYAML è già disponibile. Per un’integrazione stabile è preferibile installare il package.
 
 ```python
 from ddta_diagnostics import load_catalog, load_policy, classify

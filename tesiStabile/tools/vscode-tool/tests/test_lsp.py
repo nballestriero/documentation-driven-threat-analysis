@@ -116,8 +116,12 @@ class ProtocolTests(unittest.TestCase):
                 data = json.loads(next((root / 'reports').rglob('report.json')).read_text())
                 self.assertEqual(data['engines'][0]['status'], 'completed')
                 self.assertFalse(any(d['code'] == 'DDTA-RC-NO-SEMANTIC-OVERLAP' for f in data['engines'][0]['result']['functions'] for d in f['diagnostics']))
-                send('ddta/setContracts', {'enabled': False}, 3)
-                wait(lambda m: m.get('id') == 3)
+                send('ddta/listEngines', id=30)
+                states = wait(lambda m: m.get('id') == 30)['result']
+                self.assertTrue(next(s for s in states if s['id'] == 'contracts')['enabled'])
+                send('ddta/setEngineEnabled', {'id': 'contracts', 'enabled': False}, 3)
+                states = wait(lambda m: m.get('id') == 3)['result']
+                self.assertFalse(next(s for s in states if s['id'] == 'contracts')['enabled'])
                 functions = project / 'model' / 'functions.ttl'
                 # Real VS Code uses an encoded drive colon and may send CRLF.
                 functions_uri = functions.as_uri()

@@ -68,6 +68,12 @@ class ContractStructureError(ValueError):
 
     def __init__(self, message: str,
                  edge: tuple[Identifier, Identifier, Identifier] | None = None) -> None:
+        """Keep the structural error and its optional asserted edge.
+
+        Args:
+            message: Reason why the contract traversal cannot continue.
+            edge: Specific subject, predicate and object when available.
+        """
         super().__init__(message)
         self.edge = edge
 
@@ -93,6 +99,18 @@ def contract_paths(graph: Graph, contract: Identifier, limit: int) -> list[Path]
     rows: list[Path] = []
 
     def visit(parent: Identifier, path: Path, predicate: Identifier) -> None:
+        """Collect parent-first contract occurrence paths (RC-STRUCT-01).
+
+        Args:
+            parent: Contract or element whose direct children are visited.
+            path: Current ancestor sequence of element identities.
+            predicate: Root membership or nested membership relation.
+        Raises:
+            ContractStructureError: A recursive path or structure limit.
+        Notes:
+            Append to the enclosing result. Reuse in another path is not a
+            cycle; only repetition along the current path is prohibited.
+        """
         for element in objects(graph, parent, predicate):
             if element in path:
                 raise ContractStructureError("cyclic contract structure", (parent, predicate, element))

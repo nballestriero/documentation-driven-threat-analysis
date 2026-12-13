@@ -52,7 +52,7 @@ $py = ".\.venv\Scripts\python.exe"
 Per installare anche il comando `ontology-md` (opzionale):
 
 ```powershell
-& $py -m pip install -e ../diagnostic-tool -e .
+& $py -m pip install -e ../common -e ../diagnostic-tool -e .
 & ".\.venv\Scripts\ontology-md.exe" --help
 ```
 
@@ -134,7 +134,7 @@ La descrizione candidata in `ddta_ontology/function_model.yaml` e il JSON prodot
 
 ## Comparatore dei contratti di riferimento
 
-Per utilizzare il comparatore, installare anche il package `ddta-diagnostics` dalla cartella adiacente `diagnostic-tool` (`python -m pip install -e ../diagnostic-tool`). La [specifica tecnica](docs/REFERENCE_CONTRACT_COMPARISON.md) documenta il confronto in sola lettura, i codici diagnostici, la politica YAML e i test. Il comando `compare_reference_contracts.py` accetta `--policy PATH` (facoltativo); la politica predefinita è `ddta_ontology/diagnostic_default.yaml`, quella alternativa sperimentale `ddta_ontology/diagnostic_review.yaml`. Le classificazioni sono indipendenti dall'algoritmo. Un codice riconosciuto senza classificazione restituisce `error` di configurazione e conserva le evidenze.
+Per utilizzare il comparatore, installare anche il package `ddta-diagnostics` dalla cartella adiacente `diagnostic-tool` (`python -m pip install -e ../common -e ../diagnostic-tool`). La [specifica tecnica](docs/REFERENCE_CONTRACT_COMPARISON.md) documenta il confronto in sola lettura, i codici diagnostici, la politica YAML e i test. Il comando `compare_reference_contracts.py` accetta `--policy PATH` (facoltativo); la politica predefinita è `ddta_ontology/diagnostic_default.yaml`, quella alternativa sperimentale `ddta_ontology/diagnostic_review.yaml`. Le classificazioni sono indipendenti dall'algoritmo. Un codice riconosciuto senza classificazione restituisce `error` di configurazione e conserva le evidenze.
 
 - [Guida di utilizzo e integrazione](docs/REFERENCE_CONTRACT_COMPARISON_USAGE.md)
 - [Guida agli algoritmi e al codice](docs/REFERENCE_CONTRACT_COMPARISON_INTERNALS.md)

@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from typing import Any
 
-import yaml
+from ddta_yaml import YAMLKeyError, load_yaml
 from rdflib import BNode, Graph, OWL, RDF, RDFS, URIRef
 from rdflib.compare import to_canonical_graph
 from rdflib.plugins.sparql.algebra import translateQuery
@@ -88,24 +88,6 @@ def stable(graph: Graph) -> str:
     ))
 
 
-class UniqueLoader(yaml.SafeLoader):
-    """Reject duplicate declaration keys rather than silently overwrite them."""
-
-
-def _mapping(loader: UniqueLoader, node: yaml.MappingNode) -> dict[Any, Any]:
-    """Construct an unambiguous YAML mapping (GEN-02)."""
-    result = {}
-    for key, value in node.value:
-        name = loader.construct_object(key)
-        if name in result:
-            raise ValueError(f"Duplicate YAML key: {name}")
-        result[name] = loader.construct_object(value)
-    return result
-
-
-UniqueLoader.add_constructor("tag:yaml.org,2002:map", _mapping)
-
-
 def _query(text: str, kind: str) -> Query:
     """Compile local deterministic SPARQL for trusted normative sources.
 
@@ -156,7 +138,12 @@ def load_rules(path: Path) -> list[Transformation]:
     Raises:
         ValueError: Invalid profile or query.
     """
-    data = yaml.load(path.read_text(encoding="utf-8-sig"), Loader=UniqueLoader)
+    try:
+        data = load_yaml(path.read_text(encoding="utf-8-sig"))
+    except YAMLKeyError as exc:
+        if exc.reason == "duplicate":
+            raise ValueError(f"Duplicate YAML key: {exc.key}") from exc
+        raise
     if (not isinstance(data, dict) or set(data) != {"version", "rules"}
             or type(data["version"]) is not int or data["version"] != 1):
         raise ValueError("Expected version 1 and rules array")

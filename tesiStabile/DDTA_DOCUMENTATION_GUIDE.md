@@ -12,6 +12,7 @@ Le guide ontologiche costituiscono la sorgente completa della documentazione del
 - [Metodologia di estensione](#metodologia-di-estensione)
 - [Pattern e regole di analisi](#pattern-e-regole-di-analisi)
 - [Risultati strutturati degli strumenti](#risultati-strutturati-degli-strumenti)
+- [Semantica specialistica degli effetti di sicurezza](#semantica-specialistica-degli-effetti-di-sicurezza)
 - [Procedura operativa](#procedura-operativa)
 - [Verifica e criteri di accettazione](#verifica-e-criteri-di-accettazione)
 
@@ -112,6 +113,165 @@ Il [caso CRYPTOGRAPHY, §10.1](ontologies/cryptography/DDTA_CRYPTOGRAPHY.md) mos
 
 Per lo standard dichiarativo dei pattern, il riconoscimento TTL → SPARQL e il futuro collegamento con VS Code, consultare la [guida generale candidata DDTA_PATTERNS.md](ontologies/patterns/DDTA_PATTERNS.md). Il formato JSON 0.1 è disponibile; source map e adattatore LSP sono da implementare.
 
+## Semantica specialistica degli effetti di sicurezza
+
+L’esperto di dominio descrive non soltanto il vocabolario, ma la conoscenza
+riutilizzabile dai motori. SECURITY offre il vocabolario comune; il modulo
+specialistico dichiara gli effetti e la loro copertura nella propria conoscenza
+Turtle, senza aggiungere istruzioni Python o modificare la politica di valutazione.
+Il progettista caratterizza le funzioni del progetto e può richiedere goal;
+non dichiara gli effetti specialistici nel progetto.
+
+### Esempio: cifratura e firma di una struttura composta
+
+Si consideri un contratto di output composto da Header, Timestamp e Payload.
+Un esperto identifica il target nel contratto di riferimento e dichiara il
+singolo effetto con `hasGoal`, `referenceTarget` e, facoltativamente,
+`hasCoverageSemantics`. La scheda SECURITY SEC-07 (candidata) definisce
+`CoverageSemantics` e i modi `TargetOnly` e `IncludedDescendants`.
+La cardinalità documentale è 0..1: assenza di dichiarazione significa che
+nessuna copertura derivata è deducibile, non che gli elementi siano insicuri.
+
+| Caso | Target dichiarato | Goal | Copertura dichiarata |
+|---|---|---|---|
+| Cifratura di tutto il contenuto | Contratto di output | Confidentiality | IncludedDescendants |
+| Firma di tutto il contenuto | Struttura sottoscritta, non il valore della firma | Integrity | IncludedDescendants |
+| Cifratura selettiva | Payload | Confidentiality | IncludedDescendants limitatamente al payload |
+| Effetto non distributivo | Contratto di output | Goal specialistico | TargetOnly |
+
+Il seguente TTL è didattico: gli IRI `ex:` rappresentano tipi e target da
+realizzare con le rispettive schede e contratti di riferimento. Non è un
+overlay installabile. Nell'overlay effettivo CRYPTOGRAPHY si aggiunge la
+proprietà all'effetto EncryptionEffect già definito; Signing non ha ancora
+un contratto di riferimento stabile e non viene attivato in questa consegna.
+
+```turtle
+@prefix sec: <https://w3id.org/ddta/security#> .
+@prefix ex: <urn:ddta:guide:coverage:> .
+
+ex:EncryptWhole sec:appliesEffect ex:WholeEncryptionEffect .
+ex:WholeEncryptionEffect a sec:SecurityEffect ;
+    sec:hasGoal sec:Confidentiality ;
+    sec:referenceTarget ex:EncryptedOutput ;
+    sec:hasCoverageSemantics sec:IncludedDescendants .
+
+ex:SignWhole sec:appliesEffect ex:SignatureIntegrityEffect .
+ex:SignatureIntegrityEffect a sec:SecurityEffect ;
+    sec:hasGoal sec:Integrity ;
+    sec:referenceTarget ex:SignedContent ;
+    sec:hasCoverageSemantics sec:IncludedDescendants .
+
+ex:EncryptPayload sec:appliesEffect ex:PayloadEncryptionEffect .
+ex:PayloadEncryptionEffect a sec:SecurityEffect ;
+    sec:hasGoal sec:Confidentiality ;
+    sec:referenceTarget ex:EncryptedPayload ;
+    sec:hasCoverageSemantics sec:IncludedDescendants .
+```
+
+La firma consente la verifica dell'integrità dei dati e dei legami inclusi
+nella rappresentazione sottoscritta; non impedisce la modifica e non firma
+indipendentemente ciascuna parte. La cifratura copre solo i dati effettivamente
+inclusi nella rappresentazione cifrata; metadati esterni non sono inclusi.
+La composizione non autorizza da sola la deduzione di protezioni.
+
+### Dal riferimento al modello concreto
+
+Esempio didattico di risultato atteso: la funzione concreta EncryptMessage
+risolve un contratto concreto Message con Header, Timestamp e Payload.
+L'effetto originario E1 riguarda Message; la semantica dichiarata permette
+coperture dipendenti sui tre elementi, non tre nuove cifrature. Se il target
+è invece Payload, Header e Timestamp restano fuori dalla copertura. Una
+rimozione dell'effetto riguarda la nuova rappresentazione lungo il percorso
+pertinente, non cancella le evidenze storiche o quelle di altri percorsi.
+
+| Target concreto | Origine della copertura attesa |
+|---|---|
+| Message | E1, effetto diretto |
+| Header | E1, inclusione in Message |
+| Timestamp | E1, inclusione in Message |
+| Payload | E1, inclusione in Message |
+
+### Esempio eseguito: cifratura di un elemento composto
+
+Il caso candidato [ENCRYPTED_COMPOSITE.ttl](ontologies/security/examples/coverage/ENCRYPTED_COMPOSITE.ttl)
+extende il caso targa cifrato dichiarando che `EnclosedField` è incluso nella
+rappresentazione `PlateTransitPayload` mediante `ddta:hasSubContractElement`.
+La dichiarazione specialistica esistente `EncryptionEffect` usa
+`security:IncludedDescendants`: non serve una regola Python specifica per
+la cifratura. Il modello non pretende di descrivere metadati esterni.
+
+Estratto del JSON realmente generato (due record distinti; campi selezionati):
+
+```json
+[
+  {
+    "id": "SEC-ae6c0f70a0ca13cbad9c4ab7a1479a33c1b6221b9ad5c5d7eec1d68752fe08c7",
+    "kind": "representationProtection",
+    "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+    "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+    "goal": "https://w3id.org/ddta/security#Confidentiality"
+  },
+  {
+    "id": "SEC-39a3b4cc6a9b0248747d7d040a5c699b7e4482be83d60e80525e7c201f3eabd1",
+    "kind": "derivedCoverage",
+    "target": "https://example.org/ddta/plate-gate#EnclosedField",
+    "originEvidence": "SEC-ae6c0f70a0ca13cbad9c4ab7a1479a33c1b6221b9ad5c5d7eec1d68752fe08c7",
+    "concretePath": [
+      "https://example.org/ddta/plate-gate#PlateTransitPayload",
+      "https://example.org/ddta/plate-gate#EnclosedField"
+    ],
+    "coverageSemantics": "https://w3id.org/ddta/security#IncludedDescendants"
+  }
+]
+```
+
+Il file [ENCRYPTED_COMPOSITE_RESULT.json](ontologies/security/examples/coverage/ENCRYPTED_COMPOSITE_RESULT.json)
+contiene il risultato completo, compresa la rimozione sulla rappresentazione
+risultante. `originEvidence` collega sia la copertura sia la rimozione al record originario;
+è obbligatorio per entrambi i tipi di record. Per una rimozione SEC-R5, deve
+riferire una `representationProtection` nello stesso payload, con identici
+`effect`, `goal` e `origin` e con `target` uguale a `inputTarget` della
+rimozione. Il catalogo deve dichiarare il campo in `produce` e nelle uscite
+del resolver `inverse-removal`. Un campo mancante o un riferimento
+incoerente viene rifiutato, non ricostruito implicitamente (INT-API-05).
+`concretePath` è il percorso di inclusione, non un percorso temporale.
+La copertura vale nella rappresentazione protetta, non su un elemento estratto
+oppure su una nuova rappresentazione. Non è un secondo meccanismo.
+
+Dal pacchetto candidato, riprodurre con:
+
+```powershell
+$trial = Join-Path $env:TEMP ("ddta-coverage-" + [guid]::NewGuid().ToString("N"))
+python .\integration\prepare.py $trial
+python .\integration\run_se03.py $trial .\examples\coverage\ENCRYPTED_COMPOSITE.ttl
+python .\integration\test_coverage_execution.py
+```
+
+Il catalogo esterno versione 1.2 seleziona i modi tramite query SPARQL;
+`SEC-R6-DESCENDANTS` usa il risolutore generale dei discendenti e
+`SEC-R6-TARGET` riconosce il modo non distributivo. Un modo dichiarato ma
+non riconosciuto da una regola genera un'osservazione `unsupported`.
+La valutazione di sufficienza dei goal e le diagnostiche comuni restano future.
+La firma resta un esempio didattico; il test di integrità usa un effetto
+specialistico sintetico, non un contratto di firma stabile.
+
+## Precedenze logiche e criticità di sicurezza
+
+DDTA può evidenziare una potenziale criticità di sicurezza derivante dall'assenza di un vincolo di precedenza documentato, senza conoscere thread, scheduling, durata delle operazioni o modalità tecnologiche di esecuzione. PROCESS descrive l'organizzazione logica del comportamento previsto: la concorrenza logica e le condizioni ALL/ANY/N-of-M di prosecuzione non implicano simultaneità fisica. L'invocazione di un processo non specifica una modalità bloccante o asincrona né una sincronizzazione temporale tra processi.
+
+### Esempio: protezione prima della trasmissione
+
+Si considerino due operazioni obbligatorie B (cifratura del dato) e C (trasmissione), per le quali non sia documentato un ordine reciproco. Per un requisito di riservatezza durante la trasmissione, il confronto delle linearizzazioni logiche permette di distinguere:
+
+| Linearizzazione candidata | Interpretazione |
+|---|---|
+| B → C | La protezione può essere disponibile prima della trasmissione, se l'output protetto corrisponde alla rappresentazione effettivamente trasmessa. |
+| C → B | La protezione prodotta da B non può giustificare la riservatezza della trasmissione precedente. Occorre verificare eventuali altre protezioni. |
+
+Se il requisito impone che B protegga il dato prima di C, il progettista deve documentare il vincolo di precedenza con il costrutto PROCESS appropriato e le corrispondenze tra contratti e rappresentazioni. La precedenza da sola non dimostra un trasferimento di dati né la sufficienza della protezione. L'assenza del vincolo segnala una possibile lacuna documentale o progettuale, non prova una vulnerabilità reale: devono essere considerati gli altri vincoli dichiarati, le condizioni di ammissibilità e le protezioni indipendenti.
+
+Questo esempio illustra l’obiettivo dell’analisi logica, non una diagnostica già implementata. SE-03.5a enumera entrambe le linearizzazioni dei partecipanti ordinari indipendenti con completamento totale. L’ordine di analisi non diventa una tripla `hasNextStep` né un trasferimento dati. SE-03.5b estende l’enumerazione alle soglie parziali ANY e N_OF_M: con due partecipanti richiesti su tre si considerano sia i sei ordini di due membri sia i sei ordini di tre. I membri residui hanno stato indeterminato, non sono cancellati né esclusi dall’esecuzione; le loro possibili conseguenze sulla sicurezza rimangono sconosciute. Le invocazioni sono trattate strutturalmente da SE-03.5c; la valutazione dei goal rimane da sviluppare. Il caso eseguibile `examples/paths/UNORDERED_ALL.ttl` verifica due accessi DATA obbligatori in entrambi gli ordini; il risultato JSON mostra la distinzione tra ordine candidato ed evidenza locale. Non dimostra ancora la criticità cifratura/trasmissione. Non è richiesta una simulazione temporale o concorrente.
+
 ## Procedura operativa
 
 Seguire il caso [CRYPTOGRAPHY](ontologies/cryptography/DDTA_CRYPTOGRAPHY.md), che include comandi effettivi. Per un nuovo modulo creare una cartella `ontologies/<modulo>/`, un Markdown principale e un namespace distinto (`yaml ddta-namespace`, con `module`, `prefix`, `namespace`, `ontologyIRI`). Dichiarare le entità normative con `yaml ddta-ontology`, secondo le schede e il formato supportato dal generatore. Usare `status: approved` solo per record accettati nel vocabolario sperimentale o normativo pertinente; non trasformare una proposta in un fatto. Evitare IRI duplicati e risolvere i riferimenti selezionando insieme tutti i Markdown necessari. Un modulo può essere suddiviso in più documenti, come CRYPTOGRAPHY e i suoi contratti.
@@ -170,3 +330,72 @@ Il comando di validazione non scrive file. La generazione esporta i moduli selez
 ## Verifica e criteri di accettazione
 
 Verificare almeno: risoluzione di IRI e dipendenze; validazione YAML; stabilità del Turtle generato; casi di inferenza positiva e negativa; controlli SHACL se dichiarati; correttezza e determinismo delle query e dei confronti; conservazione delle identità; resa grafica e copertura delle regole. Separare esiti normativi, suggerimenti, ipotesi e limiti. La prova su un esempio non dimostra validità universale. Nessuna modifica automatica del progetto deve essere introdotta da una query o da un confronto. Le prove e i documenti candidati devono essere revisionati prima di promuoverli a riferimento stabile.
+
+## Analisi separata delle alternative PROCESS (esempio candidato SE-03.4)
+
+Il servizio comune individua i percorsi strutturali e conserva le scelte e i criteri delle alternative. Il Security Engine può utilizzare lo stesso interprete su proiezioni separate, senza attribuire a un ramo le operazioni appartenenti all'altro. Nell'esempio integrativo `examples/paths/ISOLATED_ALTERNATIVES.ttl`, due ReadStep alternativi accedono a Store distinti. L'esperto dichiara in un TTL specialistico separato il contributo ideale del tipo di Store al goal Integrity. Il JSON `examples/paths/ISOLATED_ALTERNATIVES_RESULT.json` documenta due risultati indipendenti: ciascuno riconosce le evidenze contestuali del proprio Store e contenuto. Non si deduce l'integrità del valore estratto o l'avvenuta lettura. Le condizioni non sono valutate; si tratta di candidati strutturali. L'analisi funzionale generale rimane separata: il fatto che un processo realizzi una funzione non dimostra l'applicazione dell'effetto di quella funzione in un suo specifico Step. L'esempio non costituisce ancora la valutazione dei SecurityGoal né la verifica delle precedenze tra rami obbligatori non ordinati. La guida operativa del pacchetto è `integration/SE034_README.md`.
+
+
+### Esempio di prosecuzione con soglia minima (SE-03.5b)
+
+Nel modello eseguibile `examples/paths/UNORDERED_ANY.ttl` due letture B e C sono partecipanti dello stesso controllo ANY/SUCCESS. Il JSON `UNORDERED_ANY_RESULT.json`, prodotto dal motore, contiene quattro candidati: B, C, B→C, C→B (seguiti dalla prosecuzione dichiarata). Nei primi due il partecipante non incluso ha stato indeterminato e l'analisi locale mostra due evidenze contestuali; negli altri due mostra quattro evidenze. `minimum` indica la soglia, `eligible` i membri ipotizzati idonei, `undetermined` i membri residui. La fattibilità resta sconosciuta. Non si può dedurre che la lettura residua non avvenga o che non produca effetti: queste ipotesi non sono ancora valutazioni dei SecurityGoal. Non occorre modellare thread, scheduling o sincronizzazione temporale per descrivere tali alternative logiche.
+
+
+### Invocazioni e confine dell'analisi funzionale (SE-03.5c)
+
+Un effetto ideale dichiarato per una Function è atteso sulla rappresentazione individuata dai suoi contratti al corretto completamento della funzione. Il processo di realizzazione non indica automaticamente lo Step che produce tale effetto; la correttezza della realizzazione non è dimostrata dalla sola dichiarazione. SECURITY deve poter analizzare il livello funzionale anche in assenza di PROCESS. PROCESS deve poter analizzare la struttura dei percorsi indipendentemente da SECURITY.
+
+Il servizio `enumerate_composition` collega ciascun percorso locale al processo richiamato mediante il call site dichiarato, senza appiattire i passi o introdurre semantica temporale. L'esempio `examples/paths/INVOKED_PROCESS.ttl` mostra due alternative del chiamante, di cui soltanto una richiama un altro processo. Il JSON riproducibile conserva il richiamo separatamente dalla sequenza interna del callee. Non si deduce che la Function realizzata dal callee abbia già prodotto l'effetto sul dato al momento della prosecuzione del chiamante. Dopo il consolidamento PROCESS e la valutazione funzionale dei SecurityGoal, un caso di studio progressivo CORE → CRYPTOGRAPHY → SECURITY → PROCESS → DATA consentirà di confrontare le conclusioni ottenibili ai diversi livelli. Nessuna nuova proprietà degli Step è introdotta.
+
+### Cicli e limiti dell'analisi strutturale (SE-03.5d)
+
+PROCESS può descrivere cicli senza imporre durate o numero di ripetizioni. Il servizio comune identifica le regioni cicliche del profilo esplorato, gli ingressi, le transizioni interne, le possibili uscite e le condizioni documentate. Conserva i prefissi che attestano un ritorno e i candidati finiti senza ripetizioni; non svolge iterazioni illimitate, non dimostra terminazione né fattibilità. L'esempio `examples/paths/CONDITIONAL_CYCLE.ttl` e il risultato JSON mostrano il ritorno TRUE e l'uscita FALSE. Questa analisi è autonoma da SECURITY; non consente di attribuire effetti funzionali ai singoli Step o a una specifica iterazione. L'utilità della combinazione sarà esaminata nel caso di studio integrativo, dopo il consolidamento PROCESS e l'analisi funzionale dei SecurityGoal.
+
+### Consolidamento del servizio PROCESS e possibili utilizzi
+
+Il Process Path Analyzer è un servizio generale indipendente da SECURITY:
+produce ipotesi strutturali di percorso, condizioni, configurazioni di
+completamento, riferimenti di invocazione e regioni cicliche nel profilo
+supportato. Il servizio non valuta la fattibilità delle condizioni né prova
+la terminazione. WAIT, END_BRANCH, ingressi indipendenti multipli e
+partecipanti complessi ricevono un limite esplicito. La matrice di
+tracciabilità è in `tools/common/docs/DDTA_PROCESS_PATHS_CONSOLIDATION.md`.
+
+L'analisi di sicurezza funzionale rimane indipendente dal dettaglio PROCESS.
+Gli effetti ideali sono attesi al corretto completamento della Function,
+sulle rappresentazioni individuate dai contratti; non sono attribuiti ai
+singoli Step. L'adattatore locale permette già di distinguere gli accessi
+DATA delle alternative. La valutazione dei SecurityGoal e il caso di studio
+progressivo CORE, CRYPTOGRAPHY, SECURITY, PROCESS e DATA sono passi successivi.
+L'uso del servizio per verifiche di requisiti operativi, pattern, analisi di
+impatto e progettazione di test costituisce una possibilità da verificare,
+non una funzionalità specialistica già implementata.
+
+### Utilizzo condizionale delle Function e conseguenze per SECURITY
+
+La verifica integrativa successiva al consolidamento PROCESS conferma un
+utilizzo distinto dall'analisi interna della realizzazione: un processo
+può selezionare condizionalmente gli Step che richiamano altri processi.
+La relazione `realizesFunction` permette di individuare le Function
+associate ai richiami (PROCESS §9.3); non si attribuiscono Function o effetti
+direttamente ai ProcessStep. Nel modello `CONDITIONAL_FUNCTION_USE.ttl`,
+il ramo TRUE richiama i processi che realizzano FC, F1, F2 e FD, il ramo
+FALSE quelli di FA e FB. Gli effetti rimangono associati ai contratti delle
+Function. È possibile confrontare ipotesi funzionali locali rispetto alla
+scelta operativa: con FC e FD in rami separati, una rimozione riconosciuta
+nell'analisi globale CORE può non essere riconosciuta in nessuna delle
+alternative PROCESS. Con FC comune ai rami, l'effetto sul suo output può
+essere atteso in entrambi, senza trasferirlo ad altri output non corrispondenti.
+
+Il servizio comune `resolve_function_uses` restituisce le associazioni
+dichiarate, non l'esecuzione. SECURITY mantiene separati il payload globale,
+l'analisi locale degli Step e l'ipotesi funzionale relativa ai richiami.
+L'ipotesi composta usa le regole SEC-R2/R5/R6 e i contratti esistenti,
+premettendo completamento conforme, rispetto delle precedenze funzionali
+e corrispondenze documentali dei dati. Non si inferiscono sincronizzazione,
+attese, produzione avvenuta, esecuzione dei callee o proprietà degli Step
+interni. Il profilo diretto non include canali e Store nell'ipotesi composta;
+la loro analisi resta separata. Il risultato non è una prova di sicurezza o
+una diagnosi di vulnerabilità. La valutazione dei SecurityGoal rimane SE-04.
+I tre TTL, i JSON eseguiti e `integration/FUNCTIONAL_PATHS_README.md` rendono
+riproducibile l'esperimento. Nessuna modifica alle ontologie è necessaria.

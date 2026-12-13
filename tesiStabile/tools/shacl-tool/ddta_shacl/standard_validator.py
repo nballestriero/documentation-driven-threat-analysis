@@ -1,6 +1,6 @@
 """Validate the DDTA SHACL authoring profile, not a project (SH-STD)."""
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Iterator
 
 from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS, OWL, URIRef
 from rdflib.plugins.sparql.parser import parseQuery
@@ -78,7 +78,7 @@ def _issue(report: Inspection, block: Block, code: str, message: str,
                                str(shape) if shape is not None else None, message))
 
 
-def _walk(value: Any):
+def _walk(value: Any) -> Iterator[CompValue]:
     """Walk RDFLib's parsed SPARQL tree for structural profile checks."""
     if isinstance(value, CompValue):
         yield value

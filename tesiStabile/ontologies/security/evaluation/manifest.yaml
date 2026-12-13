@@ -1,0 +1,15 @@
+schemaVersion: '1.0'
+id: DDTA-SECURITY-SEMANTICS
+version: '1.2'
+rules:
+- rules/SEC-R2.yaml
+- rules/SEC-R4-RESOURCE.yaml
+- rules/SEC-R4-CHANNEL.yaml
+- rules/SEC-R4-STORE.yaml
+- rules/SEC-R5.yaml
+- rules/SEC-R6-DESCENDANTS.yaml
+- rules/SEC-R6-TARGET.yaml
+policies:
+- policies/ideal-coverage.yaml
+- policies/dual-transit-experimental.yaml
+defaultPolicy: DDTA-IDEAL-COVERAGE

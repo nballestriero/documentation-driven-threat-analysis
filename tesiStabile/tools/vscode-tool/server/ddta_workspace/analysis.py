@@ -98,6 +98,16 @@ class EngineManager:
     def __init__(self, registry: dict[str, EngineSpec] | None = None,
                  *, framework_root: Path | None = None,
                  manifest: Path | None = None) -> None:
+        """Configure the worker coordinator from an explicit engine registry.
+
+        Args:
+            registry: Injected engine specifications, or None to load a manifest.
+            framework_root: Framework used to locate engine dependencies.
+            manifest: Explicit manifest path, overriding the bundled location.
+        Notes:
+            INT-API-04: the registry is copied; engine recognition logic
+            remains in the registered workers, not in this coordinator.
+        """
         self.framework_root = (framework_root.resolve() if framework_root is not None
                                else Path(__file__).resolve().parents[4])
         manifest_path = (manifest or self.framework_root / "tools" /

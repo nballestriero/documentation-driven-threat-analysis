@@ -23,6 +23,14 @@ class IncompleteRegion(ValueError):
     """Strict parse failure with independently verified editing-only triples."""
 
     def __init__(self, error: Exception, editing_triples: frozenset[Triple]) -> None:
+        """Preserve valid editing-prefix triples after a parser error.
+
+        Args:
+            error: Original parsing exception.
+            editing_triples: Frozen triples from the accepted editing prefix.
+        Notes:
+            Partial editing data is not a complete analysis graph.
+        """
         super().__init__(str(error))
         self.editing_triples = editing_triples
 
@@ -36,6 +44,15 @@ class LocatedParser(SinkParser):
     """
 
     def __init__(self, graph: Graph, base: str) -> None:
+        """Attach source-location tracking to the RDFLib Turtle parser.
+
+        Args:
+            graph: Graph populated by the RDF sink during parsing.
+            base: Base URI for relative Turtle identifiers.
+        Notes:
+            VS-LOC-01/04: record spans while the actual parser consumes
+            statements; do not reconstruct triples from textual labels.
+        """
         super().__init__(RDFSink(graph), baseURI=base, turtle=True)
         self.occurrences: list[Occurrence] = []
         self.depth = 0
