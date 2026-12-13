@@ -1,0 +1,7 @@
+# SE-07B — Analisi dei percorsi nel Security Worker
+
+Delta candidato sul checkpoint `7b961eb66feec7193bcfacc8496da108a6b9b1bb`; richiede SE-07A applicato (11 file verificati nel log Windows, 302/302 test). `processIri` è una selezione singola esplicita, opzionale. L'assenza del campo conserva il profilo globale. Il selettore invalido non passa al profilo globale; un processo valido con topologia incompleta conserva i risultati e le osservazioni del motore esistente. Nessun cambiamento del protocollo, delle ontologie, della localizzazione, dei renderer o degli algoritmi specialistici.
+
+Le guide `DDTA_SECURITY_WORKER*.md` sono aggiornate in luogo, con requisiti SEC-W-07/08 e forma dei risultati. Il profilo di esempio `security-process-profile.yaml` è utilizzabile con un progetto che contiene il processo `urn:ddta:function-use:P` (fixture FUNCTION_USE); non con la sola fixture di default delle targhe. I test sostituiscono il buffer indicizzato senza salvare il file.
+
+Sei prove locali mediante worker reale (tre gruppi da due, tutte OK): confronto integrale con API nativa e profilo globale; separazione dei rami; prefissi incompleti; sette selezioni invalide; indipendenza della classificazione; revisione del buffer e replay dello snapshot. Non eseguita la regressione cumulativa completa sul delta: attesi 308 test in 26 suite. Non è ancora una prova di pubblicazione LSP o del client grafico. La selezione di un processo non limita il numero di candidati; il timeout del coordinatore resta applicabile. Nessun commit o push.

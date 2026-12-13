@@ -1,0 +1,6 @@
+engines:
+  - id: security
+    enabled: true
+    timeout: 60
+    options:
+      diagnosticPolicy: design

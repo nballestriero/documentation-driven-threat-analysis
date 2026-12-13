@@ -1,0 +1,7 @@
+engines:
+  - id: security
+    enabled: true
+    timeout: 60
+    options:
+      diagnosticPolicy: design
+      processIri: "urn:ddta:function-use:P"

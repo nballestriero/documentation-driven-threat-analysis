@@ -338,14 +338,30 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             await vscode.commands.executeCommand('markdown.showPreview', vscode.Uri.parse(uri));
         } catch (error) { void vscode.window.showErrorMessage(`DDTA: ${String(error)}`); }
     }));
-    for (const [command, enabled] of [['enableContracts', true], ['disableContracts', false]] as const) {
-        context.subscriptions.push(vscode.commands.registerCommand(`ddta.${command}`, async () => {
-            try {
-                await service.sendRequest('ddta/setContracts', { enabled });
-                void vscode.window.showInformationMessage(`DDTA Contracts: ${enabled ? 'enabled' : 'disabled'}`);
-            } catch (error) { void vscode.window.showErrorMessage(`DDTA: ${String(error)}`); }
-        }));
-    }
+    // VS-MOD-04: use the registry, not specialist names in the client.
+    context.subscriptions.push(vscode.commands.registerCommand('ddta.manageEngines', async () => {
+        try {
+            type EngineState = {id: string; enabled: boolean; registered: boolean; configured: boolean};
+            const states = await service.sendRequest<EngineState[]>('ddta/listEngines', {});
+            const items = states.filter(state => state.registered || state.enabled).map(state => ({
+                label: state.id,
+                description: state.enabled ? 'Enabled' : 'Disabled',
+                detail: state.registered
+                    ? (state.configured ? 'Session configuration' : 'Default options if enabled')
+                    : 'Unavailable — can be disabled',
+                state
+            }));
+            const choice = await vscode.window.showQuickPick(items, {
+                placeHolder: 'Select an engine to enable or disable for this session'
+            });
+            if (!choice) return;
+            const enabled = !choice.state.enabled;
+            await service.sendRequest<EngineState[]>('ddta/setEngineEnabled', {
+                id: choice.state.id, enabled
+            });
+            void vscode.window.showInformationMessage(`DDTA ${choice.state.id}: ${enabled ? 'enabled' : 'disabled'}`);
+        } catch (error) { void vscode.window.showErrorMessage(`DDTA: ${String(error)}`); }
+    }));
     if (config.get<boolean>('startupCheck', false)) void runCheck();
 }
 

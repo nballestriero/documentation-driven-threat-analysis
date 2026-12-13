@@ -121,3 +121,44 @@ La revisione generale deve includere Ontology, Visualization, SHACL, Contracts, 
 ## Aggiornamento SE-06C3B
 
 SQ-SEC-01 corretto: rimozione di compatibilità non necessaria; `originEvidence` obbligatorio nella firma del resolver e nei due schemi. Il controllo esistente di origine diretta e coerenza semantica viene ora applicato a ogni rimozione. Il produttore SEC-R5 già soddisfa il contratto. Nessun aggiornamento degli algoritmi di riconoscimento o dei consumatori. Test dedicati 7/7 e regressione mirata 64/64 locali; qualificazione cumulativa ancora richiesta. Per Q-01 vedere DDTA_SOFTWARE_QUALITY_REVIEW.md: regressione Windows completata per il servizio YAML. Le altre osservazioni restano aperte o differite.
+
+## Aggiornamento SE-07A
+
+SQ-SEC-06/07: registrato `SecurityAdapter` sul Template Method esistente; seleziona valutazione globale e osservazioni diagnostiche, senza riscrivere il motore. `SecurityDiagnosticAdapter` resta il responsabile della classificazione e il suo hook è riusato dall'adattatore esterno. Il worker usa il contesto già catturato e i servizi `restore_semantics` e `pattern_knowledge.restore`; nessuna lettura delle fonti normative del progetto durante l'esecuzione. I documenti di classificazione sono quelli installati e restano separati dalla cattura di progetto. Nessun nuovo protocollo o coordinatore. Dieci prove locali in tre esecuzioni e CLI con report JSON/Markdown; il profilo dei percorsi, le verifiche di pubblicazione LSP e del client restano aperte.
+
+## Aggiornamento SE-07B
+
+L'opzione `processIri` seleziona una facciata esistente (`analyze_paths` invece di `analyze_goals`) nel solo adattatore. Il Template Method comune, i servizi RDF, i percorsi PROCESS e il classificatore restano immutati. Nessun nuovo schema di trasporto; il payload specialistico conserva integralmente i tre scope e le diagnostiche native. Non introdurre scansione automatica di tutti i processi: selezione esplicita, timeout comune, fattibilità e stato runtime ignoti. Sei prove locali mediante worker reale; verifica cumulativa e pubblicazione LSP ancora da eseguire.
+
+## Aggiornamento SE-07C1
+
+Il requisito di estensibilità INT-API-04 e l'isolamento VS-MOD-01/04 erano già
+previsti; nessun nuovo coordinatore o schema worker. La lacuna del comando
+LSP specifico per Contracts è chiusa mediante una lista dinamica ricavata dal
+registro e dalla configurazione corrente e un comando generico per ID.
+La modifica è limitata alla superficie LSP e al client TypeScript, con
+aggiornamento dei test e delle guide esistenti nell'overlay candidato.
+Il profilo su disco rimane la sorgente persistente iniziale. Gli ID non
+registrati non sono attivabili. Un'attivazione esplicita fuori profilo usa
+EngineRequest predefinito. Il cambio di stato invalida la generazione e
+conserva i finding correnti dei peer; non introduce cancellazione anticipata
+del worker. Tre nuovi test di integrazione e quattro test stdio preesistenti
+superati localmente; replay deterministico per il risultato obsoleto, non
+una prova di tutte le possibili concorrenze. TypeScript: solo controllo di
+transpilation sintattica, compilazione completa bloccata per dipendenze npm
+non presenti in cache. Verifica cumulativa e collaudo grafico da effettuare.
+
+
+## SE-07 FINAL — chiusura del perimetro di integrazione
+
+Il delta contiene esclusivamente verifiche, preparazione di un progetto
+sperimentale e documentazione. LSP, coordinatore, registro, adattatori,
+protocolli, ontologie e regole operative restano identici a SE-07C1.
+La prova stdio reale supera il ciclo automatico e l'analisi della correzione;
+la prova congiunta è parziale in assenza di pyshacl (quattro motori e isolamento
+verificati). Nessuna nuova architettura. La chiusura Windows richiede i due
+nuovi test, la regressione nativa (distinguere lo skip intenzionale della prova
+senza pyshacl), la compilazione dell'estensione e il collaudo manuale previsto.
+Il progetto temporaneo contiene una shape demo esplicitamente candidata e
+un modello plate-gate intenzionalmente non protetto all'apertura. Non attesta
+la sicurezza runtime né la qualificazione delle shape normative CORE.

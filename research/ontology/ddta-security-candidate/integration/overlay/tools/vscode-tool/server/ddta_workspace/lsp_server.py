@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from rdflib import Graph, URIRef
 
-from .analysis import EngineManager, load_profile
+from .analysis import EngineManager, EngineRequest, load_profile
 from .assistance import coordinate, syntax_items
 from .context import AnalysisContext, ContextResolver
 from .knowledge import KnowledgeService
@@ -365,6 +365,67 @@ class Server:
             self.notify('textDocument/publishDiagnostics', {'uri': uri, 'diagnostics': []})
         self.published = current
 
+    def engine_states(self) -> list[dict[str, Any]]:
+        """List registered and configured engines without importing workers.
+
+        The project profile is the initial selection; omitted engines are
+        inactive. Unavailable configured IDs remain visible (VS-MOD-01/04).
+        """
+        registry = EngineManager(
+            framework_root=self.config.framework_root).registry
+        configured = {request.id: request for request in self.requests}
+        return [
+            {'id': name, 'registered': name in registry,
+             'enabled': configured[name].enabled if name in configured else False,
+             'configured': name in configured}
+            for name in sorted(registry.keys() | configured.keys())
+        ]
+
+    def set_engine_enabled(self, params: dict) -> list[dict[str, Any]]:
+        """Change one engine's session state, preserving other engine options.
+
+        Args:
+            params: Engine ID and strictly Boolean enabled flag.
+        Returns:
+            Updated engine states.
+        Raises:
+            ValueError: Invalid parameters, unknown ID or unavailable engine
+                selected for activation.
+        Notes:
+            VS-MOD-04: invalidate pending jobs and retain current peer findings.
+            An explicitly selected, registered but unconfigured engine receives
+            EngineRequest defaults. Never rewrite the project profile.
+        """
+        if (not isinstance(params, dict) or set(params) != {'id', 'enabled'}
+                or not isinstance(params['id'], str)
+                or type(params['enabled']) is not bool):
+            raise ValueError('Expected engine id and Boolean enabled')
+        name, enabled = params['id'], params['enabled']
+        states = self.engine_states()
+        state = next((item for item in states if item['id'] == name), None)
+        if state is None or (enabled and not state['registered']):
+            raise ValueError(f'Engine is not registered: {name}')
+        if state['enabled'] == enabled:
+            return states
+        if state['configured']:
+            self.requests = tuple(
+                replace(request, enabled=enabled) if request.id == name
+                else request for request in self.requests)
+        else:
+            self.requests += (EngineRequest(name, enabled=enabled),)
+        # Unlike a document edit, an activation change does not invalidate
+        # the source revision of completed findings from unaffected peers.
+        self.generation += 1
+        if self.last_results is not None:
+            self.last_results = {
+                **self.last_results,
+                'engines': [item for item in self.last_results['engines']
+                            if item['id'] != name],
+            }
+        self.publish(self.last_results)
+        self.due = monotonic() + 0.6
+        return self.engine_states()
+
     def changed(self) -> None:
         """Invalidate pending semantic output and debounce the next analysis."""
         self._refresh_knowledge()
@@ -575,9 +636,10 @@ class Server:
             return {'externalStatus': self.external_status,
                     'regions': self.external.status(path, doc.version)
                     if self.external is not None and doc is not None else []}
-        elif method == 'ddta/setContracts':
-            self.requests = tuple(replace(r, enabled=params['enabled']) if r.id == 'contracts' else r for r in self.requests)
-            self.changed()
+        elif method == 'ddta/listEngines':
+            return self.engine_states()
+        elif method == 'ddta/setEngineEnabled':
+            return self.set_engine_enabled(params)
         elif method == 'ddta/analyze':
             if self.manual is not None:
                 raise ValueError('An analysis is already queued')

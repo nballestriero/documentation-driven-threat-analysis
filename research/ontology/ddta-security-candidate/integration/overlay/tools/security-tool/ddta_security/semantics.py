@@ -127,6 +127,34 @@ class SemanticsSnapshot:
         raise ValueError(f'Unknown evaluation policy: {selected}')
 
 
+def restore_semantics(metadata: Mapping[str, Any]) -> SemanticsSnapshot:
+    """Restore an already acquired catalog without reading normative files.
+
+    Args:
+        metadata: Captured metadata from load_semantics().metadata().
+
+    Returns:
+        Independent immutable snapshot with the same catalog digest.
+
+    Raises:
+        ValueError: Missing or inconsistent catalog digest or version.
+
+    Notes:
+        KC-07/08, INT-API-03: the trusted local worker transport preserves
+        validated acquisition results. A digest is an integrity check, not
+        authentication or validation of arbitrary external catalogs.
+    """
+    record = dict(metadata)
+    expected = record.pop('digest', None)
+    if (record.get('schemaVersion') != '1.0'
+            or not isinstance(expected, str)
+            or sha256(_canonical(record).encode('utf-8')).hexdigest()
+            != expected):
+        raise ValueError('Invalid captured SECURITY catalog version or digest')
+    record['digest'] = expected
+    return SemanticsSnapshot(_canonical(record))
+
+
 class _Sources:
     """Read only explicitly named resources and retain the bytes used."""
 

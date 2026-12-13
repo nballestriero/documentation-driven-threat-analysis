@@ -405,3 +405,50 @@ La regressione Windows SE-06B ha attestato 270/270 test in 22 suite (prima del d
 ### Aggiornamento SE-06C3B — SEC-R5 / SE-L07 / SE-L10 / INT-API-05
 
 La provenienza esplicita di una rimozione è obbligatoria ai confini operativi: firma `inverse-removal`, schema regola e schema payload. `validate_payload` non accetta più il caso storico privo di origine. `test_se06c3b.py::test_rule_requires_origin`, `test_resolver_requires_origin`, `test_payload_requires_origin`, `test_payload_origin_type`, `test_payload_origin_consistency`, `test_real_producer`, `test_published_example` verificano omissione, tipo, coerenza e produttore effettivo. Sette prove superate localmente. Restano validi i limiti semantici SEC-R5 della matrice: non si deducono trasformazioni arbitrarie, completamenti runtime o origini ambigue. La qualificazione cumulativa successiva al delta non è ancora eseguita.
+
+### Aggiornamento SE-07A — integrazione del worker globale
+
+SEC-W-01–06 collegano `ddta_security.adapter.SecurityAdapter`, `semantics.restore_semantics` e il manifest `server/engines.json` a `test_se07a.py` e alle tre guide del worker. Registrazione, equivalenza nativa con requisiti espliciti e SEC-POL, cambio delle politiche, indipendenza della classificazione, integrità e riuso della cattura normativa, rifiuto delle opzioni, isolamento dei componenti e requisiti senza catalogo Patterns verificati con dieci prove locali. INT-API-03/04, VS-MOD e KC-07/08: nessuna modifica al protocollo o al coordinatore. SEC-POL-05 ora verificato anche attraverso il worker globale. Non equivale a prova end-to-end del publisher LSP con il worker o del client grafico. Restano da integrare l'analisi dei percorsi nel profilo e il ciclo editoriale completo.
+
+### Aggiornamento SE-07B — selezione PROCESS nel worker
+
+SEC-W-07/08: `adapter.py` delega a `analyze_paths` con valutazione abilitata quando `processIri` è dichiarato; il profilo globale resta invariato. Sei prove in `test_se07b.py` verificano il trasporto nativo completo, separazione dei rami e scope diagnostici, prefissi incompleti, selettori invalidi, severità indipendente e buffer/snapshot. I test SE-07A sono stati confermati 10/10 nella regressione Windows precedente al delta. Nessuna modifica alle regole di sicurezza o al protocollo. Pubblicazione automatica LSP e client GUI ancora da verificare.
+
+### Aggiornamento SE-07C1 — controllo generico della sessione
+
+SE-07B confermato su Windows: 308/308 in 26 suite. VS-MOD-04 e INT-API-04:
+il comando Contracts è sostituito dalle operazioni LSP generiche `listEngines`
+e `setEngineEnabled`; il coordinatore, protocollo worker, registro e motori
+rimangono invariati. `test_se07c1.py` verifica scoperta da registro e profilo,
+validazione, opzioni e timeout conservati, attivazione esplicita di un motore
+assente dal profilo, pubblicazione e rimozione selettiva delle diagnostiche
+SECURITY e di un peer registrato, scarto di un risultato reale riproposto a
+una generazione superata. Tre prove locali passate. `test_lsp.py` aggiornato:
+quattro prove locali passate, inclusa sessione stdio Contracts. Il test di
+integrazione SECURITY esercita `Server.handle` e `Server.tick` senza client
+stdio. Non certifica ancora le modifiche di buffer SECURITY via stdio o la GUI.
+
+
+### SE-07 FINAL — collaudo accorpato
+
+SE-07C1: 311/311 test, 27 suite, due regressioni Windows confermate dal log.
+`test_se07_final.py::test_automatic_stdio` (VS-RC-02, VS-MOD-04, VS-LOC,
+SEC-W-04) esercita il protocollo reale e i worker SECURITY e Vocabulary.
+La pubblicazione del finding Vocabulary nella nuova versione distingue la
+conclusione dell'analisi dalla semplice invalidazione immediata. Un report
+esplicito successivo conferma i goal covered e il worker completed. Verifica
+correzione/ricomparsa, range esatto, attivazione dinamica e file invariati.
+Prova locale finale: 1/1, 40,362 s. Nessuna modifica operativa.
+
+`test_five_engine_profile` (INT-API-03/04, SH-INT-03/07): profilo comune con
+cinque adattatori, report prima e dopo conoscenza SECURITY invalida. Localmente
+Contracts, Vocabulary, Patterns e SECURITY completano il primo run; il secondo
+mantiene i tre peer completati con risultati invariati (esclusa revisione
+normativa), SECURITY incomplete. SHACL incomplete per pyshacl mancante.
+Il test termina deliberatamente con errore di verifica incompleta in tale
+ambiente; non è uno skip conteggiabile come pass. Con pyshacl presente si
+richiedono cinque completed iniziali, solo SECURITY incomplete dopo l'errore,
+report SHACL non conforme con proiezione completa e almeno un finding.
+Le shape sono la fixture demo già esistente, non una qualificazione normativa.
+Il lanciatore riusa la regressione nativa e il build TypeScript; GUI da verificare
+con il server Turtle autonomo dichiarato in editor-dependencies.json.
