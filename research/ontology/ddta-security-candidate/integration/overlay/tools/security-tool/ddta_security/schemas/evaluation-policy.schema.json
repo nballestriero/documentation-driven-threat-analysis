@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DDTA SECURITY evaluation-policy",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+(?:\\.[0-9]+)?$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pointCriteria": {
+      "type": "object",
+      "properties": {
+        "representation": {
+          "type": "object",
+          "properties": {
+            "anyOf": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "representationProtection",
+                    "contextProtection"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "anyOf"
+          ],
+          "additionalProperties": false
+        },
+        "transit": {
+          "type": "object",
+          "properties": {
+            "anyOf": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "representationProtection",
+                    "contextProtection"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "anyOf"
+          ],
+          "additionalProperties": false
+        },
+        "stored": {
+          "type": "object",
+          "properties": {
+            "anyOf": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "representationProtection",
+                    "contextProtection"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "anyOf"
+          ],
+          "additionalProperties": false
+        },
+        "resource": {
+          "type": "object",
+          "properties": {
+            "anyOf": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "representationProtection",
+                    "contextProtection"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "anyOf"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "representation",
+        "transit",
+        "stored",
+        "resource"
+      ],
+      "additionalProperties": false
+    },
+    "outcomes": {
+      "type": "object",
+      "properties": {
+        "allCovered": {
+          "const": "covered"
+        },
+        "partialCoverage": {
+          "const": "partiallyCovered"
+        },
+        "noCoverage": {
+          "const": "notDemonstrated"
+        },
+        "unresolved": {
+          "const": "notEvaluated"
+        },
+        "noPoints": {
+          "const": "notEvaluated"
+        },
+        "explicitContradiction": {
+          "const": "contradicted"
+        }
+      },
+      "required": [
+        "allCovered",
+        "partialCoverage",
+        "noCoverage",
+        "unresolved",
+        "noPoints",
+        "explicitContradiction"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "description",
+    "pointCriteria",
+    "outcomes"
+  ],
+  "additionalProperties": false
+}

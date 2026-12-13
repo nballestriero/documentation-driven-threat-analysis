@@ -1,0 +1,33 @@
+@prefix sec: <https://w3id.org/ddta/security#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix map: <urn:ddta:security:alignment:> .
+@prefix hz: <http://www.ida.liu.se/~iislab/projects/secont/Security.owl#> .
+@prefix d3f: <http://d3fend.mitre.org/ontologies/d3fend.owl#> .
+@prefix im: <http://www.grsu.by/net/OdTMIntegratedModel#> .
+@prefix old: <urn:ddta:experimental:security:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+# Candidate alignment layer, not equivalence axioms or native source facts.
+map:mapsToGoal a owl:AnnotationProperty .
+map:relatedTechnique a owl:AnnotationProperty .
+map:candidateTechnique a owl:AnnotationProperty .
+map:forGoal a owl:AnnotationProperty .
+map:contextType a owl:AnnotationProperty .
+map:candidateWeakness a owl:AnnotationProperty .
+map:contributesTo a owl:AnnotationProperty .
+map:correspondsTo a owl:AnnotationProperty .
+
+hz:Confidentiality map:mapsToGoal sec:Confidentiality .
+hz:Integrity map:mapsToGoal sec:Integrity .
+crypto:Encryption map:relatedTechnique hz:Encryption .
+d3f:MessageEncryption map:contributesTo sec:Confidentiality .
+d3f:EncryptedTunnels map:contributesTo sec:Confidentiality .
+d3f:MessageAuthentication map:contributesTo sec:Integrity .
+<https://w3id.org/ddta/patterns#PAT-CRYPTO-TRANSMISSION-01>
+    map:candidateTechnique d3f:MessageEncryption .
+map:TransitGap map:forGoal sec:Confidentiality ;
+    map:contextType ddta:CommunicationChannel ; map:candidateWeakness im:CWE-311 .
+im:ATTCK-T1040 map:correspondsTo d3f:T1040 .
+# The separately preserved ATTACK_SUPPLEMENT.ttl supplies old:hasMitigation.
+# Not a relation native to D3FEND and not a newly verified live source.

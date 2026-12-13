@@ -1,0 +1,7 @@
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix ex: <https://example.org/ddta/plate-gate#> .
+# Additional design assumptions; no inferred trust.
+ex:CameraSystem d:hasBoundary ex:CameraBoundary .
+ex:PlateRecognitionSystem d:hasBoundary ex:ProcessingBoundary .
+ex:CameraBoundary a d:Boundary ; d:encloses ex:CameraEndpoint .
+ex:ProcessingBoundary a d:Boundary ; d:encloses ex:ProcessingEndpoint .

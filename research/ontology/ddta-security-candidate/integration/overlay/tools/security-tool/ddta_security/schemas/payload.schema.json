@@ -1,0 +1,1078 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DDTA SECURITY payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "idealEffects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "function": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "effect": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "goal": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "referenceTarget": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "resolutionStatus": {
+            "enum": [
+              "resolved",
+              "unresolved",
+              "ambiguous",
+              "unsupported"
+            ]
+          },
+          "candidateTargets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "function",
+          "effect",
+          "goal",
+          "referenceTarget",
+          "resolutionStatus",
+          "candidateTargets"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": false
+    },
+    "securityEvidence": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "const": "representationProtection"
+              },
+              "goal": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "entity": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  }
+                },
+                "required": [
+                  "entity"
+                ],
+                "additionalProperties": false
+              },
+              "effect": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "occurrence": {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  },
+                  "direction": {
+                    "const": "output"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "direction"
+                ],
+                "additionalProperties": false
+              },
+              "binding": {
+                "type": "object",
+                "properties": {
+                  "referenceContract": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  },
+                  "concreteContract": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  },
+                  "referencePath": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                    },
+                    "minItems": 0,
+                    "uniqueItems": false
+                  },
+                  "concretePath": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                    },
+                    "minItems": 0,
+                    "uniqueItems": false
+                  }
+                },
+                "required": [
+                  "referenceContract",
+                  "concreteContract",
+                  "referencePath",
+                  "concretePath"
+                ],
+                "additionalProperties": false
+              },
+              "derivation": {
+                "type": "object",
+                "properties": {
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "rules"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "goal",
+              "target",
+              "origin",
+              "effect",
+              "occurrence",
+              "binding",
+              "derivation"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "const": "contextProtection"
+              },
+              "goal": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "entity": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  }
+                },
+                "required": [
+                  "entity"
+                ],
+                "additionalProperties": false
+              },
+              "context": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "resource"
+                  },
+                  "resource": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "resource"
+                ],
+                "additionalProperties": false
+              },
+              "derivation": {
+                "type": "object",
+                "properties": {
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "rules"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "goal",
+              "target",
+              "origin",
+              "context",
+              "derivation"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "const": "contextProtection"
+              },
+              "goal": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "entity": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  }
+                },
+                "required": [
+                  "entity"
+                ],
+                "additionalProperties": false
+              },
+              "context": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "transit"
+                  },
+                  "resource": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  },
+                  "sender": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  },
+                  "receiver": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "resource",
+                  "sender",
+                  "receiver"
+                ],
+                "additionalProperties": false
+              },
+              "derivation": {
+                "type": "object",
+                "properties": {
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "rules"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "goal",
+              "target",
+              "origin",
+              "context",
+              "derivation"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "const": "contextProtection"
+              },
+              "goal": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "origin": {
+                "type": "object",
+                "properties": {
+                  "entity": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  }
+                },
+                "required": [
+                  "entity"
+                ],
+                "additionalProperties": false
+              },
+              "context": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "stored"
+                  },
+                  "resource": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "resource"
+                ],
+                "additionalProperties": false
+              },
+              "derivation": {
+                "type": "object",
+                "properties": {
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "rules"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "goal",
+              "target",
+              "origin",
+              "context",
+              "derivation"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "derivedCoverage"
+              },
+              "goal": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "effect": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "originEvidence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "concretePath": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                },
+                "minItems": 1
+              },
+              "coverageSemantics": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "derivation": {
+                "type": "object",
+                "properties": {
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "rules"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "goal",
+              "target",
+              "effect",
+              "originEvidence",
+              "concretePath",
+              "coverageSemantics",
+              "id",
+              "derivation"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": false
+    },
+    "effectRemovals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "effectRemoval"
+          },
+          "goal": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "entity": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              }
+            },
+            "required": [
+              "entity"
+            ],
+            "additionalProperties": false
+          },
+          "effect": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "inputTarget": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "occurrence": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "direction": {
+                "const": "output"
+              }
+            },
+            "required": [
+              "operation",
+              "direction"
+            ],
+            "additionalProperties": false
+          },
+          "derivation": {
+            "type": "object",
+            "properties": {
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "rules"
+            ],
+            "additionalProperties": false
+          },
+          "originEvidence": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "goal",
+          "target",
+          "origin",
+          "effect",
+          "inputTarget",
+          "occurrence",
+          "derivation"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": false
+    },
+    "goalEvaluations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "requiredGoal": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "status": {
+            "enum": [
+              "covered",
+              "partiallyCovered",
+              "notDemonstrated",
+              "contradicted",
+              "notEvaluated"
+            ]
+          },
+          "supportingEvidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "contextualEvidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "policy": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "representation",
+                    "transit",
+                    "stored",
+                    "resource"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                },
+                "status": {
+                  "enum": [
+                    "covered",
+                    "partiallyCovered",
+                    "notDemonstrated",
+                    "contradicted",
+                    "notEvaluated"
+                  ]
+                },
+                "supportingEvidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                "operation": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                },
+                "direction": {
+                  "enum": [
+                    "input",
+                    "output",
+                    "transit",
+                    "stored",
+                    "resource"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "mode",
+                "target",
+                "status",
+                "supportingEvidence",
+                "operation",
+                "direction"
+              ],
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "covered"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "supportingEvidence": {
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 0,
+            "uniqueItems": false
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requirementPolicy": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patternId": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+          },
+          "binding": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "transit"
+                  },
+                  "start": {
+                    "type": "object",
+                    "properties": {
+                      "operation": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                      },
+                      "direction": {
+                        "const": "output"
+                      },
+                      "element": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "direction",
+                      "element"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "end": {
+                    "type": "object",
+                    "properties": {
+                      "operation": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                      },
+                      "direction": {
+                        "const": "input"
+                      },
+                      "element": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "direction",
+                      "element"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "channel": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "start",
+                  "end",
+                  "channel"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "path"
+                  },
+                  "start": {
+                    "type": "object",
+                    "properties": {
+                      "operation": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                      },
+                      "direction": {
+                        "const": "output"
+                      },
+                      "element": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "direction",
+                      "element"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "end": {
+                    "type": "object",
+                    "properties": {
+                      "operation": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                      },
+                      "direction": {
+                        "const": "input"
+                      },
+                      "element": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "direction",
+                      "element"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "requiredGoal",
+          "status",
+          "supportingEvidence",
+          "contextualEvidence",
+          "policy",
+          "points",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+          "requirementPolicy": [
+            "matchId",
+            "patternId",
+            "binding",
+            "scope"
+          ],
+          "matchId": [
+            "requirementPolicy",
+            "patternId",
+            "binding",
+            "scope"
+          ],
+          "patternId": [
+            "requirementPolicy",
+            "matchId",
+            "binding",
+            "scope"
+          ],
+          "binding": [
+            "requirementPolicy",
+            "matchId",
+            "patternId",
+            "scope"
+          ],
+          "scope": [
+            "requirementPolicy",
+            "matchId",
+            "patternId",
+            "binding"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "covered"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "points": {
+                  "minItems": 1,
+                  "items": {
+                    "properties": {
+                      "status": {
+                        "const": "covered"
+                      }
+                    }
+                  }
+                },
+                "supportingEvidence": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": false
+    },
+    "analysisMetadata": {
+      "type": "object",
+      "properties": {
+        "catalogId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+        },
+        "catalogVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+(?:\\.[0-9]+)?$"
+        },
+        "catalogDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "evaluationPolicy": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+        },
+        "evaluationPolicyVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+(?:\\.[0-9]+)?$"
+        }
+      },
+      "required": [
+        "catalogId",
+        "catalogVersion",
+        "catalogDigest",
+        "evaluationPolicy",
+        "evaluationPolicyVersion"
+      ],
+      "additionalProperties": false
+    },
+    "policySelections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+          },
+          "pattern": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9._-]*$"
+          },
+          "requiredGoal": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "noMatch",
+              "unresolved"
+            ]
+          },
+          "matchIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "pattern",
+          "requiredGoal",
+          "status",
+          "matchIds",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "matched"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "matchIds": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "matchIds": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "idealEffects",
+    "securityEvidence",
+    "effectRemovals",
+    "goalEvaluations",
+    "analysisMetadata",
+    "policySelections"
+  ],
+  "additionalProperties": false
+}

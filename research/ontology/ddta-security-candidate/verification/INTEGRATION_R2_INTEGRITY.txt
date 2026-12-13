@@ -1,0 +1,28 @@
+Baseline SHA-256: 481/481 identical to Integration R1.
+Generated SECURITY: only ddta:Contract added to requiresGoal domain union; remaining graph isomorphic after removal of domain union.
+No file removed from R1.
+
+Changed existing files (before writing this report):
+00_PERCORSO_REVISIONE.md
+integration/README.md
+integration/overlay/tools/security-tool/ddta_security/specialist.py
+integration/test_stage041.py
+ontologies/security/DDTA_SECURITY.md
+ontologies/security/DDTA_SECURITY_ANALYSIS.md
+ontologies/security/DDTA_SECURITY_SPECIALIST_STANDARD.md
+review/security_review.py
+review/specialist.py
+review/verify_r3.py
+verification/R3_RESULTS.json
+verification/R3_VERIFY.log
+verification/R4_RESULTS.json
+verification/REPORT_INTEGRATION_R1.md
+verification/REPORT_R3.md
+verification/RESULTS.json
+verification/security.ttl
+
+Added files:
+examples/contract-scope/CONTRACT_GOAL.ttl
+examples/contract-scope/CONTRACT_SCOPE.md
+verification/INTEGRATION_R2_TESTS.log
+verification/INTEGRATION_R2_VSCODE_REGRESSION.log

@@ -1,0 +1,151 @@
+"""Execute captured SECURITY declarations (SE-03, SE-D01/04, SE-E01–08)."""
+from __future__ import annotations
+
+from collections.abc import Mapping, Callable
+from dataclasses import dataclass
+from hashlib import sha256
+import json
+from rdflib import Graph, URIRef
+
+from .query_context import query_dataset
+from .resolvers import Resolution, Resolvers
+from .semantics import SemanticsSnapshot, validate_payload
+from .specialist import S, validate_knowledge, validate_project
+
+
+def canonical(value: object) -> str:
+    """Return deterministic JSON for record identity and ordering."""
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+
+
+def substitute(template: object, bindings: dict) -> object:
+    """Resolve declared variables; fail explicitly on unbound values."""
+    if isinstance(template, str) and template.startswith('?'):
+        return bindings[template]
+    if isinstance(template, dict):
+        return {key: substitute(value, bindings) for key, value in template.items()}
+    if isinstance(template, list):
+        return [substitute(value, bindings) for value in template]
+    return template
+
+
+@dataclass(frozen=True)
+class Analysis:
+    """Candidate specialist payload and unresolved rule observations.
+
+    Issues are not common DDTA Findings yet; diagnostic integration is SE-05.
+    """
+
+    payload: dict
+    issues: tuple[dict, ...]
+
+
+def interpret(snapshot: SemanticsSnapshot, project_view: Graph, knowledge: Graph,
+              registry: Mapping[str, Callable], policy_id: str | None = None) -> Analysis:
+    """Execute local SELECT, registered resolve and produce declarations.
+
+    Args:
+        snapshot: Validated captured catalog, including exact query text.
+        project_view: Materialized project graph.
+        knowledge: Reference knowledge, distinct from project assertions.
+        registry: Explicit resolver adapters supplied by the caller.
+        policy_id: Selected policy metadata; evaluation is deferred to SE-04.
+
+    Returns:
+        Validated payload and observations for unresolved rule occurrences.
+    """
+    catalog = snapshot.metadata()
+    policy = snapshot.policy(policy_id)
+    dataset = query_dataset(project_view, knowledge)
+    evidence, removals, ideals, issues = {}, {}, {}, []
+    handled_modes = set()
+    for phase in ('effect-resolution', 'effect-removal', 'effect-coverage'):
+        for entry in catalog['rules']:
+            rule = entry['declaration']
+            if rule['phase'] != phase:
+                continue
+            key = rule['id']
+            result = dataset.query(catalog['queries'][rule['match']['query']])
+            for row in result:
+                if any(not isinstance(value, URIRef) for value in row.asdict().values()):
+                    issues.append(dict(rule=key, status='unresolved', reason='Non-IRI binding'))
+                    continue
+                bindings = {'?' + k: str(v) for k, v in row.asdict().items()}
+                if phase == 'effect-coverage':
+                    handled_modes.add((bindings.get('?function'), bindings.get('?effect'),
+                                       bindings.get('?coverageSemantics')))
+                spec = rule.get('resolve')
+                resolution = Resolution('resolved', ({},))
+                try:
+                    if spec:
+                        resolver = registry.get(spec['service'])
+                        resolution = (resolver(substitute(spec['inputs'], bindings),
+                                               list(evidence.values())) if resolver else
+                                      Resolution('unsupported'))
+                    if rule['produce']['kind'] == 'representationProtection':
+                        ideal = {k: bindings['?' + k] for k in
+                                 ('function', 'effect', 'goal', 'referenceTarget')}
+                        ideal.update(resolutionStatus=resolution.status,
+                                     candidateTargets=list(resolution.candidates))
+                        ideals[canonical(ideal)] = ideal
+                    if resolution.status != 'resolved':
+                        issues.append(dict(rule=key, status=resolution.status,
+                                           bindings=bindings))
+                        continue
+                    for resolved in resolution.rows:
+                        variables = dict(bindings)
+                        if spec:
+                            variables.update({v: resolved[k] for k, v in spec['outputs'].items()})
+                        record = substitute(rule['produce'], variables)
+                        identity = canonical(record)
+                        records = removals if phase == 'effect-removal' else evidence
+                        if identity not in records:
+                            record['id'] = 'SEC-' + sha256(identity.encode()).hexdigest()
+                            record['derivation'] = {'rules': []}
+                            records[identity] = record
+                        rules = records[identity]['derivation']['rules']
+                        if key not in rules:
+                            rules.append(key)
+                except KeyError as exc:
+                    issues.append(dict(rule=key, status='unresolved',
+                                       reason=f'Missing binding {exc}', bindings=bindings))
+    for item in evidence.values():
+        if item['kind'] != 'representationProtection':
+            continue
+        for mode in knowledge.objects(URIRef(item['effect']), S.hasCoverageSemantics):
+            key = (item['origin']['entity'], item['effect'], str(mode))
+            if key not in handled_modes:
+                issues.append(dict(rule='SEC-07', status='unsupported',
+                                   reason='No coverage rule for declared mode',
+                                   function=key[0], effect=key[1], coverageSemantics=key[2]))
+    payload = dict(schemaVersion='1.0', idealEffects=[ideals[k] for k in sorted(ideals)],
+                   securityEvidence=[evidence[k] for k in sorted(evidence)],
+                   effectRemovals=[removals[k] for k in sorted(removals)],
+                   goalEvaluations=[], policySelections=[],
+                   analysisMetadata=dict(catalogId=catalog['id'], catalogVersion=catalog['version'],
+                       catalogDigest=catalog['digest'], evaluationPolicy=policy['id'],
+                       evaluationPolicyVersion=policy['version']))
+    validate_payload(payload)
+    return Analysis(payload, tuple(sorted(issues, key=canonical)))
+
+
+def analyze(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
+            *, materialize=None, compare=None, policy_id: str | None = None) -> Analysis:
+    """Compose existing materialization, validation and comparison services.
+
+    No requirement evaluation, LSP registration or graph modification occurs.
+    Raises ValueError for invalid specialist/project declarations.
+    """
+    if materialize is None:
+        from pattern_engine import materialize
+    if compare is None:
+        from ddta_ontology.reference_comparison import compare
+    issues = validate_knowledge(knowledge)
+    if issues:
+        raise ValueError(canonical(issues))
+    view = materialize(project, knowledge)
+    issues = validate_project(project, view, knowledge)
+    if issues:
+        raise ValueError(canonical(issues))
+    registry = Resolvers(project, knowledge, view, compare).registry()
+    return interpret(snapshot, view, knowledge, registry, policy_id)

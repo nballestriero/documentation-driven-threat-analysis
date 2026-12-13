@@ -1,0 +1,25 @@
+id: SEC-R4-CHANNEL
+version: '1.0'
+description: Resolve documented transit occurrences; keep channel protection local.
+phase: effect-resolution
+match:
+  query: queries/channel-goal.rq
+resolve:
+  service: transit-occurrences
+  inputs:
+    resource: ?resource
+  outputs:
+    target: ?target
+    sender: ?sender
+    receiver: ?receiver
+produce:
+  kind: contextProtection
+  goal: ?goal
+  target: ?target
+  origin:
+    entity: ?resource
+  context:
+    kind: transit
+    resource: ?resource
+    sender: ?sender
+    receiver: ?receiver

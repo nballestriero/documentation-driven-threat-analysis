@@ -1,0 +1,4142 @@
+{
+  "01_PLAIN": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [],
+    "pending_contract_requirements": []
+  },
+  "02_ENCRYPTED": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#EncryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [
+          "https://w3id.org/ddta/cryptography/security#EncryptionEffect"
+        ],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#DecryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [
+          [
+            "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "https://example.org/ddta/plate-gate#EncryptPlateImage"
+          ]
+        ],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [
+      {
+        "function": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "mode": "explicit",
+        "comparisons": [
+          {
+            "direction": "output",
+            "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+            "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "matches": [
+              {
+                "referencePath": [
+                  "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+                ],
+                "concretePath": [
+                  "https://example.org/ddta/plate-gate#PlateTransitPayload"
+                ],
+                "evidence": "compatibleContentType"
+              }
+            ],
+            "status": "compared"
+          }
+        ],
+        "diagnostics": [],
+        "diagnosticPolicy": {
+          "id": "DDTA-DESIGN",
+          "version": 1
+        }
+      }
+    ],
+    "pending_contract_requirements": []
+  },
+  "03_TUNNEL": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [
+          "https://w3id.org/ddta/security#Confidentiality"
+        ],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [],
+    "pending_contract_requirements": []
+  },
+  "04_BOTH": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#EncryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [
+          "https://w3id.org/ddta/cryptography/security#EncryptionEffect"
+        ],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [
+          "https://w3id.org/ddta/security#Confidentiality"
+        ],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#DecryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [
+          [
+            "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "https://example.org/ddta/plate-gate#EncryptPlateImage"
+          ]
+        ],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [
+      {
+        "function": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "mode": "explicit",
+        "comparisons": [
+          {
+            "direction": "output",
+            "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+            "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "matches": [
+              {
+                "referencePath": [
+                  "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+                ],
+                "concretePath": [
+                  "https://example.org/ddta/plate-gate#PlateTransitPayload"
+                ],
+                "evidence": "compatibleContentType"
+              }
+            ],
+            "status": "compared"
+          }
+        ],
+        "diagnostics": [],
+        "diagnosticPolicy": {
+          "id": "DDTA-DESIGN",
+          "version": 1
+        }
+      }
+    ],
+    "pending_contract_requirements": []
+  },
+  "negative_knowledge": {
+    "missing_goal": [
+      {
+        "code": "SEC-EXT-02",
+        "subject": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+        "detail": "Exactly one declared SecurityGoal required"
+      }
+    ],
+    "two_goals": [
+      {
+        "code": "SEC-EXT-02",
+        "subject": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+        "detail": "Exactly one declared SecurityGoal required"
+      }
+    ],
+    "unknown_goal": [
+      {
+        "code": "SEC-EXT-02",
+        "subject": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+        "detail": "Exactly one declared SecurityGoal required"
+      }
+    ],
+    "input_as_target": [
+      {
+        "code": "SEC-EXT-03",
+        "subject": "https://w3id.org/ddta/cryptography#Encryption",
+        "detail": "Target must resolve to one reference output: https://w3id.org/ddta/cryptography/security#EncryptionEffect"
+      }
+    ],
+    "unknown_effect": [
+      {
+        "code": "SEC-EXT-04",
+        "subject": "https://w3id.org/ddta/cryptography#Decryption",
+        "detail": "Invalid FunctionType or effect: https://example.org/ddta/plate-gate#UnknownEffect"
+      }
+    ],
+    "missing_inverse": [
+      {
+        "code": "SEC-EXT-05",
+        "subject": "https://w3id.org/ddta/cryptography#Decryption",
+        "detail": "No declared inverse for effect: https://w3id.org/ddta/cryptography/security#EncryptionEffect"
+      }
+    ],
+    "wrong_resource_type": [
+      {
+        "code": "SEC-EXT-06",
+        "subject": "https://w3id.org/ddta/cryptography#Encryption",
+        "detail": "Invalid ResourceType or goal: https://w3id.org/ddta/security#Confidentiality"
+      }
+    ],
+    "unknown_context_goal": [
+      {
+        "code": "SEC-EXT-06",
+        "subject": "urn:ddta:security:example:EncryptedChannel",
+        "detail": "Invalid ResourceType or goal: https://example.org/ddta/plate-gate#UnknownGoal"
+      }
+    ],
+    "orphan_effect": [
+      {
+        "code": "SEC-EXT-04",
+        "subject": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+        "detail": "No applying FunctionType"
+      },
+      {
+        "code": "SEC-EXT-05",
+        "subject": "https://w3id.org/ddta/cryptography#Decryption",
+        "detail": "No declared inverse for effect: https://w3id.org/ddta/cryptography/security#EncryptionEffect"
+      }
+    ],
+    "typo_security_predicate": [
+      {
+        "code": "SEC-EXT-01",
+        "subject": "https://w3id.org/ddta/cryptography#Encryption",
+        "detail": "Unknown SECURITY relation: https://w3id.org/ddta/security#applyEffect"
+      }
+    ],
+    "ambiguous_reference_occurrence": [
+      {
+        "code": "SEC-EXT-03",
+        "subject": "https://w3id.org/ddta/cryptography#Encryption",
+        "detail": "cyclic reference contract"
+      }
+    ]
+  },
+  "03_TUNNEL_downgrade": {
+    "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+    "direction": "transit",
+    "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+    "effects": [],
+    "context_goals": [],
+    "acquired": [],
+    "removed": [],
+    "unresolved": [],
+    "requirements": [
+      {
+        "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "goal": "https://w3id.org/ddta/security#Confidentiality",
+        "recognized": false
+      }
+    ],
+    "contract_observations": [
+      {
+        "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+        "effects": [],
+        "context_goals": [],
+        "requirements": []
+      }
+    ],
+    "contract_unresolved": []
+  },
+  "04_BOTH_downgrade": {
+    "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+    "direction": "transit",
+    "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+    "effects": [
+      {
+        "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+        "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "goals": [
+          "https://w3id.org/ddta/security#Confidentiality"
+        ]
+      }
+    ],
+    "context_goals": [],
+    "acquired": [],
+    "removed": [],
+    "unresolved": [],
+    "requirements": [
+      {
+        "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "goal": "https://w3id.org/ddta/security#Confidentiality",
+        "recognized": true
+      }
+    ],
+    "contract_observations": [
+      {
+        "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+        "effects": [],
+        "context_goals": [],
+        "requirements": []
+      }
+    ],
+    "contract_unresolved": []
+  },
+  "contract_goal_with_element_effect": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#EncryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [
+          "https://w3id.org/ddta/cryptography/security#EncryptionEffect"
+        ],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "coverage-not-recognized",
+                "recognized": false
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "coverage-not-recognized",
+                "recognized": false
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "coverage-not-recognized",
+                "recognized": false
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "coverage-not-recognized",
+                "recognized": false
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "coverage-not-recognized",
+                "recognized": false
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "coverage-not-recognized",
+                "recognized": false
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "goals": [
+              "https://w3id.org/ddta/security#Confidentiality"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#DecryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [
+          [
+            "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "https://example.org/ddta/plate-gate#EncryptPlateImage"
+          ]
+        ],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [
+      {
+        "function": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "mode": "explicit",
+        "comparisons": [
+          {
+            "direction": "output",
+            "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+            "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "matches": [
+              {
+                "referencePath": [
+                  "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+                ],
+                "concretePath": [
+                  "https://example.org/ddta/plate-gate#PlateTransitPayload"
+                ],
+                "evidence": "compatibleContentType"
+              }
+            ],
+            "status": "compared"
+          }
+        ],
+        "diagnostics": [],
+        "diagnosticPolicy": {
+          "id": "DDTA-DESIGN",
+          "version": 1
+        }
+      }
+    ],
+    "pending_contract_requirements": []
+  },
+  "whole_contract_effect": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#EncryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [
+              {
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+                "goals": [
+                  "https://w3id.org/ddta/security#Confidentiality"
+                ]
+              }
+            ],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "recognized",
+                "recognized": true
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [
+              {
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+                "goals": [
+                  "https://w3id.org/ddta/security#Confidentiality"
+                ]
+              }
+            ],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "recognized",
+                "recognized": true
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [
+              {
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+                "goals": [
+                  "https://w3id.org/ddta/security#Confidentiality"
+                ]
+              }
+            ],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "recognized",
+                "recognized": true
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [
+              {
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+                "goals": [
+                  "https://w3id.org/ddta/security#Confidentiality"
+                ]
+              }
+            ],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "recognized",
+                "recognized": true
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [
+              {
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+                "goals": [
+                  "https://w3id.org/ddta/security#Confidentiality"
+                ]
+              }
+            ],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "recognized",
+                "recognized": true
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [
+              {
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+                "goals": [
+                  "https://w3id.org/ddta/security#Confidentiality"
+                ]
+              }
+            ],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "recognized",
+                "recognized": true
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#DecryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "origin": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+            "reason": "Aggregate continuity not established"
+          }
+        ]
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [
+      {
+        "function": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "mode": "explicit",
+        "comparisons": [
+          {
+            "direction": "output",
+            "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+            "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "matches": [
+              {
+                "referencePath": [
+                  "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+                ],
+                "concretePath": [
+                  "https://example.org/ddta/plate-gate#PlateTransitPayload"
+                ],
+                "evidence": "compatibleContentType"
+              }
+            ],
+            "status": "compared"
+          }
+        ],
+        "diagnostics": [],
+        "diagnosticPolicy": {
+          "id": "DDTA-DESIGN",
+          "version": 1
+        }
+      }
+    ],
+    "pending_contract_requirements": []
+  },
+  "aggregate_extra_root": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#EncryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [
+          [
+            "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "https://example.org/ddta/plate-gate#EncryptPlateImage"
+          ]
+        ],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#DecryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [
+      {
+        "function": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "mode": "explicit",
+        "comparisons": [
+          {
+            "direction": "output",
+            "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+            "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "matches": [
+              {
+                "referencePath": [
+                  "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+                ],
+                "concretePath": [
+                  "https://example.org/ddta/plate-gate#PlateTransitPayload"
+                ],
+                "evidence": "compatibleContentType"
+              }
+            ],
+            "status": "compared"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "DDTA-RC-ADDITIONAL-OUTPUT",
+            "source": "reference-contract-comparison",
+            "message": "Output element is additional relative to this reference.",
+            "subject": "https://example.org/ddta/plate-gate#ExtraPart",
+            "evidence": {
+              "path": [
+                "https://example.org/ddta/plate-gate#ExtraPart"
+              ],
+              "relatedStructuralReferencePaths": [],
+              "coveredByOtherReferences": [],
+              "possibleOtherReferences": [],
+              "unresolvedOtherReferences": [],
+              "coverageScope": "selected-references",
+              "coverageStatus": "not-matched-in-selected-references"
+            },
+            "location": null,
+            "conditionalOnReference": true,
+            "adoptionAsserted": false,
+            "direction": "output",
+            "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+            "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "semanticEvidence": [
+              {
+                "kind": "triple",
+                "graph": "project",
+                "subject": {
+                  "kind": "iri",
+                  "value": "https://example.org/ddta/plate-gate#PlateTransitContract"
+                },
+                "predicate": "https://w3id.org/ddta/core#hasContractElement",
+                "object": {
+                  "kind": "iri",
+                  "value": "https://example.org/ddta/plate-gate#ExtraPart"
+                },
+                "focus": "object",
+                "role": "primary"
+              }
+            ],
+            "policy": "DDTA-DESIGN",
+            "severity": "warning",
+            "classificationStatus": "classified"
+          }
+        ],
+        "diagnosticPolicy": {
+          "id": "DDTA-DESIGN",
+          "version": 1
+        }
+      }
+    ],
+    "pending_contract_requirements": []
+  },
+  "incompatible_output": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#EncryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [
+          [
+            "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+            "https://example.org/ddta/plate-gate#EncryptPlateImage"
+          ]
+        ],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "https://w3id.org/ddta/security#Confidentiality",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#DecryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [
+      {
+        "function": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "mode": "explicit",
+        "comparisons": [
+          {
+            "direction": "output",
+            "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+            "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "matches": [],
+            "status": "no-evidence"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "DDTA-RC-NO-SEMANTIC-OVERLAP",
+            "source": "reference-contract-comparison",
+            "message": "Declared content types diverge from this reference: no compatible correspondence is supported.",
+            "subject": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "evidence": {
+              "referenceTypes": [
+                "https://w3id.org/ddta/cryptography#Ciphertext"
+              ],
+              "concreteTypes": [
+                "https://w3id.org/ddta/cryptography#Plaintext"
+              ]
+            },
+            "location": null,
+            "conditionalOnReference": true,
+            "adoptionAsserted": false,
+            "direction": "output",
+            "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+            "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "semanticEvidence": [
+              {
+                "kind": "triple",
+                "graph": "project",
+                "subject": {
+                  "kind": "iri",
+                  "value": "https://example.org/ddta/plate-gate#PlateTransitPayload"
+                },
+                "predicate": "https://w3id.org/ddta/core#hasContentType",
+                "object": {
+                  "kind": "iri",
+                  "value": "https://w3id.org/ddta/cryptography#Plaintext"
+                },
+                "focus": "object",
+                "role": "primary"
+              }
+            ],
+            "policy": "DDTA-DESIGN",
+            "severity": "warning",
+            "classificationStatus": "classified"
+          }
+        ],
+        "diagnosticPolicy": {
+          "id": "DDTA-DESIGN",
+          "version": 1
+        }
+      }
+    ],
+    "pending_contract_requirements": []
+  },
+  "other_specialist": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#TransformPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#EncryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#TransformPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "urn:ddta:review:other:Effect",
+            "origin": "https://example.org/ddta/plate-gate#TransformPlateImage",
+            "goals": [
+              "urn:ddta:review:other:Goal"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [
+          "urn:ddta:review:other:Effect"
+        ],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "urn:ddta:review:other:Effect",
+            "origin": "https://example.org/ddta/plate-gate#TransformPlateImage",
+            "goals": [
+              "urn:ddta:review:other:Goal"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "urn:ddta:review:other:Effect",
+            "origin": "https://example.org/ddta/plate-gate#TransformPlateImage",
+            "goals": [
+              "urn:ddta:review:other:Goal"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "urn:ddta:review:other:Effect",
+            "origin": "https://example.org/ddta/plate-gate#TransformPlateImage",
+            "goals": [
+              "urn:ddta:review:other:Goal"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "urn:ddta:review:other:Effect",
+            "origin": "https://example.org/ddta/plate-gate#TransformPlateImage",
+            "goals": [
+              "urn:ddta:review:other:Goal"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "urn:ddta:review:other:Effect",
+            "origin": "https://example.org/ddta/plate-gate#TransformPlateImage",
+            "goals": [
+              "urn:ddta:review:other:Goal"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RestorePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [
+          {
+            "effect": "urn:ddta:review:other:Effect",
+            "origin": "https://example.org/ddta/plate-gate#TransformPlateImage",
+            "goals": [
+              "urn:ddta:review:other:Goal"
+            ]
+          }
+        ],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": true
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#DecryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RestorePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [
+          [
+            "urn:ddta:review:other:Effect",
+            "https://example.org/ddta/plate-gate#TransformPlateImage"
+          ]
+        ],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [
+      {
+        "function": "https://example.org/ddta/plate-gate#TransformPlateImage",
+        "mode": "explicit",
+        "comparisons": [
+          {
+            "direction": "output",
+            "functionType": "urn:ddta:review:other:Apply",
+            "reference": "urn:ddta:review:other:Output",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "matches": [
+              {
+                "referencePath": [
+                  "urn:ddta:review:other:Result"
+                ],
+                "concretePath": [
+                  "https://example.org/ddta/plate-gate#PlateTransitPayload"
+                ],
+                "evidence": "compatibleContentType"
+              }
+            ],
+            "status": "compared"
+          }
+        ],
+        "diagnostics": [],
+        "diagnosticPolicy": {
+          "id": "DDTA-DESIGN",
+          "version": 1
+        }
+      }
+    ],
+    "pending_contract_requirements": []
+  },
+  "composite_whole_output": {
+    "issues": [],
+    "rows": [
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraImageStore",
+        "direction": "stored",
+        "element": "https://example.org/ddta/plate-gate#StoredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReadPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#SourcePlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#TransformPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#SourcePlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#EncryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#TransformPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [
+              {
+                "effect": "urn:ddta:review:other:Effect",
+                "origin": "https://example.org/ddta/plate-gate#TransformPlateImage",
+                "goals": [
+                  "urn:ddta:review:other:Goal"
+                ]
+              }
+            ],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "urn:ddta:review:other:Goal",
+                "status": "recognized",
+                "recognized": true
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "urn:ddta:review:other:Goal",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effect": "urn:ddta:review:other:Effect",
+            "origin": "https://example.org/ddta/plate-gate#TransformPlateImage",
+            "reason": "Aggregate continuity not established"
+          }
+        ]
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#SendPlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "urn:ddta:review:other:Goal",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "direction": "transit",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "urn:ddta:review:other:Goal",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "urn:ddta:review:other:Goal",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": [
+              {
+                "target": "https://example.org/ddta/plate-gate#PlateTransitContract",
+                "goal": "urn:ddta:review:other:Goal",
+                "status": "unresolved",
+                "recognized": null
+              }
+            ]
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RestorePlateImage",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [
+          {
+            "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+            "goal": "urn:ddta:review:other:Goal",
+            "recognized": false
+          }
+        ],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#DecryptionInput",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RestorePlateImage",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "input",
+        "element": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#RecoveredPlateContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      },
+      {
+        "operation": "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+        "direction": "output",
+        "element": "https://example.org/ddta/plate-gate#PlateNumber",
+        "effects": [],
+        "context_goals": [],
+        "acquired": [],
+        "removed": [],
+        "unresolved": [],
+        "requirements": [],
+        "contract_observations": [
+          {
+            "contract": "https://example.org/ddta/plate-gate#PlateNumberContract",
+            "effects": [],
+            "context_goals": [],
+            "requirements": []
+          }
+        ],
+        "contract_unresolved": []
+      }
+    ],
+    "comparisons": [
+      {
+        "function": "https://example.org/ddta/plate-gate#TransformPlateImage",
+        "mode": "explicit",
+        "comparisons": [
+          {
+            "direction": "output",
+            "functionType": "urn:ddta:review:other:Apply",
+            "reference": "urn:ddta:review:other:Output",
+            "concrete": "https://example.org/ddta/plate-gate#PlateTransitContract",
+            "matches": [
+              {
+                "referencePath": [
+                  "urn:ddta:review:other:Meta"
+                ],
+                "concretePath": [
+                  "https://example.org/ddta/plate-gate#Meta"
+                ],
+                "evidence": "compatibleContentType"
+              },
+              {
+                "referencePath": [
+                  "urn:ddta:review:other:Result"
+                ],
+                "concretePath": [
+                  "https://example.org/ddta/plate-gate#PlateTransitPayload"
+                ],
+                "evidence": "compatibleContentType"
+              }
+            ],
+            "status": "compared"
+          }
+        ],
+        "diagnostics": [],
+        "diagnosticPolicy": {
+          "id": "DDTA-DESIGN",
+          "version": 1
+        }
+      }
+    ],
+    "pending_contract_requirements": []
+  },
+  "candidate_lookup": {
+    "01_PLAIN": [
+      [
+        "https://w3id.org/ddta/security#Confidentiality",
+        "https://w3id.org/ddta/core#CommunicationChannel",
+        "http://www.grsu.by/net/OdTMIntegratedModel#CWE-311",
+        "http://www.grsu.by/net/OdTMIntegratedModel#CAPEC-158",
+        "http://www.grsu.by/net/OdTMIntegratedModel#ATTCK-T1040",
+        "http://d3fend.mitre.org/ontologies/d3fend.owl#M1041",
+        "http://d3fend.mitre.org/ontologies/d3fend.owl#EncryptedTunnels"
+      ],
+      [
+        "https://w3id.org/ddta/security#Confidentiality",
+        "https://w3id.org/ddta/core#CommunicationChannel",
+        "http://www.grsu.by/net/OdTMIntegratedModel#CWE-311",
+        "http://www.grsu.by/net/OdTMIntegratedModel#CAPEC-158",
+        "http://www.grsu.by/net/OdTMIntegratedModel#ATTCK-T1040",
+        "http://d3fend.mitre.org/ontologies/d3fend.owl#M1041",
+        "http://d3fend.mitre.org/ontologies/d3fend.owl#MessageEncryption"
+      ]
+    ],
+    "02_ENCRYPTED": [],
+    "03_TUNNEL": [],
+    "04_BOTH": []
+  },
+  "checks": {
+    "specialist_knowledge_valid": true,
+    "01_PLAIN_unique_path": true,
+    "01_PLAIN_transit": true,
+    "01_PLAIN_goal": true,
+    "01_PLAIN_context_local": true,
+    "01_PLAIN_no_project_effects": true,
+    "02_ENCRYPTED_unique_path": true,
+    "02_ENCRYPTED_transit": true,
+    "02_ENCRYPTED_goal": true,
+    "02_ENCRYPTED_context_local": true,
+    "02_ENCRYPTED_no_project_effects": true,
+    "02_ENCRYPTED_resolved_removal": true,
+    "03_TUNNEL_unique_path": true,
+    "03_TUNNEL_transit": true,
+    "03_TUNNEL_goal": true,
+    "03_TUNNEL_context_local": true,
+    "03_TUNNEL_no_project_effects": true,
+    "03_TUNNEL_outside_tunnel_uncovered": true,
+    "04_BOTH_unique_path": true,
+    "04_BOTH_transit": true,
+    "04_BOTH_goal": true,
+    "04_BOTH_context_local": true,
+    "04_BOTH_no_project_effects": true,
+    "04_BOTH_resolved_removal": true,
+    "reject_missing_goal": true,
+    "reject_two_goals": true,
+    "reject_unknown_goal": true,
+    "reject_input_as_target": true,
+    "reject_unknown_effect": true,
+    "reject_missing_inverse": true,
+    "reject_wrong_resource_type": true,
+    "reject_unknown_context_goal": true,
+    "reject_orphan_effect": true,
+    "reject_typo_security_predicate": true,
+    "reject_ambiguous_reference_occurrence": true,
+    "resource_goal_not_satisfied_by_payload": true,
+    "03_TUNNEL_downgrade_goal_retained": true,
+    "04_BOTH_downgrade_goal_retained": true,
+    "reject_manual_project_effect": true,
+    "accept_goal_on_contract": true,
+    "element_effect_not_promoted_to_contract": true,
+    "reject_undeclared_project_goal": true,
+    "whole_single_root_output": true,
+    "contract_effect_not_distributed_to_element": true,
+    "aggregate_not_inferred_on_distinct_contract": true,
+    "aggregate_extra_root_not_covered": true,
+    "no_implicit_goal_assertions": true,
+    "no_implicit_contract_goal": true,
+    "01_PLAIN_contract_context": true,
+    "03_TUNNEL_contract_context": true,
+    "specialized_function_inherits_effect": true,
+    "incompatible_output_no_invented_effect": true,
+    "descriptive_analysis_without_goals": true,
+    "other_specialist_without_crypto": true,
+    "new_specialist_valid": true,
+    "new_goal_effect_inferred": true,
+    "new_goal_effect_removed": true,
+    "composite_whole_output_local_binding": true,
+    "composite_partial_path_unresolved": true,
+    "gap_external_candidates": true,
+    "no_gap_lookup_when_covered": true
+  },
+  "passed": 61,
+  "total": 61
+}

@@ -1,0 +1,59 @@
+FUNCTIONAL_PATHS_R1 — verifica effettiva
+
+test_coverage_authoring: 8/8 PASS (2.487s)
+test_coverage_execution: 10/10 PASS (3.361s)
+test_functional_paths: 19/19 PASS (7.619s)
+test_process_consolidation: 8/8 PASS (0.007s)
+test_se02: 35/35 PASS (6.428s)
+test_se03: 11/11 PASS (5.025s)
+test_se032: 8/8 PASS (3.087s)
+test_se032b: 8/8 PASS (3.248s)
+test_se033: 16/16 PASS (0.066s)
+test_se034: 9/9 PASS (4.509s)
+test_se035a: 12/12 PASS (4.009s)
+test_se035b: 10/10 PASS (3.678s)
+test_se035c: 13/13 PASS (1.320s)
+test_se035d: 6/6 PASS (0.006s)
+test_stage041: 18/18 PASS (20.363s)
+
+Totale: 191/191 (15 suite, 19 nuove prove)
+Baseline: 481/481 file invariati byte per byte
+Regressione completa/live VS Code: non eseguita
+Commit/push: non eseguiti
+
+File modificati rispetto a PROCESS_PATHS_CONSOLIDATION_R1:
+00_PERCORSO_REVISIONE.md
+integration/overlay/DDTA_DOCUMENTATION_GUIDE.md
+integration/overlay/tools/common/ddta_process_paths/__init__.py
+integration/overlay/tools/common/docs/DDTA_PROCESS_PATHS.md
+integration/overlay/tools/common/docs/DDTA_PROCESS_PATHS_CONSOLIDATION.md
+integration/overlay/tools/security-tool/ddta_security/path_analysis.py
+integration/run_process_composition.py
+
+File aggiunti (prima del riepilogo):
+examples/paths/COMMON_ENCRYPTION_FUNCTION_USE.ttl
+examples/paths/COMMON_ENCRYPTION_FUNCTION_USE_RESULT.json
+examples/paths/CONDITIONAL_FUNCTION_USE.ttl
+examples/paths/CONDITIONAL_FUNCTION_USE_PROCESS_RESULT.json
+examples/paths/CONDITIONAL_FUNCTION_USE_RESULT.json
+examples/paths/WRONG_BRANCH_FUNCTION_USE.ttl
+examples/paths/WRONG_BRANCH_FUNCTION_USE_RESULT.json
+integration/FUNCTIONAL_PATHS_README.md
+integration/overlay/tools/common/ddta_process_paths/functions.py
+integration/overlay/tools/security-tool/ddta_security/functional_paths.py
+integration/test_functional_paths.py
+verification/FUNCTIONAL_PATHS_test_coverage_authoring.log
+verification/FUNCTIONAL_PATHS_test_coverage_execution.log
+verification/FUNCTIONAL_PATHS_test_functional_paths.log
+verification/FUNCTIONAL_PATHS_test_process_consolidation.log
+verification/FUNCTIONAL_PATHS_test_se02.log
+verification/FUNCTIONAL_PATHS_test_se03.log
+verification/FUNCTIONAL_PATHS_test_se032.log
+verification/FUNCTIONAL_PATHS_test_se032b.log
+verification/FUNCTIONAL_PATHS_test_se033.log
+verification/FUNCTIONAL_PATHS_test_se034.log
+verification/FUNCTIONAL_PATHS_test_se035a.log
+verification/FUNCTIONAL_PATHS_test_se035b.log
+verification/FUNCTIONAL_PATHS_test_se035c.log
+verification/FUNCTIONAL_PATHS_test_se035d.log
+verification/FUNCTIONAL_PATHS_test_stage041.log

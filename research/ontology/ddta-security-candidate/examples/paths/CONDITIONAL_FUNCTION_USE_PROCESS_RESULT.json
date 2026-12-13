@@ -1,0 +1,242 @@
+{
+  "root": "urn:ddta:function-use:P",
+  "processes": [
+    {
+      "process": "urn:ddta:function-use:P",
+      "paths": [
+        {
+          "id": "PATH-fc00ae4419dcc01bf07e3a0d74daa3335d2296001e7a7e4b0e922af1ba9616f6",
+          "steps": [
+            "urn:ddta:function-use:Choice",
+            "urn:ddta:function-use:SC",
+            "urn:ddta:function-use:S1",
+            "urn:ddta:function-use:S2",
+            "urn:ddta:function-use:SD",
+            "urn:ddta:function-use:End"
+          ],
+          "branches": [
+            {
+              "step": "urn:ddta:function-use:Choice",
+              "target": "urn:ddta:function-use:SC",
+              "outcome": "TRUE",
+              "condition": "urn:ddta:function-use:UseEncryption"
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [],
+          "invocations": [
+            {
+              "step": "urn:ddta:function-use:SC",
+              "process": "urn:ddta:function-use:PC"
+            },
+            {
+              "step": "urn:ddta:function-use:S1",
+              "process": "urn:ddta:function-use:P1"
+            },
+            {
+              "step": "urn:ddta:function-use:S2",
+              "process": "urn:ddta:function-use:P2"
+            },
+            {
+              "step": "urn:ddta:function-use:SD",
+              "process": "urn:ddta:function-use:PD"
+            }
+          ],
+          "functionUses": [
+            {
+              "step": "urn:ddta:function-use:SC",
+              "process": "urn:ddta:function-use:PC",
+              "functions": [
+                "urn:ddta:function-use:FC"
+              ],
+              "status": "single"
+            },
+            {
+              "step": "urn:ddta:function-use:S1",
+              "process": "urn:ddta:function-use:P1",
+              "functions": [
+                "urn:ddta:function-use:F1"
+              ],
+              "status": "single"
+            },
+            {
+              "step": "urn:ddta:function-use:S2",
+              "process": "urn:ddta:function-use:P2",
+              "functions": [
+                "urn:ddta:function-use:F2"
+              ],
+              "status": "single"
+            },
+            {
+              "step": "urn:ddta:function-use:SD",
+              "process": "urn:ddta:function-use:PD",
+              "functions": [
+                "urn:ddta:function-use:FD"
+              ],
+              "status": "single"
+            }
+          ]
+        },
+        {
+          "id": "PATH-b3937515bddcdc4e0a088158ccfcaf840bef92448b46fd7e42d2225b0487d433",
+          "steps": [
+            "urn:ddta:function-use:Choice",
+            "urn:ddta:function-use:SA",
+            "urn:ddta:function-use:SB",
+            "urn:ddta:function-use:End"
+          ],
+          "branches": [
+            {
+              "step": "urn:ddta:function-use:Choice",
+              "target": "urn:ddta:function-use:SA",
+              "outcome": "FALSE",
+              "condition": "urn:ddta:function-use:UseEncryption"
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [],
+          "invocations": [
+            {
+              "step": "urn:ddta:function-use:SA",
+              "process": "urn:ddta:function-use:PA"
+            },
+            {
+              "step": "urn:ddta:function-use:SB",
+              "process": "urn:ddta:function-use:PB"
+            }
+          ],
+          "functionUses": [
+            {
+              "step": "urn:ddta:function-use:SA",
+              "process": "urn:ddta:function-use:PA",
+              "functions": [
+                "urn:ddta:function-use:FA"
+              ],
+              "status": "single"
+            },
+            {
+              "step": "urn:ddta:function-use:SB",
+              "process": "urn:ddta:function-use:PB",
+              "functions": [
+                "urn:ddta:function-use:FB"
+              ],
+              "status": "single"
+            }
+          ]
+        }
+      ],
+      "issues": [],
+      "complete": true,
+      "cycles": []
+    },
+    {
+      "process": "urn:ddta:function-use:P1",
+      "paths": [],
+      "issues": [
+        "missing-initial-step"
+      ],
+      "complete": false,
+      "cycles": []
+    },
+    {
+      "process": "urn:ddta:function-use:P2",
+      "paths": [],
+      "issues": [
+        "missing-initial-step"
+      ],
+      "complete": false,
+      "cycles": []
+    },
+    {
+      "process": "urn:ddta:function-use:PA",
+      "paths": [],
+      "issues": [
+        "missing-initial-step"
+      ],
+      "complete": false,
+      "cycles": []
+    },
+    {
+      "process": "urn:ddta:function-use:PB",
+      "paths": [],
+      "issues": [
+        "missing-initial-step"
+      ],
+      "complete": false,
+      "cycles": []
+    },
+    {
+      "process": "urn:ddta:function-use:PC",
+      "paths": [],
+      "issues": [
+        "missing-initial-step"
+      ],
+      "complete": false,
+      "cycles": []
+    },
+    {
+      "process": "urn:ddta:function-use:PD",
+      "paths": [],
+      "issues": [
+        "missing-initial-step"
+      ],
+      "complete": false,
+      "cycles": []
+    }
+  ],
+  "calls": [
+    {
+      "caller": "urn:ddta:function-use:P",
+      "path": "PATH-b3937515bddcdc4e0a088158ccfcaf840bef92448b46fd7e42d2225b0487d433",
+      "step": "urn:ddta:function-use:SA",
+      "callee": "urn:ddta:function-use:PA",
+      "recursive": false
+    },
+    {
+      "caller": "urn:ddta:function-use:P",
+      "path": "PATH-b3937515bddcdc4e0a088158ccfcaf840bef92448b46fd7e42d2225b0487d433",
+      "step": "urn:ddta:function-use:SB",
+      "callee": "urn:ddta:function-use:PB",
+      "recursive": false
+    },
+    {
+      "caller": "urn:ddta:function-use:P",
+      "path": "PATH-fc00ae4419dcc01bf07e3a0d74daa3335d2296001e7a7e4b0e922af1ba9616f6",
+      "step": "urn:ddta:function-use:S1",
+      "callee": "urn:ddta:function-use:P1",
+      "recursive": false
+    },
+    {
+      "caller": "urn:ddta:function-use:P",
+      "path": "PATH-fc00ae4419dcc01bf07e3a0d74daa3335d2296001e7a7e4b0e922af1ba9616f6",
+      "step": "urn:ddta:function-use:S2",
+      "callee": "urn:ddta:function-use:P2",
+      "recursive": false
+    },
+    {
+      "caller": "urn:ddta:function-use:P",
+      "path": "PATH-fc00ae4419dcc01bf07e3a0d74daa3335d2296001e7a7e4b0e922af1ba9616f6",
+      "step": "urn:ddta:function-use:SC",
+      "callee": "urn:ddta:function-use:PC",
+      "recursive": false
+    },
+    {
+      "caller": "urn:ddta:function-use:P",
+      "path": "PATH-fc00ae4419dcc01bf07e3a0d74daa3335d2296001e7a7e4b0e922af1ba9616f6",
+      "step": "urn:ddta:function-use:SD",
+      "callee": "urn:ddta:function-use:PD",
+      "recursive": false
+    }
+  ],
+  "issues": [
+    "urn:ddta:function-use:P1:missing-initial-step",
+    "urn:ddta:function-use:P2:missing-initial-step",
+    "urn:ddta:function-use:PA:missing-initial-step",
+    "urn:ddta:function-use:PB:missing-initial-step",
+    "urn:ddta:function-use:PC:missing-initial-step",
+    "urn:ddta:function-use:PD:missing-initial-step"
+  ],
+  "complete": false
+}

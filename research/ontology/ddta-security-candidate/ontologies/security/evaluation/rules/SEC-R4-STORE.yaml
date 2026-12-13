@@ -1,0 +1,15 @@
+id: SEC-R4-STORE
+version: '1.0'
+description: Recognize local protection of a content explicitly held in a store.
+phase: effect-resolution
+match:
+  query: queries/store-content.rq
+produce:
+  kind: contextProtection
+  goal: ?goal
+  target: ?target
+  origin:
+    entity: ?resource
+  context:
+    kind: stored
+    resource: ?resource

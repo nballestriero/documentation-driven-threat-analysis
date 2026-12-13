@@ -1,0 +1,83 @@
+# DDTA — SECURITY candidate / FUNCTIONAL_PATHS_R1
+
+**Status:** source snapshot for continued development; not an installation of
+SECURITY into `tesiStabile`. The common Process Path Analyzer is promoted
+separately. No ontology status is changed, and the active VS Code integration
+is unchanged. SE-04 (SecurityGoal evaluation), SE-05 diagnostics, SE-06–08,
+and the integrated case study remain open.
+
+## Layout
+
+- `ontologies/`: candidate normative sheets, specialist overlays and declarative
+  evaluation rules (including the candidate DATA adjustments).
+- `integration/overlay/`: candidate implementation, general documentation and
+  candidate LSP/extension changes, excluding the common service now maintained
+  under `tesiStabile/tools/common/`.
+- `examples/`, `integration/test_*.py`: original fixtures and 15 test suites.
+- `mapping/`, `previous-mappings/`, `review/`: prior research and review sources.
+- `verification/`: reports, result files and summaries; historical raw logs are
+  retained in the original distribution rather than added to Git.
+
+The historical guides and review scripts retain their original relative paths
+for reproduction. The baseline, `integration/overlay/tools/common`, and
+optional external/reference snapshots are deliberately absent from this tree.
+Do not run the original integration commands directly from this directory.
+
+## Reproduction (Windows PowerShell)
+
+```powershell
+$repo = "$env:USERPROFILE\Documents\TESI"
+$candidate = Join-Path $repo 'research\ontology\ddta-security-candidate'
+$trial = Join-Path $env:TEMP ('ddta-functional-paths-' + [guid]::NewGuid().ToString('N'))
+python -B "$candidate\reproduce.py" --repo-root $repo --destination $trial --run-tests
+```
+
+The helper reconstructs `baseline/tesiStabile` from Git commit `c1f77ea` and
+checks all 481 expected files by SHA-256. It restores the seven common overlay
+files from the live repository only if their bytes match the verified
+snapshot (a line-ending conversion is permitted only to recover the exact
+hash). If the common files are modified later, supply `--common-ref` with the
+commit that introduced this version. Tests run in the temporary layout, not
+in the repository. The original source ZIP and hash are recorded in
+`reproduction_manifest.json`. For historical external reviews only, supply
+`--source-zip` with the exact original `DDTA_FUNCTIONAL_PATHS_R1.zip`; this
+restores `external/` and `reference/` to the temporary copy. Neither the old
+ZIP nor the external ontology snapshots are committed here.
+
+Expected checkpoint: 191 integration tests in 15 suites. See
+`verification/FUNCTIONAL_PATHS_SUMMARY.txt` and `verification/WINDOWS_VALIDATION.md`.
+The earlier review scripts may need the optional external sources. The full
+VS Code regression/live editor verification is not claimed by this checkpoint.
+
+## Reading order
+
+1. `integration/FUNCTIONAL_PATHS_README.md` and the three `*FUNCTION_USE.ttl`
+   examples/results in `examples/paths/`.
+2. `integration/overlay/DDTA_DOCUMENTATION_GUIDE.md` (candidate guide).
+3. `ontologies/security/DDTA_SECURITY.md` and the specialist standard.
+4. `ontologies/security/DDTA_SECURITY_ANALYSIS.md` and policies.
+5. `tesiStabile/tools/common/docs/DDTA_PROCESS_PATHS.md` and its consolidation
+   matrix (in the repository, not this directory).
+
+PROCESS resolves the functions associated with alternative invocations. It
+never assigns an effect to an internal ProcessStep or implies invocation
+completion. SECURITY hypotheses require conforming completion, explicit
+functional precedence and documented representation correspondence; they are
+not observations of runtime state. No automatic transfer through
+`isDerivedFrom`, no goal evaluation yet, no new ontological terms in this
+promotion.
+
+Repository hygiene: LF is used in this candidate directory. The sole mixed-EOL
+historical Turtle file was normalized; trailing whitespace/extra final blank
+lines were removed from six other historical files. RDF graph isomorphism
+and the Python AST were checked for the affected executable sources.
+
+## R2 — Ricostruzione esatta della baseline
+
+Tre blob del commit `c1f77ea` differiscono dal pacchetto sperimentale per una sola riga vuota finale. La riparazione avviene solo in memoria, per i tre percorsi e SHA-256 Git registrati nel manifest. Il risultato deve coincidere con lo SHA-256 originale della baseline; ogni altra differenza resta bloccante. Nessun file stabile viene modificato da questa riparazione.
+
+## R3 - Git baseline reference
+
+The production manifest pins `c1f77ea`, the verified TESI baseline.
+The synthetic test commit must never be embedded in the distribution.
+All baseline path and SHA-256 checks remain mandatory.

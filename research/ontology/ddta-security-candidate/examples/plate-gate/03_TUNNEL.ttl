@@ -1,0 +1,60 @@
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix sec: <https://w3id.org/ddta/security#> .
+@prefix net: <urn:ddta:security:example:> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix process: <https://w3id.org/ddta/process#> .
+@prefix data: <https://w3id.org/ddta/data#> .
+@prefix ex: <https://example.org/ddta/plate-gate#> .
+
+# Reduced review scenario from PASSO16_DATA. New assumption: camera image
+# already available in its local RunningStore; ReadPlateImage is modeled.
+ex:CameraSystem a ddta:System ;
+    ddta:hasOperationalEnvironment ex:CameraEnvironment ;
+    ddta:hasPrimaryFunction ex:ReadPlateImage ;
+    ddta:hasSupportFunction ex:SendPlateImage .
+ex:CameraEnvironment a ddta:Environment ;
+    ddta:makesAvailable ex:CameraImageStore, ex:CameraToProcessingChannel .
+ex:CameraImageStore a data:RunningStore ; ddta:stores ex:StoredPlateImage .
+ex:StoredPlateImage a ddta:StoredContent .
+ex:ReadPlateImage a ddta:Function ;
+    ddta:hasOutputContract ex:PlateTransitContract ;
+    ddta:mustPrecede ex:SendPlateImage .
+ex:ReadPlateImageProcess a ddta:Process ;
+    ddta:realizesFunction ex:ReadPlateImage ;
+    ddta:hasStep ex:ReadPlateImageStep ;
+    process:hasInitialStep ex:ReadPlateImageStep .
+ex:ReadPlateImageStep a data:ReadStep ;
+    data:readsFrom ex:StoredPlateImage ;
+    process:declaresOutputContract ex:PlateTransitContract .
+ex:SendPlateImage a ddta:CommunicationFunction ;
+    ddta:hasInputContract ex:PlateTransitContract ;
+    ddta:hasOutputContract ex:PlateTransitContract ;
+    ddta:usesChannelForOutput ex:CameraToProcessingChannel .
+ex:CameraToProcessingChannel a ddta:CommunicationChannel ;
+    ddta:hasSource ex:CameraEndpoint ; ddta:hasDestination ex:ProcessingEndpoint .
+ex:CameraEndpoint a ddta:Resource .
+ex:ProcessingEndpoint a ddta:Resource .
+ex:PlateRecognitionSystem a ddta:System ;
+    ddta:hasOperationalEnvironment ex:ProcessingEnvironment ;
+    ddta:hasPrimaryFunction ex:RecognizePlateNumber ;
+    ddta:hasSupportFunction ex:ReceivePlateImage .
+ex:ProcessingEnvironment a ddta:Environment ;
+    ddta:makesAvailable ex:CameraToProcessingChannel .
+ex:ReceivePlateImage a ddta:CommunicationFunction ;
+    ddta:hasInputContract ex:PlateTransitContract ;
+    ddta:hasOutputContract ex:PlateTransitContract ;
+    ddta:usesChannelForInput ex:CameraToProcessingChannel ;
+    ddta:mustPrecede ex:RecognizePlateNumber .
+ex:RecognizePlateNumber a ddta:Function ;
+    ddta:hasInputContract ex:PlateTransitContract ;
+    ddta:hasOutputContract ex:PlateNumberContract .
+ex:PlateTransitContract a ddta:Contract ; ddta:hasContractElement ex:PlateTransitPayload .
+ex:PlateNumberContract a ddta:Contract ; ddta:hasContractElement ex:PlateNumber .
+ex:PlateTransitPayload a ddta:ContractElement .
+ex:PlateNumber a ddta:ContractElement ; ddta:isDerivedFrom ex:PlateTransitPayload .
+
+ex:PlateTransitPayload ddta:hasContentType crypto:Plaintext .
+
+# Same requested goal and same transit role in all versions.
+ex:PlateTransitPayload sec:requiresGoal sec:Confidentiality .
+ex:CameraToProcessingChannel ddta:hasResourceType net:EncryptedChannel .

@@ -1,0 +1,118 @@
+{
+  "payload": {
+    "schemaVersion": "1.0",
+    "idealEffects": [
+      {
+        "function": "https://example.org/ddta/plate-gate#EncryptPlateImage",
+        "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+        "goal": "https://w3id.org/ddta/security#Confidentiality",
+        "referenceTarget": "https://w3id.org/ddta/cryptography#EncryptionReferenceResult",
+        "resolutionStatus": "resolved",
+        "candidateTargets": [
+          "https://example.org/ddta/plate-gate#PlateTransitPayload"
+        ]
+      }
+    ],
+    "securityEvidence": [
+      {
+        "binding": {
+          "concreteContract": "https://example.org/ddta/plate-gate#PlateTransitContract",
+          "concretePath": [
+            "https://example.org/ddta/plate-gate#PlateTransitPayload"
+          ],
+          "referenceContract": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+          ]
+        },
+        "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+        "goal": "https://w3id.org/ddta/security#Confidentiality",
+        "kind": "representationProtection",
+        "occurrence": {
+          "direction": "output",
+          "operation": "https://example.org/ddta/plate-gate#EncryptPlateImage"
+        },
+        "origin": {
+          "entity": "https://example.org/ddta/plate-gate#EncryptPlateImage"
+        },
+        "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "id": "SEC-ae6c0f70a0ca13cbad9c4ab7a1479a33c1b6221b9ad5c5d7eec1d68752fe08c7",
+        "derivation": {
+          "rules": [
+            "SEC-R2"
+          ]
+        }
+      },
+      {
+        "context": {
+          "kind": "resource",
+          "resource": "https://example.org/ddta/plate-gate#CameraToProcessingChannel"
+        },
+        "goal": "https://w3id.org/ddta/security#Confidentiality",
+        "kind": "contextProtection",
+        "origin": {
+          "entity": "https://example.org/ddta/plate-gate#CameraToProcessingChannel"
+        },
+        "target": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+        "id": "SEC-fbe990d58ab357ab0e38ba9afc6dd693a3db947940dadf40f9dfbe78de3f8fad",
+        "derivation": {
+          "rules": [
+            "SEC-R4-RESOURCE"
+          ]
+        }
+      },
+      {
+        "context": {
+          "kind": "transit",
+          "receiver": "https://example.org/ddta/plate-gate#ReceivePlateImage",
+          "resource": "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+          "sender": "https://example.org/ddta/plate-gate#SendPlateImage"
+        },
+        "goal": "https://w3id.org/ddta/security#Confidentiality",
+        "kind": "contextProtection",
+        "origin": {
+          "entity": "https://example.org/ddta/plate-gate#CameraToProcessingChannel"
+        },
+        "target": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "id": "SEC-22680a20180423971320c8e2d50e0bcc1b5f63c1861523e1a816f81535fdf472",
+        "derivation": {
+          "rules": [
+            "SEC-R4-CHANNEL"
+          ]
+        }
+      }
+    ],
+    "effectRemovals": [
+      {
+        "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+        "goal": "https://w3id.org/ddta/security#Confidentiality",
+        "inputTarget": "https://example.org/ddta/plate-gate#PlateTransitPayload",
+        "kind": "effectRemoval",
+        "occurrence": {
+          "direction": "output",
+          "operation": "https://example.org/ddta/plate-gate#DecryptPlateImage"
+        },
+        "origin": {
+          "entity": "https://example.org/ddta/plate-gate#EncryptPlateImage"
+        },
+        "target": "https://example.org/ddta/plate-gate#RecoveredPlateImage",
+        "id": "SEC-983cff6208807832207c3951d8cc1148e29d97a69b81c5d19a54e1e42e82ecb1",
+        "derivation": {
+          "rules": [
+            "SEC-R5"
+          ]
+        }
+      }
+    ],
+    "goalEvaluations": [],
+    "policySelections": [],
+    "analysisMetadata": {
+      "catalogId": "DDTA-SECURITY-SEMANTICS",
+      "catalogVersion": "1.0",
+      "catalogDigest": "40f7ced6b2dd298a1ff9f26bd15b056a41d24c854757205557f9d1ce2d328cd6",
+      "evaluationPolicy": "DDTA-IDEAL-COVERAGE",
+      "evaluationPolicyVersion": "1.0"
+    }
+  },
+  "issues": []
+}

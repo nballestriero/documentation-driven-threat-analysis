@@ -1,0 +1,9 @@
+@prefix sec: <urn:ddta:experimental:security:> .
+@prefix d3f: <http://d3fend.mitre.org/ontologies/d3fend.owl#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix map: <urn:ddta:security-r2:mapping:> .
+# A manually transcribed, source-verified relation; NOT an original D3FEND triple.
+d3f:T1040 sec:hasMitigation d3f:M1041 .
+map:ATTACKEvidence dct:source <https://attack.mitre.org/techniques/T1040/> ;
+    dct:date "2026-12-11" ;
+    dct:description "Mitigations table: M1041. Only this verified relation is selected for the pilot." .

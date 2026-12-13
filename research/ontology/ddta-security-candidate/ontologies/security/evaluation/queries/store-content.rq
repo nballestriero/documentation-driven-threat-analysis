@@ -1,0 +1,9 @@
+PREFIX d: <https://w3id.org/ddta/core#>
+PREFIX sec: <https://w3id.org/ddta/security#>
+
+SELECT DISTINCT ?resource ?goal ?target WHERE {
+  GRAPH <urn:ddta:security:project> {
+    ?resource a d:Store ; sec:protectsGoal ?goal ; d:stores ?target .
+    ?target a d:StoredContent .
+  }
+}

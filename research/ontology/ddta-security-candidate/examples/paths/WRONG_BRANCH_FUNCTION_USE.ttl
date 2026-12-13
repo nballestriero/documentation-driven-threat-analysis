@@ -1,0 +1,65 @@
+# Variant: FD is called in the branch without FC.
+@prefix ex: <urn:ddta:function-use:> .
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix p: <https://w3id.org/ddta/process#> .
+@prefix c: <https://w3id.org/ddta/cryptography#> .
+
+# Functional specifications: two alternative documentary chains.
+ex:System a d:System ; d:hasPrimaryFunction ex:F ;
+    d:hasSupportFunction ex:FC, ex:F1, ex:F2, ex:FD, ex:FA, ex:FB .
+ex:F a d:Function ; d:hasInputContract ex:SelectionInput ;
+    d:hasSubFunction ex:FC, ex:F1, ex:F2, ex:FD, ex:FA, ex:FB .
+ex:FC a d:Function ; d:hasFunctionType c:Encryption ;
+    d:hasInputContract ex:EncInput ; d:hasOutputContract ex:Cipher ; d:mustPrecede ex:F1 .
+ex:F1 a d:Function ; d:hasInputContract ex:Cipher ; d:hasOutputContract ex:Cipher ; d:mustPrecede ex:F2 .
+ex:F2 a d:Function ; d:hasInputContract ex:Cipher ; d:hasOutputContract ex:Cipher ; d:mustPrecede ex:FD .
+ex:FD a d:Function ; d:hasFunctionType c:Decryption ;
+    d:hasInputContract ex:DecInput ; d:hasOutputContract ex:Output .
+ex:FA a d:Function ; d:hasInputContract ex:Input ; d:hasOutputContract ex:Input ; d:mustPrecede ex:FB .
+ex:FB a d:Function ; d:hasInputContract ex:Input ; d:hasOutputContract ex:AlternativeOutput .
+ex:SelectionInput a d:Contract ; d:hasContractElement ex:Plain, ex:Mode .
+ex:Mode a d:ContractElement .
+ex:Input a d:Contract ; d:hasContractElement ex:Plain .
+ex:EncInput a d:Contract ; d:hasContractElement ex:Plain, ex:Key .
+ex:Cipher a d:Contract ; d:hasContractElement ex:Ciphertext .
+ex:DecInput a d:Contract ; d:hasContractElement ex:Ciphertext, ex:Key .
+ex:Output a d:Contract ; d:hasContractElement ex:Recovered .
+ex:AlternativeOutput a d:Contract ; d:hasContractElement ex:AlternativePlain .
+ex:Plain a d:ContractElement ; d:hasContentType c:Plaintext ; d:minOccurs 1 ; d:maxOccurs 1 .
+ex:Ciphertext a d:ContractElement ; d:hasContentType c:Ciphertext ; d:minOccurs 1 ; d:maxOccurs 1 ; d:isDerivedFrom ex:Plain .
+ex:Recovered a d:ContractElement ; d:hasContentType c:Plaintext ; d:minOccurs 1 ; d:maxOccurs 1 ; d:isDerivedFrom ex:Ciphertext .
+ex:AlternativePlain a d:ContractElement ; d:hasContentType c:Plaintext ; d:minOccurs 1 ; d:maxOccurs 1 ; d:isDerivedFrom ex:Plain .
+ex:Key a d:ContractElement ; d:hasContentType c:CryptographicKey ; d:minOccurs 1 ; d:maxOccurs 1 .
+
+# Only steps belong to the caller. Calls do not imply completion.
+ex:P a d:Process ; d:realizesFunction ex:F ;
+    d:hasStep ex:Choice, ex:SC, ex:S1, ex:S2, ex:SD, ex:SA, ex:SB, ex:End ;
+    p:hasInitialStep ex:Choice .
+ex:Choice a d:ProcessStep, p:ControlNode ; p:controlKind "XOR_SPLIT" ;
+    p:evaluatesCondition ex:UseEncryption ;
+    p:hasTrueNextStep ex:SC ; p:hasFalseNextStep ex:SA .
+ex:SC a d:ProcessStep ; p:invokesProcess ex:PC ; d:hasNextStep ex:S1 .
+ex:S1 a d:ProcessStep ; p:invokesProcess ex:P1 ; d:hasNextStep ex:S2 .
+ex:S2 a d:ProcessStep ; p:invokesProcess ex:P2 ; d:hasNextStep ex:End .
+ex:SD a d:ProcessStep ; p:invokesProcess ex:PD ; d:hasNextStep ex:End .
+ex:SA a d:ProcessStep ; p:invokesProcess ex:PA ; d:hasNextStep ex:SB .
+ex:SB a d:ProcessStep ; p:invokesProcess ex:PB ; d:hasNextStep ex:SD .
+ex:End a d:ProcessStep, p:ControlNode ; p:controlKind "END_PROCESS" .
+
+ex:PC a d:Process ; d:realizesFunction ex:FC .
+
+ex:P1 a d:Process ; d:realizesFunction ex:F1 .
+
+ex:P2 a d:Process ; d:realizesFunction ex:F2 .
+
+ex:PD a d:Process ; d:realizesFunction ex:FD .
+
+ex:PA a d:Process ; d:realizesFunction ex:FA .
+
+ex:PB a d:Process ; d:realizesFunction ex:FB .
+
+# Formal criterion retained by the analyzer, not evaluated.
+ex:UseEncryption a p:AtomicCondition ; p:comparisonOperator "EQ" ;
+    p:hasLeftOperand ex:ModeOperand ; p:hasRightOperand ex:Enabled .
+ex:ModeOperand a p:Operand ; p:referencesContractElement ex:Mode .
+ex:Enabled a p:Operand ; p:literalValue true .

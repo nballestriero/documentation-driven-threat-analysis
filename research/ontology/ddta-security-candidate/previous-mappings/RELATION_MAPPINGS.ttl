@@ -1,0 +1,28 @@
+# Interpretazione locale di archi nativi diretti; non equivalenze OWL.
+@prefix map: <urn:ddta:security-r3:mapping:> .
+@prefix sec: <urn:ddta:experimental:security:> .
+
+map:Edge01 a sec:RelationMapping ;
+    sec:nativePredicate <http://www.grsu.by/net/OdTMBaseThreatModel#isRefToCAPEC> ;
+    sec:relationKind "weakness-to-attack" ;
+    sec:sourceId "odtm" .
+
+map:Edge02 a sec:RelationMapping ;
+    sec:nativePredicate <http://www.grsu.by/net/OdTMBaseThreatModel#isRefToATTCK> ;
+    sec:relationKind "attack-to-technique" ;
+    sec:sourceId "odtm" .
+
+map:Edge03 a sec:RelationMapping ;
+    sec:nativePredicate sec:correspondsTo ;
+    sec:relationKind "identifier-alignment" ;
+    sec:sourceId "mapping" .
+
+map:Edge04 a sec:RelationMapping ;
+    sec:nativePredicate sec:hasMitigation ;
+    sec:relationKind "documented-mitigation" ;
+    sec:sourceId "supplement" .
+
+map:Edge05 a sec:RelationMapping ;
+    sec:nativePredicate <http://d3fend.mitre.org/ontologies/d3fend.owl#related> ;
+    sec:relationKind "catalog-related" ;
+    sec:sourceId "d3fend" .

@@ -1,0 +1,4 @@
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix r: <urn:ddta:role:transit:> .
+r:FromBoundary a d:Boundary ; d:encloses r:Source .
+r:ToBoundary a d:Boundary ; d:encloses r:Destination .

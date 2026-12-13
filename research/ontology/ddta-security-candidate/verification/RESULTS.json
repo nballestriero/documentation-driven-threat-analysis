@@ -1,0 +1,352 @@
+{
+  "original_generation": "VALIDATION OK: modules=core,cryptography,data,process ; class=24, datatype-property=14, individual=29, object-property=50\ncore: sha256=d75219d9f3d6e61feb5a4425799dea1ac5b972a62fad47aa6bed6e0c612bc7b1\ncryptography: sha256=7d4a037351d4ded016c5b8dde5b82a148ce65abbd597382d9927cee010a8b418\ndata: sha256=827330430af505df4dfe76354dc2414fb45cf9de9529c64c0ea0bfbe9581244e\nprocess: sha256=5faca32d15663e9aa2a06ddac8763d4222f6738537ba3df29d2c332703edcbc0\nWROTE /tmp/tmp0xe6fgw3/original/core.ttl\nWROTE /tmp/tmp0xe6fgw3/original/cryptography.ttl\nWROTE /tmp/tmp0xe6fgw3/original/data.ttl\nWROTE /tmp/tmp0xe6fgw3/original/process.ttl\n",
+  "revised_generation": "VALIDATION OK: modules=core,cryptography,data,process,security ; class=27, datatype-property=14, individual=32, object-property=58\ncore: sha256=b45e1129e3ab54fea1e1b55d7e0011ebb5ec4c8ecfa256071500e34f73283380\ncryptography: sha256=7d4a037351d4ded016c5b8dde5b82a148ce65abbd597382d9927cee010a8b418\ndata: sha256=827330430af505df4dfe76354dc2414fb45cf9de9529c64c0ea0bfbe9581244e\nprocess: sha256=5faca32d15663e9aa2a06ddac8763d4222f6738537ba3df29d2c332703edcbc0\nsecurity: sha256=ee69680bc50691554c7140524e6689be288cc856f753b249266874759863170e\nWROTE /tmp/tmp0xe6fgw3/revised/core.ttl\nWROTE /tmp/tmp0xe6fgw3/revised/cryptography.ttl\nWROTE /tmp/tmp0xe6fgw3/revised/data.ttl\nWROTE /tmp/tmp0xe6fgw3/revised/process.ttl\nWROTE /tmp/tmp0xe6fgw3/revised/security.ttl\n",
+  "03_ENCRYPTED_comparison": {
+    "function": "https://example.org/ddta/transmission#PrepareMessage",
+    "mode": "explicit",
+    "comparisons": [
+      {
+        "direction": "output",
+        "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+        "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+        "concrete": "https://example.org/ddta/transmission#AOutput",
+        "matches": [
+          {
+            "referencePath": [
+              "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+            ],
+            "concretePath": [
+              "https://example.org/ddta/transmission#TransmittedData"
+            ],
+            "evidence": "compatibleContentType"
+          }
+        ],
+        "status": "compared"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "DDTA-RC-CARDINALITY-UNKNOWN",
+        "source": "reference-contract-comparison",
+        "message": "At least one cardinality bound is undocumented.",
+        "subject": "https://example.org/ddta/transmission#TransmittedData",
+        "evidence": {
+          "property": "https://w3id.org/ddta/core#minOccurs",
+          "reference": 1,
+          "actual": null,
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/transmission#TransmittedData"
+          ]
+        },
+        "location": null,
+        "conditionalOnReference": true,
+        "adoptionAsserted": false,
+        "direction": "output",
+        "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+        "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+        "concrete": "https://example.org/ddta/transmission#AOutput",
+        "semanticEvidence": [
+          {
+            "kind": "missing",
+            "graph": "project",
+            "subject": {
+              "kind": "iri",
+              "value": "https://example.org/ddta/transmission#TransmittedData"
+            },
+            "predicate": "https://w3id.org/ddta/core#minOccurs"
+          }
+        ],
+        "policy": "DDTA-DESIGN",
+        "severity": "information",
+        "classificationStatus": "classified"
+      },
+      {
+        "code": "DDTA-RC-CARDINALITY-UNKNOWN",
+        "source": "reference-contract-comparison",
+        "message": "At least one cardinality bound is undocumented.",
+        "subject": "https://example.org/ddta/transmission#TransmittedData",
+        "evidence": {
+          "property": "https://w3id.org/ddta/core#maxOccurs",
+          "reference": 1,
+          "actual": null,
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/transmission#TransmittedData"
+          ]
+        },
+        "location": null,
+        "conditionalOnReference": true,
+        "adoptionAsserted": false,
+        "direction": "output",
+        "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+        "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+        "concrete": "https://example.org/ddta/transmission#AOutput",
+        "semanticEvidence": [
+          {
+            "kind": "missing",
+            "graph": "project",
+            "subject": {
+              "kind": "iri",
+              "value": "https://example.org/ddta/transmission#TransmittedData"
+            },
+            "predicate": "https://w3id.org/ddta/core#maxOccurs"
+          }
+        ],
+        "policy": "DDTA-DESIGN",
+        "severity": "information",
+        "classificationStatus": "classified"
+      }
+    ],
+    "diagnosticPolicy": {
+      "id": "DDTA-DESIGN",
+      "version": 1
+    }
+  },
+  "04_INFERRED_comparison": {
+    "function": "https://example.org/ddta/transmission#PrepareMessage",
+    "mode": "explicit",
+    "comparisons": [
+      {
+        "direction": "output",
+        "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+        "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+        "concrete": "https://example.org/ddta/transmission#AOutput",
+        "matches": [
+          {
+            "referencePath": [
+              "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+            ],
+            "concretePath": [
+              "https://example.org/ddta/transmission#TransmittedData"
+            ],
+            "evidence": "compatibleContentType"
+          }
+        ],
+        "status": "compared"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "DDTA-RC-CARDINALITY-UNKNOWN",
+        "source": "reference-contract-comparison",
+        "message": "At least one cardinality bound is undocumented.",
+        "subject": "https://example.org/ddta/transmission#TransmittedData",
+        "evidence": {
+          "property": "https://w3id.org/ddta/core#minOccurs",
+          "reference": 1,
+          "actual": null,
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/transmission#TransmittedData"
+          ]
+        },
+        "location": null,
+        "conditionalOnReference": true,
+        "adoptionAsserted": false,
+        "direction": "output",
+        "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+        "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+        "concrete": "https://example.org/ddta/transmission#AOutput",
+        "semanticEvidence": [
+          {
+            "kind": "missing",
+            "graph": "project",
+            "subject": {
+              "kind": "iri",
+              "value": "https://example.org/ddta/transmission#TransmittedData"
+            },
+            "predicate": "https://w3id.org/ddta/core#minOccurs"
+          }
+        ],
+        "policy": "DDTA-DESIGN",
+        "severity": "information",
+        "classificationStatus": "classified"
+      },
+      {
+        "code": "DDTA-RC-CARDINALITY-UNKNOWN",
+        "source": "reference-contract-comparison",
+        "message": "At least one cardinality bound is undocumented.",
+        "subject": "https://example.org/ddta/transmission#TransmittedData",
+        "evidence": {
+          "property": "https://w3id.org/ddta/core#maxOccurs",
+          "reference": 1,
+          "actual": null,
+          "referencePath": [
+            "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+          ],
+          "concretePath": [
+            "https://example.org/ddta/transmission#TransmittedData"
+          ]
+        },
+        "location": null,
+        "conditionalOnReference": true,
+        "adoptionAsserted": false,
+        "direction": "output",
+        "functionType": "https://w3id.org/ddta/cryptography#Encryption",
+        "reference": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+        "concrete": "https://example.org/ddta/transmission#AOutput",
+        "semanticEvidence": [
+          {
+            "kind": "missing",
+            "graph": "project",
+            "subject": {
+              "kind": "iri",
+              "value": "https://example.org/ddta/transmission#TransmittedData"
+            },
+            "predicate": "https://w3id.org/ddta/core#maxOccurs"
+          }
+        ],
+        "policy": "DDTA-DESIGN",
+        "severity": "information",
+        "classificationStatus": "classified"
+      }
+    ],
+    "diagnosticPolicy": {
+      "id": "DDTA-DESIGN",
+      "version": 1
+    }
+  },
+  "local_goal_comparison": {
+    "before": "ideal contribution recognized",
+    "after": "no contribution recognized",
+    "goal": "https://w3id.org/ddta/security#Confidentiality",
+    "scope": "urn:ddta:security:example:Channel"
+  },
+  "configuration_path": [
+    [
+      "https://example.org/ddta/plate-gate#OCRConfigurationStableStore",
+      "stored",
+      "https://example.org/ddta/plate-gate#OCRRetrainingConfigurationFile"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#ReadOCRConfigurationStep",
+      "output",
+      "https://example.org/ddta/plate-gate#OCRConfigurationTransferData"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#WriteOCRConfigurationStep",
+      "input",
+      "https://example.org/ddta/plate-gate#OCRConfigurationTransferData"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#OCRRunningStore",
+      "stored",
+      "https://example.org/ddta/plate-gate#OCRRetrainingConfigurationRuntime"
+    ]
+  ],
+  "plate_path": [
+    [
+      "https://example.org/ddta/plate-gate#CameraImageStore",
+      "stored",
+      "https://example.org/ddta/plate-gate#StoredPlateImage"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#ReadPlateImageStep",
+      "output",
+      "https://example.org/ddta/plate-gate#PlateImage"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#ReadPlateImage",
+      "output",
+      "https://example.org/ddta/plate-gate#PlateImage"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#SendPlateImage",
+      "input",
+      "https://example.org/ddta/plate-gate#PlateImage"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#SendPlateImage",
+      "output",
+      "https://example.org/ddta/plate-gate#PlateImage"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#CameraToProcessingChannel",
+      "transit",
+      "https://example.org/ddta/plate-gate#PlateImage"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#ReceivePlateImage",
+      "input",
+      "https://example.org/ddta/plate-gate#PlateImage"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#ReceivePlateImage",
+      "output",
+      "https://example.org/ddta/plate-gate#PlateImage"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+      "input",
+      "https://example.org/ddta/plate-gate#PlateImage"
+    ],
+    [
+      "https://example.org/ddta/plate-gate#RecognizePlateNumber",
+      "output",
+      "https://example.org/ddta/plate-gate#PlateNumber"
+    ]
+  ],
+  "external_chain": [
+    [
+      "https://w3id.org/ddta/security#Confidentiality",
+      "https://w3id.org/ddta/core#CommunicationChannel",
+      "http://www.grsu.by/net/OdTMIntegratedModel#CWE-311",
+      "http://www.grsu.by/net/OdTMIntegratedModel#CAPEC-158",
+      "http://www.grsu.by/net/OdTMIntegratedModel#ATTCK-T1040",
+      "http://d3fend.mitre.org/ontologies/d3fend.owl#M1041",
+      "http://d3fend.mitre.org/ontologies/d3fend.owl#EncryptedTunnels"
+    ],
+    [
+      "https://w3id.org/ddta/security#Confidentiality",
+      "https://w3id.org/ddta/core#CommunicationChannel",
+      "http://www.grsu.by/net/OdTMIntegratedModel#CWE-311",
+      "http://www.grsu.by/net/OdTMIntegratedModel#CAPEC-158",
+      "http://www.grsu.by/net/OdTMIntegratedModel#ATTCK-T1040",
+      "http://d3fend.mitre.org/ontologies/d3fend.owl#M1041",
+      "http://d3fend.mitre.org/ontologies/d3fend.owl#MessageEncryption"
+    ]
+  ],
+  "checks": {
+    "data_ttl_unchanged": true,
+    "process_ttl_unchanged": true,
+    "cryptography_ttl_unchanged": true,
+    "core_additive_resource_type": true,
+    "two_security_classes": true,
+    "obsolete_requirement_absent": true,
+    "no_copy_vocabulary": true,
+    "01_GENERIC_effect": true,
+    "01_GENERIC_removal": true,
+    "03_ENCRYPTED_effect": true,
+    "03_ENCRYPTED_removal": true,
+    "03_ENCRYPTED_target": true,
+    "04_INFERRED_effect": true,
+    "04_INFERRED_removal": true,
+    "04_INFERRED_target": true,
+    "context_goal_inherited": true,
+    "context_not_on_endpoints_or_content": true,
+    "goal_remains_after_change": true,
+    "context_coverage_no_longer_recognized": true,
+    "original_access_contract_gap": true,
+    "configuration_access_resolved": true,
+    "configuration_path": true,
+    "multiple_write_contents_rejected": true,
+    "order_alone_no_path": true,
+    "plate_access_resolved": true,
+    "plate_path_complete": true,
+    "plate_path_crosses_channel": true,
+    "missing_derivation_no_path": true,
+    "missing_receive_channel_no_path": true,
+    "multiple_send_channels_no_guess": true,
+    "multiple_read_contents_rejected": true,
+    "external_candidates_retained": true
+  },
+  "passed": 32,
+  "total": 32
+}

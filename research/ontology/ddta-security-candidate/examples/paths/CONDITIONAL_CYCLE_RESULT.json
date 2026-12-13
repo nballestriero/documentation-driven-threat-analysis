@@ -1,0 +1,104 @@
+{
+  "root": "urn:ddta:path:Process",
+  "processes": [
+    {
+      "process": "urn:ddta:path:Process",
+      "paths": [
+        {
+          "id": "PATH-28884ec3171e334a0700480c269fc4c969b40e947d67223ae925a520a9197a99",
+          "steps": [
+            "urn:ddta:path:A",
+            "urn:ddta:path:B",
+            "urn:ddta:path:C",
+            "urn:ddta:path:B"
+          ],
+          "branches": [
+            {
+              "step": "urn:ddta:path:C",
+              "target": "urn:ddta:path:B",
+              "outcome": "TRUE",
+              "condition": "urn:ddta:path:Repeat"
+            }
+          ],
+          "status": "incomplete",
+          "reason": "cycle-unsupported",
+          "completions": [],
+          "invocations": []
+        },
+        {
+          "id": "PATH-1f2cf28c5af3f8faf2b4e7a6e5fdee80e30acd8b73f875a338838083f06920e7",
+          "steps": [
+            "urn:ddta:path:A",
+            "urn:ddta:path:B",
+            "urn:ddta:path:C",
+            "urn:ddta:path:Z"
+          ],
+          "branches": [
+            {
+              "step": "urn:ddta:path:C",
+              "target": "urn:ddta:path:Z",
+              "outcome": "FALSE",
+              "condition": "urn:ddta:path:Repeat"
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [],
+          "invocations": []
+        }
+      ],
+      "issues": [
+        "cycle-unsupported:urn:ddta:path:B"
+      ],
+      "complete": false,
+      "cycles": [
+        {
+          "members": [
+            "urn:ddta:path:B",
+            "urn:ddta:path:C"
+          ],
+          "entries": [
+            {
+              "source": "urn:ddta:path:A",
+              "target": "urn:ddta:path:B",
+              "outcome": "ORDINARY",
+              "condition": null
+            }
+          ],
+          "exits": [
+            {
+              "source": "urn:ddta:path:C",
+              "target": "urn:ddta:path:Z",
+              "outcome": "FALSE",
+              "condition": "urn:ddta:path:Repeat"
+            }
+          ],
+          "internal": [
+            {
+              "source": "urn:ddta:path:B",
+              "target": "urn:ddta:path:C",
+              "outcome": "ORDINARY",
+              "condition": null
+            },
+            {
+              "source": "urn:ddta:path:C",
+              "target": "urn:ddta:path:B",
+              "outcome": "TRUE",
+              "condition": "urn:ddta:path:Repeat"
+            }
+          ],
+          "contains_initial_step": false,
+          "witness_paths": [
+            "PATH-28884ec3171e334a0700480c269fc4c969b40e947d67223ae925a520a9197a99"
+          ],
+          "iteration_count": "unknown"
+        }
+      ]
+    }
+  ],
+  "calls": [],
+  "issues": [
+    "urn:ddta:path:Process:cycle-unsupported:urn:ddta:path:B"
+  ],
+  "complete": false
+}

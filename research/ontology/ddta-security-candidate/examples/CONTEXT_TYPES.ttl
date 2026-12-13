@@ -1,0 +1,6 @@
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix sec: <https://w3id.org/ddta/security#> .
+@prefix ex: <urn:ddta:security:example:> .
+ex:ProtectedTransit a ddta:ResourceType ; sec:protectsGoal sec:Confidentiality .
+ex:EncryptedChannel a ddta:ResourceType ; ddta:specializesResourceType ex:ProtectedTransit .
+ex:PlainChannel a ddta:ResourceType .

@@ -1,0 +1,22 @@
+@prefix sec: <urn:ddta:experimental:security:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Candidate vocabulary, not approved DDTA normative declarations.
+sec:DefenseApplicability a owl:Class .
+sec:WeaknessApplicability a owl:Class .
+sec:RelationMapping a owl:Class .
+# Annotation relations can link external classes or individuals without
+# imposing OWL class equivalence or globally typing a source's vocabulary.
+sec:contributesTo a owl:AnnotationProperty .
+sec:nativePredicate a owl:AnnotationProperty .
+sec:sourceId a owl:DatatypeProperty .
+sec:relationKind a owl:DatatypeProperty .
+sec:contextType a owl:AnnotationProperty .
+sec:forGoal a owl:ObjectProperty .
+sec:candidateWeakness a owl:ObjectProperty .
+sec:candidateDefense a owl:AnnotationProperty .
+sec:expectedCoverageKind a owl:ObjectProperty ;
+    rdfs:comment "Hypothesis for the scope of a candidate defense, not evidence of adoption or effectiveness."@en .
+sec:correspondsTo a owl:AnnotationProperty .
+sec:hasMitigation a owl:AnnotationProperty .

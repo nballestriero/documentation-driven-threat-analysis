@@ -1,0 +1,6 @@
+@prefix ex: <https://example.org/ddta/plate-gate#> .
+@prefix security: <https://w3id.org/ddta/security#> .
+
+# Add to one of the four plate-gate variants, not to the knowledge overlay.
+# The whole contract has a requirement distinct from the payload requirement.
+ex:PlateTransitContract security:requiresGoal security:Confidentiality .

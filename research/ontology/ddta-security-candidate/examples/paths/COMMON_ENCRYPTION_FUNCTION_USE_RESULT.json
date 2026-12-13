@@ -1,0 +1,718 @@
+{
+  "schemaVersion": "1.0",
+  "process": "urn:ddta:function-use:P",
+  "topologyComplete": true,
+  "topologyIssues": [],
+  "scope": "local-step-and-access-context",
+  "limitations": [
+    "conditions-not-evaluated",
+    "no-step-to-function-effect-attribution",
+    "no-goal-evaluation",
+    "occurrence-edges-are-documentary",
+    "partial-completion-residual-effects-unknown",
+    "invoked-process-effects-not-attributed"
+  ],
+  "modelAnalysis": {
+    "payload": {
+      "schemaVersion": "1.0",
+      "idealEffects": [
+        {
+          "function": "urn:ddta:function-use:FC",
+          "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+          "goal": "https://w3id.org/ddta/security#Confidentiality",
+          "referenceTarget": "https://w3id.org/ddta/cryptography#EncryptionReferenceResult",
+          "resolutionStatus": "resolved",
+          "candidateTargets": [
+            "urn:ddta:function-use:Ciphertext"
+          ]
+        }
+      ],
+      "securityEvidence": [
+        {
+          "binding": {
+            "concreteContract": "urn:ddta:function-use:Cipher",
+            "concretePath": [
+              "urn:ddta:function-use:Ciphertext"
+            ],
+            "referenceContract": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+            "referencePath": [
+              "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+            ]
+          },
+          "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+          "goal": "https://w3id.org/ddta/security#Confidentiality",
+          "kind": "representationProtection",
+          "occurrence": {
+            "direction": "output",
+            "operation": "urn:ddta:function-use:FC"
+          },
+          "origin": {
+            "entity": "urn:ddta:function-use:FC"
+          },
+          "target": "urn:ddta:function-use:Ciphertext",
+          "id": "SEC-15c8fdce204814342f5f0a11dd91ded2799e290e856d98035b3a5ccde80887c3",
+          "derivation": {
+            "rules": [
+              "SEC-R2"
+            ]
+          }
+        }
+      ],
+      "effectRemovals": [
+        {
+          "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+          "goal": "https://w3id.org/ddta/security#Confidentiality",
+          "inputTarget": "urn:ddta:function-use:Ciphertext",
+          "kind": "effectRemoval",
+          "occurrence": {
+            "direction": "output",
+            "operation": "urn:ddta:function-use:FD"
+          },
+          "origin": {
+            "entity": "urn:ddta:function-use:FC"
+          },
+          "originEvidence": "SEC-15c8fdce204814342f5f0a11dd91ded2799e290e856d98035b3a5ccde80887c3",
+          "target": "urn:ddta:function-use:Recovered",
+          "id": "SEC-13120538a3f06809051fa2a7369d6cf93e21f419de95f2b3d68d893f1f595c5c",
+          "derivation": {
+            "rules": [
+              "SEC-R5"
+            ]
+          }
+        }
+      ],
+      "goalEvaluations": [],
+      "policySelections": [],
+      "analysisMetadata": {
+        "catalogId": "DDTA-SECURITY-SEMANTICS",
+        "catalogVersion": "1.2",
+        "catalogDigest": "b69a4cb14455e56736a719fed86115b85b376e14701535908976563b0dbe9853",
+        "evaluationPolicy": "DDTA-IDEAL-COVERAGE",
+        "evaluationPolicyVersion": "1.0"
+      }
+    },
+    "issues": []
+  },
+  "paths": [
+    {
+      "id": "PATH-b1cf76d4fafe81dba67634562b0e290a37b5cc30e7e99031f75760e352b58cae",
+      "steps": [
+        "urn:ddta:function-use:SC",
+        "urn:ddta:function-use:Choice",
+        "urn:ddta:function-use:S1",
+        "urn:ddta:function-use:S2",
+        "urn:ddta:function-use:SD",
+        "urn:ddta:function-use:End"
+      ],
+      "branches": [
+        {
+          "step": "urn:ddta:function-use:Choice",
+          "target": "urn:ddta:function-use:S1",
+          "outcome": "TRUE",
+          "condition": "urn:ddta:function-use:UseEncryption"
+        }
+      ],
+      "status": "candidate",
+      "reason": "declared-end-process",
+      "completions": [],
+      "invocations": [
+        {
+          "step": "urn:ddta:function-use:SC",
+          "process": "urn:ddta:function-use:PC"
+        },
+        {
+          "step": "urn:ddta:function-use:S1",
+          "process": "urn:ddta:function-use:P1"
+        },
+        {
+          "step": "urn:ddta:function-use:S2",
+          "process": "urn:ddta:function-use:P2"
+        },
+        {
+          "step": "urn:ddta:function-use:SD",
+          "process": "urn:ddta:function-use:PD"
+        }
+      ],
+      "feasibility": "unknown",
+      "analysis": {
+        "payload": {
+          "schemaVersion": "1.0",
+          "idealEffects": [],
+          "securityEvidence": [],
+          "effectRemovals": [],
+          "goalEvaluations": [],
+          "policySelections": [],
+          "analysisMetadata": {
+            "catalogId": "DDTA-SECURITY-SEMANTICS",
+            "catalogVersion": "1.2",
+            "catalogDigest": "b69a4cb14455e56736a719fed86115b85b376e14701535908976563b0dbe9853",
+            "evaluationPolicy": "DDTA-IDEAL-COVERAGE",
+            "evaluationPolicyVersion": "1.0"
+          }
+        },
+        "issues": [],
+        "occurrenceEdges": [],
+        "accessIssues": []
+      },
+      "invokedProcessEffects": "unknown",
+      "functionalUse": {
+        "scope": "direct-invocations-only",
+        "calls": [
+          {
+            "step": "urn:ddta:function-use:SC",
+            "process": "urn:ddta:function-use:PC",
+            "functions": [
+              "urn:ddta:function-use:FC"
+            ],
+            "status": "single",
+            "completion": "unknown",
+            "expectationBasis": "model-declarations-if-conforming-completion",
+            "interfaces": [
+              {
+                "function": "urn:ddta:function-use:FC",
+                "inputs": [
+                  "urn:ddta:function-use:EncInput"
+                ],
+                "outputs": [
+                  "urn:ddta:function-use:Cipher"
+                ],
+                "idealEffects": [
+                  {
+                    "function": "urn:ddta:function-use:FC",
+                    "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                    "goal": "https://w3id.org/ddta/security#Confidentiality",
+                    "referenceTarget": "https://w3id.org/ddta/cryptography#EncryptionReferenceResult",
+                    "resolutionStatus": "resolved",
+                    "candidateTargets": [
+                      "urn:ddta:function-use:Ciphertext"
+                    ]
+                  }
+                ],
+                "expectedEvidenceIds": [
+                  "SEC-15c8fdce204814342f5f0a11dd91ded2799e290e856d98035b3a5ccde80887c3"
+                ]
+              }
+            ]
+          },
+          {
+            "step": "urn:ddta:function-use:S1",
+            "process": "urn:ddta:function-use:P1",
+            "functions": [
+              "urn:ddta:function-use:F1"
+            ],
+            "status": "single",
+            "completion": "unknown",
+            "expectationBasis": "model-declarations-if-conforming-completion",
+            "interfaces": [
+              {
+                "function": "urn:ddta:function-use:F1",
+                "inputs": [
+                  "urn:ddta:function-use:Cipher"
+                ],
+                "outputs": [
+                  "urn:ddta:function-use:Cipher"
+                ],
+                "idealEffects": [],
+                "expectedEvidenceIds": []
+              }
+            ]
+          },
+          {
+            "step": "urn:ddta:function-use:S2",
+            "process": "urn:ddta:function-use:P2",
+            "functions": [
+              "urn:ddta:function-use:F2"
+            ],
+            "status": "single",
+            "completion": "unknown",
+            "expectationBasis": "model-declarations-if-conforming-completion",
+            "interfaces": [
+              {
+                "function": "urn:ddta:function-use:F2",
+                "inputs": [
+                  "urn:ddta:function-use:Cipher"
+                ],
+                "outputs": [
+                  "urn:ddta:function-use:Cipher"
+                ],
+                "idealEffects": [],
+                "expectedEvidenceIds": []
+              }
+            ]
+          },
+          {
+            "step": "urn:ddta:function-use:SD",
+            "process": "urn:ddta:function-use:PD",
+            "functions": [
+              "urn:ddta:function-use:FD"
+            ],
+            "status": "single",
+            "completion": "unknown",
+            "expectationBasis": "model-declarations-if-conforming-completion",
+            "interfaces": [
+              {
+                "function": "urn:ddta:function-use:FD",
+                "inputs": [
+                  "urn:ddta:function-use:DecInput"
+                ],
+                "outputs": [
+                  "urn:ddta:function-use:Output"
+                ],
+                "idealEffects": [],
+                "expectedEvidenceIds": []
+              }
+            ]
+          }
+        ],
+        "runtimeEffectState": "unknown",
+        "hypothesis": {
+          "assumptions": [
+            "selected-functions-complete-conformingly",
+            "declared-functional-precedences-are-respected",
+            "documented-data-correspondence-holds"
+          ],
+          "scope": "selected-functional-contracts-no-channel-or-store-context",
+          "payload": {
+            "schemaVersion": "1.0",
+            "idealEffects": [
+              {
+                "function": "urn:ddta:function-use:FC",
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "referenceTarget": "https://w3id.org/ddta/cryptography#EncryptionReferenceResult",
+                "resolutionStatus": "resolved",
+                "candidateTargets": [
+                  "urn:ddta:function-use:Ciphertext"
+                ]
+              }
+            ],
+            "securityEvidence": [
+              {
+                "binding": {
+                  "concreteContract": "urn:ddta:function-use:Cipher",
+                  "concretePath": [
+                    "urn:ddta:function-use:Ciphertext"
+                  ],
+                  "referenceContract": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+                  "referencePath": [
+                    "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+                  ]
+                },
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "kind": "representationProtection",
+                "occurrence": {
+                  "direction": "output",
+                  "operation": "urn:ddta:function-use:FC"
+                },
+                "origin": {
+                  "entity": "urn:ddta:function-use:FC"
+                },
+                "target": "urn:ddta:function-use:Ciphertext",
+                "id": "SEC-15c8fdce204814342f5f0a11dd91ded2799e290e856d98035b3a5ccde80887c3",
+                "derivation": {
+                  "rules": [
+                    "SEC-R2"
+                  ]
+                }
+              }
+            ],
+            "effectRemovals": [
+              {
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "inputTarget": "urn:ddta:function-use:Ciphertext",
+                "kind": "effectRemoval",
+                "occurrence": {
+                  "direction": "output",
+                  "operation": "urn:ddta:function-use:FD"
+                },
+                "origin": {
+                  "entity": "urn:ddta:function-use:FC"
+                },
+                "originEvidence": "SEC-15c8fdce204814342f5f0a11dd91ded2799e290e856d98035b3a5ccde80887c3",
+                "target": "urn:ddta:function-use:Recovered",
+                "id": "SEC-13120538a3f06809051fa2a7369d6cf93e21f419de95f2b3d68d893f1f595c5c",
+                "derivation": {
+                  "rules": [
+                    "SEC-R5"
+                  ]
+                }
+              }
+            ],
+            "goalEvaluations": [],
+            "policySelections": [],
+            "analysisMetadata": {
+              "catalogId": "DDTA-SECURITY-SEMANTICS",
+              "catalogVersion": "1.2",
+              "catalogDigest": "b69a4cb14455e56736a719fed86115b85b376e14701535908976563b0dbe9853",
+              "evaluationPolicy": "DDTA-IDEAL-COVERAGE",
+              "evaluationPolicyVersion": "1.0"
+            }
+          },
+          "issues": [],
+          "occurrenceEdges": [
+            [
+              [
+                "urn:ddta:function-use:F1",
+                "input",
+                "urn:ddta:function-use:Ciphertext"
+              ],
+              [
+                "urn:ddta:function-use:F1",
+                "output",
+                "urn:ddta:function-use:Ciphertext"
+              ]
+            ],
+            [
+              [
+                "urn:ddta:function-use:F1",
+                "output",
+                "urn:ddta:function-use:Ciphertext"
+              ],
+              [
+                "urn:ddta:function-use:F2",
+                "input",
+                "urn:ddta:function-use:Ciphertext"
+              ]
+            ],
+            [
+              [
+                "urn:ddta:function-use:F2",
+                "input",
+                "urn:ddta:function-use:Ciphertext"
+              ],
+              [
+                "urn:ddta:function-use:F2",
+                "output",
+                "urn:ddta:function-use:Ciphertext"
+              ]
+            ],
+            [
+              [
+                "urn:ddta:function-use:F2",
+                "output",
+                "urn:ddta:function-use:Ciphertext"
+              ],
+              [
+                "urn:ddta:function-use:FD",
+                "input",
+                "urn:ddta:function-use:Ciphertext"
+              ]
+            ],
+            [
+              [
+                "urn:ddta:function-use:FC",
+                "input",
+                "urn:ddta:function-use:Plain"
+              ],
+              [
+                "urn:ddta:function-use:FC",
+                "output",
+                "urn:ddta:function-use:Ciphertext"
+              ]
+            ],
+            [
+              [
+                "urn:ddta:function-use:FC",
+                "output",
+                "urn:ddta:function-use:Ciphertext"
+              ],
+              [
+                "urn:ddta:function-use:F1",
+                "input",
+                "urn:ddta:function-use:Ciphertext"
+              ]
+            ],
+            [
+              [
+                "urn:ddta:function-use:FD",
+                "input",
+                "urn:ddta:function-use:Ciphertext"
+              ],
+              [
+                "urn:ddta:function-use:FD",
+                "output",
+                "urn:ddta:function-use:Recovered"
+              ]
+            ]
+          ]
+        },
+        "limitations": [
+          "no-invocation-completion-inference",
+          "no-step-effect-attribution",
+          "no-nested-call-flattening",
+          "other-step-effects-not-characterized",
+          "no-goal-evaluation"
+        ]
+      }
+    },
+    {
+      "id": "PATH-f8a8ebda4d65b51a5eb398b777e472bec8688593ae5ddd660b90b29e897d05b6",
+      "steps": [
+        "urn:ddta:function-use:SC",
+        "urn:ddta:function-use:Choice",
+        "urn:ddta:function-use:SA",
+        "urn:ddta:function-use:SB",
+        "urn:ddta:function-use:End"
+      ],
+      "branches": [
+        {
+          "step": "urn:ddta:function-use:Choice",
+          "target": "urn:ddta:function-use:SA",
+          "outcome": "FALSE",
+          "condition": "urn:ddta:function-use:UseEncryption"
+        }
+      ],
+      "status": "candidate",
+      "reason": "declared-end-process",
+      "completions": [],
+      "invocations": [
+        {
+          "step": "urn:ddta:function-use:SC",
+          "process": "urn:ddta:function-use:PC"
+        },
+        {
+          "step": "urn:ddta:function-use:SA",
+          "process": "urn:ddta:function-use:PA"
+        },
+        {
+          "step": "urn:ddta:function-use:SB",
+          "process": "urn:ddta:function-use:PB"
+        }
+      ],
+      "feasibility": "unknown",
+      "analysis": {
+        "payload": {
+          "schemaVersion": "1.0",
+          "idealEffects": [],
+          "securityEvidence": [],
+          "effectRemovals": [],
+          "goalEvaluations": [],
+          "policySelections": [],
+          "analysisMetadata": {
+            "catalogId": "DDTA-SECURITY-SEMANTICS",
+            "catalogVersion": "1.2",
+            "catalogDigest": "b69a4cb14455e56736a719fed86115b85b376e14701535908976563b0dbe9853",
+            "evaluationPolicy": "DDTA-IDEAL-COVERAGE",
+            "evaluationPolicyVersion": "1.0"
+          }
+        },
+        "issues": [],
+        "occurrenceEdges": [],
+        "accessIssues": []
+      },
+      "invokedProcessEffects": "unknown",
+      "functionalUse": {
+        "scope": "direct-invocations-only",
+        "calls": [
+          {
+            "step": "urn:ddta:function-use:SC",
+            "process": "urn:ddta:function-use:PC",
+            "functions": [
+              "urn:ddta:function-use:FC"
+            ],
+            "status": "single",
+            "completion": "unknown",
+            "expectationBasis": "model-declarations-if-conforming-completion",
+            "interfaces": [
+              {
+                "function": "urn:ddta:function-use:FC",
+                "inputs": [
+                  "urn:ddta:function-use:EncInput"
+                ],
+                "outputs": [
+                  "urn:ddta:function-use:Cipher"
+                ],
+                "idealEffects": [
+                  {
+                    "function": "urn:ddta:function-use:FC",
+                    "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                    "goal": "https://w3id.org/ddta/security#Confidentiality",
+                    "referenceTarget": "https://w3id.org/ddta/cryptography#EncryptionReferenceResult",
+                    "resolutionStatus": "resolved",
+                    "candidateTargets": [
+                      "urn:ddta:function-use:Ciphertext"
+                    ]
+                  }
+                ],
+                "expectedEvidenceIds": [
+                  "SEC-15c8fdce204814342f5f0a11dd91ded2799e290e856d98035b3a5ccde80887c3"
+                ]
+              }
+            ]
+          },
+          {
+            "step": "urn:ddta:function-use:SA",
+            "process": "urn:ddta:function-use:PA",
+            "functions": [
+              "urn:ddta:function-use:FA"
+            ],
+            "status": "single",
+            "completion": "unknown",
+            "expectationBasis": "model-declarations-if-conforming-completion",
+            "interfaces": [
+              {
+                "function": "urn:ddta:function-use:FA",
+                "inputs": [
+                  "urn:ddta:function-use:Input"
+                ],
+                "outputs": [
+                  "urn:ddta:function-use:Input"
+                ],
+                "idealEffects": [],
+                "expectedEvidenceIds": []
+              }
+            ]
+          },
+          {
+            "step": "urn:ddta:function-use:SB",
+            "process": "urn:ddta:function-use:PB",
+            "functions": [
+              "urn:ddta:function-use:FB"
+            ],
+            "status": "single",
+            "completion": "unknown",
+            "expectationBasis": "model-declarations-if-conforming-completion",
+            "interfaces": [
+              {
+                "function": "urn:ddta:function-use:FB",
+                "inputs": [
+                  "urn:ddta:function-use:Input"
+                ],
+                "outputs": [
+                  "urn:ddta:function-use:AlternativeOutput"
+                ],
+                "idealEffects": [],
+                "expectedEvidenceIds": []
+              }
+            ]
+          }
+        ],
+        "runtimeEffectState": "unknown",
+        "hypothesis": {
+          "assumptions": [
+            "selected-functions-complete-conformingly",
+            "declared-functional-precedences-are-respected",
+            "documented-data-correspondence-holds"
+          ],
+          "scope": "selected-functional-contracts-no-channel-or-store-context",
+          "payload": {
+            "schemaVersion": "1.0",
+            "idealEffects": [
+              {
+                "function": "urn:ddta:function-use:FC",
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "referenceTarget": "https://w3id.org/ddta/cryptography#EncryptionReferenceResult",
+                "resolutionStatus": "resolved",
+                "candidateTargets": [
+                  "urn:ddta:function-use:Ciphertext"
+                ]
+              }
+            ],
+            "securityEvidence": [
+              {
+                "binding": {
+                  "concreteContract": "urn:ddta:function-use:Cipher",
+                  "concretePath": [
+                    "urn:ddta:function-use:Ciphertext"
+                  ],
+                  "referenceContract": "https://w3id.org/ddta/cryptography#EncryptionReferenceOutput",
+                  "referencePath": [
+                    "https://w3id.org/ddta/cryptography#EncryptionReferenceResult"
+                  ]
+                },
+                "effect": "https://w3id.org/ddta/cryptography/security#EncryptionEffect",
+                "goal": "https://w3id.org/ddta/security#Confidentiality",
+                "kind": "representationProtection",
+                "occurrence": {
+                  "direction": "output",
+                  "operation": "urn:ddta:function-use:FC"
+                },
+                "origin": {
+                  "entity": "urn:ddta:function-use:FC"
+                },
+                "target": "urn:ddta:function-use:Ciphertext",
+                "id": "SEC-15c8fdce204814342f5f0a11dd91ded2799e290e856d98035b3a5ccde80887c3",
+                "derivation": {
+                  "rules": [
+                    "SEC-R2"
+                  ]
+                }
+              }
+            ],
+            "effectRemovals": [],
+            "goalEvaluations": [],
+            "policySelections": [],
+            "analysisMetadata": {
+              "catalogId": "DDTA-SECURITY-SEMANTICS",
+              "catalogVersion": "1.2",
+              "catalogDigest": "b69a4cb14455e56736a719fed86115b85b376e14701535908976563b0dbe9853",
+              "evaluationPolicy": "DDTA-IDEAL-COVERAGE",
+              "evaluationPolicyVersion": "1.0"
+            }
+          },
+          "issues": [],
+          "occurrenceEdges": [
+            [
+              [
+                "urn:ddta:function-use:FA",
+                "input",
+                "urn:ddta:function-use:Plain"
+              ],
+              [
+                "urn:ddta:function-use:FA",
+                "output",
+                "urn:ddta:function-use:Plain"
+              ]
+            ],
+            [
+              [
+                "urn:ddta:function-use:FA",
+                "output",
+                "urn:ddta:function-use:Plain"
+              ],
+              [
+                "urn:ddta:function-use:FB",
+                "input",
+                "urn:ddta:function-use:Plain"
+              ]
+            ],
+            [
+              [
+                "urn:ddta:function-use:FB",
+                "input",
+                "urn:ddta:function-use:Plain"
+              ],
+              [
+                "urn:ddta:function-use:FB",
+                "output",
+                "urn:ddta:function-use:AlternativePlain"
+              ]
+            ],
+            [
+              [
+                "urn:ddta:function-use:FC",
+                "input",
+                "urn:ddta:function-use:Plain"
+              ],
+              [
+                "urn:ddta:function-use:FC",
+                "output",
+                "urn:ddta:function-use:Ciphertext"
+              ]
+            ]
+          ]
+        },
+        "limitations": [
+          "no-invocation-completion-inference",
+          "no-step-effect-attribution",
+          "no-nested-call-flattening",
+          "other-step-effects-not-characterized",
+          "no-goal-evaluation"
+        ]
+      }
+    }
+  ]
+}

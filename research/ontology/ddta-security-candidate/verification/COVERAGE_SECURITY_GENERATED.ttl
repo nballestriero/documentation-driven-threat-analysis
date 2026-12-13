@@ -1,0 +1,166 @@
+# Generated from approved ontology Markdown (module: security)
+# Do not edit this Turtle directly. SHACL and M1/M2 are not included.
+# Classes are grouped with the properties declared for their YAML owner.
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix data: <https://w3id.org/ddta/data#> .
+@prefix process: <https://w3id.org/ddta/process#> .
+@prefix security: <https://w3id.org/ddta/security#> .
+
+# ============================================================
+# Ontology
+# ============================================================
+
+<https://w3id.org/ddta/security>
+    a owl:Ontology .
+
+# ------------------------------------------------------------
+# Class: security:CoverageSemantics
+# ------------------------------------------------------------
+
+security:CoverageSemantics
+    a owl:Class ;
+    rdfs:label "Coverage Semantics"@en,
+        "Semantica di copertura"@it ;
+    rdfs:comment "A declared interpretation of the structural coverage of an effect."@en,
+        "Interpretazione dichiarata della copertura strutturale di un effetto."@it .
+
+# ------------------------------------------------------------
+# Class: security:SecurityEffect
+# ------------------------------------------------------------
+
+security:SecurityEffect
+    a owl:Class ;
+    rdfs:label "Effetto di sicurezza"@it,
+        "Security Effect"@en ;
+    rdfs:comment "A reusable ideal effect on a representation."@en,
+        "Effetto ideale riutilizzabile sulla rappresentazione."@it .
+
+# Property of security:SecurityEffect: security:appliesEffect
+
+security:appliesEffect
+    a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( ddta:FunctionType ddta:Function ) ] ;
+    rdfs:range security:SecurityEffect ;
+    rdfs:label "applica effetto"@it,
+        "applies effect"@en ;
+    rdfs:comment "Applica l’effetto alla rappresentazione risultante."@it,
+        "appliesEffect on the resulting representation."@en ;
+    owl:propertyChainAxiom ( ddta:hasFunctionType security:appliesEffect ) .
+
+# Property of security:SecurityEffect: security:hasCoverageSemantics
+
+security:hasCoverageSemantics
+    a owl:ObjectProperty ;
+    rdfs:domain security:SecurityEffect ;
+    rdfs:range security:CoverageSemantics ;
+    rdfs:label "ha semantica di copertura"@it,
+        "has coverage semantics"@en ;
+    rdfs:comment "Identifica la copertura strutturale dichiarata dell’effetto."@it,
+        "Identifies the declared structural coverage of the effect."@en .
+
+# Property of security:SecurityEffect: security:hasGoal
+
+security:hasGoal
+    a owl:ObjectProperty ;
+    rdfs:domain security:SecurityEffect ;
+    rdfs:range security:SecurityGoal ;
+    rdfs:label "ha obiettivo"@it,
+        "has goal"@en ;
+    rdfs:comment "Identifica il goal dell’effetto."@it,
+        "Identifies the goal of the effect."@en .
+
+# Property of security:SecurityEffect: security:referenceTarget
+
+security:referenceTarget
+    a owl:ObjectProperty ;
+    rdfs:domain security:SecurityEffect ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( ddta:Contract ddta:ContractElement ) ] ;
+    rdfs:label "elemento di riferimento"@it,
+        "reference target"@en ;
+    rdfs:comment "Identifica il contratto di output di riferimento o il suo elemento interessato."@it,
+        "Identifies the reference output contract or element affected."@en .
+
+# Property of security:SecurityEffect: security:removesEffect
+
+security:removesEffect
+    a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( ddta:FunctionType ddta:Function ) ] ;
+    rdfs:range security:SecurityEffect ;
+    rdfs:label "removes effect"@en,
+        "rimuove effetto"@it ;
+    rdfs:comment "Rimuove l’effetto pertinente dalla rappresentazione risultante."@it,
+        "removesEffect on the resulting representation."@en ;
+    owl:propertyChainAxiom ( ddta:hasFunctionType security:removesEffect ) .
+
+# ------------------------------------------------------------
+# Class: security:SecurityGoal
+# ------------------------------------------------------------
+
+security:SecurityGoal
+    a owl:Class ;
+    rdfs:label "Obiettivo di sicurezza"@it,
+        "Security Goal"@en ;
+    rdfs:comment "A desired security objective."@en,
+        "Obiettivo di sicurezza."@it .
+
+# Property of security:SecurityGoal: security:protectsGoal
+
+security:protectsGoal
+    a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( ddta:ResourceType ddta:Resource ) ] ;
+    rdfs:range security:SecurityGoal ;
+    rdfs:label "protects goal"@en,
+        "protegge obiettivo"@it ;
+    rdfs:comment "Declares a goal protected in the resource context."@en,
+        "Dichiara un goal protetto nel contesto della risorsa."@it ;
+    owl:propertyChainAxiom ( ddta:hasResourceType security:protectsGoal ) .
+
+# Property of security:SecurityGoal: security:requiresGoal
+
+security:requiresGoal
+    a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( ddta:System ddta:Function ddta:ProcessStep ddta:Resource ddta:StoredContent ddta:Contract ddta:ContractElement ) ] ;
+    rdfs:range security:SecurityGoal ;
+    rdfs:label "requires goal"@en,
+        "richiede obiettivo"@it ;
+    rdfs:comment "Declares a required goal on an explicit entity."@en,
+        "Dichiara un goal richiesto su un’entità."@it .
+
+# ============================================================
+# Named individuals
+# ============================================================
+
+security:Availability
+    a owl:NamedIndividual,
+        security:SecurityGoal ;
+    rdfs:label "Availability"@en,
+        "Disponibilità"@it .
+
+security:Confidentiality
+    a owl:NamedIndividual,
+        security:SecurityGoal ;
+    rdfs:label "Confidentiality"@en,
+        "Confidenzialità"@it .
+
+security:IncludedDescendants
+    a owl:NamedIndividual,
+        security:CoverageSemantics ;
+    rdfs:label "Discendenti inclusi"@it,
+        "Included descendants"@en .
+
+security:Integrity
+    a owl:NamedIndividual,
+        security:SecurityGoal ;
+    rdfs:label "Integrity"@en,
+        "Integrità"@it .
+
+security:TargetOnly
+    a owl:NamedIndividual,
+        security:CoverageSemantics ;
+    rdfs:label "Solo target"@it,
+        "Target only"@en .

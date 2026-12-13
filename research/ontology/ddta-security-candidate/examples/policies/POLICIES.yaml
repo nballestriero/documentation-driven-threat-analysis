@@ -1,0 +1,32 @@
+- id: ALL-TRANSIT
+  pattern: PAT-TRANSIT-01
+  goal: https://w3id.org/ddta/security#Confidentiality
+  where: {}
+  scope:
+    kind: transit
+    start:
+      operation: urn:ddta:role:transit:Sender
+      direction: output
+      element: urn:ddta:role:transit:Payload
+    end:
+      operation: urn:ddta:role:transit:Receiver
+      direction: input
+      element: urn:ddta:role:transit:Payload
+    channel: urn:ddta:role:transit:Channel
+- id: A-TO-B
+  pattern: PAT-BOUNDARY-PAIR-01
+  goal: https://w3id.org/ddta/security#Confidentiality
+  where:
+    urn:ddta:role:transit:FromBoundary: https://example.org/ddta/plate-gate#CameraBoundary
+    urn:ddta:role:transit:ToBoundary: https://example.org/ddta/plate-gate#ProcessingBoundary
+  scope:
+    kind: transit
+    start:
+      operation: urn:ddta:role:transit:Sender
+      direction: output
+      element: urn:ddta:role:transit:Payload
+    end:
+      operation: urn:ddta:role:transit:Receiver
+      direction: input
+      element: urn:ddta:role:transit:Payload
+    channel: urn:ddta:role:transit:Channel

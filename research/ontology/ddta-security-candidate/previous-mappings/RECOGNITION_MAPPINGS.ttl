@@ -1,0 +1,21 @@
+@prefix sec: <urn:ddta:experimental:security:> .
+@prefix d3f: <http://d3fend.mitre.org/ontologies/d3fend.owl#> .
+@prefix map: <urn:ddta:security-r4:mapping:> .
+@prefix pat: <urn:ddta:security-r4:pattern:> .
+@prefix role: <urn:ddta:security-r4:role:> .
+
+# Goals and expected coverage come from existing R3 mappings, not these rules.
+map:MessageRecognition a sec:TechniqueRecognition ;
+    sec:pattern pat:message-encryption ;
+    sec:recognizedTechnique d3f:MessageEncryption ;
+    sec:providerRole role:provider ;
+    sec:originRole role:payload ;
+    sec:contextRole role:channel ;
+    sec:recognitionBasis "structural-candidate" .
+map:TunnelRecognition a sec:TechniqueRecognition ;
+    sec:pattern pat:encrypted-tunnel ;
+    sec:recognizedTechnique d3f:EncryptedTunnels ;
+    sec:providerRole role:provider ;
+    sec:originRole role:payload ;
+    sec:contextRole role:provider ;
+    sec:recognitionBasis "declared-black-box" .

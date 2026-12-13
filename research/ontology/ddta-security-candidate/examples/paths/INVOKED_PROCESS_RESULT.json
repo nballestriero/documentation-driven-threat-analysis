@@ -1,0 +1,87 @@
+{
+  "root": "urn:ddta:invocation:Caller",
+  "processes": [
+    {
+      "process": "urn:ddta:invocation:Callee",
+      "paths": [
+        {
+          "id": "PATH-1d220ca7044694e70d1f4c2f5ed484892c99b2a05a7eb67e9f28560347b5d3d6",
+          "steps": [
+            "urn:ddta:invocation:B",
+            "urn:ddta:invocation:C",
+            "urn:ddta:invocation:End"
+          ],
+          "branches": [],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [],
+          "invocations": []
+        }
+      ],
+      "issues": [],
+      "complete": true
+    },
+    {
+      "process": "urn:ddta:invocation:Caller",
+      "paths": [
+        {
+          "id": "PATH-009b242c4e4c46f854c17526db66d3493a8738778e32e8d3b3aff8eb56c3f1fe",
+          "steps": [
+            "urn:ddta:invocation:A",
+            "urn:ddta:invocation:Call",
+            "urn:ddta:invocation:Z"
+          ],
+          "branches": [
+            {
+              "step": "urn:ddta:invocation:A",
+              "target": "urn:ddta:invocation:Call",
+              "outcome": "TRUE",
+              "condition": null
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [],
+          "invocations": [
+            {
+              "step": "urn:ddta:invocation:Call",
+              "process": "urn:ddta:invocation:Callee"
+            }
+          ]
+        },
+        {
+          "id": "PATH-19cd65589bad2c2a4835326a17be6bd4313a589870f6e90d2defc79c25176480",
+          "steps": [
+            "urn:ddta:invocation:A",
+            "urn:ddta:invocation:Z"
+          ],
+          "branches": [
+            {
+              "step": "urn:ddta:invocation:A",
+              "target": "urn:ddta:invocation:Z",
+              "outcome": "FALSE",
+              "condition": null
+            }
+          ],
+          "status": "candidate",
+          "reason": "declared-end-process",
+          "completions": [],
+          "invocations": []
+        }
+      ],
+      "issues": [],
+      "complete": true
+    }
+  ],
+  "calls": [
+    {
+      "caller": "urn:ddta:invocation:Caller",
+      "path": "PATH-009b242c4e4c46f854c17526db66d3493a8738778e32e8d3b3aff8eb56c3f1fe",
+      "step": "urn:ddta:invocation:Call",
+      "callee": "urn:ddta:invocation:Callee",
+      "recursive": false
+    }
+  ],
+  "issues": [],
+  "complete": true
+}

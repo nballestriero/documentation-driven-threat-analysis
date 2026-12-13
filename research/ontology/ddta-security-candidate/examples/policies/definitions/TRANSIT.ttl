@@ -1,0 +1,10 @@
+@prefix d: <https://w3id.org/ddta/core#> .
+@prefix r: <urn:ddta:role:transit:> .
+r:Sender a d:CommunicationFunction ; d:hasOutputContract r:Output ; d:usesChannelForOutput r:Channel .
+r:Receiver a d:CommunicationFunction ; d:hasInputContract r:Input ; d:usesChannelForInput r:Channel .
+r:Output a d:Contract ; d:hasContractElement r:Payload .
+r:Input a d:Contract ; d:hasContractElement r:Payload .
+r:Payload a d:ContractElement .
+r:Channel a d:CommunicationChannel ; d:hasSource r:Source ; d:hasDestination r:Destination .
+r:Source a d:Resource .
+r:Destination a d:Resource .

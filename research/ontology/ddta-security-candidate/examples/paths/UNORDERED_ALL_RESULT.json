@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "1.0",
+  "process": "urn:ddta:se034:Process",
+  "topologyComplete": true,
+  "topologyIssues": [],
+  "scope": "local-step-and-access-context",
+  "limitations": [
+    "conditions-not-evaluated",
+    "no-step-to-function-effect-attribution",
+    "no-goal-evaluation",
+    "occurrence-edges-are-documentary"
+  ],
+  "modelAnalysis": {
+    "payload": {
+      "schemaVersion": "1.0",
+      "idealEffects": [],
+      "securityEvidence": [
+        {
+          "context": {
+            "kind": "resource",
+            "resource": "urn:ddta:se034:StoreB"
+          },
+          "goal": "https://w3id.org/ddta/security#Integrity",
+          "kind": "contextProtection",
+          "origin": {
+            "entity": "urn:ddta:se034:StoreB"
+          },
+          "target": "urn:ddta:se034:StoreB",
+          "id": "SEC-2e94dc4eeeeb4bb2312fddb22aec17c82921acc83992867931a8953ead80529f",
+          "derivation": {
+            "rules": [
+              "SEC-R4-RESOURCE"
+            ]
+          }
+        },
+        {
+          "context": {
+            "kind": "resource",
+            "resource": "urn:ddta:se034:StoreC"
+          },
+          "goal": "https://w3id.org/ddta/security#Integrity",
+          "kind": "contextProtection",
+          "origin": {
+            "entity": "urn:ddta:se034:StoreC"
+          },
+          "target": "urn:ddta:se034:StoreC",
+          "id": "SEC-ec10478ac65f428895b638633a0cd74cc9789d8545a5f12e139e61886f344d69",
+          "derivation": {
+            "rules": [
+              "SEC-R4-RESOURCE"
+            ]
+          }
+        },
+        {
+          "context": {
+            "kind": "stored",
+            "resource": "urn:ddta:se034:StoreB"
+          },
+          "goal": "https://w3id.org/ddta/security#Integrity",
+          "kind": "contextProtection",
+          "origin": {
+            "entity": "urn:ddta:se034:StoreB"
+          },
+          "target": "urn:ddta:se034:ContentB",
+          "id": "SEC-58f77d1a95dbbf197c0ae7018787a87f4036bb1f28256d4422634bbf5cfe1f5f",
+          "derivation": {
+            "rules": [
+              "SEC-R4-STORE"
+            ]
+          }
+        },
+        {
+          "context": {
+            "kind": "stored",
+            "resource": "urn:ddta:se034:StoreC"
+          },
+          "goal": "https://w3id.org/ddta/security#Integrity",
+          "kind": "contextProtection",
+          "origin": {
+            "entity": "urn:ddta:se034:StoreC"
+          },
+          "target": "urn:ddta:se034:ContentC",
+          "id": "SEC-42dfc0e205a22b872a6c20fd61d9feaa71b90d9e771fd7e60cf250f8513177b7",
+          "derivation": {
+            "rules": [
+              "SEC-R4-STORE"
+            ]
+          }
+        }
+      ],
+      "effectRemovals": [],
+      "goalEvaluations": [],
+      "policySelections": [],
+      "analysisMetadata": {
+        "catalogId": "DDTA-SECURITY-SEMANTICS",
+        "catalogVersion": "1.2",
+        "catalogDigest": "b69a4cb14455e56736a719fed86115b85b376e14701535908976563b0dbe9853",
+        "evaluationPolicy": "DDTA-IDEAL-COVERAGE",
+        "evaluationPolicyVersion": "1.0"
+      }
+    },
+    "issues": []
+  },
+  "paths": [
+    {
+      "id": "PATH-01fe67bc05770f699c69fca3cdfda04acbf362dc982ff8032b61e438346449dc",
+      "steps": [
+        "urn:ddta:se034:A",
+        "urn:ddta:se034:B",
+        "urn:ddta:se034:C",
+        "urn:ddta:se034:Z"
+      ],
+      "branches": [],
+      "status": "candidate",
+      "reason": "declared-end-process",
+      "completions": [
+        {
+          "control": "urn:ddta:se034:A",
+          "participants": [
+            "urn:ddta:se034:B",
+            "urn:ddta:se034:C"
+          ],
+          "policy": "ALL",
+          "criterion": "SUCCESS"
+        }
+      ],
+      "feasibility": "unknown",
+      "analysis": {
+        "payload": {
+          "schemaVersion": "1.0",
+          "idealEffects": [],
+          "securityEvidence": [
+            {
+              "context": {
+                "kind": "resource",
+                "resource": "urn:ddta:se034:StoreB"
+              },
+              "goal": "https://w3id.org/ddta/security#Integrity",
+              "kind": "contextProtection",
+              "origin": {
+                "entity": "urn:ddta:se034:StoreB"
+              },
+              "target": "urn:ddta:se034:StoreB",
+              "id": "SEC-2e94dc4eeeeb4bb2312fddb22aec17c82921acc83992867931a8953ead80529f",
+              "derivation": {
+                "rules": [
+                  "SEC-R4-RESOURCE"
+                ]
+              }
+            },
+            {
+              "context": {
+                "kind": "resource",
+                "resource": "urn:ddta:se034:StoreC"
+              },
+              "goal": "https://w3id.org/ddta/security#Integrity",
+              "kind": "contextProtection",
+              "origin": {
+                "entity": "urn:ddta:se034:StoreC"
+              },
+              "target": "urn:ddta:se034:StoreC",
+              "id": "SEC-ec10478ac65f428895b638633a0cd74cc9789d8545a5f12e139e61886f344d69",
+              "derivation": {
+                "rules": [
+                  "SEC-R4-RESOURCE"
+                ]
+              }
+            },
+            {
+              "context": {
+                "kind": "stored",
+                "resource": "urn:ddta:se034:StoreB"
+              },
+              "goal": "https://w3id.org/ddta/security#Integrity",
+              "kind": "contextProtection",
+              "origin": {
+                "entity": "urn:ddta:se034:StoreB"
+              },
+              "target": "urn:ddta:se034:ContentB",
+              "id": "SEC-58f77d1a95dbbf197c0ae7018787a87f4036bb1f28256d4422634bbf5cfe1f5f",
+              "derivation": {
+                "rules": [
+                  "SEC-R4-STORE"
+                ]
+              }
+            },
+            {
+              "context": {
+                "kind": "stored",
+                "resource": "urn:ddta:se034:StoreC"
+              },
+              "goal": "https://w3id.org/ddta/security#Integrity",
+              "kind": "contextProtection",
+              "origin": {
+                "entity": "urn:ddta:se034:StoreC"
+              },
+              "target": "urn:ddta:se034:ContentC",
+              "id": "SEC-42dfc0e205a22b872a6c20fd61d9feaa71b90d9e771fd7e60cf250f8513177b7",
+              "derivation": {
+                "rules": [
+                  "SEC-R4-STORE"
+                ]
+              }
+            }
+          ],
+          "effectRemovals": [],
+          "goalEvaluations": [],
+          "policySelections": [],
+          "analysisMetadata": {
+            "catalogId": "DDTA-SECURITY-SEMANTICS",
+            "catalogVersion": "1.2",
+            "catalogDigest": "b69a4cb14455e56736a719fed86115b85b376e14701535908976563b0dbe9853",
+            "evaluationPolicy": "DDTA-IDEAL-COVERAGE",
+            "evaluationPolicyVersion": "1.0"
+          }
+        },
+        "issues": [],
+        "occurrenceEdges": [
+          [
+            [
+              "urn:ddta:se034:StoreB",
+              "stored",
+              "urn:ddta:se034:ContentB"
+            ],
+            [
+              "urn:ddta:se034:B",
+              "output",
+              "urn:ddta:se034:ValueB"
+            ]
+          ],
+          [
+            [
+              "urn:ddta:se034:StoreC",
+              "stored",
+              "urn:ddta:se034:ContentC"
+            ],
+            [
+              "urn:ddta:se034:C",
+              "output",
+              "urn:ddta:se034:ValueC"
+            ]
+          ]
+        ],
+        "accessIssues": []
+      }
+    },
+    {
+      "id": "PATH-026e5bfbbe0c4f5e3e00d8a6e318764524e1fcf1dc915134c79402a86c5b6429",
+      "steps": [
+        "urn:ddta:se034:A",
+        "urn:ddta:se034:C",
+        "urn:ddta:se034:B",
+        "urn:ddta:se034:Z"
+      ],
+      "branches": [],
+      "status": "candidate",
+      "reason": "declared-end-process",
+      "completions": [
+        {
+          "control": "urn:ddta:se034:A",
+          "participants": [
+            "urn:ddta:se034:B",
+            "urn:ddta:se034:C"
+          ],
+          "policy": "ALL",
+          "criterion": "SUCCESS"
+        }
+      ],
+      "feasibility": "unknown",
+      "analysis": {
+        "payload": {
+          "schemaVersion": "1.0",
+          "idealEffects": [],
+          "securityEvidence": [
+            {
+              "context": {
+                "kind": "resource",
+                "resource": "urn:ddta:se034:StoreB"
+              },
+              "goal": "https://w3id.org/ddta/security#Integrity",
+              "kind": "contextProtection",
+              "origin": {
+                "entity": "urn:ddta:se034:StoreB"
+              },
+              "target": "urn:ddta:se034:StoreB",
+              "id": "SEC-2e94dc4eeeeb4bb2312fddb22aec17c82921acc83992867931a8953ead80529f",
+              "derivation": {
+                "rules": [
+                  "SEC-R4-RESOURCE"
+                ]
+              }
+            },
+            {
+              "context": {
+                "kind": "resource",
+                "resource": "urn:ddta:se034:StoreC"
+              },
+              "goal": "https://w3id.org/ddta/security#Integrity",
+              "kind": "contextProtection",
+              "origin": {
+                "entity": "urn:ddta:se034:StoreC"
+              },
+              "target": "urn:ddta:se034:StoreC",
+              "id": "SEC-ec10478ac65f428895b638633a0cd74cc9789d8545a5f12e139e61886f344d69",
+              "derivation": {
+                "rules": [
+                  "SEC-R4-RESOURCE"
+                ]
+              }
+            },
+            {
+              "context": {
+                "kind": "stored",
+                "resource": "urn:ddta:se034:StoreB"
+              },
+              "goal": "https://w3id.org/ddta/security#Integrity",
+              "kind": "contextProtection",
+              "origin": {
+                "entity": "urn:ddta:se034:StoreB"
+              },
+              "target": "urn:ddta:se034:ContentB",
+              "id": "SEC-58f77d1a95dbbf197c0ae7018787a87f4036bb1f28256d4422634bbf5cfe1f5f",
+              "derivation": {
+                "rules": [
+                  "SEC-R4-STORE"
+                ]
+              }
+            },
+            {
+              "context": {
+                "kind": "stored",
+                "resource": "urn:ddta:se034:StoreC"
+              },
+              "goal": "https://w3id.org/ddta/security#Integrity",
+              "kind": "contextProtection",
+              "origin": {
+                "entity": "urn:ddta:se034:StoreC"
+              },
+              "target": "urn:ddta:se034:ContentC",
+              "id": "SEC-42dfc0e205a22b872a6c20fd61d9feaa71b90d9e771fd7e60cf250f8513177b7",
+              "derivation": {
+                "rules": [
+                  "SEC-R4-STORE"
+                ]
+              }
+            }
+          ],
+          "effectRemovals": [],
+          "goalEvaluations": [],
+          "policySelections": [],
+          "analysisMetadata": {
+            "catalogId": "DDTA-SECURITY-SEMANTICS",
+            "catalogVersion": "1.2",
+            "catalogDigest": "b69a4cb14455e56736a719fed86115b85b376e14701535908976563b0dbe9853",
+            "evaluationPolicy": "DDTA-IDEAL-COVERAGE",
+            "evaluationPolicyVersion": "1.0"
+          }
+        },
+        "issues": [],
+        "occurrenceEdges": [
+          [
+            [
+              "urn:ddta:se034:StoreB",
+              "stored",
+              "urn:ddta:se034:ContentB"
+            ],
+            [
+              "urn:ddta:se034:B",
+              "output",
+              "urn:ddta:se034:ValueB"
+            ]
+          ],
+          [
+            [
+              "urn:ddta:se034:StoreC",
+              "stored",
+              "urn:ddta:se034:ContentC"
+            ],
+            [
+              "urn:ddta:se034:C",
+              "output",
+              "urn:ddta:se034:ValueC"
+            ]
+          ]
+        ],
+        "accessIssues": []
+      }
+    }
+  ]
+}

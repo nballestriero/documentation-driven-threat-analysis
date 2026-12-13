@@ -1,0 +1,580 @@
+# Generated from approved ontology Markdown (module: core)
+# Do not edit this Turtle directly. SHACL and M1/M2 are not included.
+# Classes are grouped with the properties declared for their YAML owner.
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix data: <https://w3id.org/ddta/data#> .
+@prefix process: <https://w3id.org/ddta/process#> .
+@prefix security: <https://w3id.org/ddta/security#> .
+
+# ============================================================
+# Ontology
+# ============================================================
+
+<https://w3id.org/ddta/core>
+    a owl:Ontology .
+
+# ------------------------------------------------------------
+# Class: ddta:Boundary
+# ------------------------------------------------------------
+
+ddta:Boundary
+    a owl:Class ;
+    rdfs:label "Boundary"@en,
+        "Confine logico"@it ;
+    rdfs:comment "An identifiable logical boundary associated with a system that delineates a set of resources and may directly contain other logical boundaries. Boundaries may overlap or be explicitly nested, without implying a specific protection mechanism."@en,
+        "Un confine logico identificabile associato a un sistema che delimita un insieme di risorse e può racchiudere direttamente altri confini logici. I confini possono sovrapporsi o essere esplicitamente annidati, senza implicare uno specifico meccanismo di protezione."@it .
+
+# Property of ddta:Boundary: ddta:encloses
+
+ddta:encloses
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Boundary ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( ddta:Resource ddta:Boundary ) ] ;
+    rdfs:label "encloses"@en,
+        "racchiude"@it ;
+    rdfs:comment "Collega un confine logico a una risorsa o a un altro confine logico esplicitamente e direttamente racchiuso al suo interno."@it,
+        "Relates a logical boundary to a resource or another logical boundary explicitly and directly enclosed within it."@en .
+
+# Property of ddta:Boundary: ddta:hasBoundary
+
+ddta:hasBoundary
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:System ;
+    rdfs:range ddta:Boundary ;
+    rdfs:label "ha un confine"@it,
+        "has boundary"@en ;
+    rdfs:comment "Collega un sistema a uno dei confini logici a esso associati."@it,
+        "Relates a system to one of its associated logical boundaries."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:CommunicationChannel
+# ------------------------------------------------------------
+
+ddta:CommunicationChannel
+    a owl:Class ;
+    rdfs:subClassOf ddta:Resource ;
+    rdfs:label "Canale di comunicazione"@it,
+        "Communication Channel"@en ;
+    rdfs:comment "An identifiable directional communication resource that connects a source resource to a destination resource. A communication channel represents a planned communication connection without asserting actual transmission or requiring a particular protocol or technical implementation."@en,
+        "Una risorsa di comunicazione direzionale identificabile che collega una risorsa sorgente a una risorsa destinazione. Un canale di comunicazione rappresenta un collegamento previsto senza affermare l'avvenuta trasmissione né richiedere uno specifico protocollo o una particolare implementazione tecnica."@it .
+
+# Property of ddta:CommunicationChannel: ddta:hasDestination
+
+ddta:hasDestination
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:CommunicationChannel ;
+    rdfs:range ddta:Resource ;
+    rdfs:label "ha una destinazione"@it,
+        "has destination"@en ;
+    rdfs:comment "Collega un canale di comunicazione alla risorsa verso la quale è diretta la comunicazione."@it,
+        "Relates a communication channel to the resource toward which the communication is directed."@en .
+
+# Property of ddta:CommunicationChannel: ddta:hasSource
+
+ddta:hasSource
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:CommunicationChannel ;
+    rdfs:range ddta:Resource ;
+    rdfs:label "ha una sorgente"@it,
+        "has source"@en ;
+    rdfs:comment "Collega un canale di comunicazione alla risorsa dalla quale è diretta la comunicazione."@it,
+        "Relates a communication channel to the resource from which the communication is directed."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:CommunicationFunction
+# ------------------------------------------------------------
+
+ddta:CommunicationFunction
+    a owl:Class ;
+    rdfs:subClassOf ddta:Function ;
+    rdfs:label "Communication Function"@en,
+        "Funzione di comunicazione"@it ;
+    rdfs:comment "A Function that specifies the capability to communicate content between entities according to functional requirements and contracts, independently of the processes and technical mechanisms used to realize the communication."@en,
+        "Una Function che specifica la capacità di comunicare contenuti tra entità secondo requisiti e contratti funzionali, indipendentemente dai processi e dai meccanismi tecnici utilizzati per realizzare la comunicazione."@it .
+
+# Property of ddta:CommunicationFunction: ddta:usesChannel
+
+ddta:usesChannel
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:CommunicationFunction ;
+    rdfs:range ddta:CommunicationChannel ;
+    rdfs:label "uses channel"@en,
+        "utilizza un canale"@it ;
+    rdfs:comment "Collega una funzione di comunicazione a un canale previsto nella sua descrizione senza specificare un ruolo di ingresso o uscita e senza affermare che la comunicazione sia effettivamente avvenuta."@it,
+        "Relates a communication function to a communication channel specified in its description without specifying an input or output role and without asserting that communication actually occurred."@en .
+
+# Property of ddta:CommunicationFunction: ddta:usesChannelForInput
+
+ddta:usesChannelForInput
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf ddta:usesChannel ;
+    rdfs:domain ddta:CommunicationFunction ;
+    rdfs:range ddta:CommunicationChannel ;
+    rdfs:label "uses channel for input"@en,
+        "utilizza un canale per l'ingresso"@it ;
+    rdfs:comment "Collega una funzione di comunicazione a un canale mediante il quale è prevista la ricezione di un ingresso, senza affermare che la trasmissione sia avvenuta."@it,
+        "Relates a communication function to a communication channel through which the function is expected to receive input, without asserting actual transmission."@en .
+
+# Property of ddta:CommunicationFunction: ddta:usesChannelForOutput
+
+ddta:usesChannelForOutput
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf ddta:usesChannel ;
+    rdfs:domain ddta:CommunicationFunction ;
+    rdfs:range ddta:CommunicationChannel ;
+    rdfs:label "uses channel for output"@en,
+        "utilizza un canale per l'uscita"@it ;
+    rdfs:comment "Collega una funzione di comunicazione a un canale mediante il quale è prevista la trasmissione di un'uscita, senza affermare che la trasmissione sia avvenuta."@it,
+        "Relates a communication function to a communication channel through which the function is expected to transmit output, without asserting actual transmission."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:ContentType
+# ------------------------------------------------------------
+
+ddta:ContentType
+    a owl:Class ;
+    rdfs:label "Content Type"@en,
+        "Tipologia di contenuto"@it ;
+    rdfs:comment "A semantic category of the nature, meaning or declared state of informational content."@en,
+        "Categoria semantica della natura, del significato o dello stato dichiarato di un contenuto informativo."@it .
+
+# Property of ddta:ContentType: ddta:hasContentType
+
+ddta:hasContentType
+    a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( ddta:ContractElement ddta:StoredContent ) ] ;
+    rdfs:range ddta:ContentType ;
+    rdfs:label "ha tipologia di contenuto"@it,
+        "has content type"@en ;
+    rdfs:comment "Collega un contenuto informativo a una categoria semantica dichiarata."@it,
+        "Relates informational content to a declared semantic category."@en ;
+    owl:propertyChainAxiom ( ddta:hasContentType ddta:specializesContentType ) .
+
+# Property of ddta:ContentType: ddta:specializesContentType
+
+ddta:specializesContentType
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:ContentType ;
+    rdfs:range ddta:ContentType ;
+    rdfs:label "specializes content type"@en,
+        "specializza tipologia di contenuto"@it ;
+    rdfs:comment "Collega una tipologia di contenuto a una tipologia direttamente più generale."@it,
+        "Relates a content type to a directly more general content type."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:Contract
+# ------------------------------------------------------------
+
+ddta:Contract
+    a owl:Class ;
+    rdfs:label "Contract"@en,
+        "Contratto"@it ;
+    rdfs:comment "An identifiable specification of requirements and constraints applicable to the inputs or expected outputs of a Function. A contract defines the conditions that a conforming realization of the function must satisfy, independently of the processes and technologies used to realize it."@en,
+        "Una specifica identificabile di requisiti e vincoli applicabili agli ingressi o alle uscite attese di una Function. Un contratto definisce le condizioni che una realizzazione conforme della funzione deve rispettare, indipendentemente dai processi e dalle tecnologie utilizzati per realizzarla."@it .
+
+# Property of ddta:Contract: ddta:hasContractElement
+
+ddta:hasContractElement
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Contract ;
+    rdfs:range ddta:ContractElement ;
+    rdfs:label "ha un elemento contrattuale"@it,
+        "has contract element"@en ;
+    rdfs:comment "Collega un contratto a un elemento identificabile che specifica un requisito o vincolo del contratto."@it,
+        "Relates a contract to an identifiable element specifying a requirement or constraint of that contract."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:ContractElement
+# ------------------------------------------------------------
+
+ddta:ContractElement
+    a owl:Class ;
+    rdfs:label "Contract Element"@en,
+        "Elemento contrattuale"@it ;
+    rdfs:comment "An identifiable specification of an individual input or output element required or permitted by a Contract. It describes the requirement associated with the element, rather than a concrete value received or produced."@en,
+        "Una specifica identificabile di un singolo elemento di ingresso o di uscita richiesto o ammesso da un Contract. Descrive il requisito associato all'elemento, anziché un valore concreto ricevuto o prodotto."@it .
+
+# Property of ddta:ContractElement: ddta:hasSubContractElement
+
+ddta:hasSubContractElement
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:ContractElement ;
+    rdfs:range ddta:ContractElement ;
+    rdfs:label "ha un sottoelemento contrattuale"@it,
+        "has sub contract element"@en ;
+    rdfs:comment "Collega un elemento contrattuale a un altro elemento contrattuale che costituisce direttamente parte della sua struttura informativa."@it,
+        "Relates a contract element to another contract element that directly constitutes part of its informational structure."@en .
+
+# Property of ddta:ContractElement: ddta:isDerivedFrom
+
+ddta:isDerivedFrom
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:ContractElement ;
+    rdfs:range ddta:ContractElement ;
+    rdfs:label "deriva da"@it,
+        "is derived from"@en ;
+    rdfs:comment "Identifica una sorgente informativa diretta del risultato rappresentato da un elemento di contratto."@it,
+        "Identifies a direct informational source of a result represented by a contract element."@en .
+
+# Property of ddta:ContractElement: ddta:maxOccurs
+
+ddta:maxOccurs
+    a owl:DatatypeProperty ;
+    rdfs:domain ddta:ContractElement ;
+    rdfs:range xsd:integer ;
+    rdfs:label "maximum occurrences"@en,
+        "occorrenze massime"@it ;
+    rdfs:comment "Specifica il numero massimo di occorrenze ammesse per un elemento dal relativo contratto."@it,
+        "Specifies the maximum number of occurrences permitted for an element by its contract."@en .
+
+# Property of ddta:ContractElement: ddta:minOccurs
+
+ddta:minOccurs
+    a owl:DatatypeProperty ;
+    rdfs:domain ddta:ContractElement ;
+    rdfs:range xsd:integer ;
+    rdfs:label "minimum occurrences"@en,
+        "occorrenze minime"@it ;
+    rdfs:comment "Specifica il numero minimo di occorrenze richieste per un elemento dal relativo contratto."@it,
+        "Specifies the minimum number of occurrences required for an element by its contract."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:Environment
+# ------------------------------------------------------------
+
+ddta:Environment
+    a owl:Class ;
+    rdfs:label "Ambiente operativo"@it,
+        "Environment"@en ;
+    rdfs:comment "An identifiable operational context that makes resources available to one or more systems. An environment is distinct from the systems associated with it and from their logical boundaries. Resource availability does not imply actual use or operational readiness."@en,
+        "Un contesto operativo identificabile che rende disponibili risorse a uno o più sistemi. Un ambiente è distinto dai sistemi a esso associati e dai relativi confini logici. La disponibilità delle risorse non implica il loro utilizzo effettivo o la loro disponibilità operativa verificata."@it .
+
+# Property of ddta:Environment: ddta:makesAvailable
+
+ddta:makesAvailable
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Environment ;
+    rdfs:range ddta:Resource ;
+    rdfs:label "makes available"@en,
+        "rende disponibile"@it ;
+    rdfs:comment "Collega un ambiente a una risorsa resa disponibile nel suo contesto operativo, senza affermarne l'utilizzo effettivo, la proprietà o la disponibilità operativa verificata."@it,
+        "Relates an environment to a resource made available within its operational context, without asserting actual use, ownership or operational readiness."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:Function
+# ------------------------------------------------------------
+
+ddta:Function
+    a owl:Class ;
+    rdfs:label "Function"@en,
+        "Funzione"@it ;
+    rdfs:comment "An identifiable capability or responsibility defined in terms of expected behavior or outcome, independently of the processes and technical components used to realize it. A function may be recursively decomposed into other functions and may participate in functional precedence constraints."@en,
+        "Una capacità o responsabilità identificabile, definita in termini di comportamento o risultato atteso, indipendentemente dai processi e dai componenti tecnici utilizzati per realizzarla. Una funzione può essere decomposta ricorsivamente in altre funzioni e partecipare a vincoli di precedenza funzionale."@it .
+
+# Property of ddta:Function: ddta:hasInputContract
+
+ddta:hasInputContract
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Function ;
+    rdfs:range ddta:Contract ;
+    rdfs:label "ha un contratto di ingresso"@it,
+        "has input contract"@en ;
+    rdfs:comment "Collega una funzione a un contratto che specifica requisiti e vincoli relativi ai suoi ingressi."@it,
+        "Relates a function to a contract specifying requirements and constraints on its inputs."@en .
+
+# Property of ddta:Function: ddta:hasOutputContract
+
+ddta:hasOutputContract
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Function ;
+    rdfs:range ddta:Contract ;
+    rdfs:label "ha un contratto di uscita"@it,
+        "has output contract"@en ;
+    rdfs:comment "Collega una funzione a un contratto che specifica requisiti e vincoli relativi alle sue uscite attese."@it,
+        "Relates a function to a contract specifying requirements and constraints on its expected outputs."@en .
+
+# Property of ddta:Function: ddta:hasSubFunction
+
+ddta:hasSubFunction
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Function ;
+    rdfs:range ddta:Function ;
+    rdfs:label "ha una sottofunzione"@it,
+        "has subfunction"@en ;
+    rdfs:comment "Collega una funzione a una delle funzioni che costituiscono direttamente la sua decomposizione funzionale."@it,
+        "Relates a function to one of its direct constituent functions within a functional decomposition."@en .
+
+# Property of ddta:Function: ddta:mustPrecede
+
+ddta:mustPrecede
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Function ;
+    rdfs:range ddta:Function ;
+    rdfs:label "deve precedere"@it,
+        "must precede"@en ;
+    rdfs:comment "Specifica una precedenza funzionale obbligatoria tra due funzioni, indipendentemente dalla loro appartenenza allo stesso sistema o alla stessa decomposizione funzionale."@it,
+        "Specifies a mandatory functional precedence between two functions, independently of their system membership or participation in the same functional decomposition."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:FunctionType
+# ------------------------------------------------------------
+
+ddta:FunctionType
+    a owl:Class ;
+    rdfs:label "Function Type"@en,
+        "Tipologia funzionale"@it ;
+    rdfs:comment "A semantic category of the responsibility of a function."@en,
+        "Categoria semantica della responsabilità di una funzione."@it .
+
+# Property of ddta:FunctionType: ddta:hasFunctionType
+
+ddta:hasFunctionType
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Function ;
+    rdfs:range ddta:FunctionType ;
+    rdfs:label "ha tipologia funzionale"@it,
+        "has function type"@en ;
+    rdfs:comment "Caratterizza la responsabilità semantica di una funzione."@it,
+        "Characterizes the semantic responsibility of a function."@en ;
+    owl:propertyChainAxiom ( ddta:hasFunctionType ddta:specializesFunctionType ) .
+
+# Property of ddta:FunctionType: ddta:hasReferenceInputContract
+
+ddta:hasReferenceInputContract
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:FunctionType ;
+    rdfs:range ddta:Contract ;
+    rdfs:label "ha contratto di ingresso di riferimento"@it,
+        "has reference input contract"@en ;
+    rdfs:comment "Collega una tipologia funzionale alla sua specifica di ingresso riutilizzabile."@it,
+        "Relates a function type to its reusable input specification."@en .
+
+# Property of ddta:FunctionType: ddta:hasReferenceOutputContract
+
+ddta:hasReferenceOutputContract
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:FunctionType ;
+    rdfs:range ddta:Contract ;
+    rdfs:label "ha contratto di uscita di riferimento"@it,
+        "has reference output contract"@en ;
+    rdfs:comment "Collega una tipologia funzionale alla sua specifica di uscita riutilizzabile."@it,
+        "Relates a function type to its reusable output specification."@en .
+
+# Property of ddta:FunctionType: ddta:isInverseFunctionOf
+
+ddta:isInverseFunctionOf
+    a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:domain ddta:FunctionType ;
+    rdfs:range ddta:FunctionType ;
+    rdfs:label "is inverse function of"@en,
+        "è una tipologia funzionale inversa di"@it ;
+    rdfs:comment "Associa tipologie funzionali che descrivono operazioni inverse compatibili quando sono soddisfatte le condizioni necessarie all'inversione."@it,
+        "Associates function types describing compatible inverse operations when the conditions for inversion are satisfied."@en .
+
+# Property of ddta:FunctionType: ddta:specializesFunctionType
+
+ddta:specializesFunctionType
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:FunctionType ;
+    rdfs:range ddta:FunctionType ;
+    rdfs:label "specializes function type"@en,
+        "specializza tipologia funzionale"@it ;
+    rdfs:comment "Collega una tipologia funzionale a una tipologia direttamente più generale."@it,
+        "Relates a function type to a directly more general function type."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:Process
+# ------------------------------------------------------------
+
+ddta:Process
+    a owl:Class ;
+    rdfs:label "Process"@en,
+        "Processo"@it ;
+    rdfs:comment "An identifiable specification of the operational organization through which one or more functions can be realized. A process may define activities, execution order, alternatives and conditions. It is distinct from the functions it realizes and from individual executions of the process."@en,
+        "Una specifica identificabile dell'organizzazione operativa attraverso la quale possono essere realizzate una o più funzioni. Un processo può definire attività e collegamenti operativi; ontologie specializzate possono precisare alternative e condizioni. È distinto dalle funzioni che realizza e dalle singole esecuzioni del processo."@it .
+
+# Property of ddta:Process: ddta:hasStep
+
+ddta:hasStep
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Process ;
+    rdfs:range ddta:ProcessStep ;
+    rdfs:label "ha un passo"@it,
+        "has step"@en ;
+    rdfs:comment "Collega un processo a un'attività appartenente direttamente alla sua struttura operativa."@it,
+        "Relates a process to an activity belonging directly to its operational structure."@en .
+
+# Property of ddta:Process: ddta:realizesFunction
+
+ddta:realizesFunction
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Process ;
+    rdfs:range ddta:Function ;
+    rdfs:label "realizes function"@en,
+        "realizza una funzione"@it ;
+    rdfs:comment "Collega un processo a una funzione che il processo è destinato a realizzare. La relazione non dimostra la conformità ai contratti della funzione."@it,
+        "Relates a process to a function that the process is intended to realize. The relation does not establish conformance with the function's contracts."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:ProcessStep
+# ------------------------------------------------------------
+
+ddta:ProcessStep
+    a owl:Class ;
+    rdfs:label "Passo di processo"@it,
+        "Process Step"@en ;
+    rdfs:comment "An identifiable activity positioned within the operational structure of a Process. A process step may be connected to other steps to describe possible operational paths, without representing an actual execution or a function in itself."@en,
+        "Un'attività identificabile collocata nella struttura operativa di un Process. Un passo può essere collegato ad altri passi per descrivere possibili percorsi operativi, senza rappresentare una esecuzione effettiva né costituire di per sé una funzione."@it .
+
+# Property of ddta:ProcessStep: ddta:hasNextStep
+
+ddta:hasNextStep
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:ProcessStep ;
+    rdfs:range ddta:ProcessStep ;
+    rdfs:label "ha un passo successivo"@it,
+        "has next step"@en ;
+    rdfs:comment "Collega un passo di processo a un altro passo che può seguirlo direttamente nel flusso operativo dichiarato. La relazione non afferma che la transizione sia effettivamente avvenuta."@it,
+        "Relates a process step to another step that may directly follow it in the declared operational flow of a process. The relation does not assert that the transition has actually occurred."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:Resource
+# ------------------------------------------------------------
+
+ddta:Resource
+    a owl:Class ;
+    rdfs:label "Resource"@en,
+        "Risorsa"@it ;
+    rdfs:comment "An identifiable entity that can be made available by an environment to support the functions and realizations of one or more systems. A resource is not necessarily a physical or software component, and its availability does not imply actual use, ownership or operational readiness."@en,
+        "Un'entità identificabile che può essere resa disponibile da un ambiente per supportare le funzioni e le realizzazioni di uno o più sistemi. Una risorsa non è necessariamente un componente fisico o software e la sua disponibilità non implica utilizzo effettivo, proprietà o funzionamento verificato."@it .
+
+# ------------------------------------------------------------
+# Class: ddta:ResourceType
+# ------------------------------------------------------------
+
+ddta:ResourceType
+    a owl:Class ;
+    rdfs:label "Resource Type"@en,
+        "Tipologia di risorsa"@it ;
+    rdfs:comment "A semantic category characterizing a resource."@en,
+        "Categoria semantica che caratterizza una risorsa."@it .
+
+# Property of ddta:ResourceType: ddta:hasResourceType
+
+ddta:hasResourceType
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Resource ;
+    rdfs:range ddta:ResourceType ;
+    rdfs:label "ha tipologia di risorsa"@it,
+        "has resource type"@en ;
+    rdfs:comment "Collega una risorsa a una categoria semantica dichiarata."@it,
+        "Relates a resource to a declared semantic category."@en ;
+    owl:propertyChainAxiom ( ddta:hasResourceType ddta:specializesResourceType ) .
+
+# Property of ddta:ResourceType: ddta:specializesResourceType
+
+ddta:specializesResourceType
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:ResourceType ;
+    rdfs:range ddta:ResourceType ;
+    rdfs:label "specializes resource type"@en,
+        "specializza tipologia di risorsa"@it ;
+    rdfs:comment "Collega una tipologia di risorsa a una tipologia direttamente più generale."@it,
+        "Relates a resource type to a directly more general resource type."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:Store
+# ------------------------------------------------------------
+
+ddta:Store
+    a owl:Class ;
+    rdfs:subClassOf ddta:Resource ;
+    rdfs:label "Deposito logico"@it,
+        "Store"@en ;
+    rdfs:comment "An identifiable logical storage entity that can hold other stores or stored content. A store is independent of the underlying storage technology and does not imply persistence or a dedicated physical device."@en,
+        "Un'entità di memorizzazione logica identificabile che può contenere altri depositi o contenuti memorizzati. Uno Store è indipendente dalla tecnologia di memorizzazione sottostante e non implica persistenza né un dispositivo fisico dedicato."@it .
+
+# Property of ddta:Store: ddta:stores
+
+ddta:stores
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:Store ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( ddta:Store ddta:StoredContent ) ] ;
+    rdfs:label "memorizza"@it,
+        "stores"@en ;
+    rdfs:comment "Collega uno Store a un altro Store oppure a un contenuto identificabile conservato direttamente nella sua struttura di memorizzazione logica."@it,
+        "Relates a store to another store or to identifiable content directly held within its logical storage structure."@en .
+
+# ------------------------------------------------------------
+# Class: ddta:StoredContent
+# ------------------------------------------------------------
+
+ddta:StoredContent
+    a owl:Class ;
+    rdfs:label "Contenuto memorizzato"@it,
+        "Stored Content"@en ;
+    rdfs:comment "An identifiable content entity that can be held in a Store. Stored content is distinct from the logical storage entity that holds it and does not depend on a particular data format or storage technology."@en,
+        "Un'entità di contenuto identificabile che può essere conservata in uno Store. Il contenuto memorizzato è distinto dal deposito logico che lo conserva e non dipende da uno specifico formato dei dati o da una tecnologia di memorizzazione."@it .
+
+# ------------------------------------------------------------
+# Class: ddta:System
+# ------------------------------------------------------------
+
+ddta:System
+    a owl:Class ;
+    rdfs:label "Sistema"@it,
+        "System"@en ;
+    rdfs:comment "An identifiable set of organized elements that provides or supports capabilities. A system is distinct from the environment in which it operates."@en,
+        "Un insieme identificabile di elementi organizzati per offrire o supportare capacità. Il sistema è distinto dall'ambiente nel quale opera."@it .
+
+# Property of ddta:System: ddta:hasOperationalEnvironment
+
+ddta:hasOperationalEnvironment
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:System ;
+    rdfs:range ddta:Environment ;
+    rdfs:label "ha un ambiente operativo"@it,
+        "has operational environment"@en ;
+    rdfs:comment "Collega un sistema a un ambiente nel quale è previsto che operi, senza affermare un'esecuzione effettiva."@it,
+        "Relates a system to an environment in which it is intended to operate, without asserting actual execution."@en .
+
+# Property of ddta:System: ddta:hasPrimaryFunction
+
+ddta:hasPrimaryFunction
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf ddta:providesFunction ;
+    rdfs:domain ddta:System ;
+    rdfs:range ddta:Function ;
+    rdfs:label "ha una funzione primaria"@it,
+        "has primary function"@en ;
+    rdfs:comment "Collega un sistema a una funzione che svolge un ruolo primario rispetto a quel sistema."@it,
+        "Relates a system to a function that has a primary role for that system."@en .
+
+# Property of ddta:System: ddta:hasSupportFunction
+
+ddta:hasSupportFunction
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf ddta:providesFunction ;
+    rdfs:domain ddta:System ;
+    rdfs:range ddta:Function ;
+    rdfs:label "ha una funzione di supporto"@it,
+        "has support function"@en ;
+    rdfs:comment "Collega un sistema a una funzione che svolge un ruolo di supporto rispetto a quel sistema."@it,
+        "Relates a system to a function that has a supporting role for that system."@en .
+
+# Property of ddta:System: ddta:providesFunction
+
+ddta:providesFunction
+    a owl:ObjectProperty ;
+    rdfs:domain ddta:System ;
+    rdfs:range ddta:Function ;
+    rdfs:label "offre una funzione"@it,
+        "provides function"@en ;
+    rdfs:comment "Collega un sistema a una capacità che esso offre."@it,
+        "Relates a system to a capability it provides."@en .

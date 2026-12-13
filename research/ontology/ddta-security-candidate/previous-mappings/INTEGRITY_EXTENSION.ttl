@@ -1,0 +1,11 @@
+@prefix sec: <urn:ddta:experimental:security:> .
+@prefix hz: <http://www.ida.liu.se/~iislab/projects/secont/Security.owl#> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix d3f: <http://d3fend.mitre.org/ontologies/d3fend.owl#> .
+@prefix map: <urn:ddta:security-r2:mapping:> .
+
+# Candidate alignment supported by D3FEND's definition of MessageAuthentication.
+d3f:MessageAuthentication sec:contributesTo hz:Integrity .
+map:MessageIntegrity a sec:DefenseApplicability ;
+    sec:contextType ddta:CommunicationChannel ;
+    sec:candidateDefense d3f:MessageAuthentication .

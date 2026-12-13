@@ -1,0 +1,24 @@
+@prefix sec: <urn:ddta:experimental:security:> .
+@prefix hz: <http://www.ida.liu.se/~iislab/projects/secont/Security.owl#> .
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix im: <http://www.grsu.by/net/OdTMIntegratedModel#> .
+@prefix d3f: <http://d3fend.mitre.org/ontologies/d3fend.owl#> .
+@prefix map: <urn:ddta:security-r2:mapping:> .
+
+# Hypotheses, not source-native assertions or proved vulnerabilities.
+map:TransitGap a sec:WeaknessApplicability ;
+    sec:forGoal hz:Confidentiality ;
+    sec:contextType ddta:CommunicationChannel ;
+    sec:candidateWeakness im:CWE-311 .
+map:Message a sec:DefenseApplicability ;
+    sec:contextType ddta:CommunicationChannel ;
+    sec:candidateDefense d3f:MessageEncryption ;
+    sec:expectedCoverageKind sec:Representation .
+map:Tunnel a sec:DefenseApplicability ;
+    sec:contextType ddta:CommunicationChannel ;
+    sec:candidateDefense d3f:EncryptedTunnels ;
+    sec:expectedCoverageKind sec:Contextual .
+d3f:MessageEncryption sec:contributesTo hz:Confidentiality .
+d3f:EncryptedTunnels sec:contributesTo hz:Confidentiality .
+# Identifier alignment, not owl:sameAs.
+im:ATTCK-T1040 sec:correspondsTo d3f:T1040 .

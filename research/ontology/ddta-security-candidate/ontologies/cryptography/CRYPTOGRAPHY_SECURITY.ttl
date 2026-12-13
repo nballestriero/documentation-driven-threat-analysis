@@ -1,0 +1,10 @@
+@prefix crypto: <https://w3id.org/ddta/cryptography#> .
+@prefix security: <https://w3id.org/ddta/security#> .
+@prefix cs: <https://w3id.org/ddta/cryptography/security#> .
+
+crypto:Encryption security:appliesEffect cs:EncryptionEffect .
+cs:EncryptionEffect a security:SecurityEffect ;
+    security:hasGoal security:Confidentiality ;
+    security:referenceTarget crypto:EncryptionReferenceResult ;
+    security:hasCoverageSemantics security:IncludedDescendants .
+crypto:Decryption security:removesEffect cs:EncryptionEffect .

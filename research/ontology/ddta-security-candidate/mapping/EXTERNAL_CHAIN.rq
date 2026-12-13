@@ -1,0 +1,15 @@
+PREFIX map: <urn:ddta:security:alignment:>
+PREFIX tm: <http://www.grsu.by/net/OdTMBaseThreatModel#>
+PREFIX d3f: <http://d3fend.mitre.org/ontologies/d3fend.owl#>
+PREFIX old: <urn:ddta:experimental:security:>
+SELECT DISTINCT ?goal ?contextType ?weakness ?attack ?attackTechnique ?mitigation ?defense WHERE {
+    ?candidate map:forGoal ?goal ; map:contextType ?contextType ;
+        map:candidateWeakness ?weakness .
+    ?weakness tm:isRefToCAPEC ?attack .
+    ?attack tm:isRefToATTCK ?attackTechnique .
+    ?attackTechnique map:correspondsTo ?alignedTechnique .
+    ?alignedTechnique old:hasMitigation ?mitigation .
+    ?mitigation d3f:related ?defense .
+    ?defense map:contributesTo ?goal .
+}
+ORDER BY ?goal ?contextType ?defense
