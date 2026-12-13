@@ -22,7 +22,7 @@ class ProcessWorkerTests(unittest.TestCase):
     def select(self, filename: str = 'WRONG_BRANCH_FUNCTION_USE', *,
                incomplete: bool = False) -> None:
         """Replace an unsaved model buffer with a documented path fixture."""
-        graph = Graph().parse(ROOT / f'examples/paths/{filename}.ttl')
+        graph = Graph().parse(ROOT / f'examples/security/paths/{filename}.ttl')
         graph.add((X.Ciphertext, S.requiresGoal, S.Confidentiality))
         if incomplete:
             graph.remove((X.S1, D.hasNextStep, None))

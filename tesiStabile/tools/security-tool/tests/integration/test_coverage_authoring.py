@@ -22,7 +22,7 @@ class CoverageAuthoringTests(unittest.TestCase):
         graph = Graph()
         for name in ('core', 'process', 'data', 'security'):
             graph.parse(self.project / 'owl' / (name + '.ttl'))
-        graph.parse(baseline.ROOT / 'examples/extension/OTHER_KNOWLEDGE.ttl')
+        graph.parse(baseline.ROOT / 'examples/security/extension/OTHER_KNOWLEDGE.ttl')
         return graph
 
     def test_vocabulary(self) -> None:

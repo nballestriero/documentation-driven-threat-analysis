@@ -10,6 +10,7 @@ import unittest
 from rdflib import Graph
 import yaml
 
+from prepare import ROOT
 from candidate_test_support import candidate_import_paths
 
 sys.path[:0] = candidate_import_paths()
@@ -22,7 +23,6 @@ from pattern_engine import ConfigError, discover
 from ddta_security.policies import parse_policies
 from ddta_security.semantics import load_semantics
 
-ROOT = Path(__file__).resolve().parents[1]
 TOOLS = Path(candidate_import_paths()[0]).parent
 
 

@@ -125,8 +125,8 @@ class GroupIntegrationTests(unittest.TestCase):
                 knowledge.parse(path)
             for name in ('crypto-security.ttl', 'context-types.ttl'):
                 knowledge.parse(project / 'normative' / name)
-            knowledge.parse(ROOT / 'examples/paths/ISOLATED_ALTERNATIVES_KNOWLEDGE.ttl')
-            graph = Graph().parse(ROOT / 'examples/paths/UNORDERED_ALL.ttl')
+            knowledge.parse(ROOT / 'examples/security/paths/ISOLATED_ALTERNATIVES_KNOWLEDGE.ttl')
+            graph = Graph().parse(ROOT / 'examples/security/paths/UNORDERED_ALL.ttl')
             snapshot = load_semantics(ROOT / 'ontologies/security/evaluation/manifest.yaml')
             before = set(graph)
             result = analyze_paths(graph, knowledge, snapshot, case.Process)

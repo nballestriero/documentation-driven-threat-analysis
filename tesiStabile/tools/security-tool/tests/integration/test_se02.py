@@ -16,10 +16,9 @@ import unittest
 from rdflib import Graph, Namespace, RDF
 import yaml
 
-from prepare import prepare
+from prepare import ROOT, prepare
 from candidate_test_support import candidate_import_paths
 
-ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / 'ontologies/security/evaluation'
 sys.path[:0] = candidate_import_paths()
 
@@ -469,7 +468,7 @@ class IntegrationTests(unittest.TestCase):
             ('03_TUNNEL', 0, 1), ('04_BOTH', 1, 1),
         ):
             with self.subTest(case=name):
-                model = Graph().parse(ROOT / 'examples/plate-gate' / f'{name}.ttl')
+                model = Graph().parse(ROOT / 'examples/security/plate-gate' / f'{name}.ttl')
                 view = materialize(model, knowledge)
                 dataset = query_dataset(view, knowledge)
                 result = {key: list(dataset.query(query))
@@ -487,10 +486,10 @@ class IntegrationTests(unittest.TestCase):
         knowledge = Graph()
         for name in ('core', 'process', 'data', 'security'):
             knowledge.parse(self.project / 'owl' / f'{name}.ttl')
-        knowledge.parse(ROOT / 'examples/extension/OTHER_KNOWLEDGE.ttl')
-        knowledge.parse(ROOT / 'examples/CONTEXT_TYPES.ttl')
+        knowledge.parse(ROOT / 'examples/security/extension/OTHER_KNOWLEDGE.ttl')
+        knowledge.parse(ROOT / 'examples/security/CONTEXT_TYPES.ttl')
         self.assertEqual(validate_knowledge(knowledge), [])
-        model = Graph().parse(ROOT / 'examples/extension/OTHER_PROJECT.ttl')
+        model = Graph().parse(ROOT / 'examples/security/extension/OTHER_PROJECT.ttl')
         view = materialize(model, knowledge)
         queries = load_semantics(self.catalog / 'manifest.yaml').metadata()['queries']
         rows = list(query_dataset(view, knowledge).query(

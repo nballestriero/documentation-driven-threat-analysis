@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 from rdflib import Graph, Literal, Namespace, RDF
+from prepare import ROOT
 from test_se033 import D, P, X, enumerate_paths
 from ddta_process_paths import enumerate_composition
 
@@ -146,8 +147,8 @@ class InvocationTests(unittest.TestCase):
         self.assertNotEqual(previous, enumerate_paths(graph, root).paths[0].id)
 
     def test_plate(self):
-        root = Path(__file__).resolve().parents[1]
-        graph = Graph().parse(root / 'baseline/tesiStabile/tools/visualization-tool/tests/fixtures/process/examples/PLATE_GATE_PROCESS_TEST.ttl')
+        root = ROOT
+        graph = Graph().parse(root / 'tools/visualization-tool/tests/fixtures/process/examples/PLATE_GATE_PROCESS_TEST.ttl')
         plate = Namespace('https://example.org/ddta/plate-gate#')
         result = enumerate_composition(graph, plate.RecognizePlateNumberProcess)
         self.assertFalse(result.complete)

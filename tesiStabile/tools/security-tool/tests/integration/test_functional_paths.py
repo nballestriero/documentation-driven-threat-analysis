@@ -6,10 +6,9 @@ import tempfile
 import unittest
 
 from rdflib import Graph, Literal, Namespace, RDF
-from prepare import prepare
+from prepare import ROOT, prepare
 from candidate_test_support import candidate_import_paths
 
-ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = candidate_import_paths()
 from ddta_process_paths import (enumerate_composition, enumerate_paths,
                                 resolve_function_uses)
@@ -23,7 +22,7 @@ C = Namespace('https://w3id.org/ddta/cryptography#')
 
 def fixture() -> Graph:
     """Return the documented alternative call chains and their contracts."""
-    return Graph().parse(ROOT / 'examples/paths/CONDITIONAL_FUNCTION_USE.ttl')
+    return Graph().parse(ROOT / 'examples/security/paths/CONDITIONAL_FUNCTION_USE.ttl')
 
 
 class FunctionSelectionTests(unittest.TestCase):
@@ -253,7 +252,7 @@ class FunctionalEvidenceTests(unittest.TestCase):
                     graph.set((subject, predicate, replacements[value]))
         knowledge = Graph()
         knowledge += self.knowledge
-        knowledge.parse(ROOT / 'examples/extension/OTHER_KNOWLEDGE.ttl')
+        knowledge.parse(ROOT / 'examples/security/extension/OTHER_KNOWLEDGE.ttl')
         result = analyze_paths(graph, knowledge, self.snapshot, X.P)
         a, b = self.selected(result), self.selected(result, 'FALSE')
         payload = a['hypothesis']['payload']
@@ -264,7 +263,7 @@ class FunctionalEvidenceTests(unittest.TestCase):
     def test_unrelated_functions_not_imported(self):
         """Even a valid global effect from a different system stays global."""
         graph = fixture()
-        graph.parse(ROOT / 'examples/plate-gate/02_ENCRYPTED.ttl')
+        graph.parse(ROOT / 'examples/security/plate-gate/02_ENCRYPTED.ttl')
         result = self.analyze(graph)
         self.assertEqual(len(result['modelAnalysis']['payload']['effectRemovals']), 2)
         a = self.selected(result)['hypothesis']['payload']

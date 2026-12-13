@@ -107,7 +107,7 @@ class RemovalContractTests(unittest.TestCase):
 
     def test_published_example(self) -> None:
         """The documented composite example already meets the current contract."""
-        path = (baseline.ROOT / 'integration/overlay/ontologies/security/'
+        path = (baseline.ROOT / 'ontologies/security/'
                 'examples/coverage/ENCRYPTED_COMPOSITE_RESULT.json')
         result = json.loads(path.read_text(encoding='utf-8'))
         payload = result['payload']

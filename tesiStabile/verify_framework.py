@@ -19,10 +19,14 @@ SUITES = (
     ('vscode-tool', 'tests'),
     ('visualization-tool', 'tests'),
     ('visualization-tool', 'tests/process'),
+    ('security-tool', 'tests/integration'),
 )
+# These tests use distinct temporary frameworks and module import caches.
+FILE_ISOLATED_SUITES = frozenset({('security-tool', 'tests/integration')})
 IMPORT_ROOTS = (
     'vscode-tool/server', 'common', 'ontology-tool', 'diagnostic-tool',
     'vocabulary-tool', 'shacl-tool', 'pattern-tool', 'visualization-tool/src',
+    'security-tool',
 )
 DEPENDENCIES = ('rdflib', 'yaml', 'markdown_it', 'pyparsing', 'jsonschema',
                 'pyshacl', 'owlrl')
@@ -60,11 +64,24 @@ def main() -> int:
     for component, directory in SUITES:
         path = TOOLS / component / directory
         print(f'=== {component}/{directory} ===', flush=True)
-        result = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover',
-                                 '-s', str(path), '-v'], cwd=TOOLS / component,
-                                env=env, check=False)
-        if result.returncode:
-            failures.append(f'{component}/{directory}')
+        if (component, directory) in FILE_ISOLATED_SUITES:
+            files = sorted(path.glob('test_*.py'))
+            if not files:
+                failures.append(f'{component}/{directory}: no test files')
+            for file in files:
+                print(f'--- {file.name} ---', flush=True)
+                result = subprocess.run(
+                    [sys.executable, '-B', str(file), '-v'], cwd=ROOT,
+                    env=env, check=False)
+                if result.returncode:
+                    failures.append(f'{component}/{directory}/{file.name}')
+        else:
+            result = subprocess.run(
+                [sys.executable, '-B', '-m', 'unittest', 'discover',
+                 '-s', str(path), '-v'], cwd=TOOLS / component,
+                env=env, check=False)
+            if result.returncode:
+                failures.append(f'{component}/{directory}')
     if failures:
         print('FAILED: ' + ', '.join(failures), flush=True)
         return 1

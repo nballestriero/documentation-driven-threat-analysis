@@ -6,7 +6,9 @@ from dataclasses import FrozenInstanceError
 
 from rdflib import Graph, Literal, Namespace, RDF
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / 'overlay/tools/common'))
+from prepare import ROOT
+
+sys.path.insert(0, str(ROOT / 'tools/common'))
 from ddta_process_paths import enumerate_paths
 from ddta_process_paths.paths import D, P
 
@@ -164,8 +166,8 @@ class PathTests(unittest.TestCase):
 
     def test_plate_fixture(self):
         """The caller continues; the unelaborated callee is a separate analysis."""
-        root = Path(__file__).resolve().parents[1]
-        fixture = (root / "baseline/tesiStabile/tools/visualization-tool/tests/"
+        root = ROOT
+        fixture = (root / "tools/visualization-tool/tests/"
                    "fixtures/process/examples/PLATE_GATE_PROCESS_TEST.ttl")
         graph = Graph().parse(fixture)
         plate = Namespace("https://example.org/ddta/plate-gate#")

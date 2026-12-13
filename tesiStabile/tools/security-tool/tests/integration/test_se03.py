@@ -4,10 +4,9 @@ import sys
 import tempfile
 import unittest
 from rdflib import Graph, Namespace, RDF
-from prepare import prepare
+from prepare import ROOT, prepare
 from candidate_test_support import candidate_import_paths
 
-ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = candidate_import_paths()
 from ddta_security.interpreter import analyze, interpret
 from ddta_security.semantics import load_semantics
@@ -37,7 +36,7 @@ class InterpreterTests(unittest.TestCase):
 
     def model(self, name='04_BOTH'):
         """Return a fresh fixture graph."""
-        return Graph().parse(ROOT / 'examples/plate-gate' / (name + '.ttl'))
+        return Graph().parse(ROOT / 'examples/security/plate-gate' / (name + '.ttl'))
 
     def test_variants(self):
         """SE-I01: the four plate scenarios keep protection origins separate."""
@@ -96,9 +95,9 @@ class InterpreterTests(unittest.TestCase):
         knowledge = Graph()
         for name in ('core','process','data','security'):
             knowledge.parse(self.project / 'owl' / (name + '.ttl'))
-        knowledge.parse(ROOT / 'examples/extension/OTHER_KNOWLEDGE.ttl')
-        knowledge.parse(ROOT / 'examples/CONTEXT_TYPES.ttl')
-        graph = Graph().parse(ROOT / 'examples/extension/OTHER_PROJECT.ttl')
+        knowledge.parse(ROOT / 'examples/security/extension/OTHER_KNOWLEDGE.ttl')
+        knowledge.parse(ROOT / 'examples/security/CONTEXT_TYPES.ttl')
+        graph = Graph().parse(ROOT / 'examples/security/extension/OTHER_PROJECT.ttl')
         result = analyze(graph, knowledge, self.snapshot)
         self.assertEqual(result.payload['idealEffects'][0]['resolutionStatus'], 'resolved')
         self.assertEqual(result.payload['securityEvidence'][0]['goal'], 'urn:ddta:review:other:Goal')

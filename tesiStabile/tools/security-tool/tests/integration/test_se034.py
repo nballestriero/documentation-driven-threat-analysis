@@ -5,10 +5,9 @@ import tempfile
 import unittest
 
 from rdflib import Graph, Namespace
-from prepare import prepare
+from prepare import ROOT, prepare
 from candidate_test_support import candidate_import_paths
 
-ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = candidate_import_paths()
 from ddta_security.path_analysis import analyze_paths, _scoped_view
 from ddta_security.semantics import load_semantics
@@ -33,13 +32,13 @@ class CandidateTests(unittest.TestCase):
             cls.knowledge.parse(path)
         for name in ('crypto-security.ttl', 'context-types.ttl'):
             cls.knowledge.parse(project / 'normative' / name)
-        cls.knowledge.parse(ROOT / 'examples/paths/ISOLATED_ALTERNATIVES_KNOWLEDGE.ttl')
+        cls.knowledge.parse(ROOT / 'examples/security/paths/ISOLATED_ALTERNATIVES_KNOWLEDGE.ttl')
         cls.snapshot = load_semantics(ROOT / 'ontologies/security/evaluation/manifest.yaml')
 
     def fixture(self):
-        graph = Graph().parse(ROOT / 'examples/paths/ISOLATED_ALTERNATIVES.ttl')
+        graph = Graph().parse(ROOT / 'examples/security/paths/ISOLATED_ALTERNATIVES.ttl')
         # An unrelated functional protection must remain model-wide only.
-        graph += Graph().parse(ROOT / 'examples/plate-gate/02_ENCRYPTED.ttl')
+        graph += Graph().parse(ROOT / 'examples/security/plate-gate/02_ENCRYPTED.ttl')
         return graph
 
     def run_paths(self, graph):

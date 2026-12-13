@@ -23,7 +23,7 @@ class SpecialistTests(unittest.TestCase):
         graph = Graph()
         for name in ('core', 'process', 'data', 'security'):
             graph.parse(baseline.InterpreterTests.project / 'owl' / (name + '.ttl'))
-        graph.parse(baseline.ROOT / 'examples/extension/OTHER_KNOWLEDGE.ttl')
+        graph.parse(baseline.ROOT / 'examples/security/extension/OTHER_KNOWLEDGE.ttl')
         self.assertEqual(validate_knowledge(graph), [])
         return graph
 

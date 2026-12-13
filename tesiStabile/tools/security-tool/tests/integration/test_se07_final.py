@@ -49,7 +49,7 @@ class IntegrationClosureTests(unittest.TestCase):
         # A persistent peer finding confirms a completed fresh analysis,
         # rather than merely the immediate invalidation of old findings.
         sentinel = '\nex:PlateTransitPayload ddta:UnknownForIntegrationTest 1 .\n'
-        examples = ROOT / 'examples/plate-gate'
+        examples = ROOT / 'examples/security/plate-gate'
         plain = (examples / '01_PLAIN.ttl').read_text(encoding='utf-8') + sentinel
         protected = (examples / '04_BOTH.ttl').read_text(encoding='utf-8') + sentinel
         self.model.write_text(plain, encoding='utf-8')

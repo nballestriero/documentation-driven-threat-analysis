@@ -21,12 +21,12 @@ class NestedTests(unittest.TestCase):
         cls.knowledge = Graph()
         for name in ('core', 'process', 'data', 'security'):
             cls.knowledge.parse(baseline.InterpreterTests.project / 'owl' / (name + '.ttl'))
-        cls.knowledge.parse(baseline.ROOT / 'examples/extension/OTHER_KNOWLEDGE.ttl')
-        cls.knowledge.parse(baseline.ROOT / 'examples/CONTEXT_TYPES.ttl')
+        cls.knowledge.parse(baseline.ROOT / 'examples/security/extension/OTHER_KNOWLEDGE.ttl')
+        cls.knowledge.parse(baseline.ROOT / 'examples/security/CONTEXT_TYPES.ttl')
 
     def fixture(self):
         """Nest a protected payload two levels deep, leaving a sibling."""
-        graph = Graph().parse(baseline.ROOT / 'examples/extension/OTHER_PROJECT.ttl')
+        graph = Graph().parse(baseline.ROOT / 'examples/security/extension/OTHER_PROJECT.ttl')
         knowledge = Graph()
         for triple in self.knowledge:
             knowledge.add(triple)

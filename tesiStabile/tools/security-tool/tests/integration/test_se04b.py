@@ -9,7 +9,7 @@ from pattern_engine import discover, resolve
 
 D, S, EX = baseline.D, baseline.S, baseline.EX
 ROOT = baseline.ROOT
-P = ROOT / 'examples/policies'
+P = ROOT / 'examples/security/policies'
 ROLE = 'urn:ddta:role:transit:'
 DUAL = 'DDTA-DUAL-TRANSIT-EXPERIMENTAL'
 
@@ -24,7 +24,7 @@ class PatternGoalTests(unittest.TestCase):
         cls.knowledge = baseline.InterpreterTests.knowledge
         cls.snapshot = baseline.InterpreterTests.snapshot
         registry = discover([P / 'DDTA_POLICY_PATTERNS.md', ROOT /
-                             'baseline/tesiStabile/ontologies/patterns/DDTA_COMMUNICATION_PATTERNS.md'])
+                             'ontologies/patterns/DDTA_COMMUNICATION_PATTERNS.md'])
         cls.patterns = {key: resolve(registry, key, experimental=True) for key in registry}
         cls.rules = parse_policies((P / 'POLICIES.yaml').read_text(), cls.patterns, cls.knowledge)
         cls.long = parse_policies((P / 'LONG_PATH.yaml').read_text(), cls.patterns, cls.knowledge)

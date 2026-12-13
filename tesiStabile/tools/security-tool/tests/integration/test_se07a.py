@@ -66,7 +66,7 @@ class SecurityWorkerTests(unittest.TestCase):
 
     def variant(self, filename: str) -> None:
         """Replace only the indexed buffer, not the saved model file."""
-        text = (ROOT / 'examples/plate-gate' / filename).read_text(
+        text = (ROOT / 'examples/security/plate-gate' / filename).read_text(
             encoding='utf-8')
         version = self.server.index.documents[self.model].version or 0
         self.server.index.update_buffer(self.model, text, version + 1)

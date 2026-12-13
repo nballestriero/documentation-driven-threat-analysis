@@ -28,16 +28,16 @@ class PathGoalTests(unittest.TestCase):
         cls.addClassCleanup(base.FunctionalEvidenceTests.doClassCleanups)
         cls.knowledge = Graph()
         cls.knowledge += base.FunctionalEvidenceTests.knowledge
-        cls.knowledge.parse(ROOT / 'examples/paths/ISOLATED_ALTERNATIVES_KNOWLEDGE.ttl')
+        cls.knowledge.parse(ROOT / 'examples/security/paths/ISOLATED_ALTERNATIVES_KNOWLEDGE.ttl')
         cls.snapshot = base.FunctionalEvidenceTests.snapshot
-        registry = discover([ROOT / 'examples/policies/DDTA_POLICY_PATTERNS.md', ROOT /
-                             'baseline/tesiStabile/ontologies/patterns/DDTA_COMMUNICATION_PATTERNS.md'])
+        registry = discover([ROOT / 'examples/security/policies/DDTA_POLICY_PATTERNS.md', ROOT /
+                             'ontologies/patterns/DDTA_COMMUNICATION_PATTERNS.md'])
         cls.patterns = {key: resolve(registry, key, experimental=True) for key in registry}
-        cls.rules = parse_policies((ROOT / 'examples/policies/POLICIES.yaml').read_text(),
+        cls.rules = parse_policies((ROOT / 'examples/security/policies/POLICIES.yaml').read_text(),
                                    cls.patterns, cls.knowledge)
 
     def fixture(self, name='CONDITIONAL_FUNCTION_USE'):
-        graph = Graph().parse(ROOT / f'examples/paths/{name}.ttl')
+        graph = Graph().parse(ROOT / f'examples/security/paths/{name}.ttl')
         graph.add((X.Ciphertext, S.requiresGoal, S.Confidentiality))
         return graph
 
@@ -134,7 +134,7 @@ class PathGoalTests(unittest.TestCase):
         self.assertFalse(yes['analysis']['payload']['goalEvaluations'])
 
     def test_local_access_scope(self):
-        graph = Graph().parse(ROOT / 'examples/paths/ISOLATED_ALTERNATIVES.ttl')
+        graph = Graph().parse(ROOT / 'examples/security/paths/ISOLATED_ALTERNATIVES.ttl')
         for name in ('ContentB', 'ContentC', 'ValueB', 'ValueC'):
             graph.add((LOCAL[name], S.requiresGoal, S.Integrity))
         result = self.evaluate(graph, LOCAL.Process)
@@ -148,7 +148,7 @@ class PathGoalTests(unittest.TestCase):
             self.assertEqual(len(path['analysis']['goalEvaluationScope']['omittedExplicitRequirements']), 2)
 
     def test_partial_group_scope(self):
-        graph = Graph().parse(ROOT / 'examples/paths/UNORDERED_ANY.ttl')
+        graph = Graph().parse(ROOT / 'examples/security/paths/UNORDERED_ANY.ttl')
         for name in ('ContentB', 'ContentC'):
             graph.add((LOCAL[name], S.requiresGoal, S.Integrity))
         result = self.evaluate(graph, LOCAL.Process)
@@ -171,7 +171,7 @@ class PathGoalTests(unittest.TestCase):
                     graph.set((subject, predicate, replacements[value]))
         knowledge = Graph()
         knowledge += self.knowledge
-        knowledge.parse(ROOT / 'examples/extension/OTHER_KNOWLEDGE.ttl')
+        knowledge.parse(ROOT / 'examples/security/extension/OTHER_KNOWLEDGE.ttl')
         result = analyze_paths(graph, knowledge, self.snapshot, X.P, evaluate_goals=True)
         self.assertEqual(self.row(self.hypothesis(result)['payload'], X.Ciphertext, ALT.Goal)['status'], 'covered')
 
@@ -195,8 +195,8 @@ class PathGoalTests(unittest.TestCase):
                              original['functionalUse']['hypothesis']['payload']['securityEvidence'])
 
     def test_native_transit_match(self):
-        graph = Graph().parse(ROOT / 'examples/plate-gate/04_BOTH.ttl')
-        graph.parse(ROOT / 'examples/policies/BOUNDARIES.ttl')
+        graph = Graph().parse(ROOT / 'examples/security/plate-gate/04_BOTH.ttl')
+        graph.parse(ROOT / 'examples/security/policies/BOUNDARIES.ttl')
         graph.parse(data='''
             @prefix d: <https://w3id.org/ddta/core#> .
             @prefix p: <https://w3id.org/ddta/process#> .

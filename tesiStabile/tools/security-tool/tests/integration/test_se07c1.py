@@ -34,7 +34,7 @@ class EngineControlsTests(unittest.TestCase):
             {'id': 'unavailable-test', 'enabled': False},
         ]}), encoding='utf-8')
         cls.model = cls.project / 'model/plate.ttl'
-        shutil.copyfile(ROOT / 'examples/plate-gate/01_PLAIN.ttl', cls.model)
+        shutil.copyfile(ROOT / 'examples/security/plate-gate/01_PLAIN.ttl', cls.model)
         (cls.project / 'model/native.ttl').write_text(
             '@prefix d: <https://w3id.org/ddta/core#> .\n'
             '<urn:demo:Result> d:maxOccurs <urn:demo:Pressure> .\n',

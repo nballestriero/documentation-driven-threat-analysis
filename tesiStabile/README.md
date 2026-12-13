@@ -12,3 +12,9 @@ Documentation-Driven Threat Analysis (DDTA): specifiche normative, strumenti e e
 ## Verifica autonoma
 
 Installare le dipendenze Python con `python -m pip install -r requirements.txt` in un ambiente virtuale. Eseguire `python -B verify_framework.py` dalla radice. Il verificatore avvia le suite in processi distinti, senza richiedere pacchetti incrementali. Non sostituisce il collaudo grafico VS Code né la qualificazione dei singoli cataloghi SHACL. Per la compilazione del client e il server Turtle esterno seguire la guida VS Code.
+
+La verifica comprende anche le suite di integrazione SECURITY. Ogni file di test
+SECURITY viene eseguito in un processo Python distinto per isolare gli import
+e i workspace modificabili. Le schede candidate vengono utilizzate solo in
+copie temporanee esplicite: la verifica non ne modifica lo stato normativo.
+Vedere [test SECURITY](tools/security-tool/tests/README.md).

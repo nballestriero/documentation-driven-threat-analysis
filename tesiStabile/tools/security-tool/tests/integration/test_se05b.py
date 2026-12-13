@@ -45,7 +45,7 @@ class SourceLocationTests(unittest.TestCase):
         self.md = self.root / 'model.md'
         self.ttl = self.root / 'extra.ttl'
         self.reference = self.root / 'reference.ttl'
-        self.text = (a.b.ROOT / 'examples/plate-gate/01_PLAIN.ttl').read_text(
+        self.text = (a.b.ROOT / 'examples/security/plate-gate/01_PLAIN.ttl').read_text(
             encoding='utf-8')
         self.write_markdown(self.text)
         self.ttl.write_text('# additional model\n', encoding='utf-8')

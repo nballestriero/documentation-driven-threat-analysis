@@ -111,9 +111,9 @@ class IntegrationTests(unittest.TestCase):
                 knowledge.parse(path)
             for name in ('crypto-security.ttl', 'context-types.ttl'):
                 knowledge.parse(project / 'normative' / name)
-            knowledge.parse(ROOT / 'examples/paths/ISOLATED_ALTERNATIVES_KNOWLEDGE.ttl')
+            knowledge.parse(ROOT / 'examples/security/paths/ISOLATED_ALTERNATIVES_KNOWLEDGE.ttl')
             snapshot = load_semantics(ROOT / 'ontologies/security/evaluation/manifest.yaml')
-            graph = Graph().parse(ROOT / 'examples/paths/UNORDERED_ANY.ttl')
+            graph = Graph().parse(ROOT / 'examples/security/paths/UNORDERED_ANY.ttl')
             before = set(graph)
             result = analyze_paths(graph, knowledge, snapshot, case.Process)
             self.assertTrue(result['topologyComplete'])
