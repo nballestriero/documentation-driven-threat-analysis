@@ -228,6 +228,12 @@ Estratto del JSON realmente generato (due record distinti; campi selezionati):
 Il file [ENCRYPTED_COMPOSITE_RESULT.json](ontologies/security/examples/coverage/ENCRYPTED_COMPOSITE_RESULT.json)
 contiene il risultato completo, compresa la rimozione sulla rappresentazione
 risultante. `originEvidence` collega sia la copertura sia la rimozione al record originario;
+è obbligatorio per entrambi i tipi di record. Per una rimozione SEC-R5, deve
+riferire una `representationProtection` nello stesso payload, con identici
+`effect`, `goal` e `origin` e con `target` uguale a `inputTarget` della
+rimozione. Il catalogo deve dichiarare il campo in `produce` e nelle uscite
+del resolver `inverse-removal`. Un campo mancante o un riferimento
+incoerente viene rifiutato, non ricostruito implicitamente (INT-API-05).
 `concretePath` è il percorso di inclusione, non un percorso temporale.
 La copertura vale nella rappresentazione protetta, non su un elemento estratto
 oppure su una nuova rappresentazione. Non è un secondo meccanismo.

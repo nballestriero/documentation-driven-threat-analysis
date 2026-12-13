@@ -6,8 +6,9 @@ not assign functional effects to steps or assume invocation timing.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict
+from typing import Any
 
 from rdflib import Graph, RDF, URIRef
 
@@ -100,7 +101,9 @@ def _scoped_view(view: Graph, process: URIRef, path: Path) -> Graph:
 
 
 def analyze_paths(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
-                  process: URIRef, *, materialize=None, compare=None,
+                  process: URIRef, *,
+                  materialize: Callable[[Graph, Graph], Graph] | None = None,
+                  compare: Callable[..., Mapping[str, Any]] | None = None,
                   policy_id: str | None = None, evaluate_goals: bool = False,
                   patterns: Mapping[str, dict] | None = None,
                   requirement_policies: Sequence[dict] = (),
@@ -112,8 +115,9 @@ def analyze_paths(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
         knowledge: Captured ontology and specialist reference RDF.
         snapshot: Validated semantic catalog.
         process: Explicit process IRI.
-        materialize: Optional existing materialization service.
-        compare: Optional existing Contracts comparison service.
+        materialize: Optional callable for the existing materialized view.
+        compare: Optional callable implementing the Contracts comparison API.
+            Both services follow the contract documented by analyze().
         policy_id: Optional evaluation policy selection.
         evaluate_goals: Opt in to SE-04 evaluation of each supported scope.
         patterns: Resolved pattern definitions for model-level selection.

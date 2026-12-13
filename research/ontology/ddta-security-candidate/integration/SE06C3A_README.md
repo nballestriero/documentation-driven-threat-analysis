@@ -1,0 +1,9 @@
+# SE-06C3A — Servizio comune YAML
+
+Checkpoint richiesto: ecc922833d548cb6a6a2f52549618d6f93656403, SE-06C2 applicato. Tutto il delta è nel candidato; `tesiStabile` non viene scritto. I quattro loader rigorosi convergono su `ddta_yaml`, e SECURITY lo usa direttamente. Sono conservate le politiche string/hashable e la costruzione immediata/differita. Gli errori delle chiavi duplicate dei motori sono adattati al contratto precedente; SHACL e Diagnostics ora segnalano chiavi non hashable con `YAMLKeyError`, sottoclasse di ValueError, anziché TypeError. Nessuna modifica delle ontologie, delle regole di inferenza o del renderer. I loader permissivi di Visualization e della configurazione LS sono fuori perimetro.
+
+La distribuzione corrente composta è usata dagli import delle suite di integrazione. La baseline rimane congelata. `candidate_test_support.py` non è una suite. Le CLI sorgente esplicite risolvono il servizio adiacente; l'API libreria richiede `tools/common` nel percorso o l'installazione locale del package. I test del candidato non richiedono un nuovo pip install. Le guide dei package esplicitano la dipendenza.
+
+Documentazione corrente sotto `integration/overlay/tools/common/docs`: DDTA_YAML.md, DDTA_YAML_USAGE.md, DDTA_YAML_INTERNALS.md. Catalogo aggiornato partendo dalla versione promossa che contiene Process Path Analyzer. Rapporto di qualità aggiornato separatamente.
+
+Verifica locale: 15 nuove prove superate; prime sei suite cumulative 91 test superati prima del limite di esecuzione; prove native selezionate 55 superate e una saltata; tre CLI `--help` superate. Mancano pyshacl e owlrl localmente. Nessuna pretesa di regressione completa. Attesi 285 test in 23 suite nel runner cumulativo; 404 test nativi (in precedenza 402 superati e due saltati) nel runner generale. Non confondere gli skip con fallimenti. Nessun commit intermedio.

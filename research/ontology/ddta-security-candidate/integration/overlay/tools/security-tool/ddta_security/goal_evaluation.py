@@ -62,7 +62,14 @@ class GoalEvaluator:
         binding, unsupported scopes and ambiguous transport are explicit.
     """
 
-    def __init__(self, view: Graph, payload: dict, policy: dict):
+    def __init__(self, view: Graph, payload: dict, policy: dict) -> None:
+        """Prepare occurrence and evidence indexes for the selected policy.
+
+        Args:
+            view: Materialized project graph, treated as read-only.
+            payload: Validated descriptive SECURITY payload.
+            policy: Validated evaluation policy selected by the caller.
+        """
         self.view = view
         self.payload = payload
         self.policy = policy

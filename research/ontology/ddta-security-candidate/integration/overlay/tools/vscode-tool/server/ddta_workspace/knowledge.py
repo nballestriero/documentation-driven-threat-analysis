@@ -135,6 +135,15 @@ class KnowledgeService:
     """
 
     def __init__(self, config: ProjectConfig) -> None:
+        """Initialize the project-scoped normative knowledge service.
+
+        Args:
+            config: Explicit project configuration and framework root.
+        Notes:
+            KC-01/05: start with no acquired revision and pending reload.
+            Register available framework import roots for the existing
+            integration services. This constructor does not acquire RDF.
+        """
         self.config = config
         self.current: KnowledgeContext | None = None
         self.error: str | None = None

@@ -340,7 +340,17 @@ class ProjectIndex:
         No filesystem output is produced.
     """
 
-    def __init__(self, config: ProjectConfig, extractor: Extractor | None = None):
+    def __init__(self, config: ProjectConfig,
+                 extractor: Extractor | None = None) -> None:
+        """Initialize the incremental source index (VS-INDEX-01/06).
+
+        Args:
+            config: Explicit project source and knowledge configuration.
+            extractor: Injected parser adapter, or the default Turtle extractor.
+        Notes:
+            Start with no indexed documents. Separate subject and reference
+            indexes support later context selection and revision updates.
+        """
         self.config = config
         self.extractor = extractor or TurtleExtractor()
         self.documents: dict[Path, ExtractedDocument] = {}

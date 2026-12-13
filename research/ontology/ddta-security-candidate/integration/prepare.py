@@ -12,6 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'baseline/tesiStabile'
 
 
+def copy_framework(framework: Path) -> None:
+    """Assemble the current framework from the frozen baseline and overlay.
+
+    Args:
+        framework: New directory outside the source package.
+    """
+    shutil.copytree(BASE, framework,
+                    ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+    shutil.copytree(ROOT / 'integration/overlay', framework, dirs_exist_ok=True)
+
+
 def prepare(destination: Path) -> Path:
     """Build a candidate framework and project from the frozen review sources.
 
@@ -26,8 +37,7 @@ def prepare(destination: Path) -> Path:
     if destination.exists() or destination.is_relative_to(ROOT):
         raise ValueError('Use a new directory outside the review package')
     framework = destination / 'framework/tesiStabile'
-    shutil.copytree(BASE, framework, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-    shutil.copytree(ROOT / 'integration/overlay', framework, dirs_exist_ok=True)
+    copy_framework(framework)
     project = destination / 'project'
     project.mkdir()
     staging = destination / 'candidate-sheets'

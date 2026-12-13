@@ -1,19 +1,20 @@
 """Validate the existing SEC-POL format without file or editor dependencies."""
 from rdflib import Graph, RDF, URIRef
-import yaml
+from ddta_yaml import load_yaml
 
 from .specialist import S
 
 
 def parse_policies(text: str, patterns: dict, knowledge: Graph) -> list[dict]:
     """Validate the closed policy format, resolved roles and declared goals."""
-    from pattern_engine import UniqueLoader, iri
+    from pattern_engine import iri
 
-    def require(condition, detail):
+    def require(condition: object, detail: str) -> None:
+        """Reject a nonconforming SEC-POL declaration with its reason."""
         if not condition:
             raise ValueError(detail)
 
-    records = yaml.load(text, Loader=UniqueLoader)
+    records = load_yaml(text, key_policy="string")
     require(isinstance(records, list) and bool(records), 'Expected policy list')
     ids = set()
     for rule in records:

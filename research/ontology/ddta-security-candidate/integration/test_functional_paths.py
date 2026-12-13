@@ -7,12 +7,10 @@ import unittest
 
 from rdflib import Graph, Literal, Namespace, RDF
 from prepare import prepare
+from candidate_test_support import candidate_import_paths
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / 'baseline/tesiStabile/tools'
-sys.path[:0] = [str(ROOT / 'integration/overlay/tools' / name)
-                for name in ('common', 'security-tool')] + [
-    str(BASE / name) for name in ('ontology-tool', 'diagnostic-tool', 'pattern-tool')]
+sys.path[:0] = candidate_import_paths()
 from ddta_process_paths import (enumerate_composition, enumerate_paths,
                                 resolve_function_uses)
 from ddta_process_paths.paths import D, P

@@ -21,6 +21,7 @@ from rdflib import URIRef
 from rdflib.plugins.sparql import prepareQuery
 from rdflib.plugins.sparql.parserutils import CompValue
 import yaml
+from ddta_yaml import load_yaml
 
 
 @dataclass(frozen=True)
@@ -53,8 +54,7 @@ RESOLVER_SIGNATURES = MappingProxyType({
     ),
     'inverse-removal': ResolverSignature(
         frozenset({'function', 'effect'}),
-        frozenset({'target', 'inputTarget', 'origin'}),
-        frozenset({'originEvidence'}),
+        frozenset({'target', 'inputTarget', 'origin', 'originEvidence'}),
     ),
 })
 
@@ -131,6 +131,11 @@ class _Sources:
     """Read only explicitly named resources and retain the bytes used."""
 
     def __init__(self, root: Path) -> None:
+        """Bind the catalog root and initialize its per-capture byte cache.
+
+        Args:
+            root: Directory containing the explicitly selected catalog.
+        """
         self.root = root.resolve()
         self._raw: dict[Path, bytes] = {}
 
@@ -153,11 +158,10 @@ class _Sources:
         return self._raw[path].decode('utf-8-sig')
 
     def yaml(self, path: Path, kind: str) -> dict:
-        """Reuse Patterns' strict YAML loader and validate the local schema."""
-        from pattern_engine import UniqueLoader
+        """Load unique string keys and validate the local SECURITY schema."""
 
         try:
-            value = yaml.load(self.text(path), Loader=UniqueLoader)
+            value = load_yaml(self.text(path), key_policy="string")
         except (yaml.YAMLError, ValueError, RecursionError) as exc:
             raise ValueError(f'{path}: invalid YAML: {exc}') from exc
         _validate(kind, value, str(path))
@@ -377,8 +381,7 @@ def validate_payload(payload: dict) -> None:
                 or item['effect'] != parent['effect']):
             raise ValueError('SECURITY payload: inconsistent derived coverage')
     for item in payload['effectRemovals']:
-        if 'originEvidence' not in item:
-            continue  # Older payloads remain readable.
+        # SEC-R5 / INT-API-05: the origin link is mandatory at the boundary.
         parent = by_id.get(item['originEvidence'])
         if (not parent or parent['kind'] != 'representationProtection'
                 or parent['target'] != item['inputTarget']

@@ -84,7 +84,8 @@ def project_path(graph: Graph) -> dict:
     ins.update({op: set(unique_element_paths(graph, op, P.declaresInputContract)) for op in steps})
     outs.update({op: set(unique_element_paths(graph, op, P.declaresOutputContract)) for op in steps})
 
-    def edge(a, b):
+    def edge(a: tuple, b: tuple) -> None:
+        """Record one documented directed occurrence edge (SEC-R4/R5)."""
         edges[a].add(b)
 
     for op in ops | steps:

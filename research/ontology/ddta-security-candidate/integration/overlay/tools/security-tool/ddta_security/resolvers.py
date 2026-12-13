@@ -1,7 +1,9 @@
 """Adapt existing contract comparison and occurrence services (SEC-R2/R4/R5)."""
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from typing import Any
 from rdflib import Graph, URIRef
 
 from .occurrences import (complete_contract_derivation, path_between, project_path,
@@ -21,7 +23,21 @@ class Resolution:
 class Resolvers:
     """Bind existing services to one analysis, without editing RDF sources."""
 
-    def __init__(self, project: Graph, knowledge: Graph, view: Graph, compare):
+    def __init__(self, project: Graph, knowledge: Graph, view: Graph,
+                 compare: Callable[..., Mapping[str, Any]]) -> None:
+        """Bind read-only graph inputs and the existing Contracts service.
+
+        Args:
+            project: Asserted project graph.
+            knowledge: Captured ontology and specialist reference graph.
+            view: Materialized project graph.
+            compare: Callable implementing the reference-comparison API.
+                Called with project, knowledge and function plus mode and
+                reference keywords; returns comparisons and diagnostics.
+
+        Notes:
+            Build the occurrence projection once for this resolver instance.
+        """
         self.project = project
         self.knowledge = knowledge
         self.view = view

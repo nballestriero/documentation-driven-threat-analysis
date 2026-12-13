@@ -1,0 +1,636 @@
+{
+  "scope": "candidate operational Python outside visualization-tool, tests and examples; current source before and after SE06C3C",
+  "baselineCheckpoint": "ecc922833d548cb6a6a2f52549618d6f93656403",
+  "methods": "AST comparison after removing docstrings, function/argument annotations and module-level imports, separate import set inclusion check; original source bytes verified against pinned baseline or cumulative candidate ZIP payloads; no runtime equivalence or static type-checker certification",
+  "summary": {
+    "filesChanged": 22,
+    "newCandidateOverlays": 15,
+    "existingCandidateFilesChanged": 7,
+    "nonVisualizationFunctions": 411,
+    "missingDocstringsBefore": 26,
+    "missingDocstringsAfter": 1,
+    "incompleteSignaturesBefore": 19,
+    "incompleteSignaturesAfter": 1
+  },
+  "files": [
+    {
+      "path": "common/ddta_engine/protocol.py",
+      "source": "baseline",
+      "sourceSha256": "dc87da18efb16fa3eff6540e25b60271a418ea21eb630821aaa11abc6bcc9d77",
+      "resultSha256": "367cbe08cb2f6c66d5635a5bbbb7fd19b8e49ad84104349e7af7ebe163f1bd7a",
+      "docstringsAdded": [
+        "reject_constant",
+        "unique_pairs"
+      ],
+      "addedImports": [
+        "('ImportFrom', 'typing', 0, 'NoReturn', None)"
+      ],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        2,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "ontology-tool/ddta_ontology/contracts/cardinality.py",
+      "source": "baseline",
+      "sourceSha256": "21f6d8b393e76cca1491ffc08a9174e70971ca9d601bc372b8ab964f06e6c262",
+      "resultSha256": "7d1b1dc67122b8738f9f2ed282e1916023606504b0000bc6db574be58eeca7af",
+      "docstringsAdded": [
+        "__init__"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "ontology-tool/ddta_ontology/contracts/matching.py",
+      "source": "baseline",
+      "sourceSha256": "49a8d5d81f4822630ae44904b1eb83fc1a590782f20a21f83f8bbff0f07faad2",
+      "resultSha256": "bfe1c1704aafed35a21c17aae3a2d2c0777446f254773162f8795270e91c8fa9",
+      "docstringsAdded": [
+        "visit"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "ontology-tool/ddta_ontology/contracts/structure.py",
+      "source": "baseline",
+      "sourceSha256": "c9985f088a1d299ee08f2d652089b1a8620911e614e1a0c0f27a356bc919ba8a",
+      "resultSha256": "c12261272424795fc607baf12f10b6a530b356d76d706e77faf464c36b2d24cc",
+      "docstringsAdded": [
+        "__init__",
+        "visit"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        2,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "ontology-tool/ddta_ontology/schema.py",
+      "source": "baseline",
+      "sourceSha256": "ba25b42efe47e0f50cc29893df8b4e458e1c0d466a42d6e5738b0bd206f83de1",
+      "resultSha256": "cf2953af8c0565f40c00b5de36347920ee17c86d649d52b735d3a512fdf18f18",
+      "docstringsAdded": [
+        "fits",
+        "resolve@260",
+        "resolve@82"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        3,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "ontology-tool/ddta_ontology/turtle.py",
+      "source": "baseline",
+      "sourceSha256": "6e5d1a90d4da92e68559a2d1a92a3e91649dd427d6106446c4efd008de04e7e8",
+      "resultSha256": "34be04f6c5b0ea64c6d133ee05bcbfff68b545b477c2bf34944abb82db856cba",
+      "docstringsAdded": [
+        "readable_list",
+        "readable_object"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        2,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "security-tool/ddta_security/functional_paths.py",
+      "source": "overlay",
+      "sourceSha256": "bbe84740b8a917740b762534267708ebe8857340bc9f0fbb1e4835e4866d579b",
+      "resultSha256": "2e0d54adaa6394871bdc1195d82e37ebd63f285c4db8fd5077c9051fe062e466",
+      "docstringsAdded": [],
+      "addedImports": [
+        "('ImportFrom', 'collections.abc', 0, 'Callable', None)",
+        "('ImportFrom', 'collections.abc', 0, 'Mapping', None)",
+        "('ImportFrom', 'typing', 0, 'Any', None)"
+      ],
+      "origin": "prior candidate",
+      "before": "bbe84740b8a917740b762534267708ebe8857340bc9f0fbb1e4835e4866d579b",
+      "newMissingSignatures": [],
+      "missingBefore": [
+        0,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "security-tool/ddta_security/interpreter.py",
+      "source": "overlay",
+      "sourceSha256": "8cac2f3a2e907243dbcad96782b7c4d85aeb1b1d266a03f399d00933aefc2f3a",
+      "resultSha256": "7733be820b347d24cf3b78ebaaffc39cabe85f01a8d246e8a31e7c774af12caf",
+      "docstringsAdded": [],
+      "addedImports": [
+        "('ImportFrom', 'typing', 0, 'Any', None)"
+      ],
+      "origin": "prior candidate",
+      "before": "8cac2f3a2e907243dbcad96782b7c4d85aeb1b1d266a03f399d00933aefc2f3a",
+      "newMissingSignatures": [],
+      "missingBefore": [
+        0,
+        2
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "security-tool/ddta_security/path_analysis.py",
+      "source": "overlay",
+      "sourceSha256": "0fba144de7fa2f183e1d166b3f58707d2d2c3d0abfb6a7ff049d9b85cad367c6",
+      "resultSha256": "31b8ced69f735f81a33364c2ef480bc71d15ea7050d571d773a6a550d79072cb",
+      "docstringsAdded": [],
+      "addedImports": [
+        "('ImportFrom', 'collections.abc', 0, 'Callable', None)",
+        "('ImportFrom', 'typing', 0, 'Any', None)"
+      ],
+      "origin": "prior candidate",
+      "before": "0fba144de7fa2f183e1d166b3f58707d2d2c3d0abfb6a7ff049d9b85cad367c6",
+      "newMissingSignatures": [],
+      "missingBefore": [
+        0,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "security-tool/ddta_security/resolvers.py",
+      "source": "overlay",
+      "sourceSha256": "b093bf5ade11c8ea24fc1e5fc431519e43014e5c57b62d6289ced31dac3444b6",
+      "resultSha256": "b31b4c55d3eeb064f59a35fc44e40a3180e8194d690ab6be6e76fecf736ccac5",
+      "docstringsAdded": [],
+      "addedImports": [
+        "('ImportFrom', 'collections.abc', 0, 'Callable', None)",
+        "('ImportFrom', 'collections.abc', 0, 'Mapping', None)",
+        "('ImportFrom', 'typing', 0, 'Any', None)"
+      ],
+      "origin": "prior candidate",
+      "before": "b093bf5ade11c8ea24fc1e5fc431519e43014e5c57b62d6289ced31dac3444b6",
+      "newMissingSignatures": [],
+      "missingBefore": [
+        0,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "shacl-tool/ddta_shacl/projection.py",
+      "source": "baseline",
+      "sourceSha256": "18441e7174589e9dbea3b652f3a8e7e2f865c9b0506e8d77d178d5ac02809b17",
+      "resultSha256": "f6808a09f3b524ce9bedb90c1b1b6a7d911cb698c2518d862a71628475a3220a",
+      "docstringsAdded": [
+        "triple_record"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "shacl-tool/ddta_shacl/rule_tester.py",
+      "source": "baseline",
+      "sourceSha256": "9561c0ffb7718d2db03a631207fc650be0d0e56a5561a5b746a3cf014d6fd0e6",
+      "resultSha256": "0799706a5a41fc3b303ea4d7bc226070861db6a068cacd930a440b1d302612e0",
+      "docstringsAdded": [
+        "unique"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "shacl-tool/ddta_shacl/standard_validator.py",
+      "source": "baseline",
+      "sourceSha256": "355312b7c565eb5e13be594c4248739ab15a9607bb5c89421f5dc7d256d91130",
+      "resultSha256": "14e696575385098f0c88cc3211074e032f4a706e5cc39640f63d00d007a5e16f",
+      "docstringsAdded": [],
+      "addedImports": [
+        "('ImportFrom', 'typing', 0, 'Iterator', None)"
+      ],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        0,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "vscode-tool/server/ddta_workspace/analysis.py",
+      "source": "baseline",
+      "sourceSha256": "10174a003142e74fd2af896660812eb31634cb3b778723ff4b4898b15f84a90a",
+      "resultSha256": "a4814c11bca2f464641ae665e324746d15affd226378478a729d77d908cd113b",
+      "docstringsAdded": [
+        "__init__"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "vscode-tool/server/ddta_workspace/context.py",
+      "source": "baseline",
+      "sourceSha256": "dee9192e9bb8a388f2e1d84829467b0330781f4d2916d569be778c6d2bf3322b",
+      "resultSha256": "6877e5d8bc2509d27f3e85ada0659e6be341741726eb77e5217523caf9b8336e",
+      "docstringsAdded": [
+        "__init__"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "vscode-tool/server/ddta_workspace/editing.py",
+      "source": "baseline",
+      "sourceSha256": "ecfacd8a71fd5776757b7c35195d1c2f6663a8d9252b85685a2842e1b649ad5e",
+      "resultSha256": "d7728741c93fe794e5e740855764f54e236f9e2a301bc23ee28f996168ea1c11",
+      "docstringsAdded": [
+        "__init__"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "vscode-tool/server/ddta_workspace/external_client.py",
+      "source": "baseline",
+      "sourceSha256": "c86fcfba7625490f190ff4285c997a22956e61b46734a2442f599671d5e7c46b",
+      "resultSha256": "defe7036efc2967066a7252bbe43a96b763f03ada8ee6e872dc6e384cf9169a3",
+      "docstringsAdded": [
+        "__init__"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "vscode-tool/server/ddta_workspace/knowledge.py",
+      "source": "overlay",
+      "sourceSha256": "5d076aa7719fcf0c37749f7328b7916abefce274ff41820bb7aa1d0238a45f56",
+      "resultSha256": "32d7ef706540bdfd044ff859bb79f1f61e4fc37d2a4f6ff12db428906674fc64",
+      "docstringsAdded": [
+        "__init__"
+      ],
+      "addedImports": [],
+      "origin": "promoted candidate",
+      "before": "5d076aa7719fcf0c37749f7328b7916abefce274ff41820bb7aa1d0238a45f56",
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "vscode-tool/server/ddta_workspace/lsp_server.py",
+      "source": "overlay",
+      "sourceSha256": "a4f37782634a4a33b8261efe37f5a860b22dbff4bb20ae2b442f2d9712ee03ff",
+      "resultSha256": "40fb01b85a80dfcc6196a46407d0559789457f8c71fb0312bf12866c3e1d325d",
+      "docstringsAdded": [
+        "__init__@70",
+        "__init__@91",
+        "reader"
+      ],
+      "addedImports": [
+        "('ImportFrom', 'context', 1, 'AnalysisContext', None)",
+        "('ImportFrom', 'typing', 0, 'Any', None)",
+        "('ImportFrom', 'typing', 0, 'BinaryIO', None)"
+      ],
+      "origin": "promoted candidate",
+      "before": "a4f37782634a4a33b8261efe37f5a860b22dbff4bb20ae2b442f2d9712ee03ff",
+      "newMissingSignatures": [],
+      "missingBefore": [
+        3,
+        6
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "vscode-tool/server/ddta_workspace/source_index.py",
+      "source": "baseline",
+      "sourceSha256": "ef24c4d460eb964d4094d5d561ca72e38359a3c5b15e0a2a8c0904a5bda2a2ca",
+      "resultSha256": "bc788f3772cdacf3bec51277aea80c84090529ed36c6388104ad115853683e86",
+      "docstringsAdded": [
+        "__init__@25",
+        "__init__@38"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        2,
+        0
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "vscode-tool/server/ddta_workspace/syntax_adapter.py",
+      "source": "baseline",
+      "sourceSha256": "63bb0df7192809cd60acf218a5fdf475884bd410cdfbc89635e990bcfe5f068e",
+      "resultSha256": "ef8785fe01336279ebf84f29d0e6c362eb98d306275f5f6f217505908320cd6b",
+      "docstringsAdded": [
+        "__init__"
+      ],
+      "addedImports": [],
+      "origin": "frozen baseline",
+      "before": null,
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    },
+    {
+      "path": "vscode-tool/server/ddta_workspace/workspace.py",
+      "source": "overlay",
+      "sourceSha256": "85d7e4c460b41d65d0029edf4c922b1bb046ea3e269e1488b38a6dd43239be2a",
+      "resultSha256": "eef199942c7c145294e077433df724de0f26336a872ad337207ab444e53c7238",
+      "docstringsAdded": [
+        "__init__"
+      ],
+      "addedImports": [],
+      "origin": "promoted candidate",
+      "before": "85d7e4c460b41d65d0029edf4c922b1bb046ea3e269e1488b38a6dd43239be2a",
+      "newMissingSignatures": [],
+      "missingBefore": [
+        1,
+        1
+      ],
+      "missingAfter": [
+        0,
+        0
+      ],
+      "bodyAstEquivalentExcludingDocstringsAndSignatureAnnotations": true
+    }
+  ],
+  "deferred": [
+    {
+      "path": "common/ddta_process_paths/cycles.py",
+      "function": "summarize_cycles.<locals>.selected",
+      "reason": "Frozen common file restored by reproduce.py; no overlay shadow or mutation of stable checkpoint."
+    }
+  ],
+  "localTests": {
+    "completedGroups": [
+      {
+        "name": "contracts-components",
+        "returncode": 0,
+        "ran": 6,
+        "skipped": 0
+      },
+      {
+        "name": "contracts-regression",
+        "returncode": 0,
+        "ran": 2,
+        "skipped": 0
+      },
+      {
+        "name": "ontology-generic",
+        "returncode": 0,
+        "ran": 20,
+        "skipped": 1
+      },
+      {
+        "name": "shacl-projection",
+        "returncode": 0,
+        "ran": 4,
+        "skipped": 0
+      },
+      {
+        "name": "engine-results",
+        "returncode": 0,
+        "ran": 8,
+        "skipped": 0
+      },
+      {
+        "name": "workspace-index",
+        "returncode": 0,
+        "ran": 8,
+        "skipped": 0
+      },
+      {
+        "name": "editor-completion",
+        "returncode": 0,
+        "ran": 9,
+        "skipped": 0
+      },
+      {
+        "name": "test_se035d.py",
+        "returncode": 0,
+        "ran": 6,
+        "skipped": 0
+      },
+      {
+        "name": "test_se06c3a.py",
+        "returncode": 0,
+        "ran": 15,
+        "skipped": 0
+      },
+      {
+        "name": "test_se06c3b.py",
+        "returncode": 0,
+        "ran": 7,
+        "skipped": 0
+      },
+      {
+        "name": "test_functional_paths.py",
+        "returncode": 0,
+        "ran": 19,
+        "skipped": 0
+      },
+      {
+        "name": "test_se04c.py",
+        "returncode": 0,
+        "ran": 13,
+        "skipped": 0
+      },
+      {
+        "name": "worker-protocol",
+        "returncode": 0,
+        "ran": 2,
+        "skipped": 0
+      },
+      {
+        "name": "lsp",
+        "returncode": 0,
+        "ran": 4,
+        "skipped": 0
+      },
+      {
+        "name": "targeted-location-and-missing",
+        "returncode": 0,
+        "ran": 4,
+        "skipped": 0
+      }
+    ],
+    "passed": 126,
+    "skipped": 1,
+    "failedInCompletedGroups": 0,
+    "incomplete": [
+      "Full test_semantic_location.py suite did not complete within the local execution limit; three targeted tests from it later passed.",
+      "Required dependencies pyshacl and owlrl unavailable for complete native run."
+    ],
+    "environment": {
+      "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+      "rdflib": "7.5.0",
+      "pyyaml": "6.0.3",
+      "pyshacl": null,
+      "owlrl": null
+    }
+  },
+  "windowsRegression": "Pending after this delta. Expected candidate count 292, native count 404, two conditional native skips already known; Q-08 also exercised locally without pyshacl."
+}

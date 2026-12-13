@@ -17,12 +17,11 @@ from rdflib import Graph, Namespace, RDF
 import yaml
 
 from prepare import prepare
+from candidate_test_support import candidate_import_paths
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / 'baseline/tesiStabile/tools'
-OVERLAY = ROOT / 'integration/overlay/tools'
 CATALOG = ROOT / 'ontologies/security/evaluation'
-sys.path[:0] = [str(OVERLAY / 'security-tool'), str(BASE / 'pattern-tool')]
+sys.path[:0] = candidate_import_paths()
 
 from ddta_security.semantics import load_semantics, validate_payload
 from ddta_security.query_context import query_dataset

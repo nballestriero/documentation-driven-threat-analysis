@@ -1,10 +1,12 @@
 """Execute captured SECURITY declarations (SE-03, SE-D01/04, SE-E01–08)."""
 from __future__ import annotations
 
-from collections.abc import Mapping, Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+from typing import Any
+
 from rdflib import Graph, URIRef
 
 from .query_context import query_dataset
@@ -31,9 +33,11 @@ def substitute(template: object, bindings: dict) -> object:
 
 @dataclass(frozen=True)
 class Analysis:
-    """Candidate specialist payload and unresolved rule observations.
+    """Specialist payload and unresolved rule observations (SEC-R2/R4/R5).
 
-    Issues are not common DDTA Findings yet; diagnostic integration is SE-05.
+    The frozen record prevents reassignment of fields, not mutation of nested
+    dictionaries. The diagnostic adapter consumes this result without changing
+    it and copies the payload when publishing common findings.
     """
 
     payload: dict
@@ -49,7 +53,8 @@ def interpret(snapshot: SemanticsSnapshot, project_view: Graph, knowledge: Graph
         project_view: Materialized project graph.
         knowledge: Reference knowledge, distinct from project assertions.
         registry: Explicit resolver adapters supplied by the caller.
-        policy_id: Selected policy metadata; evaluation is deferred to SE-04.
+        policy_id: Selected policy identity; this function records metadata
+            without evaluating goal requirements.
 
     Returns:
         Validated payload and observations for unresolved rule occurrences.
@@ -130,15 +135,38 @@ def interpret(snapshot: SemanticsSnapshot, project_view: Graph, knowledge: Graph
 
 
 def analyze(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
-            *, materialize=None, compare=None, policy_id: str | None = None,
+            *, materialize: Callable[[Graph, Graph], Graph] | None = None,
+            compare: Callable[..., Mapping[str, Any]] | None = None,
+            policy_id: str | None = None,
             evaluate_goals: bool = False, patterns: Mapping[str, dict] | None = None,
             requirement_policies: Sequence[dict] = (), modules: Sequence[str] = ()) -> Analysis:
     """Compose existing materialization, validation and comparison services.
 
-    Goal evaluation is opt-in (SE-04A/B); no LSP registration or graph
-    modification occurs. Pattern rules use resolved pattern definitions and
-    explicitly selected active modules; their syntax is revalidated.
-    Raises ValueError for invalid specialist/project declarations.
+    Args:
+        project: Asserted project RDF.
+        knowledge: Captured ontology and specialist reference RDF.
+        snapshot: Validated semantics and evaluation policy catalog.
+        materialize: Optional callable receiving asserted project and
+            knowledge graphs and returning a materialized project view.
+            Defaults to the existing Patterns service.
+        compare: Optional callable implementing the Contracts public API.
+            The resolver supplies project, knowledge, function, mode and
+            reference; the result exposes comparisons and diagnostics.
+        policy_id: Explicit evaluation policy identity or None for default.
+        evaluate_goals: Evaluate requirements in addition to recognition.
+        patterns: Resolved native pattern definitions, when selected.
+        requirement_policies: Explicit selected SEC-POL declarations.
+        modules: Active ontology modules for native pattern recognition.
+
+    Returns:
+        Analysis with documentary evidence and, if requested, goal results.
+
+    Raises:
+        ValueError: Invalid declarations or incompatible policy options.
+
+    Notes:
+        Does not register a worker or modify either RDF input. SEC-POL rules
+        are revalidated before native pattern matching.
     """
     if materialize is None:
         from pattern_engine import materialize
@@ -207,13 +235,32 @@ def evaluate_analysis(project: Graph, view: Graph, knowledge: Graph,
 
 
 def analyze_goals(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
-                  *, materialize=None, compare=None, policy_id: str | None = None,
+                  *, materialize: Callable[[Graph, Graph], Graph] | None = None,
+                  compare: Callable[..., Mapping[str, Any]] | None = None,
+                  policy_id: str | None = None,
                   patterns: Mapping[str, dict] | None = None,
                   requirement_policies: Sequence[dict] = (), modules: Sequence[str] = ()) -> Analysis:
     """SE-04A/B: evaluate explicit and optional pattern requirements.
 
-    The descriptive API remains unchanged for existing callers. PROCESS
-    candidate evaluation is available through path_analysis.analyze_paths.
+    Args:
+        project: Asserted project RDF.
+        knowledge: Captured ontology and specialist reference RDF.
+        snapshot: Validated semantics and evaluation policy catalog.
+        materialize: Optional materialization callable, as in analyze().
+        compare: Optional Contracts comparison callable, as in analyze().
+        policy_id: Explicit evaluation policy identity or None for default.
+        patterns: Resolved native pattern definitions, when selected.
+        requirement_policies: Explicit selected SEC-POL declarations.
+        modules: Active ontology modules for native pattern recognition.
+
+    Returns:
+        Model-level analysis with evaluated requirements.
+
+    Raises:
+        ValueError: Invalid declarations or incompatible policy options.
+
+    Notes:
+        Candidate path evaluation uses path_analysis.analyze_paths.
     """
     return analyze(project, knowledge, snapshot, materialize=materialize,
                    compare=compare, policy_id=policy_id, evaluate_goals=True, patterns=patterns,

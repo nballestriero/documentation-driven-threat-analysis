@@ -6,7 +6,9 @@ are reused unchanged on a restricted documentary functional view.
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import asdict
+from typing import Any
 
 from rdflib import Graph, RDF, URIRef
 
@@ -64,7 +66,8 @@ def _functional_view(view: Graph, functions: tuple[str, ...]) -> Graph:
 
 def analyze_functional_path(project: Graph, view: Graph, knowledge: Graph,
                             snapshot: SemanticsSnapshot, path: Path,
-                            model_payload: dict, compare,
+                            model_payload: dict,
+                            compare: Callable[..., Mapping[str, Any]],
                             policy_id: str | None = None, *,
                             evaluate_goals: bool = False) -> dict:
     """Associate expected effects with direct calls and test a bounded chain.
@@ -83,8 +86,9 @@ def analyze_functional_path(project: Graph, view: Graph, knowledge: Graph,
     Returns:
         Call-site expectations and, where supported, a conditional functional
         hypothesis. Optional ideal goal evaluation is limited to that view.
-        No runtime completion or effect state at any step is inferred. Reused functions remain distinct call sites;
-        repeated identities are excluded from chain resolution.
+        No runtime completion or effect state at any step is inferred.
+        Reused functions remain distinct call sites; repeated identities
+        are excluded from chain resolution.
     """
     uses = resolve_function_uses(view, path)
     direct_ids: dict[str, set[str]] = {}

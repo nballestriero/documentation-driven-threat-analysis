@@ -5,17 +5,26 @@ The profile deliberately does not prove the truth of specialist knowledge.
 """
 from __future__ import annotations
 
-from rdflib import Graph, RDF, URIRef
+from rdflib import Graph, Namespace, RDF, URIRef
 from rdflib.term import Identifier
-
-from rdflib import Namespace
 
 D = Namespace("https://w3id.org/ddta/core#")
 S = Namespace("https://w3id.org/ddta/security#")
 
 
-def closure(graph: Graph, node: Identifier, relation: Identifier) -> set:
-    """Return the reflexive reachability set for a directed relation."""
+def closure(
+    graph: Graph, node: Identifier, relation: Identifier,
+) -> set[Identifier]:
+    """Return the reflexive reachability set for a directed relation.
+
+    Args:
+        graph: RDF graph containing the declarations.
+        node: Starting resource.
+        relation: Directed relation to traverse.
+
+    Returns:
+        Reachable resources, including the starting resource.
+    """
     found = {node}
     pending = [node]
     while pending:
@@ -26,14 +35,35 @@ def closure(graph: Graph, node: Identifier, relation: Identifier) -> set:
     return found
 
 
-def output_references(graph: Graph, kind: Identifier) -> set:
-    """Return output contracts of the type and its ancestors (SEC-EXT-03)."""
+def output_references(graph: Graph, kind: Identifier) -> set[Identifier]:
+    """Return output contracts of the type and its ancestors (SEC-EXT-03).
+
+    Args:
+        graph: Asserted knowledge graph.
+        kind: FunctionType whose references are requested.
+
+    Returns:
+        Distinct output references, including inherited references.
+    """
     return {ref for parent in closure(graph, kind, D.specializesFunctionType)
             for ref in graph.objects(parent, D.hasReferenceOutputContract)}
 
 
-def reference_paths(graph: Graph, contract: Identifier) -> list[tuple]:
-    """Enumerate reference element paths, rejecting recursive composition."""
+def reference_paths(
+    graph: Graph, contract: Identifier,
+) -> list[tuple[Identifier, ...]]:
+    """Enumerate reference element paths (SEC-EXT-03).
+
+    Args:
+        graph: Asserted knowledge graph.
+        contract: Reference contract to traverse.
+
+    Returns:
+        Element paths, including distinct occurrences of shared elements.
+
+    Raises:
+        ValueError: A recursive reference composition is encountered.
+    """
     paths = []
     pending = [(root,) for root in graph.objects(contract, D.hasContractElement)]
     while pending:
@@ -46,34 +76,68 @@ def reference_paths(graph: Graph, contract: Identifier) -> list[tuple]:
     return paths
 
 
-def target_references(graph: Graph, kind: Identifier, target: Identifier) -> set:
-    """Find output references containing the declared target, including root."""
+def target_references(
+    graph: Graph, kind: Identifier, target: Identifier,
+) -> set[Identifier]:
+    """Find output references containing the target (SEC-EXT-03).
+
+    Args:
+        graph: Asserted knowledge graph.
+        kind: Applying FunctionType.
+        target: Declared reference contract or element.
+
+    Returns:
+        Matching output references; no arbitrary match is selected.
+
+    Raises:
+        ValueError: A traversed reference composition is recursive.
+    """
     return {ref for ref in output_references(graph, kind)
             if target == ref or any(path[-1] == target
                                     for path in reference_paths(graph, ref))}
 
 
 def inverse(graph: Graph, left: Identifier, right: Identifier) -> bool:
-    """Check declared inverse compatibility, including type ancestors."""
+    """Check declared inverse compatibility (SEC-EXT-05).
+
+    Args:
+        graph: Asserted knowledge graph.
+        left: First FunctionType.
+        right: Second FunctionType.
+
+    Returns:
+        Whether a declared inverse relation connects the types or ancestors.
+
+    Notes:
+        Type compatibility alone does not establish a concrete inverse call.
+    """
     return any((a, D.isInverseFunctionOf, b) in graph or
                (b, D.isInverseFunctionOf, a) in graph
                for a in closure(graph, left, D.specializesFunctionType)
                for b in closure(graph, right, D.specializesFunctionType))
 
 
-def validate_knowledge(graph: Graph) -> list[dict]:
+def validate_knowledge(graph: Graph) -> list[dict[str, str]]:
     """Return deterministic diagnostics for the SEC-EXT declaration profile.
 
     Args:
         graph: Asserted ontologies plus activated specialist overlays, excluding
             project data and inferred statements.
+
     Returns:
         Diagnostics with rule identifiers, subject and detail. Empty means
         conformity to this profile, not correctness of security claims.
     """
     issues = []
 
-    def issue(code, subject, detail):
+    def issue(code: str, subject: Identifier, detail: str) -> None:
+        """Append a declaration violation before deterministic sorting.
+
+        Args:
+            code: Specification rule identifier.
+            subject: RDF resource involved in the violation.
+            detail: Explanation of the violated constraint.
+        """
         issues.append(dict(code=code, subject=str(subject), detail=detail))
 
     effects = set(graph.subjects(RDF.type, S.SecurityEffect))
@@ -100,7 +164,7 @@ def validate_knowledge(graph: Graph) -> list[dict]:
     for mode in modes:
         if not isinstance(mode, URIRef):
             issue('SEC-EXT-09', mode, 'Coverage semantics must have a stable IRI')
-    # Typographical errors must not silently become new SECURITY properties.
+    # SEC-EXT-01: reject undeclared relations rather than accepting typos.
     known = {S.requiresGoal, S.hasGoal, S.referenceTarget, S.appliesEffect,
              S.removesEffect, S.protectsGoal, S.hasCoverageSemantics}
     for subject, predicate, _ in graph:
@@ -114,6 +178,8 @@ def validate_knowledge(graph: Graph) -> list[dict]:
             if (kind, RDF.type, D.FunctionType) not in graph or effect not in effects:
                 issue('SEC-EXT-04', kind, f'Invalid FunctionType or effect: {effect}')
                 continue
+            # SEC-EXT-03/05: validate application and inverse declarations
+            # independently; neither establishes a concrete runtime effect.
             if predicate == S.appliesEffect:
                 targets = set(graph.objects(effect, S.referenceTarget))
                 try:
@@ -143,8 +209,21 @@ def validate_knowledge(graph: Graph) -> list[dict]:
     return sorted(issues, key=lambda x: (x['code'], x['subject'], x['detail']))
 
 
-def validate_project(project: Graph, view: Graph, knowledge: Graph) -> list[dict]:
-    """Enforce the project authoring profile without inferring domain types."""
+def validate_project(project: Graph, view: Graph, knowledge: Graph) -> list[dict[str, str]]:
+    """Enforce the project authoring profile (SEC-EXT-07).
+
+    Args:
+        project: Asserted project graph.
+        view: Materialized view used to check subject types.
+        knowledge: Knowledge graph declaring valid goals.
+
+    Returns:
+        Deterministically sorted declaration violations.
+
+    Notes:
+        The asserted project is checked separately so inferred specialist
+        contributions are not mistaken for forbidden author assertions.
+    """
     allowed = (D.System, D.Function, D.ProcessStep, D.Resource,
                D.StoredContent, D.Contract, D.ContractElement)
     issues = []

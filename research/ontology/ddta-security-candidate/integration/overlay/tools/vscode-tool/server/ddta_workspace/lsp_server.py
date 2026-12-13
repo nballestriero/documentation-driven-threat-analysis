@@ -11,13 +11,14 @@ from threading import Thread
 from time import monotonic
 from urllib.parse import urlparse
 from urllib.request import url2pathname
+from typing import Any, BinaryIO
 from uuid import uuid4
 
 from rdflib import Graph, URIRef
 
 from .analysis import EngineManager, load_profile
 from .assistance import coordinate, syntax_items
-from .context import ContextResolver
+from .context import AnalysisContext, ContextResolver
 from .knowledge import KnowledgeService
 from .editing import EditingService, cursor_context
 from .reports import write_report
@@ -40,8 +41,19 @@ def file_path(uri: str) -> Path:
     return Path(url2pathname(uri_path)).resolve()
 
 
-def receive(stream):
-    """Read one Content-Length framed JSON-RPC message, or EOF."""
+def receive(stream: BinaryIO) -> Any:
+    """Read one Content-Length framed JSON-RPC value, or EOF.
+
+    Args:
+        stream: Binary protocol input, owned by the caller.
+    Returns:
+        Decoded JSON value, or None when no frame header is available.
+    Raises:
+        ValueError: Invalid framing, size or JSON.
+        KeyError: Required Content-Length header is missing.
+    Notes:
+        The framing layer does not validate JSON-RPC method semantics.
+    """
     headers = {}
     while True:
         line = stream.readline()
@@ -68,14 +80,33 @@ class FrozenResolver:
     """Expose a captured context to the existing synchronous EngineManager."""
 
     def __init__(self, index: ProjectIndex, knowledge: KnowledgeService,
-                 *, catalog_dirty: bool = False):
+                 *, catalog_dirty: bool = False) -> None:
+        """Capture the context for an analysis job before it is dispatched.
+
+        Args:
+            index: Project index at the coordinator's current revision.
+            knowledge: Shared normative knowledge service.
+            catalog_dirty: Whether inactive catalog sources changed.
+        Notes:
+            Subsequent resolve() calls return this captured context, not a
+            new snapshot of buffers edited while the job runs.
+        """
         self.index = index
         self.context = replace(
             ContextResolver(index, knowledge).resolve('project'),
             catalog_dirty=catalog_dirty)
 
-    def resolve(self, scope='project', path=None):
-        """Return the immutable context, never reading live document buffers."""
+    def resolve(self, scope: str = 'project',
+                path: Path | None = None) -> AnalysisContext:
+        """Return the captured context without reading live buffers.
+
+        Args:
+            scope: Accepted for compatibility with the resolver interface.
+            path: Accepted for compatibility with the resolver interface.
+        Returns:
+            The context captured at construction; scope and path do not
+            trigger a second selection.
+        """
         return self.context
 
 
@@ -91,7 +122,22 @@ class Server:
     def __init__(self, project: Path, output: Path,
                  trace: bool = False,
                  external_command: list[str] | None = None,
-                 external_root: Path | None = None):
+                 external_root: Path | None = None) -> None:
+        """Initialize the project coordinator and its editing services.
+
+        Args:
+            project: Directory containing the DDTA project configuration.
+            output: Destination used for analysis reports.
+            trace: Enable diagnostic tracing of the coordinator.
+            external_command: Optional external Turtle server argument vector.
+            external_root: Dedicated external-server workspace when enabled.
+        Raises:
+            ValueError: Invalid configuration or missing external workspace.
+        Notes:
+            Establish initial source and knowledge revisions before handling
+            requests. The coordinator owns worker scheduling and publication,
+            not specialist recognition algorithms (VS-ARCH-02).
+        """
         self.config = ProjectConfig.load(project)
         self.index = ProjectIndex(self.config)
         self.index.refresh()
@@ -377,8 +423,24 @@ class Server:
                 'knowledgeComponents': {item.name: item.error
                     for item in current.artifacts} if current else {}}
 
-    def handle(self, method: str, params: dict, request_id):
-        """Dispatch the supported LSP subset and DDTA commands."""
+    def handle(self, method: str, params: dict,
+               request_id: str | int | None) -> dict | list | None:
+        """Dispatch the supported LSP subset and DDTA commands.
+
+        Args:
+            method: Protocol method name.
+            params: Decoded method-specific parameters.
+            request_id: JSON-RPC identifier, or None for a notification.
+        Returns:
+            Immediate result, or None for notifications and queued analysis.
+        Raises:
+            NotImplementedError: Unknown method of an identified request.
+            ValueError: An analysis request is already queued.
+        Notes:
+            Document edits advance the indexed revision. The coordinator
+            checks freshness before publishing worker results; it does not
+            perform specialist recognition here (VS-MOD-03/04).
+        """
         if method == 'initialize':
             return {'capabilities': {'textDocumentSync': {'openClose': True, 'change': 1}, 'positionEncoding': 'utf-16',
                 'completionProvider': {'triggerCharacters': [':', ' ', '@']}, 'hoverProvider': True}}
@@ -527,7 +589,14 @@ class Server:
     def run(self) -> None:
         """Read messages independently of engine execution and serialize updates."""
         messages = Queue()
-        def reader():
+        def reader() -> None:
+            """Queue framed input and signal the end of the reader stream.
+
+            Notes:
+                This thread only receives input. Dispatch, revision checks and
+                publication remain with the coordinator. Always enqueue the end
+                marker even when input reception raises an exception.
+            """
             try:
                 while (message := receive(sys.stdin.buffer)) is not None:
                     messages.put(message)

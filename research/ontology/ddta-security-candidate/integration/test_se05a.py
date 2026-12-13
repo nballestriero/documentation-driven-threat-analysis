@@ -1,13 +1,11 @@
 """SE-05A: test actual evaluation results through common DDTA diagnostics."""
 from copy import deepcopy
 from pathlib import Path
-import sys
 import unittest
 
 import test_se04b as b
 import test_se04c as c
 
-sys.path.insert(0, str(b.ROOT / 'baseline/tesiStabile/tools/common'))
 from ddta_security.diagnostics import collect_findings, diagnose
 from ddta_security.interpreter import Analysis, analyze_goals
 from ddta_engine.protocol import validate_result

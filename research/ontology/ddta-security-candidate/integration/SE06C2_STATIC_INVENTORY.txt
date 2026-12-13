@@ -1,0 +1,111 @@
+{
+  "common": {
+    "files": 9,
+    "lines": 733,
+    "long_lines": 41,
+    "module_no_doc": 0,
+    "functions": 18,
+    "no_doc": 3,
+    "incomplete_signature": 1
+  },
+  "diagnostic-tool": {
+    "files": 4,
+    "lines": 296,
+    "long_lines": 8,
+    "module_no_doc": 0,
+    "functions": 8,
+    "no_doc": 0,
+    "incomplete_signature": 0
+  },
+  "ontology-tool": {
+    "files": 27,
+    "lines": 2336,
+    "long_lines": 308,
+    "module_no_doc": 0,
+    "functions": 79,
+    "no_doc": 9,
+    "incomplete_signature": 1
+  },
+  "pattern-tool": {
+    "files": 3,
+    "lines": 550,
+    "long_lines": 93,
+    "module_no_doc": 0,
+    "functions": 28,
+    "no_doc": 0,
+    "incomplete_signature": 0
+  },
+  "security-tool": {
+    "files": 15,
+    "lines": 2647,
+    "long_lines": 249,
+    "module_no_doc": 0,
+    "functions": 85,
+    "no_doc": 0,
+    "incomplete_signature": 5
+  },
+  "shacl-tool": {
+    "files": 13,
+    "lines": 1536,
+    "long_lines": 185,
+    "module_no_doc": 0,
+    "functions": 37,
+    "no_doc": 2,
+    "incomplete_signature": 2
+  },
+  "visualization-tool": {
+    "files": 33,
+    "lines": 4770,
+    "long_lines": 1206,
+    "module_no_doc": 0,
+    "functions": 190,
+    "no_doc": 109,
+    "incomplete_signature": 113
+  },
+  "vocabulary-tool": {
+    "files": 7,
+    "lines": 388,
+    "long_lines": 24,
+    "module_no_doc": 0,
+    "functions": 13,
+    "no_doc": 0,
+    "incomplete_signature": 0
+  },
+  "vscode-tool": {
+    "files": 21,
+    "lines": 3431,
+    "long_lines": 274,
+    "module_no_doc": 0,
+    "functions": 143,
+    "no_doc": 12,
+    "incomplete_signature": 10
+  }
+}
+RUNTIME
+('common', 'diagnostic-tool') 1 common/ddta_engine/protocol.py:76 ddta_diagnostics.evidence
+('ontology-tool', 'common') 2 ontology-tool/ddta_ontology/contracts_adapter.py:7 ddta_engine.base; ontology-tool/ddta_ontology/contracts_adapter.py:8 ddta_engine.result
+('ontology-tool', 'diagnostic-tool') 9 ontology-tool/ddta_ontology/contracts/cardinality.py:6 ddta_diagnostics; ontology-tool/ddta_ontology/contracts/comparator.py:3 ddta_diagnostics; ontology-tool/ddta_ontology/contracts/evidence.py:4 ddta_diagnostics; ontology-tool/ddta_ontology/contracts/evidence.py:9 ddta_diagnostics.rdf; ontology-tool/ddta_ontology/contracts/findings.py:6 ddta_diagnostics; ontology-tool/ddta_ontology/contracts/model.py:8 ddta_diagnostics; ontology-tool/ddta_ontology/contracts/selection.py:4 ddta_diagnostics; ontology-tool/ddta_ontology/diagnostic_policy.py:8 ddta_diagnostics; ontology-tool/ddta_ontology/diagnostic_policy.py:9 ddta_diagnostics
+('pattern-tool', 'common') 2 pattern-tool/pattern_adapter.py:8 ddta_engine.base; pattern-tool/pattern_adapter.py:9 ddta_engine.result
+('pattern-tool', 'diagnostic-tool') 2 pattern-tool/pattern_adapter.py:6 ddta_diagnostics.evidence; pattern-tool/pattern_adapter.py:7 ddta_diagnostics.rdf
+('security-tool', 'common') 4 security-tool/ddta_security/diagnostics.py:16 ddta_engine.base; security-tool/ddta_security/diagnostics.py:17 ddta_engine.result; security-tool/ddta_security/functional_paths.py:13 ddta_process_paths; security-tool/ddta_security/path_analysis.py:14 ddta_process_paths
+('security-tool', 'diagnostic-tool') 1 security-tool/ddta_security/diagnostics.py:14 ddta_diagnostics
+('security-tool', 'ontology-tool') 2 security-tool/ddta_security/interpreter.py:166 ddta_ontology.reference_comparison; security-tool/ddta_security/path_analysis.py:137 ddta_ontology.reference_comparison
+('security-tool', 'pattern-tool') 5 security-tool/ddta_security/interpreter.py:164 pattern_engine; security-tool/ddta_security/path_analysis.py:135 pattern_engine; security-tool/ddta_security/pattern_requirements.py:62 pattern_engine; security-tool/ddta_security/policies.py:10 pattern_engine; security-tool/ddta_security/semantics.py:162 pattern_engine
+('shacl-tool', 'common') 2 shacl-tool/ddta_shacl/adapter.py:10 ddta_engine.base; shacl-tool/ddta_shacl/adapter.py:11 ddta_engine.result
+('shacl-tool', 'diagnostic-tool') 4 shacl-tool/ddta_shacl/adapter.py:8 ddta_diagnostics; shacl-tool/ddta_shacl/adapter.py:9 ddta_diagnostics.rdf; shacl-tool/ddta_shacl/projection.py:5 ddta_diagnostics.evidence; shacl-tool/ddta_shacl/projection.py:6 ddta_diagnostics.rdf
+('vocabulary-tool', 'common') 2 vocabulary-tool/ddta_vocabulary/adapter.py:6 ddta_engine.base; vocabulary-tool/ddta_vocabulary/adapter.py:7 ddta_engine.result
+('vocabulary-tool', 'diagnostic-tool') 3 vocabulary-tool/ddta_vocabulary/adapter.py:5 ddta_diagnostics; vocabulary-tool/ddta_vocabulary/validation.py:12 ddta_diagnostics; vocabulary-tool/ddta_vocabulary/validation.py:13 ddta_diagnostics.rdf
+('vscode-tool', 'common') 4 vscode-tool/server/ddta_workspace/analysis.py:18 ddta_engine.protocol; vscode-tool/server/ddta_workspace/engine_results.py:2 ddta_engine.protocol; vscode-tool/server/ddta_workspace/engine_worker.py:8 ddta_engine.protocol; vscode-tool/server/ddta_workspace/worker_protocol.py:14 ddta_engine.protocol
+('vscode-tool', 'diagnostic-tool') 1 vscode-tool/server/ddta_workspace/worker_protocol.py:29 ddta_diagnostics.rdf
+('vscode-tool', 'pattern-tool') 1 vscode-tool/server/ddta_workspace/knowledge.py:225 pattern_knowledge
+('vscode-tool', 'security-tool') 1 vscode-tool/server/ddta_workspace/knowledge.py:255 ddta_security.knowledge
+('vscode-tool', 'shacl-tool') 1 vscode-tool/server/ddta_workspace/knowledge.py:199 ddta_shacl.knowledge
+('vscode-tool', 'vocabulary-tool') 2 vscode-tool/server/ddta_workspace/knowledge.py:161 ddta_vocabulary.api; vscode-tool/server/ddta_workspace/worker_protocol.py:85 ddta_vocabulary.api
+TYPING
+('ontology-tool', 'vscode-tool') 1 ontology-tool/ddta_ontology/contracts_adapter.py:11 ddta_workspace
+('pattern-tool', 'vocabulary-tool') 1 pattern-tool/pattern_knowledge.py:13 ddta_vocabulary.api
+('pattern-tool', 'vscode-tool') 1 pattern-tool/pattern_adapter.py:14 ddta_workspace
+('shacl-tool', 'vocabulary-tool') 1 shacl-tool/ddta_shacl/knowledge.py:16 ddta_vocabulary.api
+('shacl-tool', 'vscode-tool') 1 shacl-tool/ddta_shacl/adapter.py:20 ddta_workspace
+('vocabulary-tool', 'vscode-tool') 1 vocabulary-tool/ddta_vocabulary/adapter.py:12 ddta_workspace
+('vscode-tool', 'vocabulary-tool') 2 vscode-tool/server/ddta_workspace/knowledge.py:21 ddta_vocabulary.api; vscode-tool/server/ddta_workspace/worker_protocol.py:21 ddta_vocabulary.api

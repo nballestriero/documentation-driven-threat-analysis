@@ -1,0 +1,7 @@
+# SE-06C3C — Qualità del codice e verifica mirata
+
+Checkpoint ecc922833d548cb6a6a2f52549618d6f93656403 con SE06C3B applicato. Delta candidato: 22 moduli Python, 25 docstring aggiunte, 18 firme completate, nessun nuovo algoritmo, schema, regola ontologica o motore registrato. Quindici moduli provengono dalla baseline congelata come nuovi overlay, sette sono aggiornamenti dell'overlay esistente. Vedere `DDTA_SOFTWARE_QUALITY_REVIEW.md` e `SE06C3C_QUALITY_DELTA.json` per tracciabilità, limiti, origine dei sorgenti e verifiche.
+
+Revisione locale: 126 prove superate e una saltata nei gruppi completati; suite completa di localizzazione non terminata entro il limite locale, tre test mirati riusciti. Test di assenza di pyshacl superato nell'ambiente locale isolato. Non è una regressione generale completa. Q-07 rimane aperto. Non sono stati aggiunti test alla suite: attesi 292 test cumulativi in 24 suite e 404 test nativi in otto suite (gli skip dipendono dall'ambiente e dalle fixture).
+
+Non modificare la baseline `tesiStabile`, né i sette file comuni ricostruiti da `reproduce.py`; l'helper `selected` in cycles.py resta una correzione documentale differita. Nessun refactoring Visualization, migrazione del suo YAML, spostamento RDF o estensione di conoscenza. La revisione integrale per la tesi resta distinta dalla presente verifica. Applicare mediante APPLY.ps1 con -CheckOnly, poi senza; non effettuare staging prima della qualificazione conclusiva SE06C4.
