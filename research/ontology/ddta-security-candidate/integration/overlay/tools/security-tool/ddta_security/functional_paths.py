@@ -14,6 +14,7 @@ from ddta_process_paths import Path, resolve_function_uses
 
 from .interpreter import interpret
 from .occurrences import D, P, project_path
+from .path_goals import evaluate_path_scope
 from .resolvers import Resolvers
 from .semantics import SemanticsSnapshot
 
@@ -64,7 +65,8 @@ def _functional_view(view: Graph, functions: tuple[str, ...]) -> Graph:
 def analyze_functional_path(project: Graph, view: Graph, knowledge: Graph,
                             snapshot: SemanticsSnapshot, path: Path,
                             model_payload: dict, compare,
-                            policy_id: str | None = None) -> dict:
+                            policy_id: str | None = None, *,
+                            evaluate_goals: bool = False) -> dict:
     """Associate expected effects with direct calls and test a bounded chain.
 
     Args:
@@ -75,12 +77,13 @@ def analyze_functional_path(project: Graph, view: Graph, knowledge: Graph,
         path: Local PROCESS candidate or prefix.
         model_payload: Existing whole-model descriptive analysis.
         compare: Existing Contracts comparison service.
-        policy_id: Optional policy metadata selection.
+        policy_id: Optional evaluation policy selection.
+        evaluate_goals: Opt in to the existing evaluator on the isolated view.
 
     Returns:
         Call-site expectations and, where supported, a conditional functional
-        hypothesis. No runtime completion, goal coverage or effect state at
-        any step is inferred. Reused functions remain distinct call sites;
+        hypothesis. Optional ideal goal evaluation is limited to that view.
+        No runtime completion or effect state at any step is inferred. Reused functions remain distinct call sites;
         repeated identities are excluded from chain resolution.
     """
     uses = resolve_function_uses(view, path)
@@ -141,4 +144,12 @@ def analyze_functional_path(project: Graph, view: Graph, knowledge: Graph,
         occurrenceEdges=sorted([[list(map(str, a)), list(map(str, b))]
                                 for a, targets in project_path(scoped).items()
                                 for b in targets]))
+    if evaluate_goals:
+        payload, scope = evaluate_path_scope(
+            scoped, analysis.payload, view, model_payload,
+            snapshot.policy(policy_id), functions)
+        result['hypothesis']['payload'] = payload
+        result['hypothesis']['goalEvaluationScope'] = scope
+        result['limitations'].remove('no-goal-evaluation')
+        result['limitations'].append('goal-evaluations-conditional-functional-scope-only')
     return result

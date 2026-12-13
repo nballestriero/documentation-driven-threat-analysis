@@ -81,3 +81,19 @@ Tre blob del commit `c1f77ea` differiscono dal pacchetto sperimentale per una so
 The production manifest pins `c1f77ea`, the verified TESI baseline.
 The synthetic test commit must never be embedded in the distribution.
 All baseline path and SHA-256 checks remain mandatory.
+
+## SE-04A — Requisiti puntuali (candidato)
+
+L'API opt-in `analyze_goals` popola `goalEvaluations` riutilizzando le evidenze
+SE-03. Vedere `integration/SE04A_README.md`. La regressione attesa comprende
+207 test in 16 suite; la nuova suite contiene 16 prove. Le valutazioni con
+pattern e alternative PROCESS rimangono da integrare. La descrizione del
+checkpoint precedente sopra resta storica.
+
+### SE-04B
+
+Pattern requirements reuse SE-04A evaluation. See `integration/SE04B_README.md`. Expected cumulative regression: 220 tests in 17 suites.
+
+### SE-04C
+
+Candidate-scoped goal evaluation uses the existing common PROCESS service and SE-04A/B evaluator. See `integration/SE04C_README.md`. Expected cumulative regression: 233 tests in 18 suites.

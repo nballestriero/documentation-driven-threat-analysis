@@ -6,6 +6,7 @@ not assign functional effects to steps or assume invocation timing.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 
 from rdflib import Graph, RDF, URIRef
@@ -13,8 +14,9 @@ from rdflib import Graph, RDF, URIRef
 from ddta_process_paths import Path, enumerate_paths
 
 from .functional_paths import analyze_functional_path
-from .interpreter import canonical, interpret
+from .interpreter import canonical, evaluate_analysis, interpret
 from .occurrences import D, P, T, access_issues, project_path
+from .path_goals import evaluate_path_scope
 from .resolvers import Resolvers
 from .semantics import SemanticsSnapshot
 from .specialist import validate_knowledge, validate_project
@@ -99,7 +101,10 @@ def _scoped_view(view: Graph, process: URIRef, path: Path) -> Graph:
 
 def analyze_paths(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
                   process: URIRef, *, materialize=None, compare=None,
-                  policy_id: str | None = None) -> dict:
+                  policy_id: str | None = None, evaluate_goals: bool = False,
+                  patterns: Mapping[str, dict] | None = None,
+                  requirement_policies: Sequence[dict] = (),
+                  modules: Sequence[str] = ()) -> dict:
     """Analyze each complete sequence/XOR candidate independently.
 
     Args:
@@ -109,12 +114,18 @@ def analyze_paths(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
         process: Explicit process IRI.
         materialize: Optional existing materialization service.
         compare: Optional existing Contracts comparison service.
-        policy_id: Optional evaluation policy selection (metadata only).
+        policy_id: Optional evaluation policy selection.
+        evaluate_goals: Opt in to SE-04 evaluation of each supported scope.
+        patterns: Resolved pattern definitions for model-level selection.
+        requirement_policies: Explicit selected SEC-POL declarations.
+        modules: Active ontology modules for the native Pattern Engine.
 
     Returns:
         JSON-compatible path envelope. Model-wide descriptive evidence is
         separate from path-local payloads. Incomplete paths have no payload.
         Evidence IDs are local to a payload; no cross-path union is performed.
+        Optional goal results remain separate for model, local access and
+        conditional functional scopes; they do not certify runtime state.
 
     Raises:
         ValueError: Invalid specialist/project declarations.
@@ -135,6 +146,13 @@ def analyze_paths(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
     # Keep the existing model analysis independent of candidate executions.
     model = interpret(snapshot, view, knowledge,
                       Resolvers(project, knowledge, view, compare).registry(), policy_id)
+    if evaluate_goals:
+        model = evaluate_analysis(project, view, knowledge, snapshot, model,
+                                  policy_id=policy_id, patterns=patterns,
+                                  requirement_policies=requirement_policies,
+                                  modules=modules)
+    elif requirement_policies:
+        raise ValueError('Requirement policies need goal evaluation')
     records = []
     for path in topology.paths:
         record = asdict(path)
@@ -147,7 +165,7 @@ def analyze_paths(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
             record['invokedProcessEffects'] = 'unknown'
             record['functionalUse'] = analyze_functional_path(
                 project, view, knowledge, snapshot, path, model.payload,
-                compare, policy_id)
+                compare, policy_id, evaluate_goals=evaluate_goals)
         else:
             record.pop('invocations')
         if path.status == 'candidate':
@@ -165,13 +183,20 @@ def analyze_paths(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
                     for source, targets in handoffs.items() for target in targets]),
                 'accessIssues': access_issues(scoped),
             }
+            if evaluate_goals:
+                payload, scope = evaluate_path_scope(
+                    scoped, result.payload, view, model.payload,
+                    snapshot.policy(policy_id), (*path.steps, str(process)))
+                record['analysis']['payload'] = payload
+                record['analysis']['goalEvaluationScope'] = scope
         records.append(record)
     return {'schemaVersion': '1.0', 'process': topology.process,
             'topologyComplete': topology.complete, 'topologyIssues': topology.issues,
             'scope': 'local-step-and-access-context',
             'limitations': ['conditions-not-evaluated',
                             'no-step-to-function-effect-attribution',
-                            'no-goal-evaluation',
+                            ('goal-evaluations-scope-local-not-merged' if evaluate_goals
+                             else 'no-goal-evaluation'),
                             'occurrence-edges-are-documentary',
                             'partial-completion-residual-effects-unknown'] +
                            (['invoked-process-effects-not-attributed']

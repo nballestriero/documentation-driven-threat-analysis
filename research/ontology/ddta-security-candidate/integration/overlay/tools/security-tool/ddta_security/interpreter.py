@@ -1,7 +1,7 @@
 """Execute captured SECURITY declarations (SE-03, SE-D01/04, SE-E01–08)."""
 from __future__ import annotations
 
-from collections.abc import Mapping, Callable
+from collections.abc import Mapping, Callable, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -130,10 +130,14 @@ def interpret(snapshot: SemanticsSnapshot, project_view: Graph, knowledge: Graph
 
 
 def analyze(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
-            *, materialize=None, compare=None, policy_id: str | None = None) -> Analysis:
+            *, materialize=None, compare=None, policy_id: str | None = None,
+            evaluate_goals: bool = False, patterns: Mapping[str, dict] | None = None,
+            requirement_policies: Sequence[dict] = (), modules: Sequence[str] = ()) -> Analysis:
     """Compose existing materialization, validation and comparison services.
 
-    No requirement evaluation, LSP registration or graph modification occurs.
+    Goal evaluation is opt-in (SE-04A/B); no LSP registration or graph
+    modification occurs. Pattern rules use resolved pattern definitions and
+    explicitly selected active modules; their syntax is revalidated.
     Raises ValueError for invalid specialist/project declarations.
     """
     if materialize is None:
@@ -148,4 +152,69 @@ def analyze(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
     if issues:
         raise ValueError(canonical(issues))
     registry = Resolvers(project, knowledge, view, compare).registry()
-    return interpret(snapshot, view, knowledge, registry, policy_id)
+    result = interpret(snapshot, view, knowledge, registry, policy_id)
+    if not evaluate_goals:
+        if requirement_policies:
+            raise ValueError("Requirement policies need goal evaluation")
+        return result
+    return evaluate_analysis(project, view, knowledge, snapshot, result,
+                             policy_id=policy_id, patterns=patterns,
+                             requirement_policies=requirement_policies, modules=modules)
+
+
+def evaluate_analysis(project: Graph, view: Graph, knowledge: Graph,
+                      snapshot: SemanticsSnapshot, result: Analysis, *,
+                      policy_id: str | None = None,
+                      patterns: Mapping[str, dict] | None = None,
+                      requirement_policies: Sequence[dict] = (),
+                      modules: Sequence[str] = ()) -> Analysis:
+    """Evaluate an existing SE-03 result on its validated materialized view.
+
+    Args:
+        project: Asserted model used for native pattern recognition.
+        view: The same materialized view used to recognize the evidence.
+        knowledge: Captured ontology and specialist graph.
+        snapshot: Validated semantics and evaluation policy catalog.
+        result: Descriptive analysis belonging to this view.
+        policy_id: Optional evaluation policy identity.
+        patterns: Explicitly resolved native pattern definitions.
+        requirement_policies: Selected SEC-POL declarations.
+        modules: Active ontology modules for the Pattern Engine.
+
+    Returns:
+        Analysis with evaluated requirements and original evidence IDs.
+        No repeated recognition, materialization, or graph modification.
+    """
+    from .goal_evaluation import GoalEvaluator, evaluate_requirements
+    payload = dict(result.payload)
+    evaluator = GoalEvaluator(view, payload, snapshot.policy(policy_id))
+    payload['goalEvaluations'] = evaluate_requirements(
+        view, payload, snapshot.policy(policy_id), evaluator=evaluator)
+    if requirement_policies:
+        from .pattern_requirements import evaluate_policies
+        from .policies import parse_policies
+        import yaml
+
+        if patterns is None:
+            raise ValueError('Requirement policies need resolved patterns')
+        rules = parse_policies(yaml.safe_dump(list(requirement_policies)), patterns, knowledge)
+        evaluations, selections = evaluate_policies(project, knowledge, evaluator,
+                                                     patterns, rules, modules)
+        payload['goalEvaluations'].extend(evaluations)
+        payload['policySelections'] = selections
+    validate_payload(payload)
+    return Analysis(payload, result.issues)
+
+
+def analyze_goals(project: Graph, knowledge: Graph, snapshot: SemanticsSnapshot,
+                  *, materialize=None, compare=None, policy_id: str | None = None,
+                  patterns: Mapping[str, dict] | None = None,
+                  requirement_policies: Sequence[dict] = (), modules: Sequence[str] = ()) -> Analysis:
+    """SE-04A/B: evaluate explicit and optional pattern requirements.
+
+    The descriptive API remains unchanged for existing callers. PROCESS
+    candidate evaluation is available through path_analysis.analyze_paths.
+    """
+    return analyze(project, knowledge, snapshot, materialize=materialize,
+                   compare=compare, policy_id=policy_id, evaluate_goals=True, patterns=patterns,
+                   requirement_policies=requirement_policies, modules=modules)
