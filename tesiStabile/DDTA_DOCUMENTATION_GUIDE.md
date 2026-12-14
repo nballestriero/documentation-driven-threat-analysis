@@ -193,7 +193,7 @@ pertinente, non cancella le evidenze storiche o quelle di altri percorsi.
 
 ### Esempio eseguito: cifratura di un elemento composto
 
-Il caso candidato [ENCRYPTED_COMPOSITE.ttl](ontologies/security/examples/coverage/ENCRYPTED_COMPOSITE.ttl)
+Il caso candidato [ENCRYPTED_COMPOSITE.ttl](examples/security/coverage/ENCRYPTED_COMPOSITE.ttl)
 extende il caso targa cifrato dichiarando che `EnclosedField` è incluso nella
 rappresentazione `PlateTransitPayload` mediante `ddta:hasSubContractElement`.
 La dichiarazione specialistica esistente `EncryptionEffect` usa
@@ -225,7 +225,7 @@ Estratto del JSON realmente generato (due record distinti; campi selezionati):
 ]
 ```
 
-Il file [ENCRYPTED_COMPOSITE_RESULT.json](ontologies/security/examples/coverage/ENCRYPTED_COMPOSITE_RESULT.json)
+Il file [ENCRYPTED_COMPOSITE_RESULT.json](examples/security/coverage/ENCRYPTED_COMPOSITE_RESULT.json)
 contiene il risultato completo, compresa la rimozione sulla rappresentazione
 risultante. `originEvidence` collega sia la copertura sia la rimozione al record originario;
 è obbligatorio per entrambi i tipi di record. Per una rimozione SEC-R5, deve
@@ -238,20 +238,23 @@ incoerente viene rifiutato, non ricostruito implicitamente (INT-API-05).
 La copertura vale nella rappresentazione protetta, non su un elemento estratto
 oppure su una nuova rappresentazione. Non è un secondo meccanismo.
 
-Dal pacchetto candidato, riprodurre con:
+Dalla radice di `tesiStabile`, verificare la copertura
+e il risultato pubblicato mediante le suite autonome:
 
 ```powershell
-$trial = Join-Path $env:TEMP ("ddta-coverage-" + [guid]::NewGuid().ToString("N"))
-python .\integration\prepare.py $trial
-python .\integration\run_se03.py $trial .\examples\coverage\ENCRYPTED_COMPOSITE.ttl
-python .\integration\test_coverage_execution.py
+Push-Location .\tools\security-tool\tests\integration
+python -B -m unittest -v test_coverage_execution test_se06c3b
+Pop-Location
 ```
+
+I test utilizzano la distribuzione corrente e directory temporanee.
+Il risultato JSON pubblicato non viene sovrascritto.
 
 Il catalogo esterno versione 1.2 seleziona i modi tramite query SPARQL;
 `SEC-R6-DESCENDANTS` usa il risolutore generale dei discendenti e
 `SEC-R6-TARGET` riconosce il modo non distributivo. Un modo dichiarato ma
 non riconosciuto da una regola genera un'osservazione `unsupported`.
-La valutazione di sufficienza dei goal e le diagnostiche comuni restano future.
+La valutazione di sufficienza dei goal e le diagnostiche comuni sono disponibili nel Security Engine integrato.
 La firma resta un esempio didattico; il test di integrità usa un effetto
 specialistico sintetico, non un contratto di firma stabile.
 
