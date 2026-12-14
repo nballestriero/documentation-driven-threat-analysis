@@ -138,7 +138,12 @@ class ShaclAdapter(DDTAEngine["AnalysisContext"]):
         project = context.snapshot.graph("model")
         shapes = artifact.graph()
         metadata = artifact.metadata()
-        conforms, report = execute_native(project, context.knowledge.ontology_graph(), shapes)
+        # KC-02 / SH-INT-04: reference facts are available during validation;
+        # the runtime selects primary focus nodes separately from evaluation.
+        conforms, report = execute_native(
+            project, context.knowledge.ontology_graph(), shapes,
+            references=context.knowledge.reference_graph(),
+        )
         findings, errors = project_findings(project, shapes, report, metadata,
                                             policy, language)
         # Preserve the report even when a native finding cannot be projected.

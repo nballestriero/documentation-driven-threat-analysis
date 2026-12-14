@@ -14,6 +14,8 @@ from time import monotonic
 import unittest
 
 from ddta_workspace.lsp_server import receive, position, offset, file_path, Server
+from ddta_workspace.source_index import ParseIssue
+from ddta_workspace.workspace import ExtractedDocument
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,28 +39,49 @@ class ProtocolTests(unittest.TestCase):
 
     def test_external_syntax(self):
         """VS-ENV-02: suppress duplicate syntax publication, not parser state."""
-        server = Server.__new__(Server)
         path = ROOT / 'example.ttl'
-        doc = SimpleNamespace(error='invalid syntax', version=1)
-        server.index = SimpleNamespace(documents={path: doc})
-        server.open_uris = {}
-        server.published = set()
-        notifications = []
-        server.notify = lambda method, params: notifications.append(params)
-        server.external = None
-        server.publish()
-        self.assertEqual(notifications[-1]['diagnostics'][0]['code'], 'DDTA-PARSE')
+        source = '# comment\ninvalid syntax'
         syntax = {'code': 'syntax', 'source': 'turtle', 'severity': 1,
                   'message': 'Expected dot', 'range': {
-                      'start': {'line': 0, 'character': 1},
-                      'end': {'line': 0, 'character': 2}}}
-        server.external = SimpleNamespace(diagnostics=lambda *args: [syntax])
-        server.publish()
-        self.assertEqual(notifications[-1]['diagnostics'], [syntax])
-        server.external = None
-        server.publish()
-        self.assertEqual(notifications[-1]['diagnostics'][0]['code'], 'DDTA-PARSE')
-        self.assertEqual(doc.error, 'invalid syntax')
+                      'start': {'line': 1, 'character': 0},
+                      'end': {'line': 1, 'character': 1}}}
+        # VS-DOC-03: exercise both an unavailable parser position and a
+        # verified position supplied by the immutable document contract.
+        for issue, expected_range in (
+            (None, {'start': {'line': 0, 'character': 0},
+                    'end': {'line': 0, 'character': 0}}),
+            (ParseIssue((10, 11), 'Expected dot'), syntax['range']),
+        ):
+            with self.subTest(parse_issue=issue):
+                doc = ExtractedDocument(
+                    path=path, role='model', text=source, version=1,
+                    triples=frozenset(), error='invalid syntax',
+                    parse_issue=issue,
+                )
+                server = Server.__new__(Server)
+                server.index = SimpleNamespace(documents={path: doc})
+                server.open_uris = {}
+                server.published = set()
+                notifications = []
+                server.notify = lambda method, params: notifications.append(params)
+                server.external = None
+                server.publish()
+                fallback = notifications[-1]['diagnostics']
+                self.assertEqual(len(fallback), 1)
+                self.assertEqual(fallback[0]['code'], 'DDTA-PARSE')
+                self.assertEqual(fallback[0]['range'], expected_range)
+                self.assertEqual(notifications[-1]['version'], 1)
+                if issue is not None:
+                    self.assertIn(issue.reason, fallback[0]['message'])
+                server.external = SimpleNamespace(
+                    diagnostics=lambda *args: [syntax])
+                server.publish()
+                self.assertEqual(notifications[-1]['diagnostics'], [syntax])
+                server.external = None
+                server.publish()
+                self.assertEqual(notifications[-1]['diagnostics'], fallback)
+                self.assertEqual(doc.error, 'invalid syntax')
+                self.assertEqual(doc.parse_issue, issue)
 
     def test_session(self):
         """VS-RC-02, VS-MOD-04, VS-RPT-01: live edit and manual report."""

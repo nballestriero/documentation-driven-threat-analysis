@@ -352,11 +352,19 @@ La qualificazione del §5.2 resta obbligatoria per l’uso normativo consolidato
 | SH-INT-01 | Selezione esplicita dei moduli e delle guide, nessuna attivazione implicita | `test_shacl_integration` |
 | SH-INT-02 | Composizione profilo, vocabolario, Meta-SHACL; qualificazione distinta | `test_shacl_integration`, `test_core_shacl_migration` |
 | SH-INT-03 | Artefatto immutabile, revisione, trasporto v3 e isolamento degli errori | `test_shacl_integration` |
-| SH-INT-04 | Adattatore DDTAEngine, esecuzione nativa condivisa, conservazione report | `test_projection`, `test_shacl_integration` |
-| SH-INT-05 | Semantic Evidence: triple osservate o ancoraggi reali; nessun calcolo di coordinate; nessun binding inventato | `test_projection`, `test_shacl_integration` |
+| SH-INT-04 | Adattatore DDTAEngine, esecuzione nativa condivisa, conoscenza normativa attiva e selezione dei target pertinenti, conservazione report | `test_projection`, `test_shacl_integration`, `test_shacl_reference_knowledge`, `test_shacl_scoped_runtime` |
+| SH-INT-05 | Semantic Evidence: triple osservate o ancoraggi reali; nessun calcolo di coordinate; nessun binding inventato | `test_projection`, `test_shacl_integration`, `test_shacl_reference_knowledge` |
 | SH-INT-06 | Classificazione esterna; severità nativa e identità regola conservate | `test_shacl_integration` |
 | SH-INT-07 | Reload e invalidazione; errori SHACL non bloccano gli altri motori | `test_shacl_integration` |
 | SH-INT-08 | Migrazione CORE senza modificare OWL, vincoli e severità | `test_core_shacl_migration` |
+
+### Perimetro della validazione con conoscenza normativa (SH-INT-04/05)
+
+Il modello asserito, il vocabolario OWL attivo e le asserzioni normative di riferimento attive sono ingressi distinti. Le asserzioni di riferimento sono disponibili al controllo nativo, anche per `sh:class`, vincoli annidati e query SHACL-SPARQL; non devono essere duplicate nel modello. Le fonti dei moduli inattivi non forniscono evidenza. Non si introduce inferenza di tipo dal range della stessa proprietà per soddisfare il suo vincolo.
+
+La conoscenza di riferimento non trasforma gli individui estranei al progetto in nuovi target automatici. Per `sh:targetClass` possono contribuire i tipi normativi dei nodi descritti nel modello; i target per soggetto/oggetto di proprietà preservano le occorrenze RDF pertinenti, inclusi letterali e blank node. Restano validi i target già pertinenti al modello e al vocabolario OWL e i target espliciti `sh:targetNode`, anche se assenti. La restrizione dei target iniziali non filtra i valori raggiunti dai vincoli annidati. Un insieme vuoto di target non autorizza una validazione indiscriminata. Gli ingressi non vengono modificati.
+
+Le regressioni WP02 verificano questo perimetro e la conservazione del report nativo; la qualificazione delle singole regole resta distinta. Vedere [collaudo WP02](../../vscode-tool/docs/DDTA_WP02_QUALIFICATION.md).
 
 Il report conserva `nativeConforms`, `nativeReport`, `nativeTriples`, `ruleCatalog`, `projectionComplete` e gli eventuali `projectionErrors`. Una proiezione incompleta non è una conformità attestata. Il catalogo conserva la provenienza delle regole. Le politiche DDTA classificano i codici di esito per categoria nativa, non modificano la severità SHACL né la semantica; una politica per singola shape non è introdotta. L’ultima composizione valida resta disponibile nel servizio per audit, mai trasmessa come valida dopo un reload fallito.
 

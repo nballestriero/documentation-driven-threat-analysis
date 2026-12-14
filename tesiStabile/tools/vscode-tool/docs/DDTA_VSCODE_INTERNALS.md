@@ -50,7 +50,7 @@ per ogni motore. L'indice è a singolo scrittore; i worker ricevono un AnalysisC
 | VS-INDEX-03/04, VS-DOC-01 | update_buffer, _update, snapshot | test_incremental |
 | VS-INDEX-05 | refresh | test_rename_delete |
 | VS-INDEX-06 (numero parsing) | parse_count | test_scale |
-| VS-DOC-03 | TurtleExtractor, Snapshot.graph | test_invalid |
+| VS-DOC-03 | TurtleExtractor, Snapshot.graph, ParseIssue, parse_issue, Server.publish | test_invalid, test_parse_issue, test_parse_location, test_external_syntax |
 | VS-DOC-04 | ProjectConfig.sources | test_overlap |
 | VS-CTX-01 | related_documents | test_related |
 | VS-RC-01 (compatibilità ingressi) | Snapshot.graph, API pubblica esistente | test_equivalent_and_corrected |
@@ -214,7 +214,7 @@ versione o riferita a una regione ritirata non è pubblicata. Le posizioni
 sono validate e rimappate. Il server aggrega i risultati sintattici correnti
 con quelli specialistici della stessa generazione, senza sostituire i secondi
 quando arriva una notifica sintattica. In mancanza di un errore sintattico
-esterno utilizzabile, il parsing interno produce una diagnostica documentale.
+esterno utilizzabile, il parsing interno produce `DDTA-PARSE`. `source_index.parse_issue` isola la dipendenza dalla struttura di `BadSyntax` di RDFLib: verifica la corrispondenza del buffer, la coerenza di riga e offset e il motivo disponibile. `ParseIssue` conserva motivo e intervallo nel sorgente, acquisiti da `workspace` con la regione Turtle; `Server.publish` converte gli offset in coordinate LSP UTF-16. Il range è di un carattere quando verificabile (punto a EOF); coordinate non verificabili degradano all’ancoraggio documentale, senza ricostruzioni ipotetiche. Un errore sintattico esterno corrente sopprime la duplicazione del fallback, non lo stato di parsing incompleto. Le diagnostiche semantiche del modello incompleto sono sospese fino alla correzione. Le regressioni `test_parse_issue`, `test_parse_location` e `test_external_syntax` verificano anche CRLF, Unicode, Markdown, versioni obsolete e ripristino senza salvataggio.
 Il campo `reportedVersion` distingue una risposta vuota del servizio esterno
 all’ultima versione dall’invalidazione delle vecchie diagnostiche. Il comando
 interno `ddta/syntaxStatus` espone questa evidenza al controllo della sessione.
@@ -265,7 +265,7 @@ La mappa vive in memoria e non è scritta nei sorgenti. L'adattatore usa API int
 Il manifest dichiara facoltativamente `requiresFreshCatalog` (VOC-VAL-06), come per la copertura `requiresFullModel`. Il coordinatore cattura `catalogDirty` nel contesto locale e non avvia il worker che richiede catalogo fresco finché lo stato è obsoleto. Il passaggio allo stato dirty invalida la generazione delle analisi precedenti senza ricaricare un modulo inattivo. Il reload riuscito consente nuove analisi; la richiesta JSON v3 non trasporta lo stato perché i worker che ne dipendono non sono avviati con catalogo dirty. Il report include lo stato. Il manifest registra il Vocabulary Adapter esterno a `ddta_workspace`; la localizzazione delle sue evidenze usa il medesimo `locate` di Contracts. Nessun dispatch specialistico è introdotto nel Language Server.
 
 
-SHACL: configurazione e modalità di qualificazione in [DDTA_SHACL_USAGE](../../shacl-tool/docs/DDTA_SHACL_USAGE.md). Le sorgenti normative salvate richiedono reload del componente; gli artefatti non validi non sono trasmessi come validi. `knowledgeComponents` espone l’errore per componente. `test_shacl_integration` verifica trasporto, reload e indipendenza; il client grafico non è ancora collaudato.
+SHACL: configurazione e modalità di qualificazione in [DDTA_SHACL_USAGE](../../shacl-tool/docs/DDTA_SHACL_USAGE.md). Le sorgenti normative salvate richiedono reload del componente; gli artefatti non validi non sono trasmessi come validi. `knowledgeComponents` espone l’errore per componente. `test_shacl_integration` verifica trasporto, reload e indipendenza; le prove grafiche effettivamente svolte sono registrate nel [Collaudo WP02](DDTA_WP02_QUALIFICATION.md); non attestano una qualificazione esaustiva.
 
 
 Patterns usa `requiredKnowledge: ["patterns"]`, l’artefatto catturato in request 3 e la risposta v1 senza schema parallelo. Il watcher dei file salvati ricarica cataloghi e definizioni note; un modello modificato non ricarica il catalogo. Il report conserva le occorrenze e le relative evidenze semantiche senza trasformarle in diagnostiche; PAT-INT-01–06 in [DDTA_PATTERNS](../../../ontologies/patterns/DDTA_PATTERNS.md#13-regole-di-integrazione-ddta-pat-int).

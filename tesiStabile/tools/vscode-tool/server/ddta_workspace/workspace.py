@@ -14,7 +14,7 @@ from rdflib import BNode, Graph, URIRef
 from rdflib.term import Identifier
 
 from .document_regions import TurtleRegion, turtle_regions
-from .source_index import IncompleteRegion, Occurrence, parse_region
+from .source_index import IncompleteRegion, Occurrence, ParseIssue, parse_region
 
 Triple = tuple[Identifier, Identifier, Identifier]
 
@@ -242,6 +242,8 @@ class ExtractedDocument:
     location_errors: tuple[str, ...] = ()
     # VS-EDIT-02/03: never indexed, localized, or transported to a worker.
     editing_triples: frozenset[Triple] = frozenset()
+    # VS-DOC-03: location of the first reliably positioned parse failure.
+    parse_issue: ParseIssue | None = None
 
 
 class Extractor(Protocol):
@@ -278,6 +280,7 @@ class TurtleExtractor:
         triples: set[Triple] = set()
         editing_triples: set[Triple] = set()
         errors = []
+        issue = None
         location_errors = []
         occurrences = []
         for number, region in enumerate(regions, 1):
@@ -287,6 +290,8 @@ class TurtleExtractor:
                 graph, locations, location_error = parse_region(path, region)
             except IncompleteRegion as exc:
                 errors.append(f'Turtle block {number}: {exc}')
+                if issue is None:
+                    issue = exc.issue
                 if role == 'model':
                     editing_triples.update(exc.editing_triples)
             except Exception as exc:
@@ -302,7 +307,8 @@ class TurtleExtractor:
         return ExtractedDocument(path, role, text, version, frozenset(triples),
                                  '\n'.join(errors) or None, regions,
                                  tuple(occurrences) if not errors else (),
-                                 tuple(location_errors), frozenset(editing_triples))
+                                 tuple(location_errors), frozenset(editing_triples),
+                                 issue)
 
 
 @dataclass(frozen=True)

@@ -163,7 +163,7 @@ Un motore disabilitato non è importato né eseguito; la disabilitazione interro
 
 Il contesto distingue le fonti del progetto dalle fonti della conoscenza. La selezione delle fonti è esplicita e relativa al workspace; non dipende dal nome del repository. Il documento analizzato è identificato dall'URI e dalla versione, insieme alla configurazione e alle dipendenze utilizzate. Le modifiche a una fonte di conoscenza o a una politica invalidano i risultati dipendenti, anche quando il documento di progetto non cambia.
 
-Il server accorpa modifiche ravvicinate e scarta risultati obsoleti. Se il Turtle in editing non è analizzabile, il server segnala il problema di parsing e non presenta vecchi risultati come risultati correnti. Nessuna elaborazione scrive sul documento originale o sui file di conoscenza. Documenti e workspace distinti non condividono implicitamente configurazioni o risultati. Le fonti Turtle autonome e le regioni Turtle nei Markdown selezionati alimentano lo stesso indice e gli stessi motori.
+Il server accorpa modifiche ravvicinate e scarta risultati obsoleti. Se il Turtle in editing non è analizzabile, il server segnala il problema di parsing e sospende la presentazione delle diagnostiche semantiche del modello incompleto. La correzione del buffer riattiva l’analisi senza richiedere salvataggio. La diagnostica sintattica esterna utilizzabile e corrente ha precedenza sul fallback interno; quest’ultimo conserva il motivo del parser e una posizione verificabile, anche nel documento Markdown ospitante. In assenza di una posizione verificabile usa un ancoraggio documentale, senza inventare coordinate. Il completamento tollerante resta distinto dall’analisi rigorosa (§6.1). Nessuna elaborazione scrive sul documento originale o sui file di conoscenza. Documenti e workspace distinti non condividono implicitamente configurazioni o risultati. Le fonti Turtle autonome e le regioni Turtle nei Markdown selezionati alimentano lo stesso indice e gli stessi motori.
 
 <a id="sec-5-1"></a>
 #### 5.1 Progetto indipendente e fonti (VS-PROJ-01–02)
@@ -288,7 +288,7 @@ Le indicazioni del comparatore restano condizionate al riferimento: non attestan
 | VS-MOD-04 | Disabilitazione invalida risultati pendenti e rimuove solo le proprie diagnostiche |
 | VS-DOC-01 | Modifica non salvata analizzata con la versione corretta |
 | VS-DOC-02 | Risultato obsoleto o di configurazione precedente scartato |
-| VS-DOC-03 | Parsing non valido distinto dall'esito semantico |
+| VS-DOC-03 | Parsing non valido distinto dall'esito semantico; sospensione dei risultati semantici, localizzazione verificabile e recupero dopo correzione del buffer |
 | VS-DOC-04 | Fonti e workspace separati; file originali invariati |
 | VS-DIAG-01 | Codice, origine, severità e significato preservati |
 | VS-DIAG-02 | Range verificabile oppure localizzazione documentale esplicita |
@@ -379,7 +379,7 @@ La mappa semantica sorgente è temporanea, incrementale a livello di documento e
 L'architettura di integrazione usa la medesima selezione OWL per l'editing e il contesto dei motori. `KnowledgeService`/`KnowledgeContext` riutilizzano il registro del Vocabulary Tool; `AnalysisContext` associa la revisione normativa alla revisione documentale. Il contratto unico di ingresso è v3, con lista degli artefatti normativi obbligatoria anche se vuota; il risultato comune rimane v1. I motori restituiscono evidenze RDF, risolte dal servizio condiviso `source_locator` senza calcolo autonomo di posizioni testuali. Si vedano i requisiti INT-CTX e KC-01–08 nella [guida architetturale](../../DDTA_VALIDATION_ARCHITECTURE.md), la [guida d'uso](DDTA_VSCODE_USAGE.md) e la [guida interna](DDTA_VSCODE_INTERNALS.md).
 
 
-L’integrazione SHACL usa lo stesso manifest e protocollo, senza dipendenze tra motori. Configurazione e precondizioni: [specifica SHACL](../../shacl-tool/docs/DDTA_SHACL.md) §9. Il report espone `knowledgeComponents`; una conoscenza SHACL invalida produce `incomplete` per i soli motori dipendenti. La qualificazione normativa è distinta dal collaudo di integrazione.
+L’integrazione SHACL usa lo stesso manifest e protocollo, senza dipendenze tra motori. Configurazione e precondizioni: [specifica SHACL](../../shacl-tool/docs/DDTA_SHACL.md) §9. Il report espone `knowledgeComponents`; una conoscenza SHACL invalida produce `incomplete` per i soli motori dipendenti. La qualificazione normativa è distinta dal collaudo di integrazione. Il [Collaudo WP02](DDTA_WP02_QUALIFICATION.md) registra le prove effettive e le limitazioni residue.
 
 
 Patterns usa `requiredKnowledge: ["patterns"]`, l’artefatto catturato in request 3 e la risposta v1 senza schema parallelo. Il watcher dei file salvati ricarica cataloghi e definizioni note; un modello modificato non ricarica il catalogo. Il report conserva le occorrenze e le relative evidenze semantiche senza trasformarle in diagnostiche; PAT-INT-01–06 in [DDTA_PATTERNS](../../../ontologies/patterns/DDTA_PATTERNS.md#13-regole-di-integrazione-ddta-pat-int).

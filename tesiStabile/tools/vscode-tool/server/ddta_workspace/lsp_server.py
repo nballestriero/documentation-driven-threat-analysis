@@ -276,9 +276,20 @@ class Server:
             syntax = self.external.diagnostics(path, doc.version) if self.external else []
             grouped[path].extend(syntax)
             if doc.error and not any(item.get('severity', 1) == 1 for item in syntax):
-                grouped[path].append({'range': anchor, 'severity': 1,
+                # VS-DOC-03 / VS-EDIT-03: use only the parser location
+                # captured with this document revision; preserve fallback.
+                interval = anchor
+                message = 'Turtle document cannot be parsed; semantic analysis is incomplete.'
+                issue = doc.parse_issue
+                if issue is not None:
+                    start, end = issue.span
+                    if 0 <= start <= end <= len(doc.text):
+                        interval = {'start': position(doc.text, start),
+                                    'end': position(doc.text, end)}
+                        message += ' ' + issue.reason
+                grouped[path].append({'range': interval, 'severity': 1,
                     'source': 'DDTA Turtle', 'code': 'DDTA-PARSE',
-                    'message': 'Turtle document cannot be parsed; semantic analysis is incomplete.'})
+                    'message': message})
         # Do not resolve old engine evidence against a new source revision.
         if results is not None:
             current = self.knowledge.current

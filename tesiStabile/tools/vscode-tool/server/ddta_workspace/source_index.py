@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from rdflib import Graph
 from rdflib.term import Identifier
-from rdflib.plugins.parsers.notation3 import RDFSink, SinkParser
+from rdflib.plugins.parsers.notation3 import BadSyntax, RDFSink, SinkParser
 from .document_regions import TurtleRegion
 
 Span = tuple[int, int]
@@ -19,20 +19,68 @@ class Occurrence:
     object: Span
 
 
+@dataclass(frozen=True)
+class ParseIssue:
+    """Verified parser position and reason in original document offsets."""
+
+    span: Span
+    reason: str
+
+
+def parse_issue(error: Exception, region: TurtleRegion) -> ParseIssue | None:
+    """Adapt RDFLib BadSyntax to a verified document interval (VS-DOC-03).
+
+    Args:
+        error: Exception from the strict RDFLib parse of this region.
+        region: Exact contiguous text submitted to the parser.
+
+    Returns:
+        A parser-backed location, or None if the exception contract cannot
+        be verified. No lexical search or inferred error position is used.
+
+    Notes:
+        RDFLib 7.5/7.6 BadSyntax retains the constructor arguments, including
+        the original Unicode string and its Python character index. Its
+        private byte string is NOT the coordinate system of that index.
+        The compatibility boundary is here, not in the workspace or LSP.
+        A single source character is highlighted; EOF and line endings
+        retain a zero-width position rather than highlighting another token.
+    """
+    if not isinstance(error, BadSyntax) or len(error.args) != 5:
+        return None
+    _, line, source, index, reason = error.args
+    if (not isinstance(source, str) or source != region.text
+            or type(index) is not int or not 0 <= index <= len(source)
+            or type(line) is not int or line != source.count('\n', 0, index)
+            or not isinstance(reason, str) or not reason.strip()):
+        return None
+    # LSP cannot address the interior of a CRLF terminator. Do not invent
+    # a coordinate if the reported offset lies between CR and LF.
+    if 0 < index < len(source) and source[index - 1:index + 1] == '\r\n':
+        return None
+    end = index
+    if index < len(source) and source[index] not in '\r\n':
+        end += 1
+    return ParseIssue((region.original(index), region.original(end)), reason)
+
+
 class IncompleteRegion(ValueError):
     """Strict parse failure with independently verified editing-only triples."""
 
-    def __init__(self, error: Exception, editing_triples: frozenset[Triple]) -> None:
+    def __init__(self, error: Exception, editing_triples: frozenset[Triple],
+                 issue: ParseIssue | None = None) -> None:
         """Preserve valid editing-prefix triples after a parser error.
 
         Args:
             error: Original parsing exception.
             editing_triples: Frozen triples from the accepted editing prefix.
+            issue: Verified parser location, if available.
         Notes:
             Partial editing data is not a complete analysis graph.
         """
         super().__init__(str(error))
         self.editing_triples = editing_triples
+        self.issue = issue
 
 
 class LocatedParser(SinkParser):
@@ -207,5 +255,7 @@ def parse_region(path: Path, region: TurtleRegion) -> tuple[Graph, tuple[Occurre
                 except Exception:
                     # No reliable prefix: fail closed for editing too.
                     pass
-            raise IncompleteRegion(syntax_error, recovered) from syntax_error
+            raise IncompleteRegion(
+                syntax_error, recovered, parse_issue(syntax_error, region)
+            ) from syntax_error
         return graph, (), str(error)

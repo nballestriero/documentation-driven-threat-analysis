@@ -205,15 +205,21 @@ verifica suggerimenti, Hover, posizioni e sintassi. La diagnostica sintattica
 è localizzata nella regione; le diagnostiche Contracts utilizzano le evidenze RDF e possono evidenziare i termini specifici. Gli esercizi non verificano ancora il
 completamento specialistico basato sui Reference Contracts.
 
+## Verifica degli errori sintattici (WP02)
+
+In una copia di prova del progetto integrato, sostituire un prefisso valido usato in una tripla con un prefisso non dichiarato. Problems deve mostrare l’errore di parsing nella posizione verificabile; le diagnostiche semantiche del modello incompleto vengono sospese. Spostare la tripla e controllare che la posizione segua la modifica. Ripristinare il prefisso senza salvare: l’errore sintattico scompare e le diagnostiche semantiche applicabili ricompaiono. Il range può evidenziare un solo carattere; una posizione non verificabile è segnalata a livello documentale. La presenza di un errore sintattico non implica la perdita del completamento tollerante.
+
+Con `DDTA: Manage Analysis Engines` è possibile disattivare e riattivare singolarmente i motori nella sessione, senza riscrivere il profilo su disco. Nel WP02 sono stati verificati direttamente Vocabulary, Security e Contracts. Il contatore Problems può eccedere le righe visibili quando più finding proiettano diagnostiche sovrapposte (WP02-BUG-03); consultare il report strutturato per distinguere le evidenze. Il difetto è non bloccante e resta aperto.
+
 ## Verifica delle posizioni semantiche
 
 Nel documento modificabile `examples/authoring-smoke/authoring.md` sono riportati gli esercizi F–K. La mappa segue anche modifiche non salvate di soli spazi, indentazione e a capo. Dopo il debounce e la nuova analisi, controllare che il range evidenzi lo stesso termine nella nuova posizione. L'analisi non modifica la severità; con la politica di design `INVALID-STRUCTURE` può essere un hint, quindi verificare anche la finestra Problems e il testo selezionato, non soltanto il colore della sottolineatura. In presenza di evidenze multiple, ogni posizione primaria mostra la stessa diagnostica e collega le altre posizioni. Le evidenze di contesto nel riferimento non producono un secondo errore. Un blocco sintatticamente incompleto non conserva la mappa precedente. Le strutture anonime complesse possono ancora richiedere una localizzazione documentale.
 
 
-Per attivare il candidato SHACL seguire [la configurazione SHACL](../../shacl-tool/docs/DDTA_SHACL_USAGE.md): aggiungere le shape selezionate a `ddta-project.yaml` e il motore `shacl` al profilo. Il report JSON distingue l’errore per componente (`knowledgeComponents`), la conformità nativa e la completezza della proiezione. In questa revisione non è ancora effettuato il collaudo grafico.
+Per attivare il candidato SHACL seguire [la configurazione SHACL](../../shacl-tool/docs/DDTA_SHACL_USAGE.md): aggiungere le shape selezionate a `ddta-project.yaml` e il motore `shacl` al profilo. Il report JSON distingue l’errore per componente (`knowledgeComponents`), la conformità nativa e la completezza della proiezione. Il collaudo grafico WP02 ha verificato la conoscenza normativa attiva, la scomparsa della violazione dopo una correzione non salvata e la permanenza delle diagnostiche SECURITY indipendenti. Vedere il [Collaudo WP02](DDTA_WP02_QUALIFICATION.md).
 
 
-Per attivare Patterns seguire [la configurazione del tool](../../pattern-tool/README.md#integrazione-nel-framework-ddta). Il profilo usa `id: patterns`; il report JSON contiene i risultati nativi e le evidenze dei match. Le occorrenze non vengono pubblicate come errori in Problems. Il collaudo grafico e l’interfaccia di navigazione delle occorrenze non sono ancora completati.
+Per attivare Patterns seguire [la configurazione del tool](../../pattern-tool/README.md#integrazione-nel-framework-ddta). Il profilo usa `id: patterns`; il report JSON contiene i risultati nativi e le evidenze dei match. Le occorrenze non vengono pubblicate come errori in Problems. Nel WP02 sono stati verificati i match nel report e il loro impiego in SECURITY; l’interfaccia di navigazione delle occorrenze non è qualificata da tali prove.
 
 
 ### Collaudo integrato SECURITY (SE-07 FINAL)
