@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / 'tools'
 SUITES = (
+    ('common', 'ddta_markdown/tests/functional'),
     ('diagnostic-tool', 'tests'),
     ('ontology-tool', 'tests'),
     ('vocabulary-tool', 'tests'),
