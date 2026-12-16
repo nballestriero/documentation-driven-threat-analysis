@@ -1,0 +1,130 @@
+"""Functional launcher filesystem tests; external process calls are simulated."""
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+try:
+    import editor_open as launcher
+    import editor_setup as setup
+finally:
+    sys.path.pop(0)
+
+
+class EditorOpenTests(unittest.TestCase):
+    """Use actual manifests, paths, settings and file digests."""
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        base = Path(temporary.name).resolve()
+        self.framework, self.root, self.project = (base / x for x in
+                                                  ("framework", "editor", "project"))
+        vscode = self.framework / "tools/vscode-tool"
+        for path in ("vscode-tool/extension", "vscode-tool/server", "common",
+                     "diagnostic-tool", "vocabulary-tool"):
+            (self.framework / "tools" / path).mkdir(parents=True)
+        (vscode / "server/engines.json").write_text('{"engines": {}}')
+        binary = b"verified fixture"
+        digest = hashlib.sha256(binary).hexdigest()
+        manifest = {"languageServers": [{"id": "turtle-lsp", "platform": "win32-x64",
+                    "executable": "turtle-lsp.exe", "sha256": digest,
+                    "extensionId": "example.turtle"}]}
+        setup.publish_json(vscode / "editor-dependencies.json", manifest)
+        release = self.root / "releases/current"
+        for path in ("extension/out/extension.js", "python/Scripts/python.exe",
+                     "server/ddta_workspace/lsp_server.py", "common/ddta_engine/__init__.py",
+                     "dependencies/turtle-lsp.exe", "code.exe"):
+            target = release / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.touch()
+        (release / "dependencies/turtle-lsp.exe").write_bytes(binary)
+        setup.publish_json(release / "editor-dependencies.json", manifest)
+        self.record = {"schemaVersion": 1, "frameworkRoot": str(self.framework),
+                       "frameworkFingerprint": setup.fingerprint(self.framework),
+                       "release": str(release), "externalSha256": digest}
+        for key, value in {"python": "python/Scripts/python.exe", "extension": "extension",
+                           "externalServer": "dependencies/turtle-lsp.exe", "code": "code.exe"}.items():
+            self.record[key] = str(release / value)
+        for key, value in {"editorProfile": "editor-profile", "editorExtensions": "editor-extensions",
+                           "reportsRoot": "reports", "workspacesRoot": "workspaces"}.items():
+            path = self.root / value
+            path.mkdir()
+            self.record[key] = str(path)
+        setup.publish_json(self.root / "editor-root.json", {"schemaVersion": 1, "kind": "ddta-editor-root"})
+        setup.publish_json(self.root / "installation.json", self.record)
+        self.project.mkdir()
+        self.settings = self.project / ".vscode/settings.json"
+        self.calls = []
+        self.run_mock = patch.object(launcher, "run", side_effect=self.fake_run)
+        self.run_mock.start()
+        self.addCleanup(self.run_mock.stop)
+
+    def fake_run(self, command, *args):
+        self.calls.append(command)
+        return ""
+
+    def prepare(self, check=False):
+        return launcher.prepare(self.framework, self.root, self.project, check)
+
+    def test_check_only(self):
+        """VS-SETUP-03/05: validate without project or output writes."""
+        self.assertTrue(self.prepare(True)["settingsChangeRequired"])
+        self.assertFalse(self.settings.exists())
+        self.assertEqual(list((self.root / "reports").iterdir()), [])
+        self.assertEqual(len(self.calls), 2)
+
+    def test_open_reopen(self):
+        """VS-SETUP-03/04/07: preserve settings, no rebuild or second write."""
+        self.settings.parent.mkdir()
+        setup.publish_json(self.settings, {"editor.fontSize": 17, "ddta.python": "old"})
+        first = self.prepare()
+        self.assertEqual(setup.read_json(self.settings)["editor.fontSize"], 17)
+        self.assertEqual(setup.read_json(self.settings)["ddta.python"], self.record["python"])
+        before = self.settings.stat().st_mtime_ns
+        self.assertFalse(self.prepare()["settingsChangeRequired"])
+        self.assertEqual(before, self.settings.stat().st_mtime_ns)
+        self.assertIn("--new-window", first["command"])
+        self.assertEqual(len(self.calls), 6)
+        self.assertTrue(all("--install-extension" not in call for call in self.calls))
+
+    def test_invalid_settings(self):
+        """VS-SETUP-05/07: unsupported JSONC and duplicates remain untouched."""
+        self.settings.parent.mkdir()
+        for value in ('{// comment\n}', '{"x":1,"x":2}'):
+            self.settings.write_text(value)
+            with self.assertRaises(ValueError):
+                self.prepare()
+            self.assertEqual(self.settings.read_text(), value)
+
+    def test_stale_and_binary(self):
+        """VS-SETUP-02/06: refuse stale runtime or altered dependency."""
+        path = self.framework / "tools/common/new.py"
+        path.touch()
+        with self.assertRaisesRegex(ValueError, "incompatible"):
+            self.prepare()
+        path.unlink()
+        Path(self.record["externalServer"]).write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "binary"):
+            self.prepare()
+        self.assertFalse(self.settings.exists())
+
+    def test_invalid_project_and_overlap(self):
+        """VS-SETUP-05/07: canonical validation failure prevents changes."""
+        with patch.object(launcher, "validate_project", side_effect=ValueError("invalid project")):
+            with self.assertRaisesRegex(ValueError, "invalid project"):
+                self.prepare()
+        with self.assertRaisesRegex(ValueError, "outside"):
+            launcher.prepare(self.framework, self.root, self.root, False)
+        self.assertFalse(self.settings.exists())
+
+    def test_competing_extension(self):
+        """VS-SETUP-05: do not open a conflicting editor profile."""
+        with patch.object(launcher, "run", side_effect=["", "example.turtle\n"]):
+            with self.assertRaisesRegex(ValueError, "Competing"):
+                self.prepare()
+        self.assertFalse(self.settings.exists())

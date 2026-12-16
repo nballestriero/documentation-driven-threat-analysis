@@ -134,8 +134,7 @@ utilizza il servizio condiviso `locate(index, evidence, revision=...)` e le occo
 Il test `test_session` esercita il processo LSP reale tramite stdin/stdout;
 non sostituisce le prove con il client VS Code.
 
-Limiti: analisi globale dopo modifica, un solo progetto locale, un solo motore
-specialistico integrato, nessuna cancellazione anticipata del worker già
+Limiti: analisi globale dopo modifica, un solo progetto locale, nessuna cancellazione anticipata del worker già
 avviato, nessuna localizzazione puntuale delle strutture anonime complesse, nessun reload dinamico
 della configurazione. Il cambio di attivazione vale per la sessione.
 
@@ -321,3 +320,110 @@ sequenceDiagram
 ```
 
 *Diagramma di sequenza generato da ChatGPT.*
+
+
+## Installazione e lancio dell'editor (VS-SETUP-01–07)
+
+Gli script PowerShell in `scripts/` risolvono i percorsi e inoltrano le
+opzioni ai moduli Python standard-library `editor_setup.py` e
+`editor_open.py`. Questi non sono motori di analisi: non implementano il
+protocollo LSP e non duplicano la lettura della configurazione semantica.
+
+### Organizzazione dell'ambiente persistente
+
+```text
+Editor/
+    editor-root.json
+    installation.json
+    releases/<id>/
+        extension/              # client, dipendenze npm e out/extension.js
+        server/                 # server DDTA
+        common/                 # servizi condivisi
+        python/                 # virtualenv
+        python-freeze.txt
+        editor-dependencies.json
+        dependencies/           # acquisizione separata del fornitore Turtle
+        acquisition-profile/
+    editor-profile/
+    editor-extensions/
+    reports/<project-id>/
+    workspaces/<project-id>/
+```
+
+L'installatore `install()` controlla piattaforma, strumenti e destinazione.
+`editor-root.json` identifica una directory di proprietà DDTA; `.install.lock`
+impedisce installazioni simultanee. La destinazione non può sovrapporsi al
+repository. La release viene costruita direttamente nel suo percorso finale
+per non spostare il virtualenv dopo la creazione. `runtime_roots()` ricava
+le radici di importazione dal registro canonico dei motori e dai servizi
+comuni; le dipendenze Python vengono installate dai requirements presenti
+in tali radici e dalla copia di `common`. Si verificano `pip check` e gli
+import dei worker registrati. Il client è compilato nella release; il
+manifest del fornitore identifica versione, piattaforma, nome e digest del
+binario Turtle. `verified_binary()` richiede un solo file corrispondente
+al digest. L'estensione del fornitore non deve essere presente tra le
+estensioni del profilo DDTA.
+
+### Contratto dell'installazione e compatibilità
+
+`installation.json` è un oggetto JSON interno con `schemaVersion: 1`.
+Contiene `frameworkRoot`, `frameworkFingerprint`, `release`, `python`,
+`extension`, `externalServer`, `externalSha256`, `editorProfile`,
+`editorExtensions`, `reportsRoot`, `workspacesRoot` e `code`. La versione
+è condivisa con il lanciatore; non si applicano conversioni di versioni
+incompatibili. `fingerprint()` calcola SHA256 sui percorsi relativi e digest
+dei file software delle radici runtime e sul manifest delle dipendenze;
+esclude documentazione, test, esempi e directory di build secondo la politica
+`ignored()`. Non identifica ogni file del progetto o dell'ontologia e non
+è una firma di autenticità o una verifica integrale di tutti i file installati.
+I worker utilizzano anche il framework originale indicato da `frameworkRoot`;
+la compatibilità evita di mescolare revisioni software differenti.
+
+`publish_json()` scrive un temporaneo nella stessa directory e sostituisce
+il manifest con `os.replace` soltanto dopo i controlli, incluso il confronto
+finale del fingerprint. Un aggiornamento fallito non seleziona la release
+incompleta; non garantisce che una release precedente rimanga compatibile
+con sorgenti del framework nel frattempo modificati. Le release non attive
+non vengono rimosse automaticamente; il profilo e gli output sono separati
+dalle release. Il lock viene rimosso nel blocco `finally` durante una normale
+uscita, ma può restare dopo una terminazione anomala.
+
+### Lancio e validazione preliminare
+
+`editor_open.prepare()` verifica proprietà e versione dell'installazione,
+fingerprint, percorsi registrati, componenti richiesti e SHA256 Turtle. Il
+lettore `validate_project()` usa l'interprete della release, `ProjectConfig.load()`
+e `load_profile()` già esistenti: verifica il formato e la corrispondenza
+con il framework, non esegue una validazione semantica. Il controllo della
+lista delle estensioni impedisce l'avvio con il provider Turtle concorrente.
+Le directory di report e workspace sono distinte per progetto, mediante
+SHA256 del percorso risolto con `casefold()` su Windows.
+
+`settings_object()` accetta un oggetto JSON rigoroso e rifiuta JSONC, chiavi
+duplicate e costanti numeriche non standard; non tenta una correzione
+silenziosa. Il merge conserva i valori non gestiti e aggiorna solo
+`ddta.python`, `ddta.externalServer`, `ddta.externalRoot`, `ddta.reportRoot`
+e `ddta.startupCheck`. Se i valori coincidono non riscrive il file. Se
+occorre scrivere usa `publish_json()`; la formattazione può cambiare.
+`-CheckOnly` non crea output, non modifica impostazioni e non lancia la
+finestra; effettua comunque controlli di lettura e interroga la lista delle
+estensioni. L'avvio usa il percorso dell'estensione compilata e i parametri
+`--user-data-dir`, `--extensions-dir`, `--new-window` e
+`--extensionDevelopmentPath`. Non concede workspace trust.
+
+### Verifiche e limiti
+
+| Requisiti | Verifica automatica |
+|---|---|
+| VS-SETUP-01/02/06/07 | `tests/test_editor_setup.py` (5 casi) |
+| VS-SETUP-03/04/05/07 | `tests/test_editor_open.py` (6 casi) |
+
+I test utilizzano filesystem temporanei e sostituti delle utility esterne;
+la prova Windows reale è distinta. Il collaudo del 16 dicembre 2026 ha
+verificato installazione, avvio, report dei quattro motori dell'esempio,
+riapertura e aggiornamento a parità di sorgenti. L'interfaccia grafica di
+Security non è inclusa in questa prova. Il controllo non impone un lock
+completo delle dipendenze transitive, né verifica l'integrità di ogni
+componente installato. Le versioni risolte Python sono in `python-freeze.txt`;
+le dipendenze npm risultano dalla release compilata e dal suo lockfile se
+presente. Non è previsto un gestore generale di ambienti o di rollback.

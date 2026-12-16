@@ -1,13 +1,34 @@
 # DDTA — VS Code Tool
 
 Infrastruttura comune di authoring e analisi. Documenti:
-[Specifica](docs/DDTA_VSCODE.md), [Utilizzo del nucleo](docs/DDTA_VSCODE_USAGE.md),
+[Specifica](docs/DDTA_VSCODE.md), [Installazione e utilizzo](docs/DDTA_VSCODE_USAGE.md),
 [Architettura interna](docs/DDTA_VSCODE_INTERNALS.md).
+
+## Avvio rapido (Windows x64)
+
+Dalla radice della distribuzione DDTA (`tesiStabile` nel repository), con
+Python 3.11+, Node.js, npm e VS Code disponibili:
+
+```powershell
+$scripts = Join-Path (Get-Location).Path 'tools\vscode-tool\scripts'
+& "$scripts\Install-DDTAEditor.ps1"
+# Per un progetto gia configurato, indicarne la directory esterna:
+& "$scripts\Open-DDTAProject.ps1" -ProjectRoot $project
+```
+
+Installare una sola volta; per le aperture successive usare soltanto il
+secondo comando. Dopo una modifica del software del framework, chiudere
+le finestre DDTA e usare `Install-DDTAEditor.ps1 -Update`. La
+[guida di utilizzo](docs/DDTA_VSCODE_USAGE.md) spiega prerequisiti,
+creazione di un esempio da zero, configurazione dei progetti, verifica
+`-CheckOnly`, percorsi alternativi e risoluzione dei problemi.
+
+## Componenti
 
 `server/ddta_workspace` contiene il nucleo indipendente di gestione del progetto.
 `tests/` contiene i test; `examples/` gli esempi permanenti. Il client VS Code e
 il server LSP integrano i servizi di authoring e analisi.
-L’analisi esplicita usa gli adattatori dei motori abilitati (Contracts, Vocabulary, SHACL, Patterns) in processi separati e produce report JSON e Markdown. Le prove modificabili e gli output temporanei restano fuori
+L’analisi esplicita usa gli adattatori dei motori abilitati (Contracts, Vocabulary, SHACL, Patterns, Security) in processi separati e produce report JSON e Markdown. Le prove modificabili e gli output temporanei restano fuori
 dal framework.
 
 Il servizio `editing.py` offre completamento e hover su un vocabolario OWL

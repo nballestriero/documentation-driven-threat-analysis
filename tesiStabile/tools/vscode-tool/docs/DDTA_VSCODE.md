@@ -335,6 +335,28 @@ Le verifiche comprendono test unitari degli adattatori, integrazione del server 
 - **VS-ENV-01** — L’ambiente verifica la presenza, la versione dichiarata e l’identità del binario Turtle esterno. I motori autonomi non dipendono da esso. Il server esterno opera come processo locale subordinato, senza registrarsi come estensione concorrente nell’editor.
 - **VS-ENV-02** — Il servizio Turtle produce le diagnostiche sintattiche; DDTA le associa al documento originale, conserva la verifica interna della validità RDF e sospende le analisi incomplete. In assenza di una diagnostica esterna utilizzabile, il controllo interno segnala l’incompletezza. Le diagnostiche semantiche degli altri servizi non sono delegate.
 
+### Installazione e avvio riproducibile (VS-SETUP-01–07)
+
+L'installazione dell'ambiente di authoring è distinta dalla configurazione
+semantica del progetto e dall'avvio della sessione. L'interfaccia operativa
+corrente è PowerShell su Windows x64; il nucleo Python resta utilizzabile
+indipendentemente dall'editor.
+
+| ID | Requisito e criterio di accettazione |
+|---|---|
+| VS-SETUP-01 | Installare in una directory persistente esterna ai sorgenti, con ambiente Python dedicato e client compilato; pubblicare il manifest soltanto dopo verifica delle dipendenze. |
+| VS-SETUP-02 | Acquisire il server Turtle dichiarato nel manifest, verificare SHA256 e mantenere il provider del fornitore fuori dal profilo DDTA. Rifiutare un binario non corrispondente. |
+| VS-SETUP-03 | Aprire un progetto valido con una release compatibile, i percorsi DDTA e il profilo isolato; l'utente decide se autorizzare il workspace. |
+| VS-SETUP-04 | Riaprire un progetto senza installare, scaricare o ricompilare; conservare le impostazioni quando già coerenti. |
+| VS-SETUP-05 | Rifiutare installazioni incompatibili, configurazioni non leggibili o percorsi non ammessi; consentire un controllo preliminare senza scritture nel progetto. |
+| VS-SETUP-06 | Preparare l'aggiornamento in una nuova release, pubblicarlo solo dopo verifica e mantenere il manifest precedente in caso di fallimento; riallineare le impostazioni all'apertura. |
+| VS-SETUP-07 | Non modificare sorgenti stabili, documenti o configurazioni semantiche del progetto. Conservare le chiavi VS Code non gestite e tenere gli output fuori dai sorgenti. |
+
+La procedura, le precondizioni e i limiti sono nella
+[guida di utilizzo](DDTA_VSCODE_USAGE.md#avvio-rapido--ambiente-windows-x64).
+Il risultato positivo del lancio non equivale a conformità del modello né
+alla qualificazione dell'interfaccia.
+
 ### Coordinamento dell’assistenza linguistica (VS-EXT-01–04)
 
 | ID | Requisito |
