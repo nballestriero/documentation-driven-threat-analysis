@@ -19,9 +19,9 @@ Solo l'Adapter conosce i token di markdown-it-py. Non ci sono dipendenze da YAML
 
 ## Riutilizzo e migrazione
 
-Le implementazioni da sostituire sono `ddta_ontology/source.py`, `ddta_shacl/extractor.py`, `pattern_engine.py` e `ddta_workspace/document_regions.py`. Conservare i controlli specialistici, le posizioni e le aspettative di regressione. Il workspace usa `positions.py` per coordinate LSP UTF-16: non è un sostituto della SourceMap Markdown; rimane esterno. Il renderer verrà affrontato nella riprogettazione prevista, senza anticiparne il refactoring.
+I componenti integrati con il servizio comune sono `ddta_ontology/source.py`, `ddta_shacl/extractor.py`, `pattern_engine.py` e `ddta_workspace/document_regions.py`. I componenti conservano i controlli specialistici, le posizioni e le aspettative di regressione. Il workspace usa `positions.py` per coordinate LSP UTF-16: non è un sostituto della SourceMap Markdown; rimane esterno. Il renderer verrà affrontato nella riprogettazione prevista, senza anticiparne il refactoring.
 
-La distribuzione comune mantiene il nome `ddta-yaml` (dipendenza dichiarata da Ontology e Diagnostic Tool), passa a 0.2.0 ed espone entrambi i package in `common/pyproject.toml`. La dipendenza markdown-it-py >=4.2,<5 coincide con il vincolo SHACL. Non vengono modificati i consumatori.
+La distribuzione comune mantiene il nome `ddta-yaml` (dipendenza dichiarata da Ontology e Diagnostic Tool), ha versione 0.3.0 ed espone entrambi i package in `common/pyproject.toml`. La dipendenza markdown-it-py >=4.2,<5 è gestita dal servizio comune. Ontology Tool, SHACL Tool, Pattern Tool e Workspace VS Code utilizzano le API pubbliche di ddta_markdown, conservando le rispettive regole specialistiche di selezione e interpretazione dei contenuti.
 
 ## Verifica
 
@@ -65,4 +65,8 @@ Il `positions.py` del Workspace, verificato sulle sorgenti della baseline DOC02,
 
 `cli.py` adatta gli argomenti con argparse, usa esclusivamente le API pubbliche e proietta i risultati in testo. `__main__.py` delega a `main`. Non ci sono ulteriori parser, filtri sintattici o logiche di estrazione. L'output delle estrazioni passa dal flusso binario stdout in UTF-8 per evitare la conversione delle terminazioni su Windows. La CLI richiede una selezione univoca o un indice esplicito; gli errori di acquisizione e selezione non producono contenuto su stdout. Non viene introdotto un contratto JSON: l'API Python rimane il contratto per gli utilizzatori software.
 
-`test_cli.py` aggiunge sette verifiche funzionali MD-F13:V01 mediante subprocess: ispezione, filtri, estrazione dei fence, quattro modalità delle sezioni, selezioni invalide, errori/help e contesto principale. I 39 test precedenti sono conservati. La migrazione MD-08 e la regressione dell'intero framework restano attività separate.
+`test_cli.py` aggiunge sette verifiche funzionali MD-F13:V01 mediante subprocess: ispezione, filtri, estrazione dei fence, quattro modalità delle sezioni, selezioni invalide, errori/help e contesto principale. Le verifiche funzionali del servizio sono integrate nella suite generale di regressione del framework.
+
+### Stringa informativa originale e normalizzata
+
+`FencedBlock.raw_info` espone la stringa informativa non troncata del parser; `info` e i filtri esistenti restano invariati. Il consumatore decide quale forma usare per il proprio contratto.

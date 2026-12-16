@@ -1,10 +1,11 @@
 """Extract normative Markdown fences without interpreting SHACL (SH-EXT-01/03)."""
+from bisect import bisect_right
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 import re
 
-from markdown_it import MarkdownIt
+from ddta_markdown import parse_text
 
 
 @dataclass(frozen=True)
@@ -65,27 +66,26 @@ def extract(sources: list[Source]) -> tuple[Block, ...]:
                 raise ValueError(f"Ambiguous ownership: {file}")
             owners[file] = source.module
 
-    parser = MarkdownIt("commonmark")
-    blocks = []
+    blocks: list[Block] = []
     for file, module in sorted(owners.items(), key=lambda p: (p[1], str(p[0]))):
-        source_text = file.read_text(encoding="utf-8-sig")
-        lines = source_text.splitlines()
-        for token in parser.parse(source_text):
-            if token.type != "fence" or token.map is None:
-                continue
-            info = token.info.strip()
+        # Preserve the UTF-8 BOM policy; keep original line endings for mapping.
+        document = parse_text(
+            file.read_bytes().decode("utf-8-sig"), source_id=str(file)
+        )
+        line_starts = [0]
+        line_starts.extend(
+            match.end() for match in re.finditer(r"\r\n|\r|\n", document.source)
+        )
+        for fence in document.fenced_blocks:
+            info = fence.info
             if not {"ddta-shacl", "ontology-validation"} & set(info.split()):
                 continue
-            start, end = token.map
-            # Markdown accepts unclosed fences; normative DDTA does not.
-            closing = (r" {0,3}" + re.escape(token.markup[0]) + "{" +
-                       str(len(token.markup)) + r",}[ \t]*")
-            closed = end > start + 1 and bool(
-                re.fullmatch(closing, lines[end - 1])
-            )
+            # Convert half-open source intervals to the SHACL line contract.
+            start = bisect_right(line_starts, fence.span.start)
+            end = bisect_right(line_starts, fence.span.end - 1)
             blocks.append(Block(
-                module, str(file), start + 1, end, start + 2, info,
-                token.content, sha256(token.content.encode("utf-8")).hexdigest(),
-                closed, token.level == 0,
+                module, str(file), start, end, start + 1, info,
+                fence.content, sha256(fence.content.encode("utf-8")).hexdigest(),
+                fence.closed, fence.top_level,
             ))
     return tuple(blocks)

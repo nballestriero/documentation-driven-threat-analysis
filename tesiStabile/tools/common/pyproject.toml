@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ddta-yaml"
-version = "0.2.0"
+version = "0.3.0"
 description = "Shared DDTA YAML and Markdown services"
 requires-python = ">=3.11"
 dependencies = ["PyYAML>=6,<7", "markdown-it-py>=4.2,<5"]

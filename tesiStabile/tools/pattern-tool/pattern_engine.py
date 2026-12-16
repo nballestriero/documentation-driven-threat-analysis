@@ -14,7 +14,6 @@ from threading import RLock
 from typing import Any
 
 import yaml
-from markdown_it import MarkdownIt
 from rdflib import Graph, Literal, OWL, RDF, RDFS, URIRef
 from rdflib.collection import Collection
 from rdflib.compare import to_canonical_graph
@@ -28,6 +27,7 @@ from rdflib.term import Identifier
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'common'))
 
+from ddta_markdown import parse_text
 from ddta_yaml import YAMLKeyError, load_yaml
 
 _QUERY_LOCK = RLock()
@@ -91,11 +91,12 @@ def discover(
     registry={}; identities=set()
     files=sorted({f.resolve() for p in map(Path,paths) for f in (p.rglob('*.md') if p.is_dir() else [p])})
     for f in files:
-        for token in MarkdownIt().parse(f.read_text(encoding='utf-8-sig')):
-            if token.type!='fence' or token.info.strip()!='yaml ddta-pattern':
-                continue
+        document = parse_text(
+            f.read_text(encoding='utf-8-sig'), source_id=str(f)
+        )
+        for block in document.find_fenced_blocks(info='yaml ddta-pattern'):
             try:
-                d = load_yaml(token.content, key_policy="string")
+                d = load_yaml(block.content, key_policy="string")
             except YAMLKeyError as e:
                 raise ConfigError("Duplicate or invalid YAML key") from e
             except yaml.YAMLError as e:

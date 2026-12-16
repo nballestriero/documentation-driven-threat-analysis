@@ -8,9 +8,9 @@ from pathlib import Path
 
 from .config import load_config_file
 from .errors import OntologySourceError
-from .source import discover_sources
+from .source import discover_documents
 from .trace import export_call_map
-from .workflow import check_outputs, generate_turtle, validate_sources, write_outputs
+from .workflow import check_outputs, generate_turtle, validate_documents, write_outputs
 
 
 HELP = """\
@@ -88,13 +88,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.output_dir is not None and not (args.generate or args.check):
         parser.error("--output-dir requires --generate or --check")
     try:
-        sources = discover_sources(args.source, args.source_dir)
+        sources = discover_documents(args.source, args.source_dir)
         local_config = Path(__file__).resolve().parents[1] / "ontology-tool.yaml"
         bundled_config = Path(__file__).resolve().parent / "default_config.yaml"
         config_path = (args.config if args.config is not None else
                        local_config if local_config.is_file() else bundled_config)
         file_specs = load_config_file(config_path)
-        validated = validate_sources(sources, file_specs)
+        validated = validate_documents(sources, file_specs)
         print("VALIDATION OK: modules=" + ",".join(validated.modules) + " ; " +
               ", ".join(f"{k}={v}" for k, v in validated.counts.items()))
         if args.generate or args.check:

@@ -9,9 +9,8 @@ description = "Portable validation of ontology Markdown and optional RDF/OWL Tur
 requires-python = ">=3.11"
 dependencies = [
     "PyYAML>=6.0,<7",
-    "ddta-yaml>=0.1,<1",
+    "ddta-yaml>=0.3,<1",
     "rdflib>=7.0,<8",
-    "markdown-it-py>=3.0,<5",
     "ddta-diagnostics>=0.1,<1",
 ]
 

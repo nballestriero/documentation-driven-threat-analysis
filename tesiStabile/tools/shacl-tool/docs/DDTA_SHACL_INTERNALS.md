@@ -4,7 +4,7 @@
 
 | Modulo | Responsabilità |
 |---|---|
-| `extractor.py` | `Source`, `Block`, `extract`: markdown-it CommonMark, identificazione fence e intervalli, SHA256. |
+| `extractor.py` | `Source`, `Block`, `extract`: acquisizione con ddta_markdown, selezione normativa, conversione degli intervalli in righe, SHA256 (MD-08B). |
 | `standard_validator.py` | `Issue`, `Rule`, `Inspection`, `inspect`: grafo RDF candidato, controlli strutturali DDTA, catalogo, verifica riferimenti, parsing SPARQL e Meta-SHACL. |
 | `result_messages.py` | `result_messages`: conservazione nativa o recupero univoco dei tag IT/EN secondo SH-MSG-03, senza modifiche al report. |
 | `rule_tester.py` | `load_cases`, `project_results`, `run_cases`: contratto dei test, confronto con il report pySHACL. |
@@ -12,7 +12,7 @@
 | `generate_cli.py` | CLI autonoma del generatore strutturale, scrittura esplicita dei risultati. |
 | `cli.py` | Selezione esplicita, serializzazione report e codici di uscita. |
 
-Nessuna dipendenza da Contracts, VS Code o Visualization Tool. RDFLib e markdown-it forniscono il parsing; pySHACL è caricato soltanto per le verifiche effettive. L'accesso al parse tree RDFLib/pyparsing è isolato in `_walk` e `_query`: è una dipendenza di struttura da verificare a ogni cambio di versione. Il controllo Meta-SHACL usa l'API pubblica pySHACL su una copia indipendente del grafo candidato, preservando triple e prefissi. La libreria può aggiungere triple di sistema al proprio grafo di lavoro; tali triple non entrano nel catalogo né nella serializzazione normativa. Il confronto di integrità tra grafo generato e grafo verificato rimane obbligatorio. Non si implementa un interprete SHACL. Il grafo `Inspection.graph` è un candidato mutabile RDFLib; non è uno snapshot condiviso immutabile. Il chiamante non deve alterarlo dopo la verifica.
+Nessuna dipendenza da Contracts, VS Code o Visualization Tool. RDFLib fornisce il parsing RDF; ddta_markdown acquisisce la struttura Markdown una sola volta per sorgente, mantenendo contenuto normalizzato e intervalli originali. Il campo closed indica la chiusura effettiva anche nei contenitori annidati; top_level continua a escludere questi blocchi dalla validazione normativa. La selezione per parole della stringa informativa, la proprietà del modulo e il digest restano responsabilità SHACL; pySHACL è caricato soltanto per le verifiche effettive. L'accesso al parse tree RDFLib/pyparsing è isolato in `_walk` e `_query`: è una dipendenza di struttura da verificare a ogni cambio di versione. Il controllo Meta-SHACL usa l'API pubblica pySHACL su una copia indipendente del grafo candidato, preservando triple e prefissi. La libreria può aggiungere triple di sistema al proprio grafo di lavoro; tali triple non entrano nel catalogo né nella serializzazione normativa. Il confronto di integrità tra grafo generato e grafo verificato rimane obbligatorio. Non si implementa un interprete SHACL. Il grafo `Inspection.graph` è un candidato mutabile RDFLib; non è uno snapshot condiviso immutabile. Il chiamante non deve alterarlo dopo la verifica.
 
 ## 2. Flusso
 

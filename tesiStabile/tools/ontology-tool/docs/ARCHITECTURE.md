@@ -13,7 +13,7 @@ Questo documento descrive un'applicazione Python indipendente dalla posizione de
 | `ontology_from_md.py` | Richiama `cli.main()` | — |
 | `ddta_ontology/cli.py` | Argomenti, help, errori, codici di uscita | `argparse` (standard) |
 | `config.py` | Namespace dei moduli, configurazione runtime | PyYAML tramite `yaml_support` |
-| `source.py` | Cerca MD, estrae i blocchi normativi | `markdown-it-py` |
+| `source.py` | Cerca MD, estrae i blocchi normativi | `ddta_markdown` |
 | `yaml_support.py` | Parsing YAML sicuro e chiavi univoche | `PyYAML` |
 | `models.py` | Struttura dati `Record` | `dataclasses` |
 | `schema.py` | Campi, stati, tipi, QName, riferimenti incrociati | RDFLib (`URIRef`) |
@@ -31,9 +31,9 @@ Un modulo **non** è una cartella e **non** deriva dal nome del file. L'identit�
 
 ```mermaid
 flowchart TD
-    A[CLI --source e --source-dir] --> B[discover_sources]
-    B --> C[Markdown con fence normativi]
-    C --> D[load_document per ogni MD]
+    A[CLI --source e --source-dir] --> B[discover_documents]
+    B --> C[Snapshot Markdown con fence normativi]
+    C --> D[load_document per ogni snapshot]
     D --> E[Record con campo module]
     D --> F[Namespace inline facoltativi]
     G[ontology-tool.yaml oppure --config] --> H[combine_config]
@@ -68,17 +68,20 @@ Una nuova classe/proprietà deve usare il prefisso del proprio modulo; può rife
 sequenceDiagram
     actor User
     participant CLI as cli.main
+    participant WF as workflow.validate_documents
     participant Source as source.load_document
     participant Schema as schema.validate_records
     User->>CLI: --source-dir directory
-    CLI->>CLI: discover_sources(files, dirs)
-    loop Per ogni documento selezionato
-        CLI->>Source: load_document(path)
-        Source-->>CLI: records, namespaceSpecs
+    CLI->>CLI: discover_documents(files, dirs)
+    CLI->>WF: validate_documents(documents, fileSpecs)
+    loop Per ogni snapshot selezionato
+        WF->>Source: load_document(document)
+        Source-->>WF: records, namespaceSpecs
     end
-    CLI->>CLI: combine_config(configFile, namespaceSpecs)
-    CLI->>Schema: validate_records(records, config)
-    Schema-->>CLI: counts oppure OntologySourceError
+    WF->>WF: combine_config(fileSpecs, namespaceSpecs)
+    WF->>Schema: validate_records(records, config)
+    Schema-->>WF: counts oppure OntologySourceError
+    WF-->>CLI: ValidationResult oppure errore
     CLI-->>User: VALIDATION OK oppure ERROR
     Note over CLI: Nessun Turtle scritto
 ```
@@ -94,7 +97,7 @@ sequenceDiagram
     participant TTL as turtle.stable_turtle
     participant FS as workflow.write_outputs
     User->>CLI: --generate --output-dir DIR
-    CLI->>CLI: validate_sources(paths, config)
+    CLI->>CLI: validate_documents(documents, config)
     CLI->>WF: generate_turtle(ValidationResult)
     loop Per modulo rilevato
         WF->>RDF: build_graph(records, module, config)
@@ -120,7 +123,7 @@ sequenceDiagram
     participant WF as workflow.generate_turtle
     participant Check as workflow.check_outputs
     User->>CLI: --check --output-dir DIR
-    CLI->>CLI: validate_sources(paths, config)
+    CLI->>CLI: validate_documents(documents, config)
     CLI->>WF: generate_turtle(validation)
     WF-->>CLI: GenerationResult in memoria
     CLI->>Check: check_outputs(result, DIR)
@@ -168,6 +171,8 @@ Gli errori CLI prima dell'avvio (`--generate` senza destinazione, opzioni confli
 
 | Funzione | Parametri | Risultato | Scrive file? |
 |---|---|---|---|
+| `discover_documents(files, directories)` | Liste di `Path` | `list[MarkdownDocument]` | No |
+| `validate_documents(documents, file_specs)` | Snapshot e registrazioni | `ValidationResult` | No |
 | `discover_sources(files, directories)` | Liste di `Path` | `list[Path]` | No |
 | `load_config_file(path)` | YAML esterno oppure `None` | `dict[str, ModuleSpec]` | No |
 | `validate_sources(paths, file_specs)` | Percorsi MD e registrazioni | `ValidationResult` | No |
@@ -182,23 +187,25 @@ Esempio di integrazione con un altro programma Python:
 ```python
 from pathlib import Path
 from ddta_ontology import (
-    discover_sources, load_config_file, validate_sources,
+    discover_documents, load_config_file, validate_documents,
     generate_turtle, write_outputs,
 )
 
-paths = discover_sources([], [Path('my-ontologies')])
+documents = discover_documents([], [Path('my-ontologies')])
 config = load_config_file(Path('ontology-tool.yaml'))
-validated = validate_sources(paths, config)
+validated = validate_documents(documents, config)
 print(validated.modules)
 
 # Solo se si desidera generare:
 result = generate_turtle(validated)
-written = write_outputs(result, Path('my-generated-output'), paths)
+written = write_outputs(result, Path('my-generated-output'), list(validated.paths))
 ```
 
 ## 6. Contratto di validazione
 
-L'input riconosciuto è un fence Markdown con info-string *esatta* `yaml ddta-ontology`. I record correnti sono `class`, `object-properties`, `datatype-properties` e `named-individuals`. Il campo `status` deve essere `approved` ove previsto. Il generatore controlla le chiavi ammesse e obbligatorie, i label e le definizioni bilingui, gli IRI, `subClassOf`, `disjointWith`, `subPropertyOf`, `domain`, `range`, `unionOf` e i riferimenti fra record.
+L'input riconosciuto è un fence Markdown con info-string originale, prima del trim, *esatta* `yaml ddta-ontology`. I record correnti sono `class`, `object-properties`, `datatype-properties` e `named-individuals`. Il campo `status` deve essere `approved` ove previsto. Il generatore controlla le chiavi ammesse e obbligatorie, i label e le definizioni bilingui, gli IRI, `subClassOf`, `disjointWith`, `subPropertyOf`, `domain`, `range`, `unionOf` e i riferimenti fra record.
+
+La CLI condivide gli snapshot tra selezione e validazione, senza un secondo parsing; le API per percorsi restano disponibili per operazioni indipendenti.
 
 Tutte le schede selezionate vengono validate in un unico vocabolario: la risoluzione delle dipendenze è globale, mentre il Turtle viene serializzato un modulo alla volta. Questo permette un modulo esteso che introduce proprietà il cui `owner` è una classe dichiarata in un altro modulo, senza creare una nuova definizione di quella classe.
 

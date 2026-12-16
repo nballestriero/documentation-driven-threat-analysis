@@ -8,7 +8,7 @@ Il servizio acquisisce la struttura sintattica di un documento Markdown e restit
 
 `MarkdownDocument` conserva il testo originale, l'eventuale identificazione della sorgente e collezioni ordinate immutabili di `Heading`, `Section`, `FencedBlock` e `ListItem`. Le intestazioni conservano livello, titolo e intervallo. Le sezioni sono delimitate dalla successiva intestazione di livello uguale o superiore nello stesso contesto strutturale, oppure dalla fine del contesto. Il contenuto diretto precede la prima sottosezione; quello completo comprende le sottosezioni. Le liste conservano ordine, annidamento, tipo e numero quando applicabile. Le intestazioni e gli elementi annidati conservano il contesto, senza essere confusi con elementi al livello principale.
 
-Un fence conserva info string, linguaggio, delimitatore, stato di chiusura, contesto, testo interpretato e intervalli di blocco, apertura, contenuto e chiusura (assente se non chiuso). L'originale si estrae dal sorgente. Nessun identificatore DDTA è speciale per questo servizio. Un fence illustrato dentro un altro fence non è un elemento autonomo.
+Un fence conserva info string (`raw_info`, originale del parser prima del trim, e `info`, senza spazi esterni), linguaggio, delimitatore, stato di chiusura, contesto, testo interpretato e intervalli di blocco, apertura, contenuto e chiusura (assente se non chiuso). L'originale si estrae dal sorgente. Nessun identificatore DDTA è speciale per questo servizio. Un fence illustrato dentro un altro fence non è un elemento autonomo.
 
 ## 3. Localizzazione
 
@@ -27,6 +27,7 @@ Gli identificativi V sono locali al requisito; i riferimenti dei test assumono l
 | MD-F04 | V02 | Titoli apparenti dentro fence non diventano intestazioni. |
 | MD-F05 | V01 | La ricerca per info string e linguaggio seleziona i fence corretti nell'ordine sorgente. |
 | MD-F05 | V02 | Backtick, tilde e fence illustrativi sono distinti secondo CommonMark. |
+| MD-F05 | V03 | La stringa informativa del parser prima del trim e quella normalizzata sono entrambe conservate. |
 | MD-F06 | V01 | Le quattro combinazioni di inclusione intestazione/sottosezioni restituiscono gli intervalli originali attesi. |
 | MD-F07 | V01 | Il testo originale e gli estratti conservano formattazione e terminazioni. |
 | MD-F08 | V01 | Gli intervalli degli elementi identificano esattamente il testo originale. |

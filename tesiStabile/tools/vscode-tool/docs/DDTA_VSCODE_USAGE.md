@@ -2,9 +2,10 @@
 
 ## 1. Requisiti
 
-Python 3.11 o successivo, RDFLib, PyYAML, markdown-it-py e jsonschema. Dalla radice del componente
+Python 3.11 o successivo, RDFLib, PyYAML, jsonschema e il servizio comune
+Markdown/YAML (ddta-yaml 0.3.0). Dalla radice del componente
 `<DDTA_ROOT>/tools/vscode-tool`, installare le dipendenze nell'ambiente Python
-scelto (`python -m pip install -r server/requirements.txt`). Non occorre VS Code
+scelto (`python -m pip install -e ../common -r server/requirements.txt`). Non occorre VS Code
 per usare il nucleo di indicizzazione.
 
 ## 2. Configurazione e lettura

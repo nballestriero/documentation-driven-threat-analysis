@@ -62,13 +62,13 @@ sequenceDiagram
 
 ## 4. Seconda tappa: `source.py`
 
-`discover_sources(files, directories)` riceve due liste di percorsi: file espliciti e directory da scandire. Converte i percorsi in `Path`, legge i Markdown e seleziona quelli con blocchi normativi. Il codice non ricava il nome del modulo da directory o file.
+`discover_sources(files, directories)` riceve due liste di percorsi: file espliciti e directory da scandire. Converte i percorsi in `Path`, legge i Markdown e seleziona quelli con blocchi normativi. Il codice non ricava il nome del modulo da directory o file. La CLI usa `discover_documents` per riutilizzare gli snapshot nella validazione; `discover_sources` restituisce soltanto i percorsi.
 
-`load_document(path)` utilizza `MarkdownIt('commonmark')` per riconoscere i veri fenced code block, evitando di interpretare come schede stringhe Markdown non pertinenti. Riconosce `yaml ddta-ontology` e, facoltativamente, `yaml ddta-namespace`.
+`load_document(document)` utilizza i fence dello snapshot `ddta_markdown`, acquisito da `discover_documents`, per riconoscere i veri fenced code block, evitando di interpretare come schede stringhe Markdown non pertinenti. Riconosce `yaml ddta-ontology` e, facoltativamente, `yaml ddta-namespace`.
 
 ```mermaid
 flowchart LR
-    A[Path del file Markdown] --> B[markdown-it-py: token fence]
+    A[Path del file Markdown] --> B[ddta_markdown: snapshot e fence]
     B --> C[yaml_support.load_yaml]
     C --> D[Record: module, source, line, body]
     C --> E[ModuleSpec: module, prefix, namespace]

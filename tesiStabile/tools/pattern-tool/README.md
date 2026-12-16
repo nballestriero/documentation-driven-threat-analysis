@@ -12,7 +12,7 @@ $out = Join-Path $env:TEMP "DDTA_PATTERN_DEMO"
 python .\examples\patterns\transmission\run_demo.py --out-dir $out
 ```
 
-Il demo genera CORE+CRYPTOGRAPHY, esegue sei casi con due pattern e due profili, verifica i conteggi e la specializzazione e invoca il visualization-tool. Usare `--skip-render` se si desidera solo il riconoscimento. Tutti gli output vanno fuori dalla cartella sorgente. I requisiti del renderer e dell'ontology-tool (rdflib, PyYAML, MarkdownIt) sono inclusi. Le dipendenze del framework sono indicate nel `requirements.txt` della radice.
+Il demo genera CORE+CRYPTOGRAPHY, esegue sei casi con due pattern e due profili, verifica i conteggi e la specializzazione e invoca il visualization-tool. Usare `--skip-render` se si desidera solo il riconoscimento. Tutti gli output vanno fuori dalla cartella sorgente. Il servizio comune Markdown e YAML (ddta-yaml 0.3.0) viene installato con il secondo comando; il parser Markdown non è più una dipendenza diretta del Pattern Engine. Per il renderer e gli altri strumenti usare le dipendenze del framework. Le dipendenze del framework sono indicate nel `requirements.txt` della radice.
 
 ### Una singola analisi
 
@@ -37,6 +37,8 @@ code -r "$one\query.rq"
 Risultato atteso: una occorrenza. Togliendo `--inference rdfs-chain` si usa il profilo `none` della scheda e il conteggio è zero. `--module` dichiara i moduli forniti, non scopre autonomamente il loro IRI; i termini del pattern sono verificati nel grafo OWL. `--experimental` è obbligatorio per i pattern proposed, anche ereditati. `--catalog` accetta file o directory; la scoperta è ricorsiva nei soli percorsi selezionati. Un errore restituisce JSON con `status` differente da executed e exit code 1. Nessuna corrispondenza è un'esecuzione riuscita con exit code 0. I file `resolved.ttl`, `query.rq` e `result.json` sono scritti soltanto se indicato `--out-dir`. Non riutilizzare i file di output di un'esecuzione fallita come risultati correnti.
 
 ## API e formato
+
+`discover` acquisisce ogni file selezionato una sola volta tramite `ddta_markdown.parse_text`, mantenendo la lettura UTF-8 con rimozione del BOM. Seleziona i fence con info normalizzata esattamente uguale a `yaml ddta-pattern`; il comportamento preesistente ammette anche fence annidati o non chiusi, mentre un esempio racchiuso in un fence esterno non è una scheda autonoma. La validazione delle schede, le dipendenze TTL e gli errori YAML restano responsabilità del Pattern Engine. Il servizio comune non interpreta le schede.
 
 `discover(paths)`, `resolve(registry, key, experimental=False)`, `compile_query(pattern)`, `run_pattern(pattern, project, knowledge, modules, profile=None)` sono le API di riconoscimento Python. Gli ultimi due grafi sono oggetti RDFLib distinti. I risultati contengono l'IRI del pattern e dei ruoli, fingerprint, binding e tutte le evidenze richieste. L'ID del match deriva da pattern e binding. Il [JSON Schema 0.2](result.schema.json) descrive l’unico risultato nativo corrente, senza coordinate sorgente. Il risultato integrato usa EngineResult v1 e il Source Location Service comune, come specificato sotto. L'API è sperimentale e non stabilizzata per esecuzioni concorrenti.
 

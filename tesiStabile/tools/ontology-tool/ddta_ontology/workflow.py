@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from ddta_markdown import MarkdownDocument
 from rdflib import Graph
 from rdflib.compare import isomorphic
 
@@ -16,7 +17,7 @@ from .errors import OntologySourceError, require
 from .models import Record
 from .rdf_builder import build_graph
 from .schema import validate_records
-from .source import load_document
+from .source import acquire_document, document_path, load_document
 from .turtle import stable_turtle
 
 
@@ -43,11 +44,39 @@ def validate_sources(paths: list[Path], file_specs: dict[str, ModuleSpec] | None
     The entire selected source set is the validation scope. References to classes
     not defined in that set are rejected rather than synthesized as RDF stubs.
     """
-    require(bool(paths), "At least one Markdown source is required")
+    selected = sorted({Path(path).resolve() for path in paths})
+    return validate_documents(
+        [acquire_document(path) for path in selected], file_specs,
+    )
+
+
+def validate_documents(
+    documents: list[MarkdownDocument],
+    file_specs: dict[str, ModuleSpec] | None = None,
+) -> ValidationResult:
+    """Validate already acquired source snapshots (MD-08A).
+
+    Args:
+        documents: Immutable snapshots identified by filesystem paths.
+        file_specs: Optional externally supplied namespace declarations.
+
+    Returns:
+        Validation result equivalent to validation of the same source files.
+
+    Raises:
+        OntologySourceError: For invalid records or conflicting revisions.
+    """
+    require(bool(documents), "At least one Markdown source is required")
+    by_path: dict[Path, MarkdownDocument] = {}
+    for document in documents:
+        path = document_path(document)
+        require(path not in by_path or by_path[path] == document,
+                f"Conflicting source snapshots: {path}")
+        by_path[path] = document
     records: list[Record] = []
     inline_specs = []
-    for path in sorted(set(Path(path).resolve() for path in paths)):
-        found, specs = load_document(path)
+    for path in sorted(by_path):
+        found, specs = load_document(by_path[path])
         records.extend(found)
         inline_specs.extend(specs)
     config = combine_config(file_specs or {}, inline_specs)
@@ -69,7 +98,7 @@ def validate_sources(paths: list[Path], file_specs: dict[str, ModuleSpec] | None
                         f"{rec.context}: declared IRI {iri!r} must use module prefix {spec.prefix!r}")
     counts = validate_records(records, config)
     return ValidationResult(tuple(records), counts, config,
-                            tuple(sorted(set(Path(p).resolve() for p in paths))), modules)
+                            tuple(sorted(by_path)), modules)
 
 
 def generate_turtle(validation: ValidationResult) -> GenerationResult:

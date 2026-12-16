@@ -56,7 +56,7 @@ Per installare anche il comando `ontology-md` (opzionale):
 & ".\.venv\Scripts\ontology-md.exe" --help
 ```
 
-Il programma usa librerie esistenti, senza implementare da zero parser Markdown, YAML o RDF: `markdown-it-py`, `PyYAML` e `RDFLib`. Per analizzare il codice usa il modulo standard `ast`.
+Il programma usa librerie esistenti, senza implementare da zero parser Markdown, YAML o RDF: `ddta_markdown` (basato su markdown-it-py), `ddta_yaml` (basato su PyYAML) e `RDFLib`. La CLI riusa gli snapshot Markdown tra scoperta e validazione. Per analizzare il codice usa il modulo standard `ast`.
 
 ## Comandi principali
 

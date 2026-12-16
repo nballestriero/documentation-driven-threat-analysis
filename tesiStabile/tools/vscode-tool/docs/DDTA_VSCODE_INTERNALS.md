@@ -162,11 +162,16 @@ test automatico della presentazione grafica o della digitazione.
 
 ## 6. Regioni Turtle e coordinamento del servizio esterno
 
-`document_regions.turtle_regions()` usa il tokenizer CommonMark di
-markdown-it-py per individuare fence reali. Una `TurtleRegion` conserva il
-sottointervallo del testo originale, senza normalizzare CRLF o caratteri
-Unicode. La mappa è una somma di offset Python, valida per le fence a colonna
-zero. `positions.py` converte da e verso posizioni UTF-16. `region_at()`
+`document_regions.turtle_regions()` acquisisce il buffer una sola volta tramite
+`ddta_markdown.parse_text` (MD-08D). Il servizio comune seleziona i fence per
+info normalizzata e fornisce contesto, delimitatori, chiusura e intervalli.
+Il Workspace conserva il vincolo di fence Turtle non annidati a colonna zero
+e rifiuta CR isolati. Una `TurtleRegion` usa direttamente `content_span` e
+`document.extract`, senza normalizzare CRLF o caratteri Unicode. Poiché il
+parser RDF riceve il sottointervallo originale contiguo, la conversione
+relativa è una somma di offset Python; la SourceMap del contenuto
+normalizzato non è necessaria e non viene duplicata.
+`positions.py` converte da e verso posizioni UTF-16. `region_at()`
 distingue il cursore in una regione dal cursore nel testo o sulla fence.
 `TurtleExtractor` analizza ogni regione con un grafo RDFLib distinto e IRI
 base del documento originale; `ProjectIndex` conserva contributi per documento.

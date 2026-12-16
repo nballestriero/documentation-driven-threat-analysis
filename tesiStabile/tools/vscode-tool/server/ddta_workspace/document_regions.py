@@ -1,9 +1,8 @@
 """Extract Turtle regions from configured source documents (VS-MD-01/02)."""
 from dataclasses import dataclass
 from pathlib import Path
-import re
 
-from markdown_it import MarkdownIt
+from ddta_markdown import parse_text
 
 
 @dataclass(frozen=True)
@@ -33,8 +32,6 @@ class TurtleRegion:
             not self.closed and offset == self.end)
 
 
-_MARKDOWN = MarkdownIt('commonmark')
-
 
 def turtle_regions(path: Path, text: str) -> tuple[TurtleRegion, ...]:
     """Return the Turtle content of a selected source.
@@ -60,30 +57,21 @@ def turtle_regions(path: Path, text: str) -> tuple[TurtleRegion, ...]:
         return (TurtleRegion(text, 0, len(text)),)
     if suffix != '.md':
         raise ValueError(f'Unsupported source: {path}')
-    # Split on LF only: Python splitlines also splits Unicode separators that
-    # CommonMark does not treat as newlines. CRLF remains in original offsets.
+    # Keep the existing LSP line-ending contract; the Markdown service itself
+    # also supports standalone CR, which the Workspace does not accept.
     if '\r' in text.replace('\r\n', ''):
         raise ValueError('Standalone CR line endings are not supported')
-    lines = text.split('\n')
-    lines = [line + '\n' for line in lines[:-1]] + lines[-1:]
-    starts = [0]
-    for line in lines:
-        starts.append(starts[-1] + len(line))
+    document = parse_text(text, source_id=str(path))
     regions = []
-    for token in _MARKDOWN.parse(text):
-        if token.type != 'fence' or token.info.strip() != 'turtle':
-            continue
-        first, after = token.map
-        opening = lines[first]
-        if token.level != 0 or not opening.startswith(token.markup):
+    for block in document.find_fenced_blocks(info='turtle'):
+        opening = document.extract(block.opening_span)
+        if not block.top_level or not opening.startswith(block.delimiter):
             raise ValueError('Turtle fence must be top-level and start at column zero')
-        marker = re.escape(token.markup[0])
-        closing = rf' {{0,3}}{marker}{{{len(token.markup)},}}[ \t]*'
-        closed = after > first + 1 and bool(re.fullmatch(
-            closing, lines[after - 1].rstrip('\r\n')))
-        start = starts[first + 1]
-        end = starts[after - 1 if closed else after]
-        regions.append(TurtleRegion(text[start:end], start, end, closed))
+        # RDF and editing operate on the original contiguous slice, not the
+        # normalized fence content. No normalized-to-original map is needed.
+        span = block.content_span
+        regions.append(TurtleRegion(document.extract(span), span.start,
+                                    span.end, block.closed))
     return tuple(regions)
 
 

@@ -1,6 +1,6 @@
 # Dipendenze runtime del motore SHACL.
 rdflib>=7.5,<8
-markdown-it-py>=4.2,<5
+# Install ../common (ddta-yaml 0.3.0) as documented in the usage guide.
 pyparsing>=3,<4
 pyshacl>=0.30,<1
 

@@ -140,6 +140,7 @@ def parse_document(source: str, source_id: str | None) -> MarkdownDocument:
             info = token.info.strip()
             blocks.append(FencedBlock(
                 info=info,
+                raw_info=token.info,
                 language=info.split()[0] if info else "",
                 content=token.content,
                 delimiter=token.markup,

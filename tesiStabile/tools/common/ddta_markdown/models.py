@@ -62,6 +62,7 @@ class FencedBlock:
 
     Attributes:
         info: Complete, trimmed parser info string.
+        raw_info: Parser info string before trimming.
         language: First whitespace-separated word of info, or empty string.
         content: Parser-normalized content, not the original source slice.
         delimiter: Opening marker run, including its length.
@@ -74,6 +75,7 @@ class FencedBlock:
     """
 
     info: str
+    raw_info: str
     language: str
     content: str
     delimiter: str

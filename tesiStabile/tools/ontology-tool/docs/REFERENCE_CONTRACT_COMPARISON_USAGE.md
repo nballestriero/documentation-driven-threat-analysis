@@ -93,7 +93,7 @@ Un'ontologia esterna che utilizza un vocabolario differente richiede, se necessa
 
 ## 3. Installazione e preparazione
 
-Sono richiesti Python 3.11 o successivo, RDFLib, il package `ddta_ontology` e la libreria `ddta_diagnostics`. Il package ontologico installa anche PyYAML e markdown-it-py. Non sono necessari un editor specifico, un server di rete o un reasoner per eseguire il confronto.
+Sono richiesti Python 3.11 o successivo, RDFLib, il package `ddta_ontology` e la libreria `ddta_diagnostics`. Il package ontologico dipende dal package comune DDTA (`ddta-yaml`, che espone `ddta_yaml` e `ddta_markdown`) e da PyYAML; markdown-it-py è una dipendenza del servizio comune. Non sono necessari un editor specifico, un server di rete o un reasoner per eseguire il confronto.
 
 I percorsi sono relativi alla cartella principale del framework, indicata convenzionalmente come `DDTA_ROOT`. Il nome effettivo della cartella è scelto dall'utente.
 
