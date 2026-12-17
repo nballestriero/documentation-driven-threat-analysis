@@ -2,7 +2,7 @@
 
 ## 1. Finalità e perimetro
 
-Il Document Schema Loader acquisisce le schede normative della [guida documentale](DDTA_DOCUMENTATION.md) e restituisce contratti effettivi interrogabili. L'utilizzatore può consultare formati identificativi, campi, sezioni, categorie padre ammesse, condizioni di verifica e la specifica del documento speciale. Il servizio non verifica ancora file progettuali, non li modifica e non esegue RDF o query.
+Il Document Schema Loader acquisisce le schede normative della [guida documentale](DDTA_DOCUMENTATION.md) e restituisce contratti effettivi interrogabili. L'utilizzatore può consultare formati identificativi, campi, sezioni, categorie padre ammesse, condizioni di verifica e la specifica del documento speciale. L'acquisizione singola osserva file progettuali o buffer, senza verificarne la conformità. I servizi non modificano i file e non eseguono RDF o query.
 
 ## 2. Dipendenze e uso da sorgente
 
@@ -87,3 +87,187 @@ Aggiungere una scheda `documentType` coerente con il linguaggio supportato, dich
 ## 6. Verifica
 
 Dalla radice `tesiStabile`, `python -B .\verify_framework.py` esegue anche la suite del Documentation Tool insieme alle altre suite della distribuzione. L'esecuzione locale del loader non equivale a una qualificazione GUI o dei futuri validatori.
+
+## 7. Osservare un documento progettuale
+
+L'API `acquire_document` riutilizza lo snapshot di Markdown, anche quando il buffer contiene testo non ancora salvato.
+
+```python
+from ddta_documentation import acquire_document, load_schema_file
+from ddta_markdown import parse_text
+
+schema = load_schema_file(
+    "tools/documentation-tool/docs/DDTA_DOCUMENTATION.md"
+)
+text = (
+    "```yaml ddta-document\n"
+    "id: FR-018\n"
+    "title: Confronto OCR\n"
+    "status: approved\n"
+    "parent: DEC-004-FUN\n"
+    "```\n\n"
+    "# Confronto OCR\n"
+)
+document = parse_text(text, source_id="buffer:FR-018")
+record = acquire_document(
+    schema, document, project_path="FR/FR-018.md",
+)
+print(record.identifier)
+print(record.metadata["parent"])
+print(record.declared_type.identity.directory)
+assert record.document is document
+```
+
+Per una sorgente fisica già identificata dal chiamante:
+
+```python
+from ddta_documentation import acquire_document_file
+
+record = acquire_document_file(
+    schema,
+    "project/FR/FR-018.md",
+    project_path="FR/FR-018.md",
+)
+```
+
+`project_path` è il percorso logico relativo al progetto, con separatori `/`, anche su Windows. Non deve contenere componenti vuote, `.` o `..`, percorsi assoluti o backslash. Il servizio non verifica che il percorso fisico sia interno al progetto: il chiamante fornisce tale associazione. Un errore di accesso al file o decodifica UTF-8 viene propagato.
+
+| Proprietà | Significato |
+|---|---|
+| `metadata_blocks` | Tutte le occorrenze del fence metadati, con originale, mapping se leggibile ed eventuale problema d'acquisizione. |
+| `metadata`, `identifier` | Unica dichiarazione disponibile e ID stringa scritto; `None` se non determinabili. |
+| `declared_type`, `filename_type`, `directory_type` | Tre osservazioni indipendenti; `None` se la relativa informazione non risolve un contratto. |
+| `project_document_name` | Presenza del nome del documento speciale, indipendente dalla posizione. |
+| `document` | Sorgente, identità, intestazioni, sezioni e liste originali. |
+| `turtle_blocks` | Fence di lingua Turtle, anche incompleti, senza parsing RDF. |
+| `verification_items` | Voci delle sezioni di verifica dichiarate; non ancora interpretate come condizioni valide. |
+
+In caso di errore YAML, si può visualizzare la fonte direttamente:
+
+```python
+for block in record.metadata_blocks:
+    if block.problem is not None:
+        print(block.problem.kind, block.problem.message)
+        print(record.document.extract(block.fence.span))
+```
+
+I campi mancanti o non ammessi non sono completati automaticamente, i tipi non vengono corretti e i riferimenti non vengono ancora risolti. Se ci sono più fence di metadati, `metadata` vale `None`, ma tutte le occorrenze restano consultabili. Anche i fence annidati o incompleti restano osservabili, senza mapping interpretato. La distinzione dei documenti candidati e l'indice delle relazioni sono responsabilità del livello di progetto descritto di seguito; l'acquisizione singola non certifica la conformità.
+
+## 8. Costruire l'indice di progetto
+
+L'ingresso da snapshot richiede un insieme esplicito di coppie percorso relativo–revisione. Può essere alimentato da un editor che abbia già acquisito le revisioni; non riapre file.
+
+```python
+from ddta_documentation import build_document_index
+from ddta_markdown import parse_text
+
+fr = parse_text(
+    "```yaml ddta-document\n"
+    "id: FR-018\nparent: DEC-004-FUN\n"
+    "dependsOn: [FR-019]\n```\n",
+    source_id="buffer:FR-018",
+)
+index = build_document_index(schema, [
+    ("FR/FR-018.md", fr),
+])
+assert index.by_path["FR/FR-018.md"].document is fr
+for occurrence in index.by_identifier.get("FR-018", ()):
+    print(occurrence.record.project_path, occurrence.effective)
+for relation in index.outgoing.get("FR/FR-018.md", ()):
+    print(relation.kind, relation.target_id)
+```
+
+Per l'uso da sorgente fisica, fornire i percorsi che si intendono acquisire, non un glob o una scansione implicita:
+
+```python
+from ddta_documentation import build_document_index_from_files
+
+index = build_document_index_from_files(
+    schema, "project",
+    ["PROJECT_FRAMING.md", "FR/FR-018.md", "FR/FR-019.md"],
+)
+for failure in index.source_failures:
+    print(failure.project_path, failure.kind, failure.message)
+```
+
+I percorsi sono relativi alla radice dichiarata e separati da `/`. Ogni percorso esatto deve comparire una sola volta. I percorsi risolti fuori dalla radice sono rifiutati. Un file illeggibile o non UTF-8 è rappresentato in `source_failures`, non fra i percorsi esclusi. Il chiamante seleziona il perimetro e fornisce un percorso logico per sorgente fisica. L'indice non identifica autonomamente sorgenti non fornite.
+
+| Proprietà | Significato |
+|---|---|
+| `documents`, `by_path` | Record dei candidati, anche non conformi, e mappa per percorso esatto. |
+| `by_identifier` | Tutte le occorrenze stringa scritte, senza scelta di una occorrenza unica. |
+| `by_sequence` | Occorrenze con categoria risolta, per coppia (categoria, chiave dichiarata). |
+| `relations`, `outgoing` | Riferimenti scritti stringa, ordinati per sorgente, fence, ruolo e lista; mappa per percorso sorgente. |
+| `incoming` | Gli stessi riferimenti raggruppati per identificativo scritto di destinazione. |
+| `excluded_paths` | Sorgenti lette senza segnali di candidatura. |
+| `source_failures` | Sorgenti richieste ma non acquisite. |
+
+Per esempio `index.by_sequence.get(("DEC", "DEC-003"), ())` conserva entrambe le occorrenze quando esistono DEC-003-FUN e DEC-003-SEC. Una singola dichiarazione disponibile è indicata da `occurrence.effective`; la conformità dell'ID non è comunque garantita. Un caso con più dichiarazioni rimane rappresentato da più occorrenze non effettive. Le mappe non vengono modificate dal chiamante.
+
+```python
+for relation in index.incoming.get("FR-019", ()):
+    print(relation.source.project_path, relation.kind)
+    print(relation.source.document.extract(relation.block.fence.span))
+```
+
+L'indice inverso non certifica che FR-019 esista o sia un target unico. Le voci di relazione indicano un ruolo, il target scritto, la sorgente, il fence e, per una dipendenza in lista, l'indice originale. Sono conservati anche duplicati, autoriferimenti e cicli senza visite ricorsive. Valori di tipo errato rimangono nei metadati originali senza diventare riferimenti inventati. Le interrogazioni definite di seguito operano su queste evidenze; i controlli specialistici rimangono separati.
+
+## 9. Interrogare e risolvere sullo snapshot
+
+Le ricerche elementari restituiscono tuple immutabili. Le chiavi sono esatte; non è effettuata una seconda acquisizione.
+
+```python
+# Selezione per categoria dichiarata effettiva
+documents = index.find_documents(category="FR")
+
+# Ispezione di una possibile collocazione errata
+documents_by_folder = index.find_documents(
+    category="FR", category_evidence="directory",
+)
+specific = index.find_documents(project_path="FR/FR-018.md")
+
+# Tutte le occorrenze, anche non effettive
+occurrences = index.find_identifier_occurrences("FR-018")
+progression = index.find_sequence_occurrences("DEC", "DEC-003")
+
+# Riferimenti scritti (non archi risolti)
+parents = index.find_outgoing("FR/FR-018.md", kind="parent")
+children_declarations = index.find_incoming(
+    "DEC-004-FUN", kind="parent",
+)
+```
+
+Per le categorie, `category_evidence` ammette `declared` (predefinito), `filename`, `directory` e `any` delle tre osservazioni del record. I filtri di percorso, categoria e `project_document_name` si combinano. Le ricerche di occorrenze e relazioni accettano `effective_only=True` per limitarsi alle singole dichiarazioni utilizzabili; non è un filtro di conformità. Il ruolo delle relazioni è `parent` o `dependsOn`; senza filtro si ottengono entrambi.
+
+```python
+result = index.resolve_identifier("DEC-004-FUN")
+
+print(result.status)
+print(result.acquisition_complete)
+if result.is_resolved:
+    print(result.document.project_path)
+else:
+    for occurrence in result.occurrences:
+        print(occurrence.record.project_path, occurrence.block_index)
+```
+
+`status` vale `resolved`, `not-observed`, `ambiguous` o `non-effective` secondo §13.5.2 della specifica. La risoluzione non scarta le occorrenze concorrenti neppure quando una sola è effettiva. Un risultato `resolved` indica una sola dichiarazione utilizzabile fra quelle osservate, non validità strutturale né assenza di duplicati non ancora acquisibili. Controllare anche `acquisition_complete` e le evidenze di `source_failures`; il flag non verifica il perimetro globale né la conformità dei mapping YAML.
+
+Quando l'acquisizione fisica è responsabilità di un altro servizio, gli errori possono essere consegnati insieme agli snapshot:
+
+```python
+from ddta_documentation import DocumentSourceFailure
+
+partial = build_document_index(
+    schema, [("FR/FR-018.md", fr)],
+    source_failures=[
+        DocumentSourceFailure("FR/FR-019.md", "decode", "invalid UTF-8"),
+    ],
+)
+assert not partial.acquisition_complete
+missing = partial.resolve_identifier("FR-019")
+assert missing.status == "not-observed"
+assert not missing.acquisition_complete
+```
+
+I percorsi falliti non sono documenti esclusi e non possono coincidere con uno degli snapshot forniti. La ricerca di sorgenti, la gestione delle revisioni, la navigazione transitiva, la composizione RDF e le diagnostiche restano fuori dal Document Index.

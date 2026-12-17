@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ddta-documentation"
-version = "0.1.0"
-description = "Declarative DDTA document schema acquisition"
+version = "0.2.0"
+description = "Declarative DDTA documentation contracts and project index"
 requires-python = ">=3.11"
 dependencies = ["ddta-yaml>=0.3,<1", "PyYAML>=6,<7"]
 

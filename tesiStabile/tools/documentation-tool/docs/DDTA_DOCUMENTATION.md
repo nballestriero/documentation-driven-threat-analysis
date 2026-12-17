@@ -869,7 +869,7 @@ L'assistenza alla scrittura del Turtle deve poter valorizzare gli individui già
 
 ### 13.3 Perimetro realizzativo
 
-Il Document Schema Loader acquisisce i contratti dichiarativi consolidati nella R7. Le capacità di indicizzazione dei documenti progettuali, validazione, generazione, editing, navigazione e composizione restano obiettivi strumentali distinti; il loader non le realizza. La [guida di utilizzo](DDTA_DOCUMENTATION_USAGE.md) e la [guida interna](DDTA_DOCUMENTATION_INTERNALS.md) descrivono le interfacce operative.
+Il Document Schema Loader acquisisce i contratti dichiarativi consolidati nella R7. L'acquisizione dei singoli documenti progettuali e la costruzione dell'indice di progetto sono responsabilità del Document Index. La validazione, la generazione, l'editing, la navigazione e la composizione restano obiettivi strumentali distinti; il loader non li realizza. La [guida di utilizzo](DDTA_DOCUMENTATION_USAGE.md) e la [guida interna](DDTA_DOCUMENTATION_INTERNALS.md) descrivono le interfacce operative.
 
 ### 13.4 Acquisizione dei contratti normativi — Document Schema Loader
 
@@ -895,3 +895,68 @@ La posizione di categoria è una singola componente di percorso, distinta dalle 
 Le espressioni regolari sono compilate secondo la sintassi Python e applicate all'intero identificativo. Un `sequenceKeyPattern` dichiarato deve avere un solo gruppo di cattura. L'uguaglianza testuale di due pattern di categoria è rifiutata in acquisizione. Il servizio non esegue una dimostrazione formale di disgiunzione o inclusione tra espressioni regolari arbitrarie: una sovrapposizione osservata su un identificativo o una chiave di progressione non estraibile da un ID valido generano un errore del contratto, con provenienza delle dichiarazioni, al momento dell'interrogazione. Non viene prodotto un risultato ambiguo per tale operazione. Queste situazioni non sono violazioni da attribuire al documento progettuale. La verifica automatica di tutte le possibili stringhe di espressioni regolari arbitrarie non costituisce una capacità del loader.
 
 La generazione degli identificativi e la derivazione della natura documentale richiedono dichiarazioni adeguate ai rispettivi servizi; il loader non inverte espressioni regolari per produrre identificativi e non contiene regole di selezione funzionale o di sicurezza. La validazione dei documenti, inclusi i controlli comuni di struttura e di relazione descritti nelle sezioni precedenti, è responsabilità dei rispettivi validatori.
+
+### 13.5 Acquisizione documentale e Document Index
+
+Il Document Index condivide i fatti dichiarati nei documenti, non un giudizio di conformità. Structure Validator e Relations Validator sono consumatori indipendenti delle informazioni pertinenti; regole, classificazione delle diagnostiche e composizione RDF non appartengono all'acquisizione.
+
+| ID | Requisito software |
+|---|---|
+| DI-01 | Riutilizzare snapshot Markdown già acquisiti; l'ingresso da file deve delegare al servizio comune. |
+| DI-02 | Determinare le categorie mediante il contratto normativo e mantenere distinte le evidenze di identità e posizione. |
+| DI-03 | Acquisire metadati con il servizio YAML comune e conservare gli errori d'acquisizione. |
+| DI-04 | Conservare intestazioni, sezioni, liste e fence attraverso il modello Markdown esistente. |
+| DI-05 | Conservare documenti incompleti o non conformi, con le evidenze disponibili, senza nascondere le dichiarazioni concorrenti. |
+| DI-06 | Indicizzare tutte le occorrenze degli identificativi senza sovrascrivere duplicati. |
+| DI-07 | Rendere interrogabili le relazioni dirette e inverse dichiarate. |
+| DI-08 | Preservare identità sorgente e localizzazione delle informazioni originali. |
+| DI-09 | Produrre snapshot immutabili e deterministici per gli stessi ingressi. |
+| DI-10 | Operare indipendentemente da VS Code, RDF e dai validatori specialistici. |
+| DI-11 | Supportare nuove categorie dichiarative senza modifiche Python dedicate. |
+| DI-12 | Distinguere i documenti progettuali dagli altri file Markdown presenti nel progetto. |
+| DI-13 | Interrogare l'indice per percorso, categoria, identità, progressione e riferimenti diretti/inversi, senza riacquisire le sorgenti o alterare le evidenze. |
+| DI-14 | Risolvere gli ID distinguendo occorrenza unica utilizzabile, assenza di occorrenze osservate, pluralità di occorrenze e dichiarazione non effettiva. |
+| DI-15 | Esporre l'incompletezza dell'acquisizione delle sorgenti esplicitamente fornite, anche quando il chiamante gestisce la lettura; non confondere assenza di evidenza con assenza certa. |
+
+L'acquisizione singola riceve una revisione Markdown e un percorso logico relativo alla radice del progetto, con separatori `/`; non normalizza percorsi ambigui e non ricerca file. Conserva separatamente la categoria risolta dall'ID dichiarato, quella risolta dal nome del file e quella suggerita dalla prima componente di cartella. La presenza del nome convenzionale del documento speciale è un'osservazione distinta. L'identità dichiarata non viene ricavata dal file. Le osservazioni di cartella e nome speciale sono confrontate senza distinzione di maiuscole e minuscole per riconoscere possibili errori di collocazione; la grafia effettiva rimane disponibile per i controlli. Il confronto del suffisso Markdown è insensibile al caso; i pattern degli ID mantengono esattamente il comportamento del contratto.
+
+Sono conservati tutti i fence con info string normalizzata esatta `yaml ddta-document`. Solo i fence chiusi e di primo livello vengono interpretati individualmente. Un'unica dichiarazione decodificata come mapping è interrogabile senza selezione arbitraria; con più fence non viene scelta una dichiarazione effettiva. Chiavi assenti, non ammesse e valori di tipo errato non vengono corretti. Un errore YAML impedisce l'interpretazione del relativo mapping, non la conservazione del documento. Gli errori della guida normativa, comprese le ambiguità concrete dei pattern, rimangono errori normativi. Errori di I/O e decodifica UTF-8 restano distinti dalle osservazioni acquisite; la gestione di sorgenti non leggibili compete al livello di acquisizione del progetto.
+
+Le intestazioni, le sezioni, le liste e i fence originali restano consultabili nello snapshot Markdown. Si espongono i fence di lingua `turtle` senza dichiararne la conformità o analizzarne la sintassi RDF; anche info string aggiuntive, chiusura e contesto sono conservati. Le voci di lista delle sezioni H2 di primo livello indicate dal contratto della categoria dichiarata sono evidenze di verifica, non condizioni già riconosciute valide: la grammatica delle condizioni e il controllo delle sezioni appartengono allo Structure Validator. Se l'ID non determina la categoria, le liste e le sezioni originali rimangono accessibili senza dedurre arbitrariamente un contratto.
+
+L'API di acquisizione singola realizza DI-01–05, DI-08–11 per una revisione. La costruzione dell'indice di progetto, descritta nel seguito, realizza la raccolta delle occorrenze e delle relazioni DI-06–07 e la distinzione DI-12. Non si introducono ricerca indiscriminata di file, giudizi sulla gerarchia, navigazione transitiva, generazione di ID, RDF o diagnostiche LSP.
+
+#### 13.5.1 Indice di progetto e perimetro delle sorgenti
+
+Il chiamante fornisce esplicitamente le coppie percorso logico–snapshot Markdown oppure la radice fisica e i percorsi logici da leggere. Il servizio non individua file autonomamente e non stabilisce la configurazione delle sorgenti del progetto. Ogni esatto percorso logico identifica una sola revisione nello stesso ingresso; ripeterlo è un errore del chiamante. Percorsi con grafia distinta restano distinti, senza normalizzazione implicita. Spetta al chiamante non inserire due alias della medesima sorgente fisica. L'ingresso da file risolve i percorsi e rifiuta quelli che puntano fuori dalla radice prima della lettura; è un controllo del perimetro locale, non una sandbox contro modifiche concorrenti del filesystem. Gli errori di accesso/risoluzione e di decodifica sono conservati come sorgenti non acquisite, separati dai documenti candidati e dai percorsi esclusi. Non si deduce l'assenza di un documento da una sorgente illeggibile. La gestione di tali evidenze nelle diagnostiche globali appartiene ai consumatori.
+
+Un documento leggibile è candidato quando presenta almeno una delle seguenti evidenze, senza attribuire loro una precedenza: nome del documento speciale, nome del file che risolve una categoria, prima componente di cartella riconducibile a una categoria, oppure almeno un fence con info string normalizzata esatta `yaml ddta-document`. Anche un fence annidato o non chiuso costituisce evidenza di candidatura, senza diventare una dichiarazione acquisibile. Esempi racchiusi da un fence Markdown esterno non sono interpretati come fence di metadati. I documenti leggibili privi di tutti i segnali sono esclusi; il solo Turtle non è un segnale documentale. Le categorie e il nome speciale provengono dallo schema corrente.
+
+L'indice conserva solo i record dei candidati, oltre ai percorsi esclusi e agli errori di sorgente. Per ogni candidato acquisisce tutte le occorrenze di ID stringa nei mapping individualmente leggibili, incluse dichiarazioni concorrenti, stringhe non conformi, duplicati e ID vuoti. Le occorrenze sono distinte per sorgente e indice del fence (base zero). L'indice per ID non promuove automaticamente tutte le occorrenze a identità effettive: l'indicatore di singola dichiarazione utilizzabile è ricavato dal record originale. Non si crea un ID dal nome del file o dalla cartella; il documento speciale privo di metadati non ha un ID sintetico. Le occorrenze che risolvono una categoria vengono indicizzate anche per coppia categoria–chiave di progressione, ottenuta dal contratto. Ambiguità dei pattern o chiavi non estraibili rimangono errori normativi, anche in dichiarazioni concorrenti.
+
+Le relazioni sono le occorrenze stringa scritte nel ruolo `parent` e negli elementi della sequenza `dependsOn`, acquisite da ogni mapping individualmente leggibile. Una forma non conforme non viene coerciuta: ad esempio un valore scalare di `dependsOn` non diventa una lista. In una lista mista si conservano le occorrenze stringa con l'indice originale dell'elemento (base zero); gli altri valori restano nel mapping sorgente. Anche riferimenti verso ID non presenti o ambigui, duplicati, autoriferimenti, cicli e relazioni di categoria non ammesse rimangono osservabili. Le mappe di direzione uscente e inversa sono indicizzate rispettivamente per percorso logico sorgente e ID scritto di destinazione, non per un documento arbitrariamente scelto. Non vengono inferite nuove relazioni, né effettuate verifiche normative di ammissibilità o visite transitive.
+
+Il record, la provenienza di ogni occorrenza e la revisione Markdown restano collegati. Le mappe e i gruppi di occorrenze pubblicati sono immutabili. L'ordine di costruzione è quello dei percorsi logici esatti ordinati lessicograficamente, quindi delle occorrenze dei fence nello snapshot; per ciascun mapping viene acquisito prima il ruolo `parent` e poi `dependsOn` secondo l'ordine della lista. L'ordine non ha significato progettuale. Le interrogazioni elementari di seguito definite rendono disponibili queste evidenze senza trasformarle in giudizi di conformità. La navigazione transitiva, la selezione metodologica e la composizione appartengono a servizi distinti.
+
+#### 13.5.2 Interrogazioni e risoluzione delle identità osservate
+
+Le interrogazioni operano sullo snapshot già costruito senza rileggere sorgenti, interpretare nuovamente Markdown/YAML, ricalcolare pattern o chiavi di progressione. I risultati sono tuple immutabili nell'ordine canonico dell'indice; si riutilizzano le istanze originali. I filtri su identificativi, categorie, chiavi e percorsi sono confronti esatti, senza normalizzazione, generazione, ricerca per prefisso o correzione automatica. Un valore non osservato produce un gruppo vuoto. Selettori di tipo di evidenza o di ruolo non supportati sono errori del chiamante.
+
+La ricerca documentale può combinare percorso esatto, categoria e flag del nome convenzionale speciale. Per categoria, il chiamante seleziona l'osservazione dichiarata effettiva (predefinita), quella del nome del file, quella della cartella o una qualsiasi delle tre. Queste sono le osservazioni del singolo record; le categorie di ID contenuti in dichiarazioni concorrenti restano consultabili per occorrenza, non vengono promosse a categoria dichiarata effettiva. Il filtro del nome speciale non certifica la collocazione. I filtri sulle occorrenze di ID, chiave e relazione possono limitare il risultato alle dichiarazioni singole utilizzabili; per impostazione predefinita tutte le evidenze sono incluse. L'effettività non costituisce un giudizio di validità.
+
+La risoluzione di un identificativo usa sempre l'intero gruppo delle occorrenze, senza applicare il filtro di effettività prima di valutarne la cardinalità.
+
+| Stato | Condizione osservata |
+|---|---|
+| `resolved` | Esattamente una occorrenza, appartenente a una singola dichiarazione utilizzabile. |
+| `not-observed` | Nessuna occorrenza stringa esatta nei mapping acquisiti. |
+| `ambiguous` | Più occorrenze osservate, anche nello stesso file o con una sola occorrenza effettiva. |
+| `non-effective` | Una sola occorrenza, ma appartenente a un record con dichiarazioni non selezionabili univocamente. |
+
+Il risultato conserva tutte le occorrenze e le eventuali sorgenti non acquisite. Solo lo stato `resolved` espone il record, senza inferire conformità strutturale, categoria ammessa, unicità di progressione o validità dei riferimenti. Una stringa ID formalmente non conforme può comunque identificare un'occorrenza osservata; i validatori sono responsabili delle regole sugli ID. Le ricerche inverse restano riferimenti scritti, anche quando il target è ambiguo o non osservato; non costituiscono archi risolti.
+
+Un indicatore separato esprime l'assenza di errori fisici di acquisizione nel perimetro esplicitamente fornito. Lo stato `resolved` descrive unicità fra le occorrenze osservate, non garantisce unicità globale se il perimetro è parziale, una sorgente è illeggibile o i metadati sono incompleti. Analogamente `not-observed` non equivale a prova di inesistenza: i consumatori valutano la sufficienza delle evidenze. L'indice non deduce che il chiamante abbia fornito tutte le sorgenti del progetto e non certifica la leggibilità dei mapping YAML con il solo indicatore di acquisizione fisica.
+
+L'ingresso da snapshot ammette evidenze di errore di accesso/risoluzione o decodifica già acquisite dal chiamante. Sono distinte dai percorsi dei documenti leggibili e dai percorsi esclusi; non si ammettono path logici duplicati o simultaneamente acquisiti e falliti nella stessa revisione. Entrambi gli ingressi producono lo stesso modello immutabile. Il Workspace può quindi conservare il controllo del perimetro, della lettura e delle revisioni senza richiedere al Document Index una seconda acquisizione.
+
+Con questi servizi si completa il Document Index v0.2.0; la versione del linguaggio normativo resta 1. I due validatori indipendenti, i servizi di generazione e selezione e l'integrazione nell'unico Language Server restano sviluppi distinti.
