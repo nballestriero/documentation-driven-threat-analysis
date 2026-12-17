@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ddta-documentation"
+version = "0.1.0"
+description = "Declarative DDTA document schema acquisition"
+requires-python = ">=3.11"
+dependencies = ["ddta-yaml>=0.3,<1", "PyYAML>=6,<7"]
+
+[tool.setuptools]
+packages = ["ddta_documentation"]

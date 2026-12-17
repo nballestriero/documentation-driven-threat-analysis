@@ -1,6 +1,6 @@
 # DDTA — Organizzazione della documentazione progettuale
 
-La guida descrive il metodo di organizzazione della documentazione progettuale DDTA. La revisione R7 consolida la specifica documentale per il perimetro della tesi; le funzionalità software descritte non sono ancora implementate.
+La guida descrive il metodo di organizzazione della documentazione progettuale DDTA. La revisione R7 consolida la specifica documentale per il perimetro della tesi. Il grado di realizzazione degli strumenti e il contratto del servizio di acquisizione sono descritti nella sezione 13.
 
 ## 1. Motivazione
 
@@ -869,4 +869,29 @@ L'assistenza alla scrittura del Turtle deve poter valorizzare gli individui già
 
 ### 13.3 Perimetro realizzativo
 
-Le capacità descritte sono obiettivi strumentali, non funzionalità già operative del Documentation Tool. I contratti dichiarativi sono consolidati nella R7. Le interfacce, l’organizzazione del codice e la sequenza di implementazione saranno progettate e approvate prima di scrivere il codice, privilegiando il riutilizzo dei servizi condivisi. Le guide di utilizzo e di funzionamento interno saranno aggiunte quando il software sarà definito.
+Il Document Schema Loader acquisisce i contratti dichiarativi consolidati nella R7. Le capacità di indicizzazione dei documenti progettuali, validazione, generazione, editing, navigazione e composizione restano obiettivi strumentali distinti; il loader non le realizza. La [guida di utilizzo](DDTA_DOCUMENTATION_USAGE.md) e la [guida interna](DDTA_DOCUMENTATION_INTERNALS.md) descrivono le interfacce operative.
+
+### 13.4 Acquisizione dei contratti normativi — Document Schema Loader
+
+Il servizio interpreta il linguaggio dichiarativo versione 1; non contiene un elenco delle categorie progettuali. Il contratto normativo di ciascuna categoria rimane quello della relativa scheda. Le regole seguenti definiscono l'interpretazione del linguaggio, non un secondo insieme di schemi per le categorie.
+
+| ID | Requisito software |
+|---|---|
+| DS-01 | Acquisire la guida tramite il Markdown Service, da file UTF-8 o da uno snapshot già disponibile, senza una seconda acquisizione di quest'ultimo. |
+| DS-02 | Interpretare i fence normativi chiusi e di primo livello tramite il servizio YAML comune, con chiavi stringa univoche a ogni livello. |
+| DS-03 | Verificare tipi, chiavi, cardinalità, espressioni regolari e coerenza locale delle dichiarazioni prima di produrre il risultato. |
+| DS-04 | Risolvere il contratto comune e i contratti effettivi delle categorie indipendentemente dall'ordine delle schede. L'ammissibilità e l'obbligatorietà di `parent` sono già risolte nei metadati effettivi. |
+| DS-05 | Verificare i riferimenti tra categorie e la possibilità di una catena finita verso una categoria radice per le categorie con padre obbligatorio. |
+| DS-06 | Conservare lo snapshot sorgente, l'identità della sorgente e gli intervalli originali delle dichiarazioni. Gli errori identificano la proprietà logica e il blocco interessato, senza simulare coordinate puntuali. |
+| DS-07 | Restituire uno snapshot immutabile contenente il contratto comune, i contratti effettivi e il contratto del documento speciale. |
+| DS-08 | Acquisire nuove categorie che usano i costrutti supportati senza modifiche Python dedicate. |
+| DS-09 | Rifiutare versioni, costrutti e valori non supportati, dichiarazioni duplicate e incoerenze rilevate; non scegliere arbitrariamente una categoria o una chiave di progressione. |
+| DS-10 | Operare indipendentemente dall'editor, dal grafo RDF e dai motori di validazione dei documenti progettuali. |
+
+Il profilo operativo v1 prevede un record `common`, un `projectDocument` a nome fisso nella radice e almeno un `documentType` con `extends: common`. Le definizioni di categoria sono acquisite senza elenco precostituito. Le chiavi ammesse sono quelle dei costrutti normativi supportati. I campi comuni `id`, `title`, `status`, `parent` e `dependsOn` mantengono i rispettivi ruoli; la definizione dei valori di stato è dichiarativa. `parent` non ha un flag `required` nel contratto comune, perché tale decisione appartiene a `hierarchy.parent`. I tipi di campo supportati sono `string`, `documentReference` e `documentReferenceList`. `allowedValues` si applica al primo; `uniqueItems` alle liste. I campi non dichiarati sono vietati nel profilo v1 (`additionalMetadata: false`).
+
+La posizione di categoria è una singola componente di percorso, distinta dalle altre categorie anche su filesystem Windows; il modello di nome è `{id}.md`. Il documento speciale è discorsivo, senza metadati o Turtle, con sezioni libere e cardinalità coerente con un unico file in `projectRoot`. Le liste di sezioni obbligatorie e facoltative sono prive di duplicati e disgiunte. Se `verification.minItems` è positivo, la sezione corrispondente è obbligatoria. Il formato di riferimento supportato è `{id}:{verificationId}`. Le regole incompatibili o i costrutti non supportati richiedono un aggiornamento esplicito del linguaggio e dei suoi consumatori, non un'interpretazione silenziosa.
+
+Le espressioni regolari sono compilate secondo la sintassi Python e applicate all'intero identificativo. Un `sequenceKeyPattern` dichiarato deve avere un solo gruppo di cattura. L'uguaglianza testuale di due pattern di categoria è rifiutata in acquisizione. Il servizio non esegue una dimostrazione formale di disgiunzione o inclusione tra espressioni regolari arbitrarie: una sovrapposizione osservata su un identificativo o una chiave di progressione non estraibile da un ID valido generano un errore del contratto, con provenienza delle dichiarazioni, al momento dell'interrogazione. Non viene prodotto un risultato ambiguo per tale operazione. Queste situazioni non sono violazioni da attribuire al documento progettuale. La verifica automatica di tutte le possibili stringhe di espressioni regolari arbitrarie non costituisce una capacità del loader.
+
+La generazione degli identificativi e la derivazione della natura documentale richiedono dichiarazioni adeguate ai rispettivi servizi; il loader non inverte espressioni regolari per produrre identificativi e non contiene regole di selezione funzionale o di sicurezza. La validazione dei documenti, inclusi i controlli comuni di struttura e di relazione descritti nelle sezioni precedenti, è responsabilità dei rispettivi validatori.

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / 'tools'
 SUITES = (
     ('common', 'ddta_markdown/tests/functional'),
+    ('documentation-tool', 'tests'),
     ('diagnostic-tool', 'tests'),
     ('ontology-tool', 'tests'),
     ('vocabulary-tool', 'tests'),
@@ -26,6 +27,7 @@ SUITES = (
 FILE_ISOLATED_SUITES = frozenset({('security-tool', 'tests/integration')})
 IMPORT_ROOTS = (
     'vscode-tool/server', 'common', 'ontology-tool', 'diagnostic-tool',
+    'documentation-tool',
     'vocabulary-tool', 'shacl-tool', 'pattern-tool', 'visualization-tool/src',
     'security-tool',
 )

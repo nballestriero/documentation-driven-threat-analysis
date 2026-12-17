@@ -1,0 +1,421 @@
+"""Load version-1 normative document contracts (DS-01–10)."""
+from __future__ import annotations
+
+import ntpath
+import re
+from dataclasses import replace
+from pathlib import Path, PureWindowsPath
+from types import MappingProxyType
+from typing import Any, NoReturn
+
+import yaml
+from ddta_markdown import MarkdownDocument, SourceSpan, parse_file
+from ddta_yaml import load_yaml
+
+from .schema_models import (
+    CommonSchema, DocumentSchemaError, DocumentSchemaSnapshot,
+    DocumentTypeSchema, IdentitySchema,
+    MetadataField, OntologySchema, ParentSchema, ProjectDocumentSchema,
+    SchemaOrigin, SectionsSchema, VerificationSchema,
+)
+
+SCHEMA_INFO = 'yaml ddta-document-schema'
+SCHEMA_VERSION = 1
+
+
+
+class _RecordReader:
+    """Validate primitive values with a common, block-local error location."""
+
+    def __init__(self, origin: SchemaOrigin) -> None:
+        """Bind helpers to the normative declaration being interpreted."""
+        self.origin = origin
+
+    def fail(self, field: str, message: str) -> NoReturn:
+        """Reject the contract with block provenance (DS-03, DS-06)."""
+        raise DocumentSchemaError(message, self.origin, field)
+
+    def mapping(self, value: Any, field: str, required: tuple[str, ...] = (),
+                optional: tuple[str, ...] = ()) -> dict[str, Any]:
+        """Check required and permitted keys of a fixed-shape mapping."""
+        if not isinstance(value, dict):
+            self.fail(field, 'Expected a mapping')
+        missing = set(required) - value.keys()
+        unknown = value.keys() - set(required) - set(optional)
+        if missing or unknown:
+            self.fail(field, f'Missing keys: {sorted(missing)}; '
+                      f'unknown keys: {sorted(unknown)}')
+        return value
+
+    def string(self, value: Any, field: str) -> str:
+        """Require a nonempty string without leading or trailing whitespace."""
+        if (not isinstance(value, str) or not value
+                or value != value.strip() or '\n' in value or '\r' in value):
+            self.fail(field, 'Expected a nonempty, trimmed string')
+        return value
+
+    def boolean(self, value: Any, field: str) -> bool:
+        """Require a YAML boolean, not an integer or string."""
+        if type(value) is not bool:
+            self.fail(field, 'Expected a boolean')
+        return value
+
+    def integer(self, value: Any, field: str) -> int:
+        """Require a nonnegative integer, excluding booleans."""
+        if type(value) is not int or value < 0:
+            self.fail(field, 'Expected a nonnegative integer')
+        return value
+
+    def strings(self, value: Any, field: str) -> tuple[str, ...]:
+        """Read an ordered list of unique strings."""
+        if not isinstance(value, list):
+            self.fail(field, 'Expected a list')
+        items = tuple(self.string(item, field) for item in value)
+        if len(items) != len(set(items)):
+            self.fail(field, 'Duplicate list entries')
+        return items
+
+    def pattern(self, value: Any, field: str) -> re.Pattern[str]:
+        """Compile the declared expression, rejecting invalid syntax."""
+        expression = self.string(value, field)
+        try:
+            return re.compile(expression)
+        except re.error as exc:
+            self.fail(field, f'Invalid regular expression: {exc}')
+
+    def segment(self, value: Any, field: str) -> str:
+        """Require one portable, literal filesystem component."""
+        name = self.string(value, field)
+        # ntpath.isreserved is available from Python 3.13; support the
+        # declared Python 3.11 minimum without deprecation warnings.
+        is_reserved = getattr(ntpath, 'isreserved', None)
+        reserved = (is_reserved(name) if is_reserved is not None
+                    else PureWindowsPath(name).is_reserved())
+        if (name in ('.', '..') or name.endswith('.')
+                or any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name)
+                or reserved):
+            self.fail(field, 'Expected one portable path component')
+        return name
+
+
+def _read_common(data: dict[str, Any], r: _RecordReader) -> CommonSchema:
+    """Validate the common metadata vocabulary and language version."""
+    r.mapping(data, 'common', ('record', 'version', 'metadata',
+                              'additionalMetadata'))
+    version = r.integer(data['version'], 'version')
+    if version != SCHEMA_VERSION:
+        r.fail('version', f'Unsupported version {version}')
+    raw = data['metadata']
+    if not isinstance(raw, dict):
+        r.fail('metadata', 'Expected a mapping')
+    fields: dict[str, MetadataField] = {}
+    for name, value in raw.items():
+        field = f'metadata.{r.string(name, "metadata key")}'
+        spec = r.mapping(value, field, ('type',),
+                         ('required', 'allowedValues', 'uniqueItems'))
+        kind = r.string(spec['type'], field + '.type')
+        if kind not in ('string', 'documentReference',
+                        'documentReferenceList'):
+            r.fail(field + '.type', f'Unsupported type {kind!r}')
+        if name == 'parent' and 'required' in spec:
+            r.fail(field, 'Parent requirement is defined by hierarchy')
+        if name != 'parent' and 'required' not in spec:
+            r.fail(field, 'Missing required flag')
+        required = (r.boolean(spec['required'], field + '.required')
+                    if 'required' in spec else None)
+        values = None
+        if 'allowedValues' in spec:
+            values = r.strings(spec['allowedValues'], field + '.allowedValues')
+            if kind != 'string' or not values:
+                r.fail(field,
+                       'allowedValues requires a nonempty string domain')
+        unique = None
+        if 'uniqueItems' in spec:
+            unique = r.boolean(spec['uniqueItems'], field + '.uniqueItems')
+            if kind != 'documentReferenceList':
+                r.fail(field, 'uniqueItems requires a reference list')
+        fields[name] = MetadataField(kind, required, values, unique)
+    roles = {'id': 'string', 'title': 'string', 'status': 'string',
+             'parent': 'documentReference',
+             'dependsOn': 'documentReferenceList'}
+    for name, kind in roles.items():
+        if name not in fields or fields[name].type != kind:
+            r.fail(f'metadata.{name}', f'Required role of type {kind}')
+    for name in ('id', 'title', 'status'):
+        if not fields[name].required:
+            r.fail(f'metadata.{name}', 'Mandatory common role')
+    if fields['status'].allowed_values is None:
+        r.fail('metadata.status', 'Expected declared status values')
+    additional = r.boolean(data['additionalMetadata'], 'additionalMetadata')
+    if additional:
+        r.fail('additionalMetadata', 'Open metadata is not supported in v1')
+    return CommonSchema(
+        version, MappingProxyType(fields), additional, r.origin,
+    )
+
+
+def _read_identity(value: Any, r: _RecordReader) -> IdentitySchema:
+    """Compile identity and sequence patterns; validate layout templates."""
+    data = r.mapping(value, 'identity', ('pattern', 'filename', 'directory'),
+                     ('sequenceKeyPattern',))
+    pattern = r.pattern(data['pattern'], 'identity.pattern')
+    if pattern.fullmatch('') is not None:
+        r.fail('identity.pattern', 'An empty identifier is not admissible')
+    filename = r.string(data['filename'], 'identity.filename')
+    if filename != '{id}.md':
+        r.fail('identity.filename', 'Only {id}.md is supported in v1')
+    directory = r.segment(data['directory'], 'identity.directory')
+    sequence = None
+    if 'sequenceKeyPattern' in data:
+        sequence = r.pattern(data['sequenceKeyPattern'],
+                             'identity.sequenceKeyPattern')
+        if sequence.groups != 1:
+            r.fail('identity.sequenceKeyPattern',
+                   'Expected exactly one capture group')
+    return IdentitySchema(pattern, filename, directory, sequence, r.origin)
+
+
+def _read_parent(value: Any, r: _RecordReader) -> ParentSchema:
+    """Read allowed parent categories without category-specific branches."""
+    hierarchy = r.mapping(value, 'hierarchy', ('parent',))
+    data = r.mapping(hierarchy['parent'], 'hierarchy.parent', ('allowed',),
+                     ('required', 'categories'))
+    allowed = r.boolean(data['allowed'], 'hierarchy.parent.allowed')
+    if not allowed:
+        if set(data) != {'allowed'}:
+            r.fail('hierarchy.parent',
+                   'Forbidden parent cannot have other rules')
+        return ParentSchema(False, False, ())
+    r.mapping(data, 'hierarchy.parent', ('allowed', 'required', 'categories'))
+    required = r.boolean(data['required'], 'hierarchy.parent.required')
+    categories = r.strings(data['categories'], 'hierarchy.parent.categories')
+    if not categories:
+        r.fail('hierarchy.parent.categories', 'Expected at least one category')
+    return ParentSchema(True, required, categories)
+
+
+def _read_sections(value: Any, r: _RecordReader) -> SectionsSchema:
+    """Acquire section names and reject conflicting membership rules."""
+    data = r.mapping(value, 'sections',
+                     ('required', 'optional', 'additionalSections'))
+    required = r.strings(data['required'], 'sections.required')
+    optional = r.strings(data['optional'], 'sections.optional')
+    if set(required) & set(optional):
+        r.fail('sections', 'Required and optional sections overlap')
+    additional = r.boolean(data['additionalSections'],
+                           'sections.additionalSections')
+    return SectionsSchema(required, optional, additional)
+
+
+def _read_ontology(value: Any, r: _RecordReader) -> OntologySchema:
+    """Check the presence policy for Turtle without parsing project RDF."""
+    data = r.mapping(value, 'ontology', ('allowed',), ('required',))
+    allowed = r.boolean(data['allowed'], 'ontology.allowed')
+    if allowed and 'required' not in data:
+        r.fail('ontology.required', 'Missing required flag')
+    required = r.boolean(data.get('required', False), 'ontology.required')
+    if required and not allowed:
+        r.fail('ontology', 'Turtle cannot be both forbidden and required')
+    return OntologySchema(allowed, required)
+
+
+def _read_verification(value: Any, sections: SectionsSchema,
+                       r: _RecordReader) -> VerificationSchema:
+    """Read the verification contract and resolve its section reference."""
+    data = r.mapping(value, 'verification', ('section', 'identifierPattern',
+                     'minItems', 'uniqueIdentifiers', 'referenceFormat'))
+    section = r.string(data['section'], 'verification.section')
+    minimum = r.integer(data['minItems'], 'verification.minItems')
+    if section not in sections.required + sections.optional:
+        r.fail('verification.section', 'Section is not declared')
+    if minimum and section not in sections.required:
+        r.fail('verification.section',
+               'Positive minimum requires a mandatory section')
+    pattern = r.pattern(data['identifierPattern'],
+                        'verification.identifierPattern')
+    if pattern.fullmatch('') is not None:
+        r.fail('verification.identifierPattern',
+               'Empty identifier is not admissible')
+    unique = r.boolean(data['uniqueIdentifiers'],
+                       'verification.uniqueIdentifiers')
+    reference = r.string(data['referenceFormat'],
+                         'verification.referenceFormat')
+    if reference != '{id}:{verificationId}':
+        r.fail('verification.referenceFormat',
+               'Unsupported reference format in v1')
+    return VerificationSchema(section, pattern, minimum, unique, reference)
+
+
+def _read_category(data: dict[str, Any], common: CommonSchema,
+                   r: _RecordReader) -> DocumentTypeSchema:
+    """Resolve inherited field requirements once for all consumers (DS-04)."""
+    r.mapping(data, 'documentType',
+              ('record', 'category', 'extends', 'identity', 'hierarchy',
+               'sections', 'ontology'), ('verification',))
+    category = r.string(data['category'], 'category')
+    if data['extends'] != 'common':
+        r.fail('extends', 'Expected the common contract')
+    identity = _read_identity(data['identity'], r)
+    parent = _read_parent(data['hierarchy'], r)
+    sections = _read_sections(data['sections'], r)
+    ontology = _read_ontology(data['ontology'], r)
+    verification = None
+    if 'verification' in data:
+        verification = _read_verification(data['verification'], sections, r)
+    fields = dict(common.metadata)
+    if parent.allowed:
+        fields['parent'] = replace(fields['parent'], required=parent.required)
+    else:
+        del fields['parent']
+    return DocumentTypeSchema(category, identity, MappingProxyType(fields),
+                              common.additional_metadata, parent, sections,
+                              ontology, verification, r.origin, common.origin)
+
+
+def _read_project(data: dict[str, Any],
+                  r: _RecordReader) -> ProjectDocumentSchema:
+    """Interpret the distinct project-root document contract."""
+    r.mapping(data, 'projectDocument', ('record', 'identity', 'cardinality',
+                                      'metadata', 'sections', 'ontology'))
+    identity = r.mapping(data['identity'], 'identity',
+                         ('filename', 'location'))
+    filename = r.segment(identity['filename'], 'identity.filename')
+    if not filename.endswith('.md') or identity['location'] != 'projectRoot':
+        r.fail('identity', 'Expected a Markdown filename at projectRoot')
+    counts = r.mapping(data['cardinality'], 'cardinality', ('min', 'max'))
+    minimum = r.integer(counts['min'], 'cardinality.min')
+    maximum = r.integer(counts['max'], 'cardinality.max')
+    if maximum != 1 or minimum > maximum:
+        r.fail('cardinality',
+               'Expected a consistent fixed-file cardinality, max 1')
+    metadata = r.mapping(data['metadata'], 'metadata', ('allowed',))
+    sections = r.mapping(data['sections'], 'sections', ('additionalSections',))
+    allowed = r.boolean(metadata['allowed'], 'metadata.allowed')
+    additional = r.boolean(sections['additionalSections'],
+                           'sections.additionalSections')
+    ontology = _read_ontology(data['ontology'], r)
+    if allowed or not additional or ontology.allowed:
+        r.fail('projectDocument',
+               'v1 supports a discursive project document only')
+    return ProjectDocumentSchema(filename, 'projectRoot', minimum, maximum,
+                                 allowed, SectionsSchema((), (), additional),
+                                 ontology, r.origin)
+
+
+def _check_categories(categories: dict[str, DocumentTypeSchema]) -> None:
+    """Resolve category references and reject detectable ambiguity (DS-05)."""
+    patterns: set[str] = set()
+    directories: set[str] = set()
+    names: set[str] = set()
+    for name, schema in categories.items():
+        r = _RecordReader(schema.origin)
+        unknown = set(schema.parent.categories) - categories.keys()
+        if unknown:
+            r.fail('hierarchy.parent.categories',
+                   f'Unknown categories: {sorted(unknown)}')
+        if name.casefold() in names:
+            r.fail('category', 'Case-insensitive category collision')
+        if schema.identity.pattern.pattern in patterns:
+            r.fail('identity.pattern', 'Duplicate category identity pattern')
+        directory = schema.identity.directory.casefold()
+        if directory in directories:
+            r.fail('identity.directory', 'Category directory collision')
+        patterns.add(schema.identity.pattern.pattern)
+        directories.add(directory)
+        names.add(name.casefold())
+    # A required-parent category needs a possible finite path to a root.
+    # This is not a prohibition on recursive category definitions: optional
+    # parents or alternative routes to a root make such schemas realizable.
+    reachable = {name for name, item in categories.items()
+                 if not item.parent.required}
+    while True:
+        expanded = reachable | {
+            name for name, item in categories.items()
+            if reachable.intersection(item.parent.categories)
+        }
+        if expanded == reachable:
+            break
+        reachable = expanded
+    for name, item in categories.items():
+        if name not in reachable:
+            _RecordReader(item.origin).fail(
+                'hierarchy.parent.categories',
+                'No possible finite parent path to a root',
+            )
+
+
+def load_schema_document(document: MarkdownDocument) -> DocumentSchemaSnapshot:
+    """Load all normative records from an existing Markdown snapshot.
+
+    Args:
+        document: Original Markdown acquisition, including source positions.
+
+    Returns:
+        Fully resolved, immutable version-1 contract snapshot.
+
+    Raises:
+        DocumentSchemaError: Invalid, incompatible or unsupported contract.
+
+    References:
+        DS-01–09; DDTA_DOCUMENTATION.md sections 3–7 and 9–10.
+    """
+    common = None
+    project = None
+    records: list[tuple[dict[str, Any], _RecordReader]] = []
+    for block in document.find_fenced_blocks(info=SCHEMA_INFO):
+        r = _RecordReader(SchemaOrigin(document.source_id, block.span))
+        if not block.closed or not block.top_level:
+            r.fail('record', 'Expected a closed, top-level normative fence')
+        try:
+            data = load_yaml(block.content, key_policy='string', eager=True)
+        except (ValueError, yaml.YAMLError) as exc:
+            raise DocumentSchemaError(str(exc), r.origin, 'YAML') from exc
+        if not isinstance(data, dict):
+            r.fail('record', 'Expected a YAML mapping')
+        record = r.string(data.get('record'), 'record')
+        if record == 'common':
+            if common is not None:
+                r.fail('record', 'Duplicate common record')
+            common = _read_common(data, r)
+        elif record == 'projectDocument':
+            if project is not None:
+                r.fail('record', 'Duplicate projectDocument record')
+            project = _read_project(data, r)
+        elif record == 'documentType':
+            records.append((data, r))
+        else:
+            r.fail('record', f'Unsupported record {record!r}')
+    if common is None or project is None or not records:
+        raise DocumentSchemaError(
+            'Missing common, projectDocument or documentType record',
+            SchemaOrigin(document.source_id,
+                         SourceSpan(0, len(document.source))),
+            'record',
+        )
+    categories: dict[str, DocumentTypeSchema] = {}
+    for data, r in records:
+        schema = _read_category(data, common, r)
+        if schema.category in categories:
+            r.fail('category', 'Duplicate category')
+        categories[schema.category] = schema
+    _check_categories(categories)
+    return DocumentSchemaSnapshot(
+        document, common, MappingProxyType(categories), project,
+    )
+
+
+def load_schema_file(path: str | Path) -> DocumentSchemaSnapshot:
+    """Acquire the UTF-8 guide once and delegate to the snapshot facade.
+
+    Args:
+        path: Path to the normative Markdown guide.
+
+    Returns:
+        Resolved snapshot, identical in semantics to in-memory loading.
+
+    Raises:
+        OSError: Source could not be read.
+        UnicodeDecodeError: Source is not UTF-8.
+        DocumentSchemaError: Contract is invalid or unsupported.
+    """
+    return load_schema_document(parse_file(path))
