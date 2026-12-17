@@ -869,7 +869,7 @@ L'assistenza alla scrittura del Turtle deve poter valorizzare gli individui già
 
 ### 13.3 Perimetro realizzativo
 
-Il Document Schema Loader acquisisce i contratti dichiarativi consolidati nella R7. L'acquisizione dei singoli documenti progettuali e la costruzione dell'indice di progetto sono responsabilità del Document Index. La validazione, la generazione, l'editing, la navigazione e la composizione restano obiettivi strumentali distinti; il loader non li realizza. La [guida di utilizzo](DDTA_DOCUMENTATION_USAGE.md) e la [guida interna](DDTA_DOCUMENTATION_INTERNALS.md) descrivono le interfacce operative.
+Il Document Schema Loader acquisisce i contratti dichiarativi consolidati nella R7. L'acquisizione dei singoli documenti progettuali e la costruzione dell'indice di progetto sono responsabilità del Document Index. La validazione, la generazione, l'editing, la navigazione e la composizione sono responsabilità distinte; il loader non le realizza. Lo Structure Validator avvia i controlli formali descritti in §13.6. La [guida di utilizzo](DDTA_DOCUMENTATION_USAGE.md) e la [guida interna](DDTA_DOCUMENTATION_INTERNALS.md) descrivono le interfacce operative.
 
 ### 13.4 Acquisizione dei contratti normativi — Document Schema Loader
 
@@ -959,4 +959,69 @@ Un indicatore separato esprime l'assenza di errori fisici di acquisizione nel pe
 
 L'ingresso da snapshot ammette evidenze di errore di accesso/risoluzione o decodifica già acquisite dal chiamante. Sono distinte dai percorsi dei documenti leggibili e dai percorsi esclusi; non si ammettono path logici duplicati o simultaneamente acquisiti e falliti nella stessa revisione. Entrambi gli ingressi producono lo stesso modello immutabile. Il Workspace può quindi conservare il controllo del perimetro, della lettura e delle revisioni senza richiedere al Document Index una seconda acquisizione.
 
-Con questi servizi si completa il Document Index v0.2.0; la versione del linguaggio normativo resta 1. I due validatori indipendenti, i servizi di generazione e selezione e l'integrazione nell'unico Language Server restano sviluppi distinti.
+Con questi servizi si completa il Document Index v0.2.0; la versione del linguaggio normativo resta 1. La validazione strutturale e relazionale, i servizi di generazione e selezione e l'integrazione nell'unico Language Server sono sviluppi distinti dall'indice.
+
+### 13.6 Structure Validator
+
+Lo Structure Validator verifica la conformità documentale, non la qualità metodologica della progettazione. Consuma il Document Index e il contratto normativo contenuto nello stesso snapshot. Il Relations Validator, indipendente, verifica risoluzione e categoria di destinazione dei riferimenti, autoriferimenti, cicli gerarchici e altre condizioni sulle relazioni. La forma dei riferimenti e i vincoli locali sui campi dichiarati, compresa l'unicità degli elementi di una lista ove richiesta dal contratto, sono responsabilità strutturali: non vanno duplicati nel Relations Validator.
+
+| ID | Requisito software |
+|---|---|
+| DV-S01 | Riutilizzare Document Index e Schema Snapshot esistenti, operando sulla revisione fornita. |
+| DV-S02 | Verificare numero, posizione, ammissibilità, chiusura e acquisizione dei fence dei metadati. |
+| DV-S03 | Verificare campi obbligatori, ammessi, tipi, valori e vincoli locali dichiarati. |
+| DV-S04 | Verificare identificativo, nome del file e collocazione dichiarata. |
+| DV-S05 | Verificare l'unicità degli identificativi e delle chiavi di progressione nell'ambito di progetto. |
+| DV-S06 | Verificare presenza, unicità e corrispondenza del titolo H1. |
+| DV-S07 | Verificare sezioni H2 obbligatorie, ammesse e duplicate. |
+| DV-S08 | Verificare ammissibilità e obbligatorietà dei blocchi Turtle, senza interpretarli semanticamente. |
+| DV-S09 | Verificare formato, cardinalità e unicità delle Verification. |
+| DV-S10 | Verificare presenza e conformità del Project Framing. |
+| DV-S11 | Produrre evidenze localizzabili nelle revisioni originali, distinguendo riconoscimento e classificazione. |
+| DV-S12 | Distinguere le violazioni accertate dai controlli non valutabili per insufficienza delle informazioni; non perdere violazioni accertate. |
+| DV-S13 | Supportare nuove categorie che utilizzano i costrutti dichiarativi supportati senza modifiche Python dedicate. |
+| DV-S14 | Operare indipendentemente da VS Code, RDF e Relations Validator. |
+
+#### 13.6.1 Metadati e identità
+
+Il validatore realizza DV-S01–04 per il singolo documento e gli aspetti pertinenti di DV-S11–14. L'API riceve l'indice e un percorso logico esatto. Non legge file, non seleziona un contratto dal nome o dalla cartella in presenza di un ID invalido, non ricalcola l'acquisizione dei metadati e non modifica il modello. Una sorgente esplicitamente richiesta ma non acquisita produce controlli non valutabili e conserva l'errore di sorgente. Un percorso sconosciuto o escluso non è un candidato e costituisce un errore del chiamante.
+
+Per un documento ordinario si richiede esattamente un fence DDTA chiuso, di primo livello, prima di ogni contenuto non bianco. Si utilizzano gli errori effettivi dell'acquisizione YAML. Fence concorrenti, incompleti o non interpretati non consentono di verificare i campi della dichiarazione: non si generano violazioni derivate dalla loro presunta assenza. Un unico mapping acquisibile ma mal posizionato rimane disponibile per i controlli indipendenti.
+
+Con categoria risolta si applica il contratto effettivo, inclusa l'ammissibilità di parent. Con categoria non risolta si verificano soltanto i vincoli già determinati dal contratto comune, senza supporre obblighi o divieti specifici di categoria. L'esito del controllo sui campi rimane incompleto. I valori devono rispettare il tipo effettivo senza conversioni implicite; un titolo obbligatorio non può essere vuoto o composto soltanto da spazi. I riferimenti singoli e gli elementi delle sequenze devono essere stringhe che corrispondono a un identificativo di una categoria dichiarata; si applica l'unicità locale quando richiesta. Non si verifica ancora il target né la categoria ammessa del padre. Ambiguità dei pattern manifestate da un nuovo valore di riferimento restano errori della guida normativa, non violazioni del progetto.
+
+L'identificativo scritto deve risolvere una categoria. Quando manca o non è stringa, la relativa violazione è riconosciuta dai controlli sui campi e il controllo identificativo non è valutabile; quando è stringa ma incongruente con i pattern si riconosce la violazione di formato senza dedurne una categoria. Il nome del file deve essere quello del template dichiarato; la collocazione è direttamente nella cartella dichiarata, senza sottocartelle o normalizzazione della grafia. Il confronto del percorso logico è esatto anche su filesystem insensibili al caso. Il nome convenzionale osservato del Project Framing seleziona il suo contratto distinto: metadati vietati e percorso esatto nella radice; non si applicano i campi ordinari. La presenza globale non è un controllo locale; per i Turtle si applica il contratto distinto (13.6.2).
+
+I risultati immutabili conservano codice di violazione, requisito, descrizione, campo logico se pertinente, evidenze sorgente e origini normative. Le coordinate sono quelle del Markdown Service: si usa il fence per i campi YAML, l'intervallo del documento per metadati mancanti, un'evidenza di percorso senza intervallo quando non esiste un ancoraggio testuale pertinente. Non si fabbricano posizioni puntuali YAML. I risultati non contengono severità; la classificazione mediante il Diagnostic Service comune e le politiche esterne è separata dal riconoscimento (13.6.4).
+
+Gli esiti logici sono `conform`, `nonconform` e `not-evaluable`. Un controllo può avere violazioni accertate e parti non valutabili contemporaneamente: lo stato espone le violazioni mentre l'indicatore di completezza conserva l'informazione sulla parte non verificata. I controlli non applicabili non sono inclusi. Completezza e conformità sono relative al profilo realmente eseguito, non certificano la conformità complessiva del documento o del progetto.
+
+#### 13.6.2 Titolo, sezioni, Turtle e Verification
+
+Il profilo `local-structure` comprende DV-S02–04 e DV-S06–09, con i controlli applicabili al contratto effettivo. Project Framing ha soltanto i controlli locali su metadati, posizione e Turtle. Se non esiste un mapping utilizzabile, il validatore non presume una categoria o una struttura ordinaria; se la categoria è irrisolta ma il mapping è disponibile valuta l'H1 del contratto comune e non presume le altre regole.
+
+Il titolo è l'unico H1 al livello radice Markdown e segue direttamente il fence dei metadati salvo spaziature. La corrispondenza confronta il titolo scritto, compresi Unicode e markup inline, non il testo renderizzato. Le sezioni metodologiche sono gli H2 radice; i nomi si confrontano esattamente. Le intestazioni annidate e quelle rappresentate in esempi letterali non costituiscono sezioni metodologiche; H3 e livelli successivi possono organizzare il testo. Presenza, ripetizioni e ammissibilità delle sezioni derivano dai contratti.
+
+Per uniformità con la selezione degli altri servizi, un fence Turtle utilizzabile ha info string normalizzata esatta `turtle`, apertura a colonna zero, contesto radice e chiusura riconosciuta dal Markdown Service. Il divieto di Turtle si applica alle occorrenze effettive di fence con linguaggio `turtle`, anche se non utilizzabili. Un fence Turtle richiesto ma malformato produce una violazione specifica; non viene dichiarato assente. Non si verifica qui la sintassi RDF né la semantica composta.
+
+La sezione di Verification è quella indicata dal contratto. Una condizione è una voce di lista radice della sezione (ordinata o puntata); il prefisso della prima riga contiene un identificativo conforme al pattern, scritto in chiaro o delimitato da `**` o `__`, un separatore e un testo iniziale non vuoto. Il separatore canonico è il trattino lungo con spazi, come nell'esempio della sezione 10.4; sono ammesse anche le varianti con trattino medio/corto delimitate da spazi e i due punti seguiti da spazio. Il testo può proseguire nelle righe successive; le voci annidate, le citazioni e gli esempi non sono condizioni autonome. Il minimo conta le voci formalmente valide e l'unicità si verifica separatamente sugli identificativi riconosciuti. Non si richiede consecutività numerica né si deduce l'identificativo dal numero della lista.
+
+Una sezione di Verification mancante o ripetuta non viene scelta arbitrariamente: l'esito specifico non è valutabile; i controlli H2 conservano le proprie osservazioni. Un fence radice non chiuso può nascondere parte della struttura; le assenze che non possono essere accertate rimangono non valutabili, mentre le violazioni già osservate vengono conservate. Le evidenze puntano ai titoli, fence, voci di lista o intervalli originali pertinenti, e alle origini dei contratti.
+
+#### 13.6.3 Controlli globali e sufficienza del perimetro
+
+Il profilo `project-structure` compone i risultati locali dei candidati acquisiti con gli esiti DV-S05 e DV-S10. Il chiamante dichiara esplicitamente se il perimetro fornito all'indice è completo (`complete`) o parziale (`partial`); il validatore non scopre autonomamente altri file, non trasforma l'acquisizione fisicamente completa in garanzia di copertura e non seleziona implicitamente documenti in base alle relazioni o ai contenuti RDF. Le sorgenti fallite rimangono nel risultato, distinte dalle violazioni documentali. I percorsi esclusi dall'indice non sono trattati come candidati.
+
+Per DV-S05 i gruppi di occorrenze degli ID validi e delle chiavi di progressione sono quelli già indicizzati. La ripetizione di un ID valido in più documenti ordinari produce un finding con tutte le evidenze pertinenti. Anche una dichiarazione concorrente all'interno di un documento è evidenza della ripetizione scritta in documenti distinti: non viene scelta come identità effettiva. Più fence nello stesso documento sono già oggetto del DV-S02 locale, non costituiscono da soli due documenti. Gli ID non conformi al pattern restano violazioni locali di formato, non ID validi ai fini dell'unicità; il documento speciale non acquisisce un'identità ordinaria dai metadati che gli sono vietati. Non si assegnano identità a partire dai nomi dei file.
+
+La chiave di progressione è univoca nel gruppo della categoria dichiarata: la ripetizione fra identificativi differenti di documenti distinti produce un finding specifico. Quando il gruppo ripete soltanto lo stesso ID si conserva il solo finding di ID duplicato. Nessuna regola specifica per una categoria o una generazione di chiavi è aggiunta dal validatore. Un perimetro parziale, una sorgente non acquisita o uno o più candidati ordinari privi di identità effettiva risolta rendono incompleto DV-S05, senza scartare conflitti osservati.
+
+Per DV-S10 si usano il nome convenzionale, la posizione e la cardinalità dichiarati nella scheda del documento speciale. Il controllo della presenza richiesta riguarda l'esatto percorso logico nella radice; se il perimetro è completo e tale percorso non è né acquisito né registrato come fallito, l'assenza è accertata. Una sorgente fallita al percorso esatto non dimostra l'assenza. Il limite superiore conta tutti i candidati osservati con il nome convenzionale (anche con grafia non esatta o fuori posizione), senza scegliere arbitrariamente un candidato. Una sorgente fallita con nome convenzionale può impedire il completamento del controllo; fallimenti di altri percorsi non possono nascondere la sorgente al percorso esatto in un perimetro dichiarato completo. I controlli locali sulla posizione, sui metadati e sui Turtle dei candidati speciali non vengono duplicati. Un finding di assenza usa l'evidenza del percorso atteso senza inventare intervalli di testo; quello di duplicazione conserva i percorsi osservati.
+
+Il risultato di progetto è completo soltanto con perimetro dichiarato completo, nessuna sorgente fallita e tutti gli esiti locali e globali valutabili. Una violazione accertata prevale nello stato logico globale; in sua assenza un risultato incompleto è `not-evaluable`. Queste condizioni non verificano l'esistenza dei target delle relazioni, la compatibilità delle categorie padre, i cicli gerarchici, la sintassi RDF o il soddisfacimento dei requisiti.
+
+#### 13.6.4 Riconoscimento e classificazione
+
+I findings strutturali immutabili conservano codice, requisito, descrizione, eventuale campo logico, evidenze sorgente e origini normative. L'adattatore `classify_structure_findings` prepara dizionari indipendenti e usa la funzione di classificazione del Diagnostic Service comune con la politica selezionata dal chiamante. Il catalogo strutturale e la politica di riferimento sono file YAML distinti in `diagnostics/`; la politica fornita classifica come errore le violazioni formali accertate. Non si carica automaticamente una politica, non si modifica lo stato logico in base alla severità e non si introducono fallback autonomi. Se manca la classificazione di un codice si applica il contratto di errore di configurazione del Diagnostic Service. L'incompletezza resta esposta negli esiti e nelle evidenze di sorgente fallita, non viene classificata come violazione inventata.
+
+I record classificati sono trasportabili e mantengono gli intervalli Unicode originali o l'assenza esplicita di intervallo. Non sono ancora diagnostiche LSP: pubblicazione, conversione delle coordinate e associazione alla revisione corrente spettano all'integrazione editor. Il validatore strutturale rimane indipendente dal Relations Validator, da RDF e da VS Code.

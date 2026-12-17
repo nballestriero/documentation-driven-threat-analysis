@@ -109,7 +109,7 @@ Durante la costruzione mappe e liste sono locali e mutabili. Alla pubblicazione 
 | DI-10 | API indipendente da RDF, editor e diagnostica | Suite standalone |
 | DI-11–12 | Schema effettivo e segnali di candidatura | `test_extension`, `test_candidate_signals`, `test_unrelated_turtle`, `test_special_document` |
 
-La lettura fisica è un servizio di convenienza standalone; durante l'editing la gestione del perimetro, delle revisioni e dei buffer rimane responsabilità del Workspace. Le interrogazioni esplicite sono definite nel seguito senza cambiare la distinzione tra evidenza scritta e risoluzione. Non sono ancora realizzati i validatori, i servizi RDF o la selezione transitiva.
+La lettura fisica è un servizio di convenienza standalone; durante l'editing la gestione del perimetro, delle revisioni e dei buffer rimane responsabilità del Workspace. Le interrogazioni esplicite sono definite nel seguito senza cambiare la distinzione tra evidenza scritta e risoluzione. Lo Structure Validator usa l'indice senza modificarlo; il Relations Validator, i servizi RDF e la selezione transitiva sono responsabilità separate.
 
 ## 8. API di interrogazione e risoluzione
 
@@ -125,4 +125,71 @@ Le interrogazioni sono metodi di `DocumentIndex`: applicano filtri su osservazio
 | DI-14 | `resolve_identifier`, `IdentifierResolution` | `test_resolved`, `test_resolution_not_validation`, `test_missing_not_observed`, `test_ambiguous_distinct_files`, `test_ambiguous_even_with_effective_occurrence`, `test_ambiguous_same_file`, `test_non_effective_single_occurrence`, `test_resolution_immutable` |
 | DI-15 | Perimetro unico e `acquisition_complete` | `test_incomplete_file_acquisition`, `test_external_failure_evidence`, `test_failure_only_scope`, `test_duplicate_failure_paths`, `test_invalid_failure_evidence` |
 
-La distribuzione del Documentation Tool passa a 0.2.0 per il Document Index; i produttori e i consumatori usano il contratto operativo corrente. Il formato delle dichiarazioni normative resta invariato. Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
+La distribuzione del Documentation Tool ha versione 0.3.0 e comprende il Document Index e lo Structure Validator; i produttori e i consumatori usano il contratto operativo corrente. Il formato delle dichiarazioni normative resta invariato. Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
+
+## 9. Structure Validator — profilo locale
+
+La Facade `validate_document_structure` in `structure.py` riceve `DocumentIndex` (Dependency Injection) e usa lo schema e il record della stessa revisione. I controlli sono funzioni distinte per gruppi di responsabilità, senza motore generico di regole, registro parallelo o condizioni per singola categoria. `_metadata_check` usa le evidenze `MetadataBlock` originali; `_fields_check` usa i campi effettivi o esclusivamente il contratto comune se la categoria non è risolta; `_field_violations` gestisce i tre tipi di campo supportati dalla versione 1; `_identity_check` confronta l'identità dichiarata e il percorso esatto; `_project_document_checks` usa il contratto speciale distinto. Le regole di esistenza, compatibilità e ciclicità dei target non sono ricostruite.
+
+Il modulo `structure_models` definisce dataclass frozen per evidenza, finding, esito di controllo e risultato. I gruppi di evidenze, origini, finding ed esiti sono tuple. Lo stato è derivato: prima le violazioni osservate, poi l'incompletezza, altrimenti conformità; l'indicatore separato `complete` non perde l'informazione sull'insufficienza di evidenze. Il profilo esplicito limita il significato della verifica. Il record e le occorrenze dell'indice non vengono riscritti. Non sono previste letture di file, parser aggiuntivi, cache, modifica della guida o generazione di ID. Il controllo dei riferimenti usa il resolver normativo dei pattern, non le mappe di destinazione del progetto.
+
+La localizzazione riusa `SourceSpan` e `SchemaOrigin`; un finding può collegare più fence. I campi YAML si localizzano al fence, non a coordinate di chiave ipotizzate. La classificazione è effettuata dall'adattatore separato descritto nella sezione 9.3. Nessun livello di severità è cablato.
+
+| Requisito | Realizzazione e prove permanenti in test_structure.py |
+|---|---|
+| DV-S01 | Facade; test_valid_local_profile, test_no_reacquisition, test_no_global_uniqueness, test_unknown_and_excluded_path |
+| DV-S02 | _metadata_check; test_missing_metadata, test_duplicate_metadata, test_nested_metadata, test_unclosed_metadata, test_malformed_yaml, test_duplicate_yaml_key, test_nonmapping_metadata, test_metadata_position, test_leading_whitespace, test_example_does_not_count |
+| DV-S03 | _fields_check, _field_violations; test_missing_mandatory_fields, test_forbidden_parent, test_unknown_field, test_wrong_scalar_types, test_invalid_status, test_blank_title, test_reference_format, test_scalar_reference_list, test_mixed_reference_list, test_empty_optional_list, test_ambiguous_reference_is_normative_error |
+| DV-S04 | _identity_check, _project_document_checks; test_empty_id, test_wrong_id_type, test_wrong_filename, test_wrong_directory, test_nested_directory, test_case_mismatch, test_project_document_local, test_project_document_forbidden_metadata, test_project_document_placement |
+| DV-S11 | Immutable Snapshot, SourceSpan; test_original_evidence_crlf, test_empty_document, test_unclassified_and_immutable, test_deterministic |
+| DV-S12 | Esiti e incompletezza indipendenti; test_unresolved_id_common_fields, test_missing_metadata, test_unreadable_source, test_peer_failure_does_not_invalidate_local_check |
+| DV-S13 | Contratti effettivi e comuni; test_new_category, test_changed_common_policy, test_new_common_field, test_configured_project_document_name |
+| DV-S14 | Indipendenza; test_relations_not_validated, test_no_reacquisition |
+
+### 9.1 Controlli del contenuto
+
+La Facade compone i controlli di metadati/identità con `_content_checks` in `structure_content.py`. Le funzioni `_title_check`, `_sections_check`, `_turtle_check` e `_verification_check` operano sulla stessa revisione e sullo stesso contratto. Non esiste un'altra API pubblica o un secondo profilo di metadati. I factory di evidenza/finding sono condivisi internamente in `structure_models.py`.
+
+Il Markdown Service decide l'esistenza, il tipo, la struttura, il contesto, la chiusura e gli intervalli di heading, section, fence e list item. Soltanto `_condition_prefix` interpreta la piccola grammatica specialistica di prefisso della condizione su una voce già acquisita (non analizza Markdown libero). Il pattern, sezione, minimo e unicità provengono da VerificationSchema. Non sono presenti condizioni per MR, DEC, FR o SR. Il controllo Turtle è strutturale, coerente con la selezione Workspace, senza chiamare RDFLib.
+
+Risultato e schema mantengono le loro proprietà immutabili. La Facade non esegue I/O. Un fence radice incompleto è trattato come evidenza di possibile contenuto non osservabile; le osservazioni positive rimangono disponibili. Non si inferiscono assenze dalla parte potenzialmente nascosta.
+
+| Requisito | Realizzazione e prove permanenti in test_structure_content.py |
+|---|---|
+| DV-S06 | _title_check; test_missing_title, test_duplicate_title, test_title_mismatch_provenance, test_title_position, test_setext_title, test_title_exact_written |
+| DV-S07 | _sections_check; test_required_section_missing, test_duplicate_section, test_exact_section_names, test_nested_headings, test_optional_and_subsections |
+| DV-S08 | _turtle_check; test_turtle_not_parsed, test_turtle_extra_info, test_nested_turtle, test_indented_turtle, test_unclosed_turtle, test_required_turtle, test_project_turtle_forbidden |
+| DV-S09 | _verification_check, _condition_prefix; test_verification_formats, test_verification_duplicate, test_verification_invalid_id, test_verification_empty_text, test_verification_nested_not_counted, test_verification_not_plain_prose, test_verification_nonconsecutive |
+| DV-S11–12 | test_crlf_unicode_evidence, test_unresolved_category, test_missing_verification_section, test_duplicate_verification_section, test_unclosed_root_does_not_invent_missing, test_unclosed_root_inside_verification, test_existing_violation_with_unclosed_root |
+| DV-S13 | test_new_category_content, test_changed_sections, test_additional_sections, test_required_turtle, test_changed_verification_minimum, test_changed_verification_pattern, test_changed_verification_section, test_changed_verification_uniqueness |
+| DV-S14 | test_turtle_not_parsed, test_literal_example, prove di non riacquisizione e indipendenza in test_structure.py |
+
+### 9.2 Controlli globali e composizione dei risultati
+
+`structure_project.py` espone `validate_project_structure(index, *, scope)`: una Facade distinta per il perimetro di progetto che compone la Facade locale senza chiamare di nuovo l'acquisizione. `_uniqueness_check` usa le mappe `by_identifier` e `by_sequence` senza ricostruire gruppi di parsing o reimplementare i pattern. La selezione delle occorrenze ordinarie valide mantiene anche quelle non effettive, quando mostrano una ripetizione tra percorsi distinti. Si distingue la collisione di identità dalla collisione di chiave fra ID differenti. Le evidenze riportano i fence originali e le origini delle schede; l'ordine è quello deterministico dell'indice.
+
+`_framing_check` riusa `find_documents(project_document_name=True)` e le osservazioni dei percorsi falliti. Il confronto esatto con il nome della radice e il limite superiore dichiarato hanno significati distinti. Il flag di presenza del nome non certifica la collocazione. Le regole locali non si ripetono. `ProjectStructureResult` è uno snapshot frozen con i risultati locali, due esiti globali e gli errori di sorgente. Il perimetro è un argomento obbligatorio della Facade; non viene ricavato da `acquisition_complete`. Le property derivano completezza e stato senza introdurre un secondo stato mutabile.
+
+| Requisito | Realizzazione e prove permanenti in test_structure_project.py |
+|---|---|
+| DV-S05 | _uniqueness_check; test_duplicate_identity_cross_document, test_duplicate_same_file_only_local, test_disputed_declaration_cross_document, test_invalid_ids_not_global, test_sequence_conflict, test_no_sequence_duplicate_for_same_id, test_both_conflict_types, test_sequence_category_isolation |
+| DV-S10 | _framing_check e controlli locali; test_empty_complete_project, test_framing_duplicate, test_framing_wrong_case, test_framing_wrong_path, test_framing_metadata_and_turtle_local |
+| DV-S11 | test_duplicate_identity_cross_document, test_determinism, test_immutable_result |
+| DV-S12 | test_scope_is_required, test_partial_without_framing, test_partial_with_framing, test_duplicate_observation_preserved_partial, test_unresolved_metadata, test_root_source_failure, test_different_source_failure, test_failed_special_name_peer, test_duplicate_with_failed_source |
+| DV-S13 | test_new_category_sequence_contract, test_framing_declared_name_and_optional_min |
+| DV-S01/DV-S14 | test_local_outcomes_match, test_no_io_or_reacquisition, test_relations_not_checked |
+
+### 9.3 Adattamento al Diagnostic Service
+
+`structure_diagnostics.py` realizza un Adapter: converte `StructureFinding` in nuovi dizionari del tipo `Finding` e chiama esclusivamente `ddta_diagnostics.classify`. `evidence` è una lista di record con `projectPath`, `sourceId`, `span` (start/end semiaperti o null); `normativeOrigins` contiene sourceId e span. Si conservano code, ruleId, message e field. Le istanze originali non sono mutate, e ogni conversione produce nuovi contenitori anche per gli intervalli. La severità e l'eventuale errore di configurazione provengono dal classificatore, non dal validatore. Il contratto software della policy è quello del Diagnostic Service; la dipendenza Python dichiarata è `ddta-diagnostics>=0.1,<1`.
+
+`diagnostics/catalog.yaml` contiene l'inventario dei codici riconosciuti, non regole di struttura. `diagnostics/default-policy.yaml` è una politica esplicitamente selezionabile, non un fallback implicito. Una nuova categoria con costrutti supportati riutilizza le stesse classi di violazione. Il catalogo è verificato attraverso fixture reali che esercitano tutti i codici emessi, non tramite una seconda implementazione delle regole.
+
+| Requisito | Prove permanenti in test_structure_diagnostics.py |
+|---|---|
+| DV-S11 / DG-CFG-01–03 | test_default_policy_complete, test_catalog_matches_observed_codes, test_unknown_policy_code_rejected |
+| DV-S11 / DG-CLS-01 | test_select_different_policy, test_classification_uses_common_service, test_classification_json_ready |
+| DV-S11 / DG-CLS-02–03 | test_missing_classification, test_reclassify_fresh_records, test_detached_output, test_path_only_evidence, test_output_order |
+| DV-S12 | test_no_diagnostic_for_incomplete_check |
+
+L'integrazione con il registro dei motori del Language Server, il trasporto LSP e il collaudo GUI sono fasi distinte. Il Relations Validator non appartiene a questo componente strutturale.

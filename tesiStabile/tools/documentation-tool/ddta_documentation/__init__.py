@@ -1,4 +1,4 @@
-"""Public API for DDTA schema, document acquisition and project index."""
+"""Public API for DDTA documentation contracts, index and validation."""
 from .document import acquire_document, acquire_document_file
 from .document_models import DocumentRecord, MetadataBlock, MetadataProblem
 from .index import build_document_index, build_document_index_from_files
@@ -15,7 +15,21 @@ from .schema_models import (
     SchemaOrigin, SectionsSchema, VerificationSchema,
 )
 
+from .structure import validate_document_structure
+from .structure_project import validate_project_structure
+from .structure_diagnostics import classify_structure_findings
+from .structure_models import (
+    ProjectStructureResult, StructureScope, StructureCheckResult,
+    StructureEvidence, StructureFinding,
+    StructureStatus, StructureValidationResult,
+)
+
 __all__ = [
+    "validate_document_structure", "StructureCheckResult",
+    "validate_project_structure", "ProjectStructureResult",
+    "StructureScope", "classify_structure_findings",
+    "StructureEvidence", "StructureFinding", "StructureStatus",
+    "StructureValidationResult",
     'DocumentIndex', 'DocumentRelation', 'DocumentSourceFailure',
     'IdentifierOccurrence', 'IdentifierResolution', 'RelationKind',
     'CategoryEvidence', 'ResolutionStatus', 'SourceFailureKind',

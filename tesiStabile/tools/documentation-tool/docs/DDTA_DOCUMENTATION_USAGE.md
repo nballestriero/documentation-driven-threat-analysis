@@ -9,11 +9,11 @@ Il Document Schema Loader acquisisce le schede normative della [guida documental
 Sono richiesti Python 3.11 o successivo e i servizi comuni distribuiti con DDTA. La distribuzione `ddta-yaml` include Markdown Service e YAML Service. Da `tesiStabile` in PowerShell, in un ambiente Python già predisposto per il framework:
 
 ```powershell
-$env:PYTHONPATH = "$PWD\tools\common;$PWD\tools\documentation-tool"
+$env:PYTHONPATH = "$PWD\tools\common;$PWD\tools\diagnostic-tool;$PWD\tools\documentation-tool"
 python -B -m unittest discover -s .\tools\documentation-tool\tests -v
 ```
 
-Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\documentation-tool`. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
+Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\diagnostic-tool .\tools\documentation-tool`. Il Diagnostic Service comune è richiesto dalla distribuzione 0.3.0. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
 
 ## 3. Acquisizione e interrogazione
 
@@ -86,7 +86,7 @@ Aggiungere una scheda `documentType` coerente con il linguaggio supportato, dich
 
 ## 6. Verifica
 
-Dalla radice `tesiStabile`, `python -B .\verify_framework.py` esegue anche la suite del Documentation Tool insieme alle altre suite della distribuzione. L'esecuzione locale del loader non equivale a una qualificazione GUI o dei futuri validatori.
+Dalla radice `tesiStabile`, `python -B .\verify_framework.py` esegue anche la suite del Documentation Tool insieme alle altre suite della distribuzione. L'esecuzione delle suite standalone non equivale a una qualificazione GUI.
 
 ## 7. Osservare un documento progettuale
 
@@ -271,3 +271,89 @@ assert not missing.acquisition_complete
 ```
 
 I percorsi falliti non sono documenti esclusi e non possono coincidere con uno degli snapshot forniti. La ricerca di sorgenti, la gestione delle revisioni, la navigazione transitiva, la composizione RDF e le diagnostiche restano fuori dal Document Index.
+
+## 10. Validazione locale della struttura
+
+Il profilo locale espone `validate_document_structure(index, project_path)`. L'API usa l'indice creato in precedenza, non la directory fisica, e non acquisisce una seconda versione della guida. Il percorso deve identificare esattamente un candidato indicizzato oppure una sorgente di cui è stato registrato il fallimento.
+
+```python
+from ddta_documentation import validate_document_structure
+
+result = validate_document_structure(index, "FR/FR-018.md")
+assert result.profile == "local-structure"
+print(result.status, result.complete)
+for check in result.checks:
+    print(check.rule_id, check.status, check.incomplete_reason)
+for finding in result.findings:
+    print(finding.code, finding.message, finding.field)
+    for evidence in finding.evidence:
+        print(evidence.project_path, evidence.source_id, evidence.span)
+```
+
+Questo esempio presuppone che l'indice contenga il percorso indicato. Lo stato `conform` vale soltanto per i controlli applicabili del profilo attuale; i risultati verificano metadati, identità, H1, H2, struttura dei Turtle e Verification applicabili, non unicità globale, semantica RDF o risoluzione delle relazioni. Lo stato `nonconform` indica una violazione riconosciuta; `not-evaluable` indica che mancano informazioni necessarie e non vi è una violazione già dimostrata nel controllo. `complete` può essere falso anche in presenza di violazioni. I campi di `StructureFinding` non includono severità; si può classificare il risultato separatamente con l'API della sezione 12. Le origini normative sono in `normative_origins`; gli intervalli sorgente sono in code point e possono essere assenti per evidenze puramente di percorso. Un percorso non candidato/sconosciuto genera `ValueError`; una sorgente fallita conserva `source_failure` e non produce violazioni inventate. L'errore di una sorgente diversa non invalida automaticamente i controlli locali su un documento acquisito.
+
+Il Project Framing viene riconosciuto tramite il nome convenzionale dichiarato e segue il contratto locale distinto. L'API locale verifica il divieto di Turtle ma non la presenza del documento nel progetto, che appartiene al profilo di progetto.
+
+### 10.1 Esempi di controlli locali
+
+Per un FR, `## Requirement` e `## Verification` sono obbligatorie nella guida corrente. Due H2 con lo stesso titolo producono `DDTA-DOC-SECTION-DUPLICATE`; un H2 non dichiarato produce `DDTA-DOC-SECTION-UNKNOWN`. Le intestazioni H3 possono organizzare il contenuto. Un H1 diverso dal campo title produce `DDTA-DOC-TITLE-MISMATCH` con entrambe le evidenze.
+
+Una Verification valida, ad esempio:
+
+```markdown
+## Verification
+
+- **V01** — Se gli identificativi coincidono, produrre concordanza.
+- **V03** — Se differiscono, produrre discordanza.
+```
+
+I numeri non devono essere consecutivi. Identificativi ripetuti sono segnalati; un identificativo solo nel testo discorsivo non conta. Il prefisso e il testo iniziale devono stare sulla stessa riga della voce; il resto del testo può proseguire a capo. Le forme ammesse sono definite nella specifica (13.6.2). Il minimo e il pattern derivano dalla guida, non da costanti relative ai FR o SR.
+
+Il controllo Turtle verifica la forma del fence e l'ammissibilità per categoria. Non sostituisce le diagnostiche sintattiche e semantiche degli altri servizi. Un fence non chiuso può rendere alcuni controlli non valutabili senza annullare finding già accertati.
+
+## 11. Validazione strutturale di progetto
+
+Il chiamante deve dichiarare esplicitamente la copertura dell'indice, senza equiparare la leggibilità delle sorgenti alla copertura dell'intero progetto.
+
+```python
+from ddta_documentation import validate_project_structure
+
+result = validate_project_structure(index, scope="complete")
+assert result.profile == "project-structure"
+print(result.scope, result.status, result.complete)
+for local in result.documents:
+    print(local.project_path, local.status, local.complete)
+for check in result.checks:
+    print(check.rule_id, check.status, check.incomplete_reason)
+for failure in result.source_failures:
+    print(failure.project_path, failure.kind, failure.message)
+```
+
+Utilizzare `scope="complete"` soltanto quando il chiamante ha enumerato tutte le sorgenti pertinenti del progetto (anche quelle per cui ha registrato un errore). In una selezione documentale utilizzare `scope="partial"`. Due documenti della selezione con lo stesso ID valido producono comunque una violazione; in una selezione priva di duplicati non è possibile certificare l'unicità globale. `result.findings` aggrega le violazioni locali e globali senza modificare gli esiti originali. Se la sorgente al percorso convenzionale del Project Framing non è leggibile, il controllo non inventa il finding di assenza. Un vero Project Framing assente in un perimetro completo è invece una violazione del contratto.
+
+Esempio: `DEC-004-FUN` e `DEC-004-SEC` sono due ID differenti con la stessa chiave di progressione della categoria DEC. Il risultato contiene `DDTA-DOC-SEQUENCE-DUPLICATE` con entrambe le evidenze di dichiarazione. Il nome della categoria, la chiave e le occorrenze sono ricavate dall'indice, non cablate nel validatore.
+
+Una conformità strutturale non afferma che esistano i documenti referenziati, che le relazioni siano lecite o che il modello RDF sia corretto.
+
+## 12. Classificazione diagnostica
+
+Da `tesiStabile`, caricare esplicitamente il catalogo e la politica desiderata tramite il Diagnostic Service:
+
+```python
+from pathlib import Path
+from ddta_diagnostics import load_catalog, load_policy
+from ddta_documentation import classify_structure_findings
+
+config = Path("tools/documentation-tool/diagnostics")
+catalog = load_catalog(config / "catalog.yaml")
+policy = load_policy(config / "default-policy.yaml", catalog=catalog)
+records = classify_structure_findings(result.findings, policy)
+
+for record in records:
+    print(record["code"], record["severity"], record["classificationStatus"])
+    print(record["evidence"], record["normativeOrigins"])
+```
+
+`default-policy.yaml` è la politica di riferimento fornita: le violazioni strutturali accertate sono classificate come errori. È possibile selezionare un'altra politica validata, senza cambiare il riconoscimento o lo stato logico. Se manca una classificazione, il servizio comune restituisce il metadato `configurationError` con codice `DDTA-DIAG-MISSING-CLASSIFICATION`. I record classificati sono dizionari indipendenti, serializzabili in JSON, non diagnostiche LSP già pubblicate. Gli esiti non valutabili sono consultabili nel risultato e non diventano findings inventati.
+
+Gli intervalli sono code point semiaperti o null; null indica evidenza di percorso senza una posizione di testo utilizzabile. Non si usano coordinate inventate per i file mancanti. La stessa API classifica i findings di un singolo documento o quelli dell'intero risultato di progetto.
