@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ddta-documentation"
-version = "0.3.0"
-description = "Declarative DDTA document contracts, index and structure validation"
+version = "0.4.0"
+description = "Declarative DDTA document contracts, index, structure and relations validation"
 requires-python = ">=3.11"
 dependencies = ["ddta-yaml>=0.3,<1", "PyYAML>=6,<7", "ddta-diagnostics>=0.1,<1"]
 

@@ -1025,3 +1025,109 @@ Il risultato di progetto è completo soltanto con perimetro dichiarato completo,
 I findings strutturali immutabili conservano codice, requisito, descrizione, eventuale campo logico, evidenze sorgente e origini normative. L'adattatore `classify_structure_findings` prepara dizionari indipendenti e usa la funzione di classificazione del Diagnostic Service comune con la politica selezionata dal chiamante. Il catalogo strutturale e la politica di riferimento sono file YAML distinti in `diagnostics/`; la politica fornita classifica come errore le violazioni formali accertate. Non si carica automaticamente una politica, non si modifica lo stato logico in base alla severità e non si introducono fallback autonomi. Se manca la classificazione di un codice si applica il contratto di errore di configurazione del Diagnostic Service. L'incompletezza resta esposta negli esiti e nelle evidenze di sorgente fallita, non viene classificata come violazione inventata.
 
 I record classificati sono trasportabili e mantengono gli intervalli Unicode originali o l'assenza esplicita di intervallo. Non sono ancora diagnostiche LSP: pubblicazione, conversione delle coordinate e associazione alla revisione corrente spettano all'integrazione editor. Il validatore strutturale rimane indipendente dal Relations Validator, da RDF e da VS Code.
+
+### 13.7 Relations Validator
+
+Il Relations Validator consuma le informazioni del Document Index, indipendentemente dallo Structure Validator (13.6). Verifica le relazioni documentali esplicite della sezione 8. La forma dei riferimenti, l'ammissibilità dei campi, la cardinalità locale e l'unicità degli elementi dichiarati di una lista ove richiesta dal contratto restano responsabilità strutturali. Il validatore relazionale non deduce nuove relazioni da RDF, gerarchia, somiglianze testuali o dipendenze indirette.
+
+| ID | Requisito software |
+|---|---|
+| DV-R01 | Consumare Document Index e Schema Snapshot esistenti, senza acquisizioni ulteriori o invocazioni dello Structure Validator. |
+| DV-R02 | Distinguere le occorrenze applicabili ai controlli relazionali da quelle formalmente non ammesse o non valutabili, senza eliminare le evidenze originali. |
+| DV-R03 | Verificare la risoluzione dei riferimenti negli ID ordinari del progetto, distinguendo target osservato utilizzabile, ambiguo, non effettivo e assente accertato. |
+| DV-R04 | Verificare i vincoli sui tipi di destinazione dichiarati dalla guida; Project Framing non appartiene alle relazioni ordinarie. |
+| DV-R05 | Riconoscere gli autoriferimenti vietati per parent e dependsOn. |
+| DV-R06 | Riconoscere i cicli delle relazioni parent osservate e risolvibili; i cicli dependsOn non costituiscono violazione. Non inferire nuove relazioni. |
+| DV-R07 | Conservare la provenienza delle occorrenze, le dichiarazioni concorrenti, le identità non effettive e gli intervalli originari delle sorgenti e delle schede normative. |
+| DV-R08 | Distinguere copertura dichiarata, acquisizione delle sorgenti e sufficienza delle identità; conservare violazioni accertate anche in presenza di incompletezza. |
+| DV-R09 | Riutilizzare le categorie, i pattern e i vincoli documentali dichiarati, supportando le estensioni nei limiti del linguaggio normativo. |
+| DV-R10 | Operare indipendentemente da VS Code, RDF e dai risultati dello Structure Validator. |
+| DV-R11 | Separare riconoscimento e classificazione; utilizzare il Diagnostic Service comune e le politiche esterne. |
+
+#### 13.7.1 Risoluzione dei riferimenti ed evidenze
+
+Il servizio `resolve_document_references(index, *, scope)` usa tutte le occorrenze di relazione già osservate dall'indice, nell'ordine deterministico originale. Il chiamante dichiara `complete` oppure `partial`; neppure un indice fisicamente completo dimostra da solo che il perimetro sia l'intero progetto. La copertura è sufficiente per accertare l'assenza di un'identità ordinaria soltanto quando il perimetro è dichiarato completo, non esistono sorgenti fallite e tutti i candidati ordinari hanno una dichiarazione effettiva di identità riconosciuta. Non si presume un'identità dal nome o dalla cartella del file, né si esige che il resto del documento sia strutturalmente conforme per consultare le sue dichiarazioni.
+
+Una relazione scritta in Project Framing, oppure in un campo non ammesso dal contratto effettivo, non è applicabile. Una sorgente ordinaria senza mapping effettivo unico o senza categoria riconosciuta non permette di valutare le sue relazioni. I valori stringa di riferimento che non rispettano i pattern dichiarati non sono trattati come target assenti: l'errore di formato resta strutturale. Gli elementi stringa osservati in una lista vengono considerati individualmente, senza inferire riferimenti da valori non stringa. Ogni occorrenza rimane accessibile, comprese quelle ripetute e non effettive.
+
+Per ciascuna occorrenza applicabile si usa `DocumentIndex.resolve_identifier`. Eventuali dichiarazioni di identità contenute nel documento speciale sono evidenze di metadati non ammessi: non partecipano alla risoluzione delle identità ordinarie. Sono conservate separatamente come occorrenze escluse dalla risoluzione, senza mutare l'indice. Non si selezionano arbitrariamente dichiarazioni concorrenti. L'esito riguarda le osservazioni e il perimetro forniti:
+
+| Stato | Significato |
+|---|---|
+| resolved | Un'unica dichiarazione ordinaria utilizzabile osservata. In un perimetro incompleto non garantisce l'unicità nel progetto. |
+| missing | Nessuna dichiarazione ordinaria osservata, con copertura sufficiente per accertare l'assenza. |
+| ambiguous | Più dichiarazioni ordinarie osservate; nessuna viene scelta, anche se alcune non sono effettive. |
+| non-effective | Un'unica dichiarazione ordinaria osservata che non appartiene a un mapping effettivo unico. |
+| not-evaluable | Sorgente senza identità/categoria utilizzabile oppure target non osservato senza sufficienza di copertura. |
+| not-applicable | Occorrenza non soggetta alla risoluzione relazionale: ruolo vietato, documento speciale o riferimento formalmente non conforme. |
+
+Il risultato immutabile conserva le occorrenze di relazione originarie, il risultato di risoluzione dell'indice per i target valutati, le eventuali occorrenze escluse per il documento speciale, gli errori di sorgente e i percorsi dei candidati ordinari con identità non risolta. Attraverso le occorrenze si possono ottenere le revisioni originali, i fence, l'eventuale indice scritto della voce della lista e le schede normative associate. Non si inventano posizioni puntuali YAML. Le dichiarazioni del target e le identità concorrenti sono le stesse istanze immutabili dell'indice.
+
+La property `coverage_complete` distingue la sufficienza della copertura per le identità; `complete` indica anche se tutte le occorrenze applicabili sono valutabili nella fase di risoluzione. Una violazione potenziale confermata (assenza accertata o ambiguità) può essere pienamente valutabile; la completezza non è conformità. Un target `resolved` non garantisce la compatibilità della relazione, né la validità strutturale dei documenti. Le osservazioni confermate sono conservate anche quando la copertura è insufficiente.
+
+La risoluzione è un passaggio indipendente dai controlli DV-R04–06 e dalla classificazione DV-R11. Gli esiti di risoluzione costituiscono la base per il riconoscimento delle violazioni relazionali, la navigazione e le viste documentali; l'interfaccia non costruisce un grafo di dipendenze né risolve relazioni indirette.
+
+#### 13.7.2 Compatibilità delle categorie e autoriferimenti
+
+Il servizio `check_reference_constraints(resolution)` consuma il risultato immutabile della risoluzione. Produce un `ReferenceConstraintCheck` per ogni occorrenza, nell'ordine originario, mantenendo lo stesso oggetto `ReferenceResolution`. Non ripete acquisizione, risoluzione, né controllo strutturale.
+
+I due controlli sono indipendenti:
+
+- **DV-R04 — compatibilità del padre:** su una relazione `parent` applicabile con target `resolved`, la categoria dichiarata del target deve appartenere a `hierarchy.parent.categories` del contratto effettivo della sorgente. Non si presume un padre o una categoria dal nome del file, dalla cartella o dal solo ID di destinazione non risolto. In presenza di target assente, ambiguo o non effettivo, la compatibilità non è valutabile; lo stato di risoluzione resta disponibile e non si inventa una seconda violazione. Su `dependsOn` non esiste un ulteriore vincolo di categoria nel profilo v1: l'appartenenza alle identità ordinarie è verificata dal resolver, senza applicare le regole del padre.
+- **DV-R05 — autoriferimenti:** per entrambe le relazioni, quando il resolver ha accertato un'identità sorgente utilizzabile, il ruolo ammesso e la forma valida del riferimento, si confrontano l'ID dichiarato dalla sorgente e l'ID scritto del target. Una perfetta uguaglianza è un autoriferimento vietato, anche quando il target ha dichiarazioni concorrenti o il perimetro è parziale. Non viene scelto un documento ambiguo. ID differenti non costituiscono un autoriferimento, anche se condividono una chiave di progressione. Questo confronto non attesta che il target esista.
+
+| Stato per controllo | Significato |
+|---|---|
+| conform | Il vincolo specifico è rispettato rispetto alle evidenze disponibili. |
+| nonconform | Il vincolo specifico è violato rispetto alle evidenze disponibili. |
+| not-evaluable | Il vincolo applicabile non è valutabile con le informazioni disponibili. |
+| not-applicable | Il vincolo non si applica al ruolo o all'occorrenza (ad esempio un campo vietato o un riferimento formalmente non valido). |
+
+Se una sorgente non ha una dichiarazione utilizzabile, non si valuta il padre né il confronto di identità; per le dipendenze il vincolo di categoria resta non applicabile. I vincoli locali di cardinalità, ammissibilità, formato e unicità delle liste ove richiesti restano responsabilità strutturali. Le occorrenze ripetute non sono deduplicate da questo servizio. Un solo riferimento può violare entrambi i vincoli: una categoria di padre non ammessa e l'uguaglianza dell'ID sono fatti distinti. Una categoria ricorsiva ammessa da un'estensione normativa non rende lecito un autoriferimento.
+
+I controlli non certificano la completezza del progetto: un target osservato e utilizzabile in una selezione permette un controllo di categoria rispetto a quell'evidenza, non dimostra l'unicità globale. Le violazioni osservate non sono annullate da un fallimento di acquisizione non correlato. Il chiamante conserva il risultato della risoluzione per consultare i limiti di copertura; la conformità di un singolo vincolo non implica conformità delle relazioni o della struttura.
+
+La provenienza della regola del padre è lo stesso contratto effettivo della sorgente; quella della categoria osservata è il contratto effettivo del target. Le dichiarazioni RDF non sono interpretate. I controlli individuali non eseguono visite del grafo e non classificano i finding. Il completamento del validatore utilizza i passaggi seguenti.
+
+#### 13.7.3 Cicli gerarchici osservati
+
+`find_hierarchy_cycles(resolution)` consuma i riferimenti `parent` applicabili con target ordinario risolto, senza ricostruire o rileggere il Document Index. I nodi sono i percorsi logici dei record effettivamente osservati; un target ambiguo o non effettivo non crea un arco arbitrario. Non si aggiungono archi transitivi né si consultano relazioni RDF. Una categoria di padre incompatibile non annulla un arco scritto e risolto: incompatibilità e ciclo sono violazioni indipendenti. Le relazioni `dependsOn` non entrano nella visita, anche se il grafo ottenuto mescolando i due ruoli avrebbe un ciclo.
+
+L'esito contiene un `HierarchyCycle` per ogni ciclo ammesso alla visita con almeno due documenti, senza duplicazioni per rotazione o per cammini convergenti. Un autoriferimento diretto è già valutato dal requisito DV-R05 e non viene segnalato una seconda volta come ciclo. Ogni ciclo conserva i riferimenti immutabili ordinati nella direzione del padre; il target dell'ultimo è la sorgente del primo. La rappresentazione canonica inizia dal percorso logico lessicograficamente minore; i cicli sono ordinati per tale percorso. Un ramo entrante in un ciclo non ne diventa membro.
+
+La presenza di un ciclo osservato può essere accertata anche con perimetro parziale o acquisizioni fallite. L'assenza di cicli nell'osservazione non dimostra l'assenza nel progetto quando la copertura è insufficiente o esistono padri applicabili non risolti. La visita termina senza necessità di ricorsione. Una categoria ricorsiva ammessa da un'estensione della guida può produrre una gerarchia ricorsiva aciclica; non rende ammissibile un ciclo tra le istanze.
+
+#### 13.7.4 Esito relazionale di progetto
+
+La Facade `validate_project_relations(index, *, scope)` esegue una sola volta ciascuno dei passaggi di 13.7.1–3 e restituisce `ProjectRelationsResult`, immutabile. Il risultato contiene `resolution`, `constraints`, `cycles` e la tupla di `findings`. I finding sono violazioni relazionali accertate, non classificazioni diagnostiche. I casi non applicabili e non valutabili restano osservabili nei risultati dei singoli passaggi: non diventano di per sé nuove violazioni.
+
+| Codice di finding | Regola | Condizione accertata |
+|---|---|---|
+| DDTA-DOC-REFERENCE-MISSING | DV-R03 | Assenza di un'identità ordinaria in un perimetro utilizzabile completo. |
+| DDTA-DOC-REFERENCE-AMBIGUOUS | DV-R03 | Identità ordinaria con più dichiarazioni concorrenti. |
+| DDTA-DOC-REFERENCE-NON-EFFECTIVE | DV-R03 | Unica dichiarazione ordinaria osservata, senza mapping effettivo utilizzabile. |
+| DDTA-DOC-PARENT-CATEGORY | DV-R04 | Categoria del padre risolto non ammessa dal contratto della sorgente. |
+| DDTA-DOC-SELF-REFERENCE | DV-R05 | Identità sorgente e target scritto uguali, per un riferimento applicabile. |
+| DDTA-DOC-PARENT-CYCLE | DV-R06 | Ciclo gerarchico osservato con almeno due documenti. |
+
+Il finding per una dichiarazione non effettiva identifica un difetto accertato di utilizzabilità del target, non la sua assenza; il controllo rimane incompleto e il validatore non produce una seconda violazione di compatibilità. L'eventuale problema strutturale del documento target è un fatto distinto, in carico allo Structure Validator. Analogamente un'identità ambigua costituisce una violazione di risoluzione e non autorizza la scelta arbitraria di una categoria o di un arco.
+
+Gli esiti per riferimento vengono aggregati nell'ordine dell'indice, con precedenza risoluzione, compatibilità, autoriferimento; seguono i finding dei cicli nell'ordine canonico. Un ciclo produce un finding con tutte le occorrenze partecipanti. Le occorrenze ripetute non sono deduplicate: la violazione locale di unicità della lista, se richiesta, resta strutturale.
+
+`coverage_complete` riprende la sufficienza della copertura delle identità già definita dal resolver. `cycle_complete` richiede tale copertura e che tutti i riferimenti parent applicabili siano risolti. `complete` richiede inoltre la completezza di risoluzione e l'assenza di vincoli individuali non valutabili. Le occorrenze non applicabili non sono considerate vincoli mancanti: una conformità relazionale resta distinta dalla conformità strutturale.
+
+| Stato | Significato |
+|---|---|
+| nonconform | Almeno una violazione osservata, anche se l'esito è incompleto. |
+| conform | Nessuna violazione osservata e tutti i controlli relazionali applicabili valutabili nel perimetro completo. |
+| not-evaluable | Nessuna violazione accertata, ma valutazione non completa. |
+
+Un riferimento dependsOn mancante in perimetro utilizzabile completo viola una regola, senza impedire la valutazione completa delle altre relazioni. Un padre mancante o ambiguo, invece, lascia non valutabili anche compatibilità e completezza del grafo dei padri. La completezza non è una misura del numero di violazioni. Le sorgenti fallite e i percorsi con identità non risolta restano consultabili nel risultato di risoluzione.
+
+Ogni `RelationFinding` conserva codice, requisito, messaggio, ruolo documentale, riferimenti originali, tuple di evidenze e origini delle dichiarazioni normative pertinenti. L'evidenza di un riferimento contiene percorso, source ID, intervallo semiaperto dell'intero fence, ID, campo, indice del fence e indice della voce di lista ove presente; le dichiarazioni dei target sono evidenze con ruolo distinto, comprese quelle del documento speciale escluse dal resolver. Per i cicli, ogni sorgente del ciclo è anche il target risolto del membro precedente: si conserva una evidenza di riferimento per membro, oltre a eventuali dichiarazioni escluse. Non si fabbricano intervalli puntuali YAML né nuove relazioni. Le origini normative locano i contratti comune, di categoria e speciale pertinenti, senza affermare di aver localizzato il singolo enunciato della regola.
+
+#### 13.7.5 Classificazione diagnostica
+
+`classify_relation_findings(findings, policy)` adatta i finding immutabili al Diagnostic Service comune. Il catalogo relazionale `diagnostics/relations-catalog.yaml` contiene esclusivamente i sei codici relazionali, disgiunti da quelli strutturali; `diagnostics/relations-default-policy.yaml` è la politica di riferimento esplicitamente selezionabile. Il riconoscimento non carica, non sceglie e non incorpora una politica di severità. La politica fornita classifica tali violazioni come errori, ma una politica diversa non modifica stato logico, completezza o evidenze. Una classificazione mancante usa l'esito di configurazione del Diagnostic Service, non un fallback implementato dal validatore.
+
+I record di trasporto sono dizionari nuovi serializzabili in JSON con gli stessi campi generali delle diagnostiche strutturali, più ruoli e indici logici delle evidenze relazionali. Non si pubblicano diagnostiche LSP in questa API. La validazione relazionale standalone resta indipendente da VS Code, RDF e dallo Structure Validator; il successivo adattamento nell'unico Language Server DDTA e la qualificazione GUI appartengono alle attività di integrazione.

@@ -13,7 +13,7 @@ $env:PYTHONPATH = "$PWD\tools\common;$PWD\tools\diagnostic-tool;$PWD\tools\docum
 python -B -m unittest discover -s .\tools\documentation-tool\tests -v
 ```
 
-Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\diagnostic-tool .\tools\documentation-tool`. Il Diagnostic Service comune è richiesto dalla distribuzione 0.3.0. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
+Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\diagnostic-tool .\tools\documentation-tool`. Il Diagnostic Service comune è richiesto dalla distribuzione 0.4.0. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
 
 ## 3. Acquisizione e interrogazione
 
@@ -357,3 +357,141 @@ for record in records:
 `default-policy.yaml` è la politica di riferimento fornita: le violazioni strutturali accertate sono classificate come errori. È possibile selezionare un'altra politica validata, senza cambiare il riconoscimento o lo stato logico. Se manca una classificazione, il servizio comune restituisce il metadato `configurationError` con codice `DDTA-DIAG-MISSING-CLASSIFICATION`. I record classificati sono dizionari indipendenti, serializzabili in JSON, non diagnostiche LSP già pubblicate. Gli esiti non valutabili sono consultabili nel risultato e non diventano findings inventati.
 
 Gli intervalli sono code point semiaperti o null; null indica evidenza di percorso senza una posizione di testo utilizzabile. Non si usano coordinate inventate per i file mancanti. La stessa API classifica i findings di un singolo documento o quelli dell'intero risultato di progetto.
+
+## 13. Risoluzione delle relazioni documentali
+
+Il servizio riceve un indice già costruito e lo stesso perimetro esplicito utilizzato per i controlli strutturali. Non richiede che lo Structure Validator sia stato eseguito o che i documenti siano già conformi.
+
+```python
+from ddta_documentation import resolve_document_references
+
+result = resolve_document_references(index, scope="complete")
+print(result.coverage_complete, result.complete)
+for item in result.references:
+    relation = item.relation
+    print(relation.source.project_path, relation.kind,
+          relation.target_id, item.status)
+    print(relation.block.fence.span, relation.item_index)
+    if item.target is not None:
+        for occurrence in item.target.occurrences:
+            print(occurrence.record.project_path, occurrence.block.fence.span)
+        if item.target.document is not None:
+            print("Observed target:", item.target.document.project_path)
+    for occurrence in item.excluded_targets:
+        print("Excluded project framing:", occurrence.record.project_path)
+```
+
+Per una vista limitata a un ramo documentale utilizzare `scope="partial"`. Le occorrenze restano nello stesso ordine dell'indice, anche quando due voci della stessa lista riportano lo stesso identificativo; `item_index` è la posizione a partire da zero nella lista YAML, non un offset di testo.
+
+`resolved` significa che si osserva un target ordinario unico e utilizzabile, non che la relazione rispetti tutte le regole del contratto. `missing` richiede copertura sufficiente. `ambiguous` conserva tutte le dichiarazioni concorrenti senza scegliere un target. `non-effective` conserva la dichiarazione priva di mapping utilizzabile. `not-evaluable` indica assenza di informazioni sufficienti; `not-applicable` identifica un'occorrenza che non partecipa alla risoluzione relazionale. Le ragioni sono consultabili in `item.reason`. Le sorgenti fallite e i percorsi con identità irrisolta rimangono nel risultato.
+
+Si può consultare lo snapshot originale senza alcuna rilettura: `relation.source.document` e `occurrence.record.document` forniscono il testo sorgente e le relative coordinate. La sola risoluzione non assegna severità, non giudica incompatibilità di categorie, autoriferimenti o cicli e non pubblica diagnostiche nell'editor. Non usare `complete` come dichiarazione di conformità relazionale.
+
+
+## 14. Compatibilità e autoriferimenti
+
+Riutilizzare il risultato `resolution` senza ricostruire l'indice:
+
+```python
+from ddta_documentation import (
+    check_reference_constraints, resolve_document_references,
+)
+
+resolution = resolve_document_references(index, scope="complete")
+checks = check_reference_constraints(resolution)
+
+for check in checks:
+    reference = check.reference
+    relation = reference.relation
+    print(relation.source.identifier, relation.kind, relation.target_id)
+    print(reference.status, check.parent_category, check.self_reference)
+    if check.parent_category == "nonconform":
+        print("Allowed:", relation.source.declared_type.parent.categories)
+        print("Observed:", reference.target.document.declared_type.category)
+    if check.self_reference == "nonconform":
+        print("Self-reference:", relation.block.fence.span)
+```
+
+Esempi su documenti ordinari con metadati effettivi e target presenti e univoci (salvo indicazione diversa):
+
+| Sorgente | Relazione | Destinazione | Risoluzione | Categoria padre | Autoriferimento |
+|---|---|---|---|---|---|
+| FR-018 | parent | DEC-004-FUN | resolved | conform | conform |
+| FR-018 | parent | MR-002 | resolved | nonconform | conform |
+| FR-018 | parent | MR-002 assente, perimetro completo | missing | not-evaluable | conform |
+| FR-018 | parent | FR-018 | resolved | nonconform | nonconform |
+| FR-018 | dependsOn | MR-002 | resolved | not-applicable | conform |
+| FR-018 | dependsOn | FR-018 (ID ambiguo) | ambiguous | not-applicable | nonconform |
+
+L'ultimo caso non attribuisce il riferimento a uno dei documenti concorrenti: riconosce soltanto l'uguaglianza tra gli ID scritti. Nei primi due casi, anche `scope="partial"` permette di confrontare le categorie osservate; non dimostra però l'unicità globale. Una lista `dependsOn` con due elementi uguali mantiene entrambe le occorrenze, mentre l'eventuale violazione di unicità locale è già del validatore strutturale.
+
+Tutti gli esiti sono riferiti alla singola regola. Conservare `resolution` per le informazioni di copertura e risoluzione. Non usare il valore `conform` di un singolo vincolo come prova di conformità complessiva. In particolare il confronto degli ID può escludere l'autoriferimento anche in presenza di un target assente. Per i cicli gerarchici, l’aggregazione dei finding e la classificazione usare le API della sezione 15.
+
+
+## 15. Validazione relazionale di progetto
+
+Il chiamante può utilizzare il risultato del resolver già disponibile per la sola visita gerarchica:
+
+```python
+from ddta_documentation import find_hierarchy_cycles
+
+for cycle in find_hierarchy_cycles(resolution):
+    print("Parent cycle:", cycle.project_paths)
+    for reference in cycle.references:
+        print(reference.relation.source.identifier,
+              reference.relation.target_id,
+              reference.relation.block.fence.span)
+```
+
+Per eseguire tutti i controlli relazionali, invece, utilizzare direttamente la Facade (non è necessario chiamare prima la risoluzione o lo Structure Validator):
+
+```python
+from ddta_documentation import validate_project_relations
+
+result = validate_project_relations(index, scope="complete")
+print(result.profile, result.status, result.complete)
+print(result.coverage_complete, result.cycle_complete)
+for failure in result.source_failures:
+    print(failure.project_path, failure.kind, failure.message)
+for finding in result.findings:
+    print(finding.rule_id, finding.code, finding.message)
+    for item in finding.evidence:
+        print(item.role, item.project_path, item.span, item.item_index)
+```
+
+Dichiarare complete soltanto se è noto il perimetro completo del progetto. Usare partial per una selezione documentale. Una gerarchia con due FR che si indicano reciprocamente come parent produce un finding per ciascuna incompatibilità del padre e un singolo finding di ciclo con entrambe le occorrenze. Un arco verso se stessi produce il finding di autoriferimento, senza un secondo finding di ciclo. Un ciclo composto soltanto da dependsOn distinti non è una violazione.
+
+| Caso | Stato | complete |
+|---|---|---|
+| Gerarchia risolta, aciclica, tutti i vincoli rispettati | conform | true |
+| Ciclo osservato, tutti i riferimenti valutabili | nonconform | true |
+| Padre assente in perimetro completo e utilizzabile | nonconform | false |
+| Dipendenza assente in perimetro completo e utilizzabile, altri vincoli valutabili | nonconform | true |
+| Target ordinario osservato ma non effettivo | nonconform | false |
+| Selezione parziale senza violazioni accertate | not-evaluable | false |
+| Selezione parziale con ciclo osservato | nonconform | false |
+
+Una violazione di risoluzione non crea automaticamente una violazione di compatibilità. Gli errori di struttura rimangono a carico del validatore strutturale; ad esempio una relazione con un campo vietato non è un arco valutabile. La property `result.resolution.unresolved_identity_paths` e le osservazioni dei riferimenti permettono di esaminare le ragioni dell'incompletezza.
+
+### 15.1 Classificazione esplicita
+
+Da tesiStabile selezionare il catalogo e la politica relazionale tramite il Diagnostic Service comune:
+
+```python
+from pathlib import Path
+from ddta_diagnostics import load_catalog, load_policy
+from ddta_documentation import classify_relation_findings
+
+config = Path("tools/documentation-tool/diagnostics")
+catalog = load_catalog(config / "relations-catalog.yaml")
+policy = load_policy(config / "relations-default-policy.yaml",
+                     catalog=catalog)
+records = classify_relation_findings(result.findings, policy)
+for record in records:
+    print(record["code"], record["severity"],
+          record["classificationStatus"])
+    for evidence in record["evidence"]:
+        print(evidence["role"], evidence["projectPath"], evidence["span"])
+```
+
+Le politiche strutturale e relazionale sono distinte e non duplicano codici. La severità viene attribuita dopo il riconoscimento; la scelta di una politica diversa non modifica result.status o result.complete. I record espongono i ruoli reference, target ed excluded-target, l'ID dichiarato, l'ID scritto del riferimento per le sorgenti, gli indici logici e l'effettività, oltre ai consueti intervalli originali e origini normative. Per un ciclo si restituisce un solo record con le evidenze di ciascuna occorrenza parent. La posizione è l'intero fence Markdown originale, non un intervallo YAML puntuale. L'adattamento LSP, la qualificazione GUI e la selezione delle policy nell'editor sono attività successive.

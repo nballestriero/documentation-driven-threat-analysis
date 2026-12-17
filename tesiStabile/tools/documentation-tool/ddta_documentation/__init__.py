@@ -24,7 +24,27 @@ from .structure_models import (
     StructureStatus, StructureValidationResult,
 )
 
+from .relations import (
+    check_reference_constraints, resolve_document_references,
+)
+from .relation_cycles import find_hierarchy_cycles
+from .relation_validation import validate_project_relations
+from .relation_diagnostics import classify_relation_findings
+from .relation_models import (
+    HierarchyCycle, ProjectRelationsResult, RelationEvidence,
+    RelationEvidenceRole, RelationFinding, RelationValidationStatus,
+    ReferenceResolution, ReferenceResolutionResult, ReferenceScope,
+    ReferenceStatus, ReferenceConstraintCheck, RelationConstraintStatus,
+)
+
 __all__ = [
+    "find_hierarchy_cycles", "HierarchyCycle", "validate_project_relations",
+    "ProjectRelationsResult", "RelationValidationStatus", "RelationFinding",
+    "RelationEvidence", "RelationEvidenceRole", "classify_relation_findings",
+    "check_reference_constraints", "ReferenceConstraintCheck",
+    "RelationConstraintStatus",
+    "resolve_document_references", "ReferenceResolution",
+    "ReferenceResolutionResult", "ReferenceScope", "ReferenceStatus",
     "validate_document_structure", "StructureCheckResult",
     "validate_project_structure", "ProjectStructureResult",
     "StructureScope", "classify_structure_findings",

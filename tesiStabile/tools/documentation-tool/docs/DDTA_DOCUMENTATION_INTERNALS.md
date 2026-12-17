@@ -125,7 +125,7 @@ Le interrogazioni sono metodi di `DocumentIndex`: applicano filtri su osservazio
 | DI-14 | `resolve_identifier`, `IdentifierResolution` | `test_resolved`, `test_resolution_not_validation`, `test_missing_not_observed`, `test_ambiguous_distinct_files`, `test_ambiguous_even_with_effective_occurrence`, `test_ambiguous_same_file`, `test_non_effective_single_occurrence`, `test_resolution_immutable` |
 | DI-15 | Perimetro unico e `acquisition_complete` | `test_incomplete_file_acquisition`, `test_external_failure_evidence`, `test_failure_only_scope`, `test_duplicate_failure_paths`, `test_invalid_failure_evidence` |
 
-La distribuzione del Documentation Tool ha versione 0.3.0 e comprende il Document Index e lo Structure Validator; i produttori e i consumatori usano il contratto operativo corrente. Il formato delle dichiarazioni normative resta invariato. Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
+La distribuzione del Documentation Tool ha versione 0.4.0 e comprende il Document Index, lo Structure Validator e il Relations Validator; i produttori e i consumatori usano il contratto operativo corrente. Il formato delle dichiarazioni normative resta invariato. Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
 
 ## 9. Structure Validator — profilo locale
 
@@ -193,3 +193,80 @@ Risultato e schema mantengono le loro proprietà immutabili. La Facade non esegu
 | DV-S12 | test_no_diagnostic_for_incomplete_check |
 
 L'integrazione con il registro dei motori del Language Server, il trasporto LSP e il collaudo GUI sono fasi distinte. Il Relations Validator non appartiene a questo componente strutturale.
+
+## 10. Relations Validator
+
+### 10.1 Risoluzione di riferimenti
+
+`relations.py` espone `resolve_document_references(index, *, scope)` (Facade, Dependency Injection). Consuma `index.relations` senza esaminare nuovamente YAML o Markdown, e utilizza il resolver di categoria dello snapshot soltanto per determinare l'applicabilità del formato. Non produce una seconda diagnostica di formato. Le regole di ammissibilità dei campi si leggono dal contratto effettivo già risolto dell'indice. Il flag di documento speciale è quello acquisito da Document Index.
+
+`_resolve_reference` combina l'ammissibilità dell'occorrenza con `DocumentIndex.resolve_identifier`. Quando fra le occorrenze del target figurano dichiarazioni in Project Framing, prepara una proiezione dell'esistente `IdentifierResolution` mediante `dataclasses.replace`; tutte le occorrenze ordinarie rimangono le stesse istanze. Le occorrenze escluse sono conservate nel risultato. Le proprietà dell'esistente `IdentifierResolution` definiscono ambiguità, non effettività e disponibilità del target senza una seconda implementazione del resolver. La distinzione tra assenza accertata e non osservazione dipende dalla copertura dichiarata e dalla presenza di identità irrisolte o sorgenti fallite.
+
+`relation_models.py` contiene frozen dataclass `ReferenceResolution` e `ReferenceResolutionResult`, con tuple e riferimenti all'indice immutabile. Non memorizzano uno stato di validità globale del progetto. Ogni riferimento conserva l'oggetto `DocumentRelation` originale; l'evidenza è accessibile attraverso il suo `block` e le occorrenze del target. La property di copertura è calcolata dalle evidenze conservate. Non si costruisce un secondo modello per localizzare posizioni o per interpretare le relazioni. I due validatori possono riutilizzare i fatti dell'indice senza dipendenze reciproche.
+
+| Requisito | Realizzazione e prove permanenti in test_reference_resolution.py |
+|---|---|
+| DV-R01 | Facade; test_exact_index_objects_reused, test_no_io_structure_or_reacquisition, test_excluded_prose_not_candidate |
+| DV-R02 | _resolve_reference; test_source_non_effective, test_unresolved_source_category, test_source_forbidden_parent, test_invalid_written_target, test_project_framing_source_excluded, test_mixed_list_valid_entries |
+| DV-R03 | IdentifierResolution; test_resolved_parent, test_resolved_dependency, test_missing_target_complete, test_target_ambiguous, test_ambiguous_same_record, test_target_non_effective, test_project_framing_only_target_excluded, test_project_framing_does_not_shadow_valid_target, test_no_guess_based_on_target_path |
+| DV-R07 | ReferenceResolution e ReferenceResolutionResult; test_original_evidence, test_exact_index_objects_reused, test_repeated_references_preserved, test_immutable_result, test_deterministic_order |
+| DV-R08 | test_missing_target_partial, test_observed_target_partial, test_source_failure_prevents_absence, test_unrelated_failure_prevents_absence, test_unresolved_candidate_prevents_absence, test_invalid_identity_prevents_absence, test_ambiguity_partial_and_failed, test_source_failure_preserves_resolved_reference, test_scope_is_required, test_invalid_scope_rejected |
+| DV-R09 | test_new_category, test_ambiguous_normative_pattern_propagates |
+| DV-R10 | test_no_io_structure_or_reacquisition, test_compatibility_deferred, test_self_reference_deferred, test_cycles_deferred |
+
+I test di comportamento differito verificano che la risoluzione non incorpori in anticipo validazione di categorie, autoriferimenti o cicli. Le regole DV-R04–05 sono eseguite nel passaggio separato di 10.2. Gli esiti di risoluzione non equivalgono a una qualificazione relazionale o GUI.
+
+
+### 10.2 Controlli di compatibilità e autoriferimento
+
+La Facade `check_reference_constraints(resolution)` accetta il risultato della fase 10.1 (Dependency Injection) e restituisce una tupla di `ReferenceConstraintCheck` (Immutable Snapshot). Lo stesso `ReferenceResolution` è conservato per identità, evitando copie della sorgente, del target e dei relativi contratti. `RelationConstraintStatus` distingue quattro esiti logici e non contiene livelli di severità. Non è introdotta una dipendenza dallo Structure Validator.
+
+`_check_parent_category` verifica il ruolo e l'applicabilità prima di consultare il target già risolto. L'unico insieme dei padri ammessi è `source.declared_type.parent.categories`; il valore osservato proviene da `target.document.declared_type.category`. Nessun pattern di categoria, controllo sul nome fisico o elenco delle categorie correnti è duplicato. Per `dependsOn` il controllo di categoria del padre non è applicabile; il resolver gestisce già il dominio ordinario. La compatibilità non interpreta un target assente o ambiguo.
+
+`_check_self_reference` si basa sul passaggio di applicabilità già effettuato dal resolver: un risultato con target di tipo `IdentifierResolution` ha superato i controlli preliminari anche se il target non è risolto. L'uguaglianza esatta degli ID scritti accerta l'autoriferimento senza dover scegliere un target in presenza di ambiguità. Un risultato non applicabile o senza evidenza di lookup non permette di affermare la violazione. I due controlli sono valutati separatamente, anche quando il primo produce una violazione.
+
+| Requisito | Prove permanenti in test_reference_constraints.py |
+|---|---|
+| DV-R01/DV-R10 | test_no_reacquisition_or_resolution, test_misplaced_valid_parent |
+| DV-R02 | test_forbidden_parent_not_rechecked, test_invalid_target_not_rechecked, test_invalid_dependency_not_rechecked, test_project_framing_source_not_rechecked, test_competing_source_mappings, test_source_without_declared_category, test_mixed_dependency_list |
+| DV-R04 | test_allowed_hierarchy, test_security_decision_parent, test_incompatible_parent, test_wrong_parent_for_decision, test_no_guess_from_target_location, test_wrong_source_location, test_missing_incompatible_identifier, test_ambiguous_parent, test_non_effective_parent, test_depends_on_any_ordinary_category, test_depends_on_missing, test_project_framing_target_not_selected |
+| DV-R05 | test_self_parent_two_independent_rules, test_self_parent_partial, test_self_parent_ambiguous_target, test_self_dependency, test_self_dependency_with_duplicate_identity, test_sequence_key_is_not_identity, test_reciprocal_dependencies |
+| DV-R06 | test_parent_cycle_detection_deferred (assenza di traversata in questo passaggio) |
+| DV-R07 | test_original_object_and_normative_provenance, test_preserve_order_and_immutability |
+| DV-R08 | test_missing_in_partial_scope, test_partial_wrong_parent_retained, test_failure_does_not_hide_wrong_parent |
+| DV-R09 | test_changed_parent_contract, test_new_category_and_recursive_alternative |
+
+Il passaggio non emette diagnostiche e non percorre il grafo. I risultati positivi sono limitati ai singoli vincoli valutati; la Facade descritta in 10.4 ne aggrega gli esiti con quelli degli altri passaggi.
+
+
+### 10.3 Riconoscimento dei cicli
+
+`relation_cycles.py` implementa `find_hierarchy_cycles(resolution)`: dal risultato precedente costruisce esclusivamente una mappa temporanea percorso sorgente → (percorso target risolto, riferimento originale), per archi parent applicabili e risolti. La cardinalità locale di un mapping effettivo garantisce al più un padre per nodo. Non è necessario un motore di grafi esterno. Un arco a se stesso non entra nella mappa, perché la stessa violazione è trattata da DV-R05; nessun arco dependsOn è incluso. Le incompatibilità di categoria non eliminano gli archi risolti.
+
+Ogni visita iterativa mantiene una lista del cammino corrente e un dizionario percorso → posizione; l'incontro di un nodo del cammino corrente identifica la porzione ciclica. Un insieme di nodi terminati evita di riesaminare catene e cicli già visitati. L'algoritmo visita ogni nodo una volta (tempo lineare nella mappa, oltre agli ordinamenti per determinismo; memoria lineare), senza limite artificiale di profondità. Il ciclo viene ruotato al percorso minimo, preservando la direzione e gli stessi oggetti `ReferenceResolution`. La tupla dei cicli è ordinata per il primo percorso canonico. Non produce relazioni nuove o diagnostiche.
+
+### 10.4 Facade di validazione e finding
+
+`relation_validation.py` orchestra i tre passaggi senza richiamare Structure Validator o leggere file (Facade, Dependency Injection). Le frozen dataclass in `relation_models.py` rappresentano `HierarchyCycle`, `ProjectRelationsResult`, `RelationFinding` e `RelationEvidence` (Immutable Snapshot). I finding sono derivati da esiti già accertati; i codici di risoluzione non-effective, missing e ambiguous sono distinti, senza introdurre esiti di compatibilità in assenza di un target utilizzabile. Le property scope, coverage_complete e source_failures riferiscono il risultato originale, mentre cycle_complete e complete compongono i limiti di valutazione. Non esiste uno stato implicito di validità dell'indice.
+
+La proiezione delle evidenze prende i fence originali attraverso DocumentRelation e IdentifierOccurrence. Conserva gli indici logici delle occorrenze; i ruoli reference, target ed excluded-target sono espliciti. Per ogni ciclo, i target ordinari coincidono con le sorgenti successive, pertanto le posizioni dei membri non sono duplicate nella tupla di evidenze; le eventuali dichiarazioni escluse sono mantenute. Le origini normative sono quelle dei contratti sorgente e dei target osservati (compreso il contratto speciale per le dichiarazioni escluse), deduplicate per uguaglianza e nell'ordine originale. Il finding mantiene anche i riferimenti originali per ulteriori interrogazioni.
+
+### 10.5 Adattamento diagnostico
+
+`relation_diagnostics.py` realizza l'Adapter verso `ddta_diagnostics.classify`: crea nuovi dizionari di trasporto con code, ruleId, message, field, evidence, normativeOrigins. Ogni evidenza conserva role, projectPath, sourceId, span, identifier, field, blockIndex, itemIndex, targetId ed effective. Il risultato non è un protocollo LSP. Le origini e gli intervalli sono nuove proiezioni JSON senza modifica dei modelli originali. La severità viene gestita soltanto dal Diagnostic Service comune (Strategy di politica esterna).
+
+I due inventari di codici sono disgiunti: si mantengono catalog.yaml/default-policy.yaml per il validatore strutturale e relations-catalog.yaml/relations-default-policy.yaml per quello relazionale. Non vi è una seconda implementazione della classificazione. La separazione permette a ciascun consumatore di selezionare la propria politica; l'integrazione nell'editor potrà usare i due insiemi, senza riscrivere le regole.
+
+| Requisito | Realizzazione e prove permanenti aggiuntive |
+|---|---|
+| DV-R01/DV-R10 | test_relation_validation: test_facade_runs_each_pass_once, test_no_relations_empty_complete; test_relation_cycles: test_no_second_lookup |
+| DV-R02 | test_relation_validation: test_structural_errors_not_duplicated, test_unusable_source_no_relation_finding, test_dependency_duplicates_are_structural; test_relation_cycles: test_forbidden_parent_not_cycle, test_project_framing_not_cycle |
+| DV-R03 | test_relation_validation: test_missing_parent, test_missing_depends_on_complete, test_ambiguous_parent, test_ambiguous_dependency_complete, test_non_effective_target |
+| DV-R04/DV-R05 | test_relation_validation: test_wrong_parent_category, test_self_parent_no_cycle_duplicate, test_self_dependency, test_self_reference_with_ambiguity |
+| DV-R06 | test_relation_cycles: test_two_node_cycle, test_three_node_cycle_with_tail, test_disconnected_cycles_deterministic, test_acyclic_chain, test_dependency_cycles_ignored, test_mixed_edge_roles_not_cycle, test_ambiguous_id_does_not_close_cycle, test_duplicate_source_identifier_not_joined, test_non_effective_target_does_not_close_cycle, test_long_chain_iterative |
+| DV-R07 | test_relation_validation: test_excluded_target_evidence, test_cycle_excluded_target_provenance, test_evidence_unicode_crlf, test_same_objects_and_order, test_immutable_result; test_relation_cycles: test_logical_path_order_not_id_order |
+| DV-R08 | test_relation_validation: test_partial_empty, test_partial_missing_does_not_fabricate_finding, test_failed_scope_missing_does_not_fabricate, test_unresolved_identity_prevents_absence, test_partial_observed_violation, test_cycle_and_incomplete_other_branch, test_complete_cycle_is_complete_violation, test_explicit_scope_required; test_relation_cycles: test_partial_cycle_is_retained, test_failed_scope_cycle_is_retained |
+| DV-R09 | test_relation_cycles: test_recursive_declared_category_cycle, test_recursive_category_chain_allowed |
+| DV-R11 | test_relation_diagnostics: test_exact_default_policy, test_catalog_disjoint_from_structure, test_catalog_matches_real_findings, test_json_transport_and_span, test_ambiguity_transport, test_non_effective_transport, test_excluded_target_transport, test_cycle_single_finding_all_members, test_policy_independent_of_logical_status, test_missing_policy_classification, test_transport_detached, test_incomplete_scope_no_invented_diagnostic, test_only_common_classification, test_unknown_policy_code_rejected |
+
+La versione 0.4.0 completa il validatore relazionale standalone. L'integrazione dell'API in VS Code, navigazione ed aggregazione della conoscenza restano fasi ulteriori.
