@@ -233,6 +233,9 @@ Le sezioni Intent, Context e Scope espongono rispettivamente responsabilità, co
 record: documentType
 category: MR
 extends: common
+nature:
+  mode: fixed
+  value: common
 identity:
   pattern: ^MR-(?!000)[0-9]{3}$
   filename: '{id}.md'
@@ -364,8 +367,14 @@ Context espone il problema; Decision la scelta; Rationale la motivazione. Altern
 record: documentType
 category: DEC
 extends: common
+nature:
+  mode: identityGroup
+  group: nature
+  values:
+    FUN: functional
+    SEC: security
 identity:
-  pattern: ^DEC-(?!000)[0-9]{3}-(FUN|SEC)$
+  pattern: ^DEC-(?!000)[0-9]{3}-(?P<nature>FUN|SEC)$
   filename: '{id}.md'
   directory: DEC
   sequenceKeyPattern: ^(DEC-[0-9]{3})-(?:FUN|SEC)$
@@ -452,6 +461,8 @@ Requirement definisce l’obbligo; Verification contiene almeno una condizione n
 record: documentType
 category: FR
 extends: common
+nature:
+  mode: inheritParent
 identity:
   pattern: ^FR-(?!000)[0-9]{3}$
   filename: '{id}.md'
@@ -549,6 +560,9 @@ Il Security Requirement adotta la medesima struttura di un FR, ma esprime un obb
 record: documentType
 category: SR
 extends: common
+nature:
+  mode: fixed
+  value: security
 identity:
   pattern: ^SR-(?!000)[0-9]{3}$
   filename: '{id}.md'
@@ -699,7 +713,7 @@ L'identità è univoca nell'intero progetto e indipendente da titolo, posizione 
 
 ### 9.2 Natura e selezione
 
-La natura della Decision è riconoscibile dal nome del file; quella degli FR è derivata dal padre. Non si aggiungono suffissi agli FR. Una vista funzionale può escludere le Decision SEC, i relativi discendenti e gli SR anche se associati a FR di natura funzionale. L'indice gerarchico, costruito e mantenuto aggiornato a partire dai metadati, permette di evitare la lettura del contenuto discorsivo e RDF dei documenti esclusi durante la selezione. Il modello risultante può essere parziale; la validazione globale considera tutti i documenti.
+La natura della Decision deriva dal gruppo nominato del pattern dell'identificativo dichiarato, coerente con il nome del file richiesto; quella degli FR è derivata dal padre risolto. Non si aggiungono suffissi agli FR. Gli MR hanno natura comune, gli SR natura di sicurezza. Le regole sono dichiarate nelle schede normative. Una vista funzionale può escludere le Decision SEC, i relativi discendenti e gli SR anche se associati a FR di natura funzionale. L'indice gerarchico, costruito e mantenuto aggiornato a partire dai metadati, permette di evitare la lettura del contenuto discorsivo e RDF dei documenti esclusi durante la selezione. Il modello risultante può essere parziale; la validazione globale considera tutti i documenti.
 
 ### 9.3 Stato e revisione
 
@@ -713,7 +727,27 @@ La guida contiene i contratti nei fence `yaml ddta-document-schema`; i documenti
 
 ```yaml ddta-document-schema
 record: common
-version: 1
+version: 2
+natures:
+- common
+- functional
+- security
+perspectives:
+  functional:
+    primaryNatures:
+    - common
+    - functional
+    ancestorContext: false
+    includeUnresolved: false
+  security:
+    primaryNatures:
+    - security
+    ancestorContext: true
+    includeUnresolved: false
+  integrated:
+    primaryNatures: all
+    ancestorContext: false
+    includeUnresolved: true
 metadata:
   id:
     type: string
@@ -869,11 +903,11 @@ L'assistenza alla scrittura del Turtle deve poter valorizzare gli individui già
 
 ### 13.3 Perimetro realizzativo
 
-Il Document Schema Loader acquisisce i contratti dichiarativi consolidati nella R7. L'acquisizione dei singoli documenti progettuali e la costruzione dell'indice di progetto sono responsabilità del Document Index. La validazione, la generazione, l'editing, la navigazione e la composizione sono responsabilità distinte; il loader non le realizza. Lo Structure Validator avvia i controlli formali descritti in §13.6. La [guida di utilizzo](DDTA_DOCUMENTATION_USAGE.md) e la [guida interna](DDTA_DOCUMENTATION_INTERNALS.md) descrivono le interfacce operative.
+Il Document Schema Loader acquisisce i contratti dichiarativi consolidati nella R7. L'acquisizione dei singoli documenti progettuali e la costruzione dell'indice di progetto sono responsabilità del Document Index. La validazione, la generazione, l'editing, la navigazione e la composizione sono responsabilità distinte; il loader non le realizza. Lo Structure Validator e il Relations Validator realizzano i controlli formali (§13.6–13.7); i servizi di navigazione, composizione delle selezioni, risoluzione delle nature e applicazione delle prospettive sono descritti in §13.8–13.10. La [guida di utilizzo](DDTA_DOCUMENTATION_USAGE.md) e la [guida interna](DDTA_DOCUMENTATION_INTERNALS.md) descrivono le interfacce operative.
 
 ### 13.4 Acquisizione dei contratti normativi — Document Schema Loader
 
-Il servizio interpreta il linguaggio dichiarativo versione 1; non contiene un elenco delle categorie progettuali. Il contratto normativo di ciascuna categoria rimane quello della relativa scheda. Le regole seguenti definiscono l'interpretazione del linguaggio, non un secondo insieme di schemi per le categorie.
+Il servizio interpreta il linguaggio dichiarativo versione 2; non contiene un elenco delle categorie progettuali. Il contratto normativo di ciascuna categoria rimane quello della relativa scheda. Le regole seguenti definiscono l'interpretazione del linguaggio, non un secondo insieme di schemi per le categorie.
 
 | ID | Requisito software |
 |---|---|
@@ -887,14 +921,18 @@ Il servizio interpreta il linguaggio dichiarativo versione 1; non contiene un el
 | DS-08 | Acquisire nuove categorie che usano i costrutti supportati senza modifiche Python dedicate. |
 | DS-09 | Rifiutare versioni, costrutti e valori non supportati, dichiarazioni duplicate e incoerenze rilevate; non scegliere arbitrariamente una categoria o una chiave di progressione. |
 | DS-10 | Operare indipendentemente dall'editor, dal grafo RDF e dai motori di validazione dei documenti progettuali. |
+| DS-11 | Acquisire un dominio comune non vuoto di nature e una sola strategia dichiarativa per categoria; verificare forme, valori, gruppi nominati e possibilità di una catena finita verso una natura locale. |
+| DS-12 | Acquisire prospettive dichiarative, con selettori espliciti delle nature primarie, del contesto ascendente e dei candidati non risolti. Rifiutare opzioni non supportate. |
+| DS-13 | Determinare la natura locale da ID validi e dichiarazioni fisse o da gruppi nominati. Segnalare capture concrete non mappate come errori normativi; non indovinare la natura ereditata. |
+| DS-14 | Permettere nuove nature, categorie e prospettive conformi senza modifica del codice dei consumatori; mantenere immutabilità, provenienza e versione unica del linguaggio. |
 
-Il profilo operativo v1 prevede un record `common`, un `projectDocument` a nome fisso nella radice e almeno un `documentType` con `extends: common`. Le definizioni di categoria sono acquisite senza elenco precostituito. Le chiavi ammesse sono quelle dei costrutti normativi supportati. I campi comuni `id`, `title`, `status`, `parent` e `dependsOn` mantengono i rispettivi ruoli; la definizione dei valori di stato è dichiarativa. `parent` non ha un flag `required` nel contratto comune, perché tale decisione appartiene a `hierarchy.parent`. I tipi di campo supportati sono `string`, `documentReference` e `documentReferenceList`. `allowedValues` si applica al primo; `uniqueItems` alle liste. I campi non dichiarati sono vietati nel profilo v1 (`additionalMetadata: false`).
+Il profilo operativo v2 prevede un record `common`, un `projectDocument` a nome fisso nella radice e almeno un `documentType` con `extends: common`. Le definizioni di categoria sono acquisite senza elenco precostituito. Le chiavi ammesse sono quelle dei costrutti normativi supportati. I campi comuni `id`, `title`, `status`, `parent` e `dependsOn` mantengono i rispettivi ruoli; la definizione dei valori di stato è dichiarativa. `parent` non ha un flag `required` nel contratto comune, perché tale decisione appartiene a `hierarchy.parent`. I tipi di campo supportati sono `string`, `documentReference` e `documentReferenceList`. `allowedValues` si applica al primo; `uniqueItems` alle liste. I campi non dichiarati sono vietati nel profilo v2 (`additionalMetadata: false`).
 
 La posizione di categoria è una singola componente di percorso, distinta dalle altre categorie anche su filesystem Windows; il modello di nome è `{id}.md`. Il documento speciale è discorsivo, senza metadati o Turtle, con sezioni libere e cardinalità coerente con un unico file in `projectRoot`. Le liste di sezioni obbligatorie e facoltative sono prive di duplicati e disgiunte. Se `verification.minItems` è positivo, la sezione corrispondente è obbligatoria. Il formato di riferimento supportato è `{id}:{verificationId}`. Le regole incompatibili o i costrutti non supportati richiedono un aggiornamento esplicito del linguaggio e dei suoi consumatori, non un'interpretazione silenziosa.
 
 Le espressioni regolari sono compilate secondo la sintassi Python e applicate all'intero identificativo. Un `sequenceKeyPattern` dichiarato deve avere un solo gruppo di cattura. L'uguaglianza testuale di due pattern di categoria è rifiutata in acquisizione. Il servizio non esegue una dimostrazione formale di disgiunzione o inclusione tra espressioni regolari arbitrarie: una sovrapposizione osservata su un identificativo o una chiave di progressione non estraibile da un ID valido generano un errore del contratto, con provenienza delle dichiarazioni, al momento dell'interrogazione. Non viene prodotto un risultato ambiguo per tale operazione. Queste situazioni non sono violazioni da attribuire al documento progettuale. La verifica automatica di tutte le possibili stringhe di espressioni regolari arbitrarie non costituisce una capacità del loader.
 
-La generazione degli identificativi e la derivazione della natura documentale richiedono dichiarazioni adeguate ai rispettivi servizi; il loader non inverte espressioni regolari per produrre identificativi e non contiene regole di selezione funzionale o di sicurezza. La validazione dei documenti, inclusi i controlli comuni di struttura e di relazione descritti nelle sezioni precedenti, è responsabilità dei rispettivi validatori.
+Il loader non inverte espressioni regolari per produrre identificativi. La natura locale e le politiche di prospettiva sono interpretate dalle dichiarazioni della versione 2, secondo DS-11–14; la risoluzione della natura ereditata e l'applicazione delle prospettive appartengono a servizi distinti. La validazione dei documenti, inclusi i controlli comuni di struttura e di relazione descritti nelle sezioni precedenti, è responsabilità dei rispettivi validatori.
 
 ### 13.5 Acquisizione documentale e Document Index
 
@@ -959,7 +997,7 @@ Un indicatore separato esprime l'assenza di errori fisici di acquisizione nel pe
 
 L'ingresso da snapshot ammette evidenze di errore di accesso/risoluzione o decodifica già acquisite dal chiamante. Sono distinte dai percorsi dei documenti leggibili e dai percorsi esclusi; non si ammettono path logici duplicati o simultaneamente acquisiti e falliti nella stessa revisione. Entrambi gli ingressi producono lo stesso modello immutabile. Il Workspace può quindi conservare il controllo del perimetro, della lettura e delle revisioni senza richiedere al Document Index una seconda acquisizione.
 
-Con questi servizi si completa il Document Index v0.2.0; la versione del linguaggio normativo resta 1. La validazione strutturale e relazionale, i servizi di generazione e selezione e l'integrazione nell'unico Language Server sono sviluppi distinti dall'indice.
+Questi servizi costituiscono il Document Index. La versione corrente del linguaggio normativo è 2; i costrutti di acquisizione e indicizzazione rimangono invariati. La validazione strutturale e relazionale, i servizi di generazione e selezione e l'integrazione nell'unico Language Server sono sviluppi distinti dall'indice.
 
 ### 13.6 Structure Validator
 
@@ -1073,7 +1111,7 @@ Il servizio `check_reference_constraints(resolution)` consuma il risultato immut
 
 I due controlli sono indipendenti:
 
-- **DV-R04 — compatibilità del padre:** su una relazione `parent` applicabile con target `resolved`, la categoria dichiarata del target deve appartenere a `hierarchy.parent.categories` del contratto effettivo della sorgente. Non si presume un padre o una categoria dal nome del file, dalla cartella o dal solo ID di destinazione non risolto. In presenza di target assente, ambiguo o non effettivo, la compatibilità non è valutabile; lo stato di risoluzione resta disponibile e non si inventa una seconda violazione. Su `dependsOn` non esiste un ulteriore vincolo di categoria nel profilo v1: l'appartenenza alle identità ordinarie è verificata dal resolver, senza applicare le regole del padre.
+- **DV-R04 — compatibilità del padre:** su una relazione `parent` applicabile con target `resolved`, la categoria dichiarata del target deve appartenere a `hierarchy.parent.categories` del contratto effettivo della sorgente. Non si presume un padre o una categoria dal nome del file, dalla cartella o dal solo ID di destinazione non risolto. In presenza di target assente, ambiguo o non effettivo, la compatibilità non è valutabile; lo stato di risoluzione resta disponibile e non si inventa una seconda violazione. Su `dependsOn` non esiste un ulteriore vincolo di categoria nel profilo v2: l'appartenenza alle identità ordinarie è verificata dal resolver, senza applicare le regole del padre.
 - **DV-R05 — autoriferimenti:** per entrambe le relazioni, quando il resolver ha accertato un'identità sorgente utilizzabile, il ruolo ammesso e la forma valida del riferimento, si confrontano l'ID dichiarato dalla sorgente e l'ID scritto del target. Una perfetta uguaglianza è un autoriferimento vietato, anche quando il target ha dichiarazioni concorrenti o il perimetro è parziale. Non viene scelto un documento ambiguo. ID differenti non costituiscono un autoriferimento, anche se condividono una chiave di progressione. Questo confronto non attesta che il target esista.
 
 | Stato per controllo | Significato |
@@ -1131,3 +1169,222 @@ Ogni `RelationFinding` conserva codice, requisito, messaggio, ruolo documentale,
 `classify_relation_findings(findings, policy)` adatta i finding immutabili al Diagnostic Service comune. Il catalogo relazionale `diagnostics/relations-catalog.yaml` contiene esclusivamente i sei codici relazionali, disgiunti da quelli strutturali; `diagnostics/relations-default-policy.yaml` è la politica di riferimento esplicitamente selezionabile. Il riconoscimento non carica, non sceglie e non incorpora una politica di severità. La politica fornita classifica tali violazioni come errori, ma una politica diversa non modifica stato logico, completezza o evidenze. Una classificazione mancante usa l'esito di configurazione del Diagnostic Service, non un fallback implementato dal validatore.
 
 I record di trasporto sono dizionari nuovi serializzabili in JSON con gli stessi campi generali delle diagnostiche strutturali, più ruoli e indici logici delle evidenze relazionali. Non si pubblicano diagnostiche LSP in questa API. La validazione relazionale standalone resta indipendente da VS Code, RDF e dallo Structure Validator; il successivo adattamento nell'unico Language Server DDTA e la qualificazione GUI appartengono alle attività di integrazione.
+
+
+### 13.8 Navigazione esplicita dei documenti
+
+La navigazione documentale opera su una revisione immutabile del Document Index. Le dichiarazioni scritte e la loro risoluzione non vengono ricostruite a partire dal filesystem, dalle categorie codificate nel programma o dalle triple RDF. Il servizio permette di individuare un insieme di documenti pertinenti ad una responsabilità o ad una scelta, mantenendo distinguibili la gerarchia e le dipendenze dichiarate. Non certifica la conformità della selezione e non richiede la conformità del progetto come precondizione.
+
+| Requisito | Contratto |
+|---|---|
+| DN-01 | Riutilizzare Document Index, resolver e controlli individuali di compatibilità e autoriferimento; offrire interrogazioni ripetibili sulla stessa vista senza nuova acquisizione o risoluzione. |
+| DN-02 | Distinguere le quattro direzioni: ascendenti, discendenti, dipendenze dichiarate, documenti dipendenti. Non combinare implicitamente ruoli o direzioni. Project Framing non acquisisce archi virtuali. |
+| DN-03 | Partire da uno o più percorsi logici esatti acquisiti; richiedere una profondità massima esplicita, anche illimitata. Zero significa solo le sorgenti iniziali. Percorsi sconosciuti e parametri non supportati sono rifiutati. |
+| DN-04 | Visitare ogni documento al più una volta, anche con cicli; mantenere la distanza minima dai punti di partenza e un ordine deterministico. L'attraversamento non implica una nuova relazione diretta. |
+| DN-05 | Attraversare solo riferimenti applicabili, risolti, non autoriferiti e compatibili con le regole del rispettivo ruolo; conservare le osservazioni non utilizzabili. Non scegliere target ambigui e non inferire archi inversi da soli ID scritti. |
+| DN-06 | Conservare gli oggetti sorgente, le occorrenze, gli esiti e la provenienza dell'indice; rendere immutabili vista e risultato, senza riscrivere i documenti o creare nuove dichiarazioni. |
+| DN-07 | Dichiarare il perimetro di acquisizione, mantenere i suoi limiti, distinguere il limite di visita dai riferimenti bloccati. Una selezione non è prova di completezza né di conformità. |
+
+#### 13.8.1 Direzioni e limite di esplorazione
+
+La Facade `build_document_navigation(index, *, scope)` prepara una vista di navigazione con gli esiti del resolver e dei controlli individuali DV-R04–05. La vista conserva tutte le occorrenze uscenti per percorso sorgente. Le occorrenze entranti per percorso target sono associate solo a destinazioni risolte, anche se il vincolo di categoria o di autoriferimento risulta violato. Un riferimento ambiguo rimane consultabile tra le osservazioni scritte dell'indice (`find_incoming` per ID), ma non diventa un arco inverso verso uno dei file concorrenti.
+
+La Facade `walk_documents(navigation, seeds, *, direction, max_depth)` attraversa **una sola** direzione per invocazione:
+
+| Direzione | Riferimenti | Significato |
+|---|---|---|
+| ancestors | parent, verso il target | Risalita della gerarchia di appartenenza |
+| descendants | parent, verso la sorgente | Approfondimento lungo i figli |
+| dependencies | dependsOn, verso il target | Condizionamenti dichiarati |
+| dependents | dependsOn, verso la sorgente | Documenti potenzialmente da riesaminare |
+
+La profondità conta gli archi attraversati, non una categoria metodologica fissa. Il livello zero contiene i percorsi iniziali; con uno si raggiungono solo i vicini diretti; `None` chiede esplicitamente la visita senza limite di profondità. La visita termina comunque in un indice finito. I percorsi di partenza ripetuti vengono deduplicati e ordinati esattamente; l'insieme vuoto non seleziona il progetto intero. I documenti sono restituiti in ordine di visita per ampiezza: a parità di distanza conta l'ordine di espansione deterministico degli archi originari, non una priorità progettuale.
+
+Una risalita da un FR verso la Decision e l'MR non scende automaticamente nei rami adiacenti. Per un contesto verticale che includa anche gli approfondimenti del FR, si possono combinare due visite separate dal FR (ascendenti e discendenti); i servizi di selezione (§13.9–13.10) precisano la composizione di tali insiemi, i filtri di natura e categoria e il contesto ascendente. Un collegamento indiretto attraverso più archi dependsOn può suggerire un riesame, non è una dipendenza diretta aggiunta al grafo.
+
+#### 13.8.2 Evidenza, limiti e documenti non conformi
+
+Ogni visita trattiene il DocumentRecord originario e la distanza minima. `traversed` conserva le occorrenze degli archi utilizzabili esaminati durante l'espansione, anche se il vicino era già stato raggiunto; `blocked` conserva quelle esaminate nella direzione richiesta ma non attraversabili. Le ripetizioni scritte non sono cancellate; la deduplicazione riguarda solo i documenti visitati. Le visite che raggiungono la profondità massima sono disponibili tramite `boundary`: non sono espanse e la loro presenza non dice che esistano ulteriori archi. Il risultato conserva la vista e quindi tutti gli esiti originali, comprese le osservazioni che non erano pertinenti alla direzione richiesta.
+
+Un documento scelto per percorso può essere incompleto. Si può consultarlo anche se la sua identità non è utilizzabile; ciò non autorizza a indovinare destinazioni. Un padre risolto ma incompatibile con la categoria dichiarata è consultabile come evidenza bloccata. Non si aggiungono diagnostiche né si esegue il giudizio globale dei validatori. Una gerarchia ciclica eventualmente ammessa dai vincoli individuali di categoria di un'estensione rimane una violazione DV-R06: la visita termina senza nascondere le sue occorrenze o certificare la gerarchia.
+
+La copertura appartiene alla risoluzione conservata, anche se la visita è limitata a pochi documenti. Le sorgenti fallite e le identità non risolte restano disponibili. Il risultato non possiede un flag di conformità o di completezza del modello selezionato. Generazione, selezione semantica per individui RDF, composizione Turtle, interfaccia editor e visualizzazione restano operazioni distinte.
+
+
+### 13.9 Composizione delle selezioni documentali
+
+La selezione delle fonti è distinta dalla navigazione che le individua. Una selezione può unire fonti esplicitamente richieste e risultati di più visite indipendenti della stessa revisione. Può ad esempio restituire il contesto verticale di un FR (ascendenti e approfondimenti), aggiungervi esplicitamente documenti condizionanti e filtrare le categorie da presentare. Non trasforma tali combinazioni in nuove relazioni. La natura funzionale o di sicurezza è una dimensione ulteriore, da distinguere dalla categoria: due FR della stessa categoria possono avere natura diversa. I collegamenti derivati dagli individui RDF non appartengono alla navigazione documentale esplicita.
+
+| Requisito | Contratto |
+|---|---|
+| DL-01 | Selezionare per percorsi logici esatti; richieste vuote selezionano l'insieme vuoto. Il perimetro osservato intero può essere selezionato esplicitamente. Non risolvere implicitamente ID o percorsi sconosciuti. |
+| DL-02 | Comporre per unione visite già eseguite, senza espandere nuovamente o mescolare implicitamente le direzioni di visita. |
+| DL-03 | Un solo candidato per percorso, ordine deterministico e immutabilità; mantenere tutte le contribuzioni originarie e distinguere la richiesta diretta dalle visite. |
+| DL-04 | Filtrare le categorie dichiarate nel contratto corrente, senza inferirle da cartelle o nomi in conflitto. Le categorie non risolte sono distinguibili da quelle escluse; senza filtro restano consultabili. |
+| DL-05 | Project Framing è un candidato separato dalle categorie ordinarie; può essere mantenuto o escluso esplicitamente, ma non aggiunto implicitamente. |
+| DL-06 | Unire esclusivamente risultati della stessa vista e revisione del progetto; rifiutare sorgenti e visite incompatibili. |
+| DL-07 | Mantenere i candidati esclusi con la causa, le visite originali con i rispettivi limiti, e il perimetro della risoluzione; non certificare completezza o conformità della selezione. |
+
+#### 13.9.1 Unione esplicita, filtri e provenienza
+
+La Facade `select_documents(navigation, *, paths=(), walks=(), categories=None, include_project_document=True)` restituisce un `DocumentSelection` di sola lettura. `paths` è una raccolta di percorsi esatti già acquisiti; `walks` contiene risultati di `walk_documents` sulla medesima istanza di vista. Si conserva l'ordine delle visite fornite e, per ogni candidato, il riferimento alla visita originale e il relativo indice nella raccolta di input. Gli input non generano una nuova visita. Un percorso raggiunto in più modi è un unico candidato con tutte le evidenze; la richiesta diretta, qualora presente, è esplicita. Le osservazioni sono ordinate per percorso esatto, non per categoria, distanza o priorità progettuale.
+
+L'allowlist `categories` usa le chiavi esatte delle categorie dello snapshot normativo. `None` disabilita il filtro; una raccolta vuota non ammette alcuna categoria ordinaria. Un nome di categoria non dichiarato è un errore della richiesta e non una selezione silenziosamente vuota. Il filtro riguarda soltanto la categoria derivata dall'identità dichiarata, non stabilisce conformità di struttura, unicità dell'ID, natura, o appartenenza a una specifica prospettiva. Project Framing è trattato separatamente: se già candidato, è mantenuto con `include_project_document=True` anche quando si applica un filtro di categoria; altrimenti è escluso con la relativa causa. Non viene aggiunto da tale flag.
+
+I filtri sono applicati **dopo** la formazione dell'insieme candidato. Se si esplora un MR per due archi e poi si seleziona la categoria FR, l'esclusione dalla vista delle Decision intermedie non impedisce di raggiungere i FR. Il documento attraversato resta nella provenienza. Questa modalità non è un'opzione di interruzione della visita su un ramo; eventuali future regole di espansione condizionata dovranno dichiararlo esplicitamente. Una selezione funzionale non si ottiene assumendo che tutti i FR abbiano natura funzionale.
+
+Ogni `DocumentSelectionItem` conserva il record esatto e le contribuzioni delle visite (`walk_index`, `visit`). Non si inventano categorie o evidenze per documenti in lavorazione. La property `included` identifica il superamento dei filtri. La causa `exclusion` è assente se il candidato è incluso, altrimenti assume `category-mismatch`, `category-unresolved` o `project-document-excluded`. Il risultato espone tutte le osservazioni in `items`, i due sottoinsiemi in `included` ed `excluded`, e i record inclusi in `documents`. Tali esiti sono relativi a una richiesta di presentazione: non costituiscono diagnostiche.
+
+La vista e tutte le visite originali rimangono accessibili, anche se tutti i candidati sono esclusi. Le informazioni di copertura, le sorgenti fallite e i riferimenti bloccati non sono cancellati dalla selezione; le visite al limite di profondità mantengono il proprio significato originario. La validazione globale conserva un perimetro indipendente. Le regole dichiarative della natura e delle prospettive sono acquisite come specificato in §13.10. La risoluzione della natura ereditata (§13.10.3), l'applicazione delle prospettive e l'arricchimento RDF appartengono a operazioni distinte.
+
+
+### 13.10 Natura e prospettive documentali — linguaggio normativo versione 2
+
+La categoria individua il contratto strutturale; la natura individua la prospettiva metodologica alla quale appartiene il documento. Queste dimensioni sono distinte. Si evita di aggiungere un metadato di natura ai documenti: la regola appartiene alla guida normativa. La versione operativa del linguaggio è 2, senza lettore di compatibilità con la versione 1. I campi, le sezioni, le identità ammesse, le progressioni e le relazioni dei documenti di progetto mantengono il significato già definito.
+
+#### 13.10.1 Strategie dichiarative di natura
+
+Il record comune dichiara `natures`, una lista non vuota di nomi stringa distinti, e `perspectives`, una mappa non vuota di prospettive nominate. Ogni categoria dichiara un unico mapping `nature`, nelle forme supportate:
+
+| mode | Altri campi richiesti | Interpretazione |
+|---|---|---|
+| fixed | value | Valore appartenente al dominio comune. |
+| identityGroup | group, values | Nome di un gruppo già presente in identity.pattern; mappa non vuota dai valori catturati a nature dichiarate. |
+| inheritParent | Nessuno | Valore da determinare consultando il padre realmente risolto. La categoria deve ammettere il campo parent. |
+
+Le tre forme sono disgiunte. Non sono ammessi chiavi sconosciute, fallback impliciti o una seconda espressione regolare di estrazione della natura. Il gruppo nominato `nature` del pattern della Decision sostituisce il precedente gruppo posizionale dello stesso dominio; il pattern di progressione rimane indipendente e invariato. Il nome del gruppo e la mappa provengono dal contratto, non dal codice. Il loader verifica l'esistenza del gruppo e il dominio dei valori, senza dimostrare la copertura di tutte le possibili stringhe di espressioni regolari arbitrarie. Un ID concreto valido per cui il gruppo non partecipa al match oppure non ha un valore mappato produce `DocumentSchemaError` nel campo `nature.values`: non riceve una natura presunta.
+
+Un contratto ereditario deve avere almeno una possibile catena di categorie ammesse verso una categoria con natura locale. La possibilità non implica che il padre sia disponibile in un progetto concreto; anche un padre facoltativo può fornire una natura, quando è risolto. I cicli tra categorie con alternative finite rimangono supportati; i cicli tra documenti non forniscono una natura per inferenza arbitraria. La risoluzione effettiva usa gli stessi riferimenti parent applicabili, risolti, compatibili e non autoriferiti della navigazione. Non si ricava la natura dal solo ID scritto di un padre assente o ambiguo. Project Framing conserva il contratto discorsivo separato: non è una categoria ordinaria e non ha una natura sintetica.
+
+Per un ID valido, `DocumentTypeSchema.local_nature(identifier)` restituisce la natura locale in caso di fixed o identityGroup; restituisce `None` esclusivamente quando la dichiarazione richiede la risoluzione del padre. Il valore None non equivale a comune. Un ID non conforme al contratto è rifiutato. Questa interrogazione della specifica non certifica esistenza, unicità o validità strutturale del documento di progetto. Le osservazioni effettive di natura sono responsabilità del servizio specificato in §13.10.3.
+
+#### 13.10.2 Prospettive, documenti primari e contestuali
+
+Ogni prospettiva nel record comune dichiara tutti e tre i campi:
+
+| Campo | Valori supportati | Significato |
+|---|---|---|
+| primaryNatures | Lista non vuota di nature dichiarate, oppure scalare all | Nature dei documenti primari; all vale per qualsiasi natura risolta del dominio corrente. |
+| ancestorContext | Booleano | Chiede esplicitamente di includere gli ascendenti gerarchici pertinenti ai primari. |
+| includeUnresolved | Booleano | Conserva i candidati ordinari di natura non risolta distinguendoli dai primari di natura accertata. |
+
+Non esiste un elenco di nomi di prospettiva nel motore. Con le dichiarazioni attuali, la prospettiva functional comprende i primari common e functional; security comprende i primari security e richiede il loro contesto ascendente; integrated comprende tutte le nature risolte e mantiene consultabili i candidati con natura non risolta. Un errore normativo non viene declassato a semplice natura non risolta.
+
+La prospettiva si applica a una selezione di sorgenti esplicitamente preparata (§13.9). Per security, ad esempio, SR-004 può essere primario anche se il suo padre FR-018 ha natura funzionale. In tal caso FR-018, DEC-004-FUN e MR-002, se raggiungibili, sono documenti contestuali. Non diventano Security Requirements e non cambiano natura. Un altro ramo dello stesso MR non entra automaticamente nella vista.
+
+La politica ancestorContext, quando scelta, autorizza la risalita dagli effettivi documenti primari in quella stessa vista di navigazione, anche verso un ascendente osservato che non apparteneva alla selezione candidata iniziale. Tale inclusione deve rimanere distinguibile come contestuale, non modifica il perimetro di acquisizione e non aggiunge nuovi primari. Non si eseguono ricerche nel filesystem, discese verso rami fratelli né espansioni di dependsOn implicite. Se un padre non è utilizzabile, il limite e l'evidenza devono restare consultabili. Un documento già primario conserva il relativo ruolo; si mantiene la provenienza delle richieste di contesto. Il flag includeUnresolved non costituisce un'autorizzazione a inferire una natura o a espandere il contesto da un candidato non risolto. Il documento speciale rimane gestito dall'esplicita scelta di presentazione del servizio di selezione.
+
+Le dichiarazioni riguardano selezioni di documenti e non la visibilità di nodi RDF, l'esportazione Turtle o la grafica. Una vista di sicurezza può includere conoscenza funzionale necessaria per comprendere un obbligo di sicurezza. L'omissione di altri documenti non dimostra l'assenza di funzionalità dal progetto e non riduce il perimetro della validazione globale.
+
+Il loader v2 e la determinazione locale DS-13 alimentano il servizio di risoluzione effettiva (§13.10.3). L'applicazione delle regole di prospettiva (§13.10.4) costituisce un'operazione separata. I contratti dichiarativi sono una sola fonte normativa per tali servizi; non sono ancora generati documenti o completamenti LSP da queste nuove regole.
+
+
+#### 13.10.3 Risoluzione della natura effettiva
+
+Il servizio `resolve_document_natures(navigation)` prepara uno snapshot di
+natura, riutilizzando integralmente la vista di navigazione del §13.8.
+Non seleziona documenti, non applica prospettive e non esegue validazioni.
+
+| ID | Requisito software |
+|---|---|
+| NT-01 | Produrre una osservazione per ogni record fisico acquisito, in ordine di indice, anche senza identità effettiva. Project Framing è not-applicable indipendentemente da eventuali metadati ordinari impropri. |
+| NT-02 | Applicare la regola locale del contratto effettivamente dichiarato; non dedurre la natura da nome file, directory o identità presunta. Una natura locale non certifica la conformità o l'unicità globale dell'ID. Un mapping normativo incompleto è un errore, non un esito ordinario irrisolto. |
+| NT-03 | Ereditare la natura tramite il singolo padre osservato e utilizzabile secondo le medesime condizioni della navigazione. Non seguire dependsOn. Una natura locale termina la catena senza richiedere la natura del padre. |
+| NT-04 | Distinguere le cause di mancata determinazione; non inferire natura da un padre assente, ambiguo, non effettivo, incompatibile o autoriferito. Conservare la risoluzione e i controlli originari. |
+| NT-05 | Terminare anche su catene profonde e cicli di ereditarietà. Distinguere membri del ciclo e documenti che dipendono da una natura non risolta. |
+| NT-06 | Esporre esiti immutabili, interrogabili per percorso esatto; conservare record, vista, controlli originali e provenienza della catena senza riacquisizione o seconda risoluzione dei riferimenti. |
+| NT-07 | Rispettare il perimetro dichiarato e le sorgenti fallite della vista; nessun record fittizio, nessun accesso a sorgenti esterne, nessuna asserzione di completezza o conformità di progetto. |
+
+L'esito `resolved` ha una natura dichiarata; `unresolved` non ha natura
+e mantiene una causa esplicita. `not-applicable` è riservato al documento
+speciale, senza natura né causa di mancata risoluzione ordinaria.
+
+| Causa | Significato |
+|---|---|
+| identity-unresolved | Nessuna singola identità ordinaria dichiarata interpretabile dal contratto. |
+| parent-not-observed | La regola richiede ereditarietà ma l'indice non dispone di una osservazione stringa del padre (anche per un campo facoltativo assente). |
+| parent-unusable | Le osservazioni del padre non identificano un singolo arco utilizzabile. I controlli originali dettagliano risoluzione, compatibilità e autoriferimento. |
+| parent-nature-unresolved | Il padre è utilizzabile ma non fornisce una natura risolta. |
+| inheritance-cycle | Il documento appartiene a un ciclo di archi utilizzabili sui quali la natura deve essere ereditata. |
+
+Non si confondono i cicli di ereditarietà con tutti i cicli gerarchici:
+se una dichiarazione locale termina la catena, la natura può essere risolta
+anche se il Relations Validator rileva un problema nella gerarchia.
+Un padre osservato e utilizzabile in un perimetro parziale può fornire
+la natura; ciò non prova l'unicità del riferimento oltre il perimetro.
+I controlli e la copertura originali restano consultabili.
+
+Il risultato conserva per ogni ereditarietà il padre realmente utilizzato
+(`inherited_from`) e i controlli originali (`parent_checks`), compresi
+quelli inutilizzabili. Il metodo `trace(project_path)` segue esclusivamente
+i padri utilizzati e si arresta prima della ripetizione di un percorso.
+La sorgente normativa è accessibile tramite il contratto del record; il
+riferimento è accessibile tramite il controllo originario. Nessun grafo RDF
+del progetto o dell'organizzazione documentale viene generato qui.
+
+
+#### 13.10.4 Applicazione delle prospettive documentali
+
+La Facade `apply_document_perspective(selection, natures, *, perspective)`
+riceve una selezione (§13.9) e lo snapshot delle nature (§13.10.3) riferiti
+alla stessa istanza di navigazione. Il nome esatto della prospettiva
+identifica una dichiarazione del contratto comune corrente. Non esiste
+un filtro implicito per prospettiva né un valore di default.
+
+| ID | Requisito software |
+|---|---|
+| DP-01 | Applicare una prospettiva nominata a una selezione esplicita e a nature della stessa revisione. Rifiutare nomi ignoti, snapshot incompatibili e record estranei. Una selezione vuota resta vuota. |
+| DP-02 | Individuare i primari soltanto tra i candidati ordinari inclusi dalla selezione base con natura risolta ammessa da primaryNatures. Conservare separatamente gli irrisolti inclusi da includeUnresolved; non promuoverli a primari nemmeno con all. |
+| DP-03 | Quando ancestorContext è vero, raggiungere esclusivamente gli ascendenti utilizzabili dei primari originali, anche se esterni alla selezione base o filtrati per categoria; mantenere i primari già tali e non promuovere gli ascendenti. Non espandere altri rami, dipendenze o candidati irrisolti come radici implicite. |
+| DP-04 | Conservare Project Framing solo se incluso dalla selezione base, con ruolo separato; non usarlo come radice o destinazione del contesto, né attribuirgli una natura ordinaria. |
+| DP-05 | Riutilizzare la navigazione esistente per gli ascendenti; mantenere le evidenze bloccate e terminare anche con gerarchie profonde o cicliche. |
+| DP-06 | Produrre un solo esito immutabile per percorso, in ordine deterministico, mantenendo tutti i candidati originali anche esclusi, la natura originale, la selezione base e la provenienza di ogni richiesta di contesto. |
+| DP-07 | Non riacquisire sorgenti, risolvere nuovamente le relazioni o eseguire validazioni; conservare perimetro, limiti ed errori di acquisizione. Il risultato non certifica la completezza o conformità della conoscenza. |
+| DP-08 | Interpretare esclusivamente le opzioni e le nature dichiarate nel contratto; nuove prospettive conformi e nuovi valori di natura non richiedono rami Python specifici. |
+
+Il calcolo avviene in due fasi. Prima viene applicato il filtro di natura
+ai candidati già inclusi dalla selezione base. Quindi, se richiesto dal
+contratto della prospettiva, si espande il contesto ascendente dai primari
+così ottenuti. Una richiesta di contesto può recuperare un ascendente
+escluso dal filtro di categoria base; tale esclusione rimane consultabile
+come evidenza della richiesta originale. Non si aggiungono primari durante
+la seconda fase, neppure per un ascendente che abbia natura primaria.
+
+| Ruolo | Significato |
+|---|---|
+| primary | Candidato incluso dalla base di natura risolta ammessa. |
+| context | Ascendente utilizzabile richiesto da almeno un primario, che non è già primario. |
+| unresolved | Candidato base di natura irrisolta conservato per includeUnresolved, non raggiunto come contesto. |
+| project-document | Documento speciale mantenuto dalla selezione base. |
+
+Ogni item ha al massimo un ruolo. Quando un ascendente già primario è
+richiesto da un altro primario, conserva il ruolo primary e tutte le
+contribuzioni contestuali. Se un ascendente ha natura non risolta, il
+ruolo context prevale sulla semplice conservazione unresolved; la natura
+resta irrisolta. Il flag includeUnresolved governa soltanto la conservazione
+di candidati ordinari irrisolti, non la percorribilità degli archi
+gerarchici. L'esclusione di un candidato dalla presentazione è indicata
+da ruolo assente e da `base-excluded`, `nature-mismatch` oppure
+`nature-unresolved`. Nel primo caso il motivo dettagliato è disponibile
+nell'item base. Il ruolo non è una categoria o una natura del documento.
+
+`DocumentPerspective` conserva `selection`, `natures`, `name`, `policy`,
+`items` e `context_walks`. Espone `primary`, `contextual`, `unresolved`,
+`project_documents`, `included`, `excluded` e `documents`. La property
+unresolved riguarda il ruolo di presentazione, non tutti i documenti
+con natura irrisolta: questi ultimi possono anche essere contestuali
+o esclusi e sono interrogabili mediante nature_resolution.
+
+Ogni `PerspectiveItem` conserva `base_item` (assente se il record è stato
+raggiunto soltanto attraverso il contesto), `nature_resolution`, `role`,
+`exclusion` e `context_contributions`. Ogni contributo collega la visita
+originale alla relativa richiesta di risalita da un solo primario, con
+distanza e archi utilizzati/bloccati; lo stesso ascendente può essere
+pertinente a più primari. L'item conserva la natura effettiva del record,
+non un valore riassegnato dalla vista. Le richieste di contesto sono
+ordinate per percorso del primario; gli item per percorso della sorgente.
+La visita iniziale non costituisce un proprio contributo contestuale.
+
+Le prospettive sono viste di sorgenti, non filtri RDF. La composizione
+Turtle, la consultazione semantica e la visualizzazione restano operazioni
+distinte; gli output aggregati non sostituiscono le sorgenti originali.

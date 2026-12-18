@@ -13,7 +13,7 @@ $env:PYTHONPATH = "$PWD\tools\common;$PWD\tools\diagnostic-tool;$PWD\tools\docum
 python -B -m unittest discover -s .\tools\documentation-tool\tests -v
 ```
 
-Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\diagnostic-tool .\tools\documentation-tool`. Il Diagnostic Service comune è richiesto dalla distribuzione 0.4.0. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
+Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\diagnostic-tool .\tools\documentation-tool`. Il Diagnostic Service comune è richiesto dalla distribuzione 0.5.0. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
 
 ## 3. Acquisizione e interrogazione
 
@@ -495,3 +495,263 @@ for record in records:
 ```
 
 Le politiche strutturale e relazionale sono distinte e non duplicano codici. La severità viene attribuita dopo il riconoscimento; la scelta di una politica diversa non modifica result.status o result.complete. I record espongono i ruoli reference, target ed excluded-target, l'ID dichiarato, l'ID scritto del riferimento per le sorgenti, gli indici logici e l'effettività, oltre ai consueti intervalli originali e origini normative. Per un ciclo si restituisce un solo record con le evidenze di ciascuna occorrenza parent. La posizione è l'intero fence Markdown originale, non un intervallo YAML puntuale. L'adattamento LSP, la qualificazione GUI e la selezione delle policy nell'editor sono attività successive.
+
+
+## 16. Navigazione documentale esplicita (DOC-04B1)
+
+Dopo aver acquisito l'indice, preparare una vista riutilizzabile per tutte le interrogazioni sulla stessa revisione:
+
+```python
+from ddta_documentation import build_document_navigation, walk_documents
+
+navigation = build_document_navigation(index, scope="complete")
+# Il percorso dell'MR deve esistere esattamente nell'indice.
+result = walk_documents(navigation, ("MR/MR-002.md",),
+                        direction="descendants", max_depth=1)
+for visit in result.visits:
+    print(visit.depth, visit.record.identifier, visit.record.project_path)
+    print(visit.record.document.source_id)
+for check in result.blocked:
+    ref = check.reference
+    print(ref.status, check.parent_category, check.self_reference)
+    print(ref.relation.source.project_path, ref.relation.block.fence.span)
+```
+
+All'aumentare della profondità si include ulteriore dettaglio, senza cambiare o riscrivere le fonti. Esempio illustrativo: MR-002 ha due Decision DEC-004-FUN e DEC-005-SEC; la prima ha FR-018 e il relativo SR-004. Tutti gli archi parent dell'esempio sono compatibili e risolti.
+
+| Sorgente | Direzione | Profondità | Documenti raggiunti |
+|---|---|---|---|
+| MR-002 | descendants | 0 | MR-002 |
+| MR-002 | descendants | 1 | MR-002, entrambe le Decision |
+| DEC-004-FUN | descendants | 2 | DEC-004-FUN, FR-018, SR-004 |
+| FR-018 | ancestors | None | FR-018, DEC-004-FUN, MR-002 |
+
+Per seguire una dipendenza esplicitamente dichiarata si usa `dependencies`; per trovare chi dipende dal documento di partenza, `dependents`. Le due navigazioni gerarchiche non seguono dependsOn e le due navigazioni delle dipendenze non seguono parent. Le visite inverse non inventano nuove dichiarazioni.
+
+È possibile fornire più percorsi iniziali nella stessa direzione. La distanza è la minima da una qualsiasi delle sorgenti. Non passare un ID o una stringa singola al posto della collezione di percorsi. Per ottenere il record a partire da un ID, consultare prima `index.resolve_identifier(id)` e verificare la disponibilità e l'ambito del risultato; in caso di ambiguità non scegliere automaticamente uno dei file.
+
+```python
+vertical_up = walk_documents(navigation, ("FR/FR-018.md",),
+                             direction="ancestors", max_depth=None)
+vertical_down = walk_documents(navigation, ("FR/FR-018.md",),
+                               direction="descendants", max_depth=1)
+# Due viste distinte: nessuna discesa implicita negli altri rami dell'MR.
+print(vertical_up.documents, vertical_down.documents)
+print(navigation.resolution.scope, navigation.resolution.coverage_complete)
+for failure in navigation.resolution.source_failures:
+    print(failure.project_path, failure.message)
+```
+
+Con `scope="partial"` non dichiarare l'assenza di identità non osservate. Le visite mantengono le sorgenti esatte e le evidenze; `result.boundary` indica i documenti non espansi perché al limite di profondità. Un riferimento incompatibile, ambiguo o non effettivo non estende automaticamente la visita. I riferimenti in ingresso non risolti si possono consultare direttamente nell'indice per ID scritto; non costituiscono collegamenti inversi certi. Per il giudizio di conformità si usano i due validatori indipendenti.
+
+La selezione metodologica e i filtri di natura funzionale o di sicurezza sono descritti nei §17–20. Questa API non produce Turtle, Mermaid, report o modifiche ai file. Per ogni nuovo snapshot del progetto il chiamante prepara una nuova vista; non esiste cache implicita.
+
+
+## 17. Composizione delle selezioni e filtri di categoria (DOC-04B2.1)
+
+Dopo aver preparato una vista di navigazione (sezione 16), si possono unire sorgenti selezionate direttamente e una o più visite eseguite separatamente. Per esempio, un contesto verticale centrato sul FR-018:
+
+```python
+from ddta_documentation import select_documents, walk_documents
+
+seed = ("FR/FR-018.md",)
+up = walk_documents(navigation, seed, direction="ancestors", max_depth=None)
+down = walk_documents(navigation, seed, direction="descendants", max_depth=1)
+vertical = select_documents(navigation, walks=(up, down))
+for item in vertical.included:
+    print(item.record.identifier, item.record.project_path)
+    for contribution in item.contributions:
+        walk = vertical.walks[contribution.walk_index]
+        print(walk.direction, contribution.visit.depth)
+```
+
+Entrambe le visite partono dal FR: l'unione non scende automaticamente dagli ascendenti verso i rami fratelli. Su richiesta del chiamante una terza visita delle dipendenze può aggiungere informazioni condizionanti. In alternativa si possono aggiungere percorsi diretti a `paths`; le contribuzioni originali rimangono distinguibili.
+
+```python
+dependencies = walk_documents(
+    navigation, seed, direction="dependencies", max_depth=1,
+)
+context = select_documents(
+    navigation,
+    walks=(up, down, dependencies),
+    paths=("MR/MR-003.md",),  # se tale percorso esiste nell'indice
+)
+requirements = select_documents(
+    navigation, walks=(up, down), categories=("FR", "SR"),
+)
+for item in requirements.excluded:
+    print(item.record.project_path, item.exclusion)
+```
+
+Il filtro non modifica le visite: le categorie intermedie escluse dalla presentazione continuano a motivare i documenti raggiunti. `None` non filtra per categoria, mentre `()` esclude tutte le categorie ordinarie. I nomi sono quelli effettivi della guida normativa. Un documento senza categoria dichiarata è consultabile quando non è richiesto un filtro; con un filtro il motivo dell'esclusione è esplicito. Non dedurre una vista funzionale dalla categoria FR.
+
+Per selezionare tutto il perimetro osservato, passare deliberatamente i suoi percorsi, ad esempio:
+
+```python
+observed = select_documents(navigation, paths=navigation.index.by_path)
+without_framing = select_documents(
+    navigation, paths=navigation.index.by_path,
+    include_project_document=False,
+)
+```
+
+Una richiesta senza percorsi né visite restituisce invece una selezione vuota. Project Framing è mantenuto per default se già candidato; il flag non lo cerca né lo aggiunge. Una selezione di tutto il perimetro osservato non prova che esso coincida con il progetto completo.
+
+Tutte le visite devono appartenere alla stessa istanza di `navigation`, anche se due viste distinte derivano dallo stesso indice. Per una nuova revisione preparare una nuova vista e nuove visite. Le proprietà `documents`, `included` ed `excluded` consentono di consultare i risultati senza riscrivere le fonti. `context.walks` mantiene gli archi attraversati, gli archi bloccati e l'eventuale frontiera di ogni visita. La proprietà `context.navigation.resolution` mantiene i limiti di copertura del progetto osservato. Queste informazioni sono destinate anche ai servizi successivi, che non dovranno riacquisire i documenti solo per comporre una vista.
+
+Questa API non applica direttamente una prospettiva (vedere §20), non genera Turtle o report e non introduce diagnostiche LSP.
+
+
+## 18. Interrogazione delle dichiarazioni di natura e prospettiva (DOC-04B2.2a)
+
+La guida normativa usa la versione 2. Le dichiarazioni di progetto non richiedono migrazione dei rispettivi campi: non introdurre un campo `nature` nella metadata fence. La natura appartiene alle regole dichiarate nella scheda della categoria. Usare l'intera guida corrente, non una copia della versione 1.
+
+```python
+from ddta_documentation import load_schema_file
+
+schema = load_schema_file(
+    "tools/documentation-tool/docs/DDTA_DOCUMENTATION.md"
+)
+print(schema.version)  # 2
+print(schema.common.natures)
+print(tuple(schema.common.perspectives))
+for identifier in ("MR-002", "DEC-004-FUN", "DEC-005-SEC", "FR-018", "SR-004"):
+    contract = schema.category_for_id(identifier)
+    if contract is not None:
+        print(identifier, contract.nature.mode, contract.local_nature(identifier))
+```
+
+Per gli ID sopra, le nature locali sono rispettivamente common, functional, security, None e security: None per FR indica che la natura richiede la consultazione del padre risolto. Non passare un ID non conforme; non usare un risultato locale come attestazione dell'esistenza o conformità di un documento. La mancata mappatura di una capture di un ID valido costituisce un errore normativo, non un risultato da sostituire con una natura presunta.
+
+Le regole della prospettiva sono consultabili a partire dallo stesso schema:
+
+```python
+policy = schema.common.perspectives["security"]
+print(policy.primary_natures)      # ('security',)
+print(policy.ancestor_context)     # True
+print(policy.include_unresolved)  # False
+print(schema.document.extract(policy.origin.span))
+```
+
+`primary_natures=None` nel modello Python significa che nella guida è dichiarato esplicitamente lo scalare all. È distinto da un valore locale None, che indica una natura da risolvere attraverso il padre. Le prospettive non si eseguono ancora con queste sole API: il loader restituisce i contratti; il servizio di risoluzione (§19) usa la navigazione, mentre l'applicazione di prospettiva (§20) usa anche la selezione. Non interpretare automaticamente una natura di FR dal suo nome o dal solo ID del padre scritto nel documento.
+
+L'estensione di una natura, di una categoria o di una prospettiva entro i costrutti supportati consiste nel modificare la guida normativa, acquisendo poi un nuovo snapshot. Non aggiungere condizioni sui nomi delle categorie in Python.
+
+
+## 19. Risolvere la natura effettiva dei documenti (DOC-04B2.2b)
+
+Dalla stessa vista di navigazione già costruita (§16):
+
+```python
+from ddta_documentation import resolve_document_natures
+
+natures = resolve_document_natures(navigation)
+for item in natures.resolutions:
+    print(item.record.project_path, item.status, item.nature, item.reason)
+```
+
+Per esempio, FR-001 figlio di DEC-001-FUN osservata e utilizzabile
+ha natura functional; FR-002 figlio di DEC-002-SEC ha natura security
+alle stesse condizioni. SR-001 ha natura security in virtù della propria
+regola, anche se il padre ha natura functional. Se il padre scritto
+da FR-002 non è osservato, FR-002 non riceve una natura security presunta.
+
+```python
+# Usare un percorso esatto effettivamente presente nell'indice.
+item = natures.by_path["FR/FR-001.md"]
+for step in natures.trace(item.record.project_path):
+    print(step.record.project_path, step.nature, step.reason)
+    for check in step.parent_checks:
+        print(check.reference.status, check.parent_category,
+              check.self_reference)
+```
+
+L'ultimo passo può essere un contratto locale o un'osservazione
+irrisolta; i cicli terminano prima di ripetere un percorso.
+`inherited_from` indica il record del padre utilizzato, non
+necessariamente di natura risolta. Il risultato mantiene
+`navigation.resolution` e le relative limitazioni di copertura.
+Il campo `reason` non è un codice diagnostico (vedere §13.10.3 della
+specifica). Project Framing ha esito not-applicable. Nessuna natura
+viene ricavata da nome file o directory.
+
+Una natura risolta non risolve automaticamente gli eventuali errori di
+struttura o relazioni del documento. La prospettiva, inclusi i ruoli
+primario e contestuale, si applica con un'operazione distinta (§20).
+
+
+## 20. Applicare una prospettiva documentale (DOC-04B2.2c)
+
+Con `navigation` e `natures` preparati come nei §16 e §19, si può
+scegliere un insieme di documenti esatti oppure combinare più visite
+(§17). Per costruire il contesto verticale di un requisito di sicurezza,
+supponendo che SR-004 sia presente nell'indice:
+
+```python
+from ddta_documentation import (
+    apply_document_perspective, select_documents,
+)
+
+selection = select_documents(
+    navigation, paths=("SR/SR-004.md",),
+    include_project_document=False,
+)
+security = apply_document_perspective(
+    selection, natures, perspective="security",
+)
+for item in security.included:
+    print(item.record.project_path, item.role,
+          item.nature_resolution.nature)
+```
+
+Per una gerarchia osservata SR-004 → FR-018 → DEC-004-FUN → MR-002,
+SR-004 è primary; FR-018, DEC-004-FUN e MR-002 sono context.
+Un altro ramo di MR-002 e i documenti raggiunti soltanto da dependsOn
+non sono aggiunti. Se una relazione non è utilizzabile, il walk conserva
+il controllo bloccato; non viene sostituita da una relazione presunta.
+
+```python
+for item in security.contextual:
+    for contribution in item.context_contributions:
+        print(contribution.primary.identifier, item.record.identifier,
+              contribution.visit.depth)
+for walk in security.context_walks:
+    for check in walk.blocked:
+        print(check.reference.relation.target_id, check.reference.status)
+```
+
+Anche un primario già incluso può avere context_contributions quando
+richiesto da un altro primario. Un elemento contestuale fuori dalla base
+ha base_item=None; un candidato già escluso dal filtro di categoria e
+recuperato come contesto mantiene il suo base_item e l'esclusione
+della richiesta originale.
+
+Per confrontare le tre prospettive dello stesso perimetro osservato:
+
+```python
+all_observed = select_documents(
+    navigation, paths=tuple(navigation.index.by_path),
+)
+for name in ("functional", "security", "integrated"):
+    view = apply_document_perspective(
+        all_observed, natures, perspective=name,
+    )
+    print(name, len(view.primary), len(view.contextual),
+          len(view.unresolved), len(view.project_documents))
+```
+
+I nomi dell'esempio provengono dalla guida, non da una lista nel servizio.
+La vista integrated conserva candidati ordinari di natura non risolta
+senza considerarli primari. Nella vista security un ascendente utilizzabile
+di natura non risolta può essere context; il valore della natura resta
+None. `view.unresolved` indica il ruolo, mentre
+`item.nature_resolution.status` indica la natura effettivamente risolta
+(o meno) anche per gli item contestuali ed esclusi. Le cause di esclusione
+sono in `view.excluded`; Project Framing mantiene il suo ruolo separato
+soltanto se selezionato. Nessun output modifica i file Markdown.
+
+Per un servizio successivo usare `view.documents` se occorrono tutti i
+record inclusi, oppure le raccolte dei singoli ruoli per mantenere distinta
+la provenienza. Il servizio non sceglie quali triple Turtle comporre,
+non produce grafici o report e non determina il perimetro della
+validazione globale. L'integrazione in VS Code è distinta.

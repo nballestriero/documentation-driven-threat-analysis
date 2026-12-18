@@ -1,4 +1,4 @@
-"""Load version-1 normative document contracts (DS-01–10)."""
+"""Load version-2 normative document contracts (DS-01–14)."""
 from __future__ import annotations
 
 import ntpath
@@ -15,12 +15,13 @@ from ddta_yaml import load_yaml
 from .schema_models import (
     CommonSchema, DocumentSchemaError, DocumentSchemaSnapshot,
     DocumentTypeSchema, IdentitySchema,
-    MetadataField, OntologySchema, ParentSchema, ProjectDocumentSchema,
+    MetadataField, NatureSchema, OntologySchema, ParentSchema,
+    PerspectiveSchema, ProjectDocumentSchema,
     SchemaOrigin, SectionsSchema, VerificationSchema,
 )
 
 SCHEMA_INFO = 'yaml ddta-document-schema'
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 
@@ -100,11 +101,13 @@ class _RecordReader:
 
 def _read_common(data: dict[str, Any], r: _RecordReader) -> CommonSchema:
     """Validate the common metadata vocabulary and language version."""
-    r.mapping(data, 'common', ('record', 'version', 'metadata',
-                              'additionalMetadata'))
-    version = r.integer(data['version'], 'version')
+    # Reject an unsupported language version before interpreting its shape.
+    version = r.integer(data.get('version'), 'version')
     if version != SCHEMA_VERSION:
         r.fail('version', f'Unsupported version {version}')
+    r.mapping(data, 'common', ('record', 'version', 'metadata',
+                              'additionalMetadata', 'natures',
+                              'perspectives'))
     raw = data['metadata']
     if not isinstance(raw, dict):
         r.fail('metadata', 'Expected a mapping')
@@ -148,10 +151,44 @@ def _read_common(data: dict[str, Any], r: _RecordReader) -> CommonSchema:
         r.fail('metadata.status', 'Expected declared status values')
     additional = r.boolean(data['additionalMetadata'], 'additionalMetadata')
     if additional:
-        r.fail('additionalMetadata', 'Open metadata is not supported in v1')
+        r.fail('additionalMetadata', 'Open metadata is not supported in v2')
+    natures = r.strings(data['natures'], 'natures')
+    if not natures:
+        r.fail('natures', 'Expected a nonempty nature domain')
+    perspectives = _read_perspectives(data['perspectives'], natures, r)
     return CommonSchema(
-        version, MappingProxyType(fields), additional, r.origin,
+        version, MappingProxyType(fields), additional, natures,
+        MappingProxyType(perspectives), r.origin,
     )
+
+
+def _read_perspectives(
+    value: Any, natures: tuple[str, ...], r: _RecordReader,
+) -> dict[str, PerspectiveSchema]:
+    """Read named presentation policies over the common nature domain."""
+    if not isinstance(value, dict) or not value:
+        r.fail('perspectives', 'Expected a nonempty mapping')
+    result: dict[str, PerspectiveSchema] = {}
+    for key, raw in value.items():
+        name = r.string(key, 'perspectives key')
+        field = f'perspectives.{name}'
+        data = r.mapping(raw, field, (
+            'primaryNatures', 'ancestorContext', 'includeUnresolved',
+        ))
+        primary = data['primaryNatures']
+        admitted = None
+        if primary != 'all':
+            admitted = r.strings(primary, field + '.primaryNatures')
+            if not admitted or not set(admitted).issubset(natures):
+                r.fail(field + '.primaryNatures',
+                       'Expected nonempty list of declared natures or all')
+        result[name] = PerspectiveSchema(
+            admitted,
+            r.boolean(data['ancestorContext'], field + '.ancestorContext'),
+            r.boolean(data['includeUnresolved'], field + '.includeUnresolved'),
+            r.origin,
+        )
+    return result
 
 
 def _read_identity(value: Any, r: _RecordReader) -> IdentitySchema:
@@ -163,7 +200,7 @@ def _read_identity(value: Any, r: _RecordReader) -> IdentitySchema:
         r.fail('identity.pattern', 'An empty identifier is not admissible')
     filename = r.string(data['filename'], 'identity.filename')
     if filename != '{id}.md':
-        r.fail('identity.filename', 'Only {id}.md is supported in v1')
+        r.fail('identity.filename', 'Only {id}.md is supported in v2')
     directory = r.segment(data['directory'], 'identity.directory')
     sequence = None
     if 'sequenceKeyPattern' in data:
@@ -192,6 +229,45 @@ def _read_parent(value: Any, r: _RecordReader) -> ParentSchema:
     if not categories:
         r.fail('hierarchy.parent.categories', 'Expected at least one category')
     return ParentSchema(True, required, categories)
+
+
+def _read_nature(
+    value: Any, identity: IdentitySchema, parent: ParentSchema,
+    natures: tuple[str, ...], r: _RecordReader,
+) -> NatureSchema:
+    """Read one supported rule without category-specific branches."""
+    data = r.mapping(value, 'nature', ('mode',), ('value', 'group', 'values'))
+    mode = r.string(data['mode'], 'nature.mode')
+    if mode == 'fixed':
+        r.mapping(data, 'nature', ('mode', 'value'))
+        nature = r.string(data['value'], 'nature.value')
+        if nature not in natures:
+            r.fail('nature.value', 'Unknown declared nature')
+        return NatureSchema('fixed', value=nature)
+    if mode == 'identityGroup':
+        r.mapping(data, 'nature', ('mode', 'group', 'values'))
+        group = r.string(data['group'], 'nature.group')
+        if group not in identity.pattern.groupindex:
+            r.fail('nature.group', 'No such named identity capture group')
+        raw = data['values']
+        if not isinstance(raw, dict) or not raw:
+            r.fail('nature.values', 'Expected a nonempty mapping')
+        values: dict[str, str] = {}
+        for key, item in raw.items():
+            label = r.string(key, 'nature.values key')
+            nature = r.string(item, f'nature.values.{label}')
+            if nature not in natures:
+                r.fail(f'nature.values.{label}', 'Unknown declared nature')
+            values[label] = nature
+        return NatureSchema(
+            'identityGroup', group=group, values=MappingProxyType(values),
+        )
+    if mode == 'inheritParent':
+        r.mapping(data, 'nature', ('mode',))
+        if not parent.allowed:
+            r.fail('nature.mode', 'Inheritance requires an allowed parent')
+        return NatureSchema('inheritParent')
+    r.fail('nature.mode', f'Unsupported nature mode {mode!r}')
 
 
 def _read_sections(value: Any, r: _RecordReader) -> SectionsSchema:
@@ -242,7 +318,7 @@ def _read_verification(value: Any, sections: SectionsSchema,
                          'verification.referenceFormat')
     if reference != '{id}:{verificationId}':
         r.fail('verification.referenceFormat',
-               'Unsupported reference format in v1')
+               'Unsupported reference format in v2')
     return VerificationSchema(section, pattern, minimum, unique, reference)
 
 
@@ -251,12 +327,13 @@ def _read_category(data: dict[str, Any], common: CommonSchema,
     """Resolve inherited field requirements once for all consumers (DS-04)."""
     r.mapping(data, 'documentType',
               ('record', 'category', 'extends', 'identity', 'hierarchy',
-               'sections', 'ontology'), ('verification',))
+               'sections', 'ontology', 'nature'), ('verification',))
     category = r.string(data['category'], 'category')
     if data['extends'] != 'common':
         r.fail('extends', 'Expected the common contract')
     identity = _read_identity(data['identity'], r)
     parent = _read_parent(data['hierarchy'], r)
+    nature = _read_nature(data['nature'], identity, parent, common.natures, r)
     sections = _read_sections(data['sections'], r)
     ontology = _read_ontology(data['ontology'], r)
     verification = None
@@ -269,7 +346,8 @@ def _read_category(data: dict[str, Any], common: CommonSchema,
         del fields['parent']
     return DocumentTypeSchema(category, identity, MappingProxyType(fields),
                               common.additional_metadata, parent, sections,
-                              ontology, verification, r.origin, common.origin)
+                              ontology, verification, r.origin, common.origin,
+                              nature)
 
 
 def _read_project(data: dict[str, Any],
@@ -296,10 +374,25 @@ def _read_project(data: dict[str, Any],
     ontology = _read_ontology(data['ontology'], r)
     if allowed or not additional or ontology.allowed:
         r.fail('projectDocument',
-               'v1 supports a discursive project document only')
+               'v2 supports a discursive project document only')
     return ProjectDocumentSchema(filename, 'projectRoot', minimum, maximum,
                                  allowed, SectionsSchema((), (), additional),
                                  ontology, r.origin)
+
+
+def _reaching_categories(
+    categories: dict[str, DocumentTypeSchema], anchors: set[str],
+) -> set[str]:
+    """Find categories with a possible finite parent route to an anchor."""
+    reachable = set(anchors)
+    while True:
+        expanded = reachable | {
+            name for name, item in categories.items()
+            if reachable.intersection(item.parent.categories)
+        }
+        if expanded == reachable:
+            return reachable
+        reachable = expanded
 
 
 def _check_categories(categories: dict[str, DocumentTypeSchema]) -> None:
@@ -326,21 +419,29 @@ def _check_categories(categories: dict[str, DocumentTypeSchema]) -> None:
     # A required-parent category needs a possible finite path to a root.
     # This is not a prohibition on recursive category definitions: optional
     # parents or alternative routes to a root make such schemas realizable.
-    reachable = {name for name, item in categories.items()
-                 if not item.parent.required}
-    while True:
-        expanded = reachable | {
-            name for name, item in categories.items()
-            if reachable.intersection(item.parent.categories)
-        }
-        if expanded == reachable:
-            break
-        reachable = expanded
+    reachable = _reaching_categories(
+        categories, {name for name, item in categories.items()
+                     if not item.parent.required},
+    )
     for name, item in categories.items():
         if name not in reachable:
             _RecordReader(item.origin).fail(
                 'hierarchy.parent.categories',
                 'No possible finite parent path to a root',
+            )
+
+    # A category inheriting nature must have at least one possible route
+    # to a category whose nature is locally determined. This does not
+    # guarantee that a concrete project's parent chain is resolvable.
+    local = _reaching_categories(
+        categories, {name for name, item in categories.items()
+                     if item.nature.mode != 'inheritParent'},
+    )
+    for name, item in categories.items():
+        if name not in local:
+            _RecordReader(item.origin).fail(
+                'nature.mode',
+                'No possible finite parent path to a local nature',
             )
 
 
@@ -351,13 +452,13 @@ def load_schema_document(document: MarkdownDocument) -> DocumentSchemaSnapshot:
         document: Original Markdown acquisition, including source positions.
 
     Returns:
-        Fully resolved, immutable version-1 contract snapshot.
+        Fully resolved, immutable version-2 contract snapshot.
 
     Raises:
         DocumentSchemaError: Invalid, incompatible or unsupported contract.
 
     References:
-        DS-01–09; DDTA_DOCUMENTATION.md sections 3–7 and 9–10.
+        DS-01–14; DDTA_DOCUMENTATION.md sections 3–7, 9–10 and 13.
     """
     common = None
     project = None

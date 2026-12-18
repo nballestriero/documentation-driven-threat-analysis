@@ -11,7 +11,8 @@ from .schema import load_schema_document, load_schema_file
 from .schema_models import (
     CommonSchema, DocumentSchemaError, DocumentSchemaSnapshot,
     DocumentTypeSchema, IdentitySchema,
-    MetadataField, OntologySchema, ParentSchema, ProjectDocumentSchema,
+    MetadataField, NatureMode, NatureSchema, OntologySchema, ParentSchema,
+    PerspectiveSchema, ProjectDocumentSchema,
     SchemaOrigin, SectionsSchema, VerificationSchema,
 )
 
@@ -37,7 +38,39 @@ from .relation_models import (
     ReferenceStatus, ReferenceConstraintCheck, RelationConstraintStatus,
 )
 
+from .navigation import build_document_navigation, walk_documents
+from .navigation_models import (
+    DocumentNavigation, NavigationDirection, NavigationResult, NavigationVisit,
+)
+
+from .selection import select_documents
+from .selection_models import (
+    DocumentSelection, DocumentSelectionItem, SelectionContribution,
+    SelectionExclusion,
+)
+
+from .nature import resolve_document_natures
+from .nature_models import (
+    DocumentNatureSnapshot, NatureResolution, NatureStatus,
+    NatureUnresolvedReason,
+)
+
+from .perspective import apply_document_perspective
+from .perspective_models import (
+    ContextContribution, DocumentPerspective, PerspectiveExclusion,
+    PerspectiveItem, PerspectiveRole,
+)
+
 __all__ = [
+    "apply_document_perspective", "ContextContribution", "DocumentPerspective",
+    "PerspectiveExclusion", "PerspectiveItem", "PerspectiveRole",
+    "resolve_document_natures", "DocumentNatureSnapshot", "NatureResolution",
+    "NatureStatus", "NatureUnresolvedReason",
+    "NatureMode", "NatureSchema", "PerspectiveSchema",
+    "select_documents", "DocumentSelection", "DocumentSelectionItem",
+    "SelectionContribution", "SelectionExclusion",
+    "build_document_navigation", "walk_documents", "DocumentNavigation",
+    "NavigationDirection", "NavigationResult", "NavigationVisit",
     "find_hierarchy_cycles", "HierarchyCycle", "validate_project_relations",
     "ProjectRelationsResult", "RelationValidationStatus", "RelationFinding",
     "RelationEvidence", "RelationEvidenceRole", "classify_relation_findings",

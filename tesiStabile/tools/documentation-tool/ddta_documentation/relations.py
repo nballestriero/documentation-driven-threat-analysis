@@ -176,7 +176,7 @@ def check_reference_constraints(
     Returns:
         One immutable check per observed reference, in resolution order.
         Parent-category compatibility requires a resolved ordinary target.
-        Dependency targets have no additional category restriction in v1.
+        Dependency targets have no additional category restriction in v2.
         Self-reference compares exact written IDs for applicable references
         with a usable source identity, even when target resolution fails.
 

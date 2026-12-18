@@ -1,9 +1,9 @@
-"""Immutable document schema representations (DS-04–07)."""
+"""Immutable document schema representations (DS-04–07, DS-11–14)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from re import Pattern
-from typing import Mapping
+from typing import Literal, Mapping
 
 from ddta_markdown import MarkdownDocument, SourceSpan
 
@@ -51,6 +51,38 @@ class MetadataField:
     unique_items: bool | None = None
 
 
+NatureMode = Literal["fixed", "identityGroup", "inheritParent"]
+
+
+@dataclass(frozen=True, slots=True)
+class NatureSchema:
+    """One declarative strategy for deriving ordinary document nature.
+
+    A fixed rule uses value; identityGroup uses group and values.
+    Inheritance has no local value and is evaluated on resolved parents.
+    The loader enforces the mutually exclusive rule shapes.
+    """
+
+    mode: NatureMode
+    value: str | None = None
+    group: str | None = None
+    values: Mapping[str, str] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PerspectiveSchema:
+    """Presentation policy over the declared nature domain.
+
+    None in primary_natures denotes the explicit YAML scalar all.
+    include_unresolved retains uncertain candidates without claiming nature.
+    """
+
+    primary_natures: tuple[str, ...] | None
+    ancestor_context: bool
+    include_unresolved: bool
+    origin: SchemaOrigin
+
+
 @dataclass(frozen=True, slots=True)
 class CommonSchema:
     """Common field definitions, prior to category specialization."""
@@ -58,6 +90,8 @@ class CommonSchema:
     version: int
     metadata: Mapping[str, MetadataField]
     additional_metadata: bool
+    natures: tuple[str, ...]
+    perspectives: Mapping[str, PerspectiveSchema]
     origin: SchemaOrigin
 
 
@@ -152,6 +186,44 @@ class DocumentTypeSchema:
     verification: VerificationSchema | None
     origin: SchemaOrigin
     common_origin: SchemaOrigin
+    nature: NatureSchema
+
+    def local_nature(self, identifier: str) -> str | None:
+        """Interpret the local nature rule for a valid declared identifier.
+
+        Args:
+            identifier: Complete identifier matching this category.
+
+        Returns:
+            Declared nature for a fixed or identityGroup rule. None means
+            the rule explicitly requires the resolved parent, not a default.
+
+        Raises:
+            ValueError: Identifier does not match the category.
+            DocumentSchemaError: A valid ID supplies no mapped group value.
+
+        References:
+            DS-11–13.
+        """
+        match = self.identity.pattern.fullmatch(identifier)
+        if match is None:
+            raise ValueError(f"Invalid identifier: {identifier!r}")
+        rule = self.nature
+        if rule.mode == "inheritParent":
+            return None
+        if rule.mode == "fixed":
+            assert rule.value is not None
+            return rule.value
+
+        # The loader has already verified that the named group exists.
+        assert rule.group is not None and rule.values is not None
+        captured = match.group(rule.group)
+        if not captured or captured not in rule.values:
+            raise DocumentSchemaError(
+                f"No declared nature for {identifier!r}",
+                self.origin, "nature.values",
+            )
+        return rule.values[captured]
 
 
 @dataclass(frozen=True, slots=True)

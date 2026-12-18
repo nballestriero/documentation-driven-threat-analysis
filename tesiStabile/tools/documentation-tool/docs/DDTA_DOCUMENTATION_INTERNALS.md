@@ -2,7 +2,7 @@
 
 ## 1. Responsabilità e dipendenze
 
-La specifica autorevole dei contratti documentali è [DDTA_DOCUMENTATION.md](DDTA_DOCUMENTATION.md). Il Document Schema Loader interpreta il linguaggio dichiarativo v1 e produce contratti effettivi. Non decide la validità dei documenti progettuali; non è un `DDTAEngine`, non registra motori e non ha dipendenze da VS Code, RDF o diagnostiche di progetto.
+La specifica autorevole dei contratti documentali è [DDTA_DOCUMENTATION.md](DDTA_DOCUMENTATION.md). Il Document Schema Loader interpreta il linguaggio dichiarativo v2 e produce contratti effettivi. Non decide la validità dei documenti progettuali; non è un `DDTAEngine`, non registra motori e non ha dipendenze da VS Code, RDF o diagnostiche di progetto.
 
 | Modulo | Responsabilità |
 |---|---|
@@ -35,7 +35,7 @@ La specifica autorevole dei contratti documentali è [DDTA_DOCUMENTATION.md](DDT
 - **Immutable Snapshot:** tutti gli utilizzatori vedono la stessa rappresentazione effettiva; una nuova revisione produce un nuovo risultato.
 - **Composizione:** funzioni di lettura dei singoli costrutti e un piccolo lettore di valori con localizzazione comune evitano di duplicare i controlli primitivi. Non c'è una gerarchia di validatori per categoria.
 
-Il loader riconosce le capacità del linguaggio, non le categorie correnti. La sintassi Python delle espressioni regolari è il meccanismo dichiarativo per la corrispondenza degli ID e l'estrazione delle chiavi. Il controllo sintattico dei pattern e delle collisioni identiche avviene in acquisizione; non viene effettuata una dimostrazione universale delle intersezioni o della copertura tra pattern arbitrari. L'interrogazione esplicita impedisce che una sovrapposizione concreta o una mancata estrazione della chiave produca una scelta silenziosa. Questo limite deve essere rispettato dai consumatori: propagare `DocumentSchemaError` come errore della configurazione normativa. La generazione di identificativi e la natura dei documenti non sono ricavate euristicamente dai pattern.
+Il loader riconosce le capacità del linguaggio, non le categorie correnti. La sintassi Python delle espressioni regolari è il meccanismo dichiarativo per la corrispondenza degli ID e l'estrazione delle chiavi. Il controllo sintattico dei pattern e delle collisioni identiche avviene in acquisizione; non viene effettuata una dimostrazione universale delle intersezioni o della copertura tra pattern arbitrari. L'interrogazione esplicita impedisce che una sovrapposizione concreta o una mancata estrazione della chiave produca una scelta silenziosa. Questo limite deve essere rispettato dai consumatori: propagare `DocumentSchemaError` come errore della configurazione normativa. La generazione di identificativi non è ricavata euristicamente dai pattern. La natura locale può essere estratta soltanto da un gruppo nominato e da una mappatura dichiarata esplicitamente, oppure da un valore fisso.
 
 Le scelte di versione, formati e tipi supportati sono dichiarate nella specifica, §13.4. Un nuovo costrutto richiede la revisione del linguaggio e dei suoi test; una categoria conforme non richiede una nuova implementazione.
 
@@ -125,11 +125,11 @@ Le interrogazioni sono metodi di `DocumentIndex`: applicano filtri su osservazio
 | DI-14 | `resolve_identifier`, `IdentifierResolution` | `test_resolved`, `test_resolution_not_validation`, `test_missing_not_observed`, `test_ambiguous_distinct_files`, `test_ambiguous_even_with_effective_occurrence`, `test_ambiguous_same_file`, `test_non_effective_single_occurrence`, `test_resolution_immutable` |
 | DI-15 | Perimetro unico e `acquisition_complete` | `test_incomplete_file_acquisition`, `test_external_failure_evidence`, `test_failure_only_scope`, `test_duplicate_failure_paths`, `test_invalid_failure_evidence` |
 
-La distribuzione del Documentation Tool ha versione 0.4.0 e comprende il Document Index, lo Structure Validator e il Relations Validator; i produttori e i consumatori usano il contratto operativo corrente. Il formato delle dichiarazioni normative resta invariato. Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
+La distribuzione del Documentation Tool comprende il Document Index, lo Structure Validator e il Relations Validator; la versione 0.5.0 aggiunge le API di navigazione e prospettiva. Produttori e consumatori usano il linguaggio normativo corrente (v2). Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
 
 ## 9. Structure Validator — profilo locale
 
-La Facade `validate_document_structure` in `structure.py` riceve `DocumentIndex` (Dependency Injection) e usa lo schema e il record della stessa revisione. I controlli sono funzioni distinte per gruppi di responsabilità, senza motore generico di regole, registro parallelo o condizioni per singola categoria. `_metadata_check` usa le evidenze `MetadataBlock` originali; `_fields_check` usa i campi effettivi o esclusivamente il contratto comune se la categoria non è risolta; `_field_violations` gestisce i tre tipi di campo supportati dalla versione 1; `_identity_check` confronta l'identità dichiarata e il percorso esatto; `_project_document_checks` usa il contratto speciale distinto. Le regole di esistenza, compatibilità e ciclicità dei target non sono ricostruite.
+La Facade `validate_document_structure` in `structure.py` riceve `DocumentIndex` (Dependency Injection) e usa lo schema e il record della stessa revisione. I controlli sono funzioni distinte per gruppi di responsabilità, senza motore generico di regole, registro parallelo o condizioni per singola categoria. `_metadata_check` usa le evidenze `MetadataBlock` originali; `_fields_check` usa i campi effettivi o esclusivamente il contratto comune se la categoria non è risolta; `_field_violations` gestisce i tre tipi di campo supportati dalla versione 2; `_identity_check` confronta l'identità dichiarata e il percorso esatto; `_project_document_checks` usa il contratto speciale distinto. Le regole di esistenza, compatibilità e ciclicità dei target non sono ricostruite.
 
 Il modulo `structure_models` definisce dataclass frozen per evidenza, finding, esito di controllo e risultato. I gruppi di evidenze, origini, finding ed esiti sono tuple. Lo stato è derivato: prima le violazioni osservate, poi l'incompletezza, altrimenti conformità; l'indicatore separato `complete` non perde l'informazione sull'insufficienza di evidenze. Il profilo esplicito limita il significato della verifica. Il record e le occorrenze dell'indice non vengono riscritti. Non sono previste letture di file, parser aggiuntivi, cache, modifica della guida o generazione di ID. Il controllo dei riferimenti usa il resolver normativo dei pattern, non le mappe di destinazione del progetto.
 
@@ -269,4 +269,159 @@ I due inventari di codici sono disgiunti: si mantengono catalog.yaml/default-pol
 | DV-R09 | test_relation_cycles: test_recursive_declared_category_cycle, test_recursive_category_chain_allowed |
 | DV-R11 | test_relation_diagnostics: test_exact_default_policy, test_catalog_disjoint_from_structure, test_catalog_matches_real_findings, test_json_transport_and_span, test_ambiguity_transport, test_non_effective_transport, test_excluded_target_transport, test_cycle_single_finding_all_members, test_policy_independent_of_logical_status, test_missing_policy_classification, test_transport_detached, test_incomplete_scope_no_invented_diagnostic, test_only_common_classification, test_unknown_policy_code_rejected |
 
-La versione 0.4.0 completa il validatore relazionale standalone. L'integrazione dell'API in VS Code, navigazione ed aggregazione della conoscenza restano fasi ulteriori.
+Il validatore relazionale è standalone. La navigazione e la selezione (§11) riutilizzano le sue primitive; l'integrazione dell'API in VS Code e l'aggregazione RDF restano fasi ulteriori.
+
+
+## 11. Navigazione documentale
+
+### 11.1 Vista di adiacenza e visita direzionale
+
+`navigation.py` riutilizza le Facade `resolve_document_references` e `check_reference_constraints` (Dependency Injection del Document Index). Non usa le Facade dei validatori di progetto. Ogni esito è conservato nella stessa istanza `ReferenceConstraintCheck`; le mappe di adiacenza contengono solo tuple di questi riferimenti, non copie di documenti o nuove dichiarazioni. `MappingProxyType` e le frozen dataclass in `navigation_models.py` realizzano una vista immutabile. Il resolver viene eseguito una volta durante la preparazione; successive visite consultano la vista senza nuova acquisizione o risoluzione. L'eventuale condivisione di una risoluzione già calcolata per altri usi sarà valutata nell'integrazione.
+
+La mappa uscente include tutti i check; quella entrante include quelli con target risolto, usando il percorso preciso del record. La distinzione impedisce di attribuire riferimenti inversi a identità ambigue. La funzione privata `_usable` usa gli esiti del resolver e dei vincoli individuali; non verifica nuovamente categorie, pattern, gerarchia o autoriferimento. In particolare, un padre incompatibile non estende la selezione, ma l'osservazione resta nella vista e tra i check bloccati se esaminata. Le categorie sono pertanto quelle della guida normativa, anche per estensioni.
+
+`walk_documents` usa una coda FIFO e un insieme di percorsi già accodati. Le sorgenti iniziali sono ordinate e deduplicate; la prima visita stabilisce la distanza minima. L'espansione sceglie una sola mappa e un solo ruolo per tutta la visita. Le occorrenze originali attraversate o bloccate restano in ordine di esame. La costruzione delle mappe è lineare nel numero di check, oltre al costo del resolver; ogni visita è lineare rispetto ai nodi raggiunti e alle adiacenze esaminate, oltre all'ordinamento dei seed. Nessuna ricorsione o libreria esterna per grafi. Non è introdotto un algoritmo di inferenza RDF o uno stato globale di validità.
+
+| Requisito | Prove permanenti in test_navigation.py |
+|---|---|
+| DN-01 | test_original_provenance, test_no_resolution_on_second_walk, test_prepare_uses_shared_passes_once |
+| DN-02 | test_ancestors, test_dependencies, test_dependents, test_framing_is_not_a_virtual_relation, test_invalid_direction |
+| DN-03 | test_descendants_depth_zero, test_descendants_depth_one, test_descendants_depth_two, test_unlimited_branch, test_ancestor_limit, test_boundary_not_expanded, test_unlimited_no_boundary, test_unknown_seed, test_empty_seed_set, test_string_not_seed_collection, test_invalid_depth |
+| DN-04 | test_reciprocal_dependencies, test_diamond_and_multiple_seeds, test_repeated_reference_occurrences, test_deterministic_inputs, test_recursive_hierarchy_cycle, test_long_chain_iterative |
+| DN-05 | test_incompatible_parent_both_directions, test_forbidden_parent, test_self_reference, test_ambiguous_target, test_missing_target, test_non_effective_target, test_extension_recursive_parent |
+| DN-06 | test_original_provenance, test_immutable_result, test_incomplete_seed_is_retained, test_repeated_reference_occurrences |
+| DN-07 | test_partial_target, test_partial_resolved_target, test_source_failure, test_boundary_not_expanded, test_scope_must_be_explicit |
+
+DOC-04B1 introduce la base di navigazione esplicita. Il servizio di selezione metodologica (§11.5) usa tale base e non le sostituisce un secondo algoritmo di risoluzione. Restano fuori la composizione Turtle e l'integrazione LSP.
+
+
+### 11.2 Composizione di visite e filtri di categoria (DOC-04B2.1)
+
+`selection.py` implementa la Facade `select_documents` senza richiamare il resolver o `walk_documents`. Riceve le esatte istanze dei risultati di visita già disponibili (Dependency Injection); il controllo di appartenenza per identità della vista e dei record previene la combinazione accidentale di revisioni o dichiarazioni di copertura differenti. Il modello non introduce un grafo supplementare. La funzione privata `_canonical_paths` è condivisa con la navigazione per verificare, ordinare e deduplicare una raccolta di percorsi espliciti. L'atto di selezionare un percorso non implica che l'ID dichiarato sia valido o univoco.
+
+Un dizionario locale percorso → contribuzioni raggruppa i visitati nell'ordine degli input. L'unione con i percorsi diretti produce l'insieme candidato; l'ordinamento dei percorsi determina l'ordine finale. La complessità è lineare nel numero di visite fornite, oltre all'ordinamento dei percorsi unici e alla costruzione della allowlist. `_exclusion` consulta il contratto effettivo dichiarato di un record e il flag del documento speciale. Non usa pattern e nomi di categoria propri; non filtra per stato di approvazione, non effettua controlli di conformità e non deriva nature documentali. Le frozen dataclass in `selection_models.py` conservano tuple e riferimenti originali (Immutable Snapshot).
+
+| Requisito | Prove permanenti in test_selection.py |
+|---|---|
+| DL-01 | test_explicit_paths, test_empty_request_is_empty, test_explicit_whole_scope, test_unknown_path, test_string_not_collection |
+| DL-02 | test_vertical_union_no_siblings, test_dependency_expansion_is_explicit, test_no_second_walk_resolution_or_acquisition |
+| DL-03 | test_direct_and_walk_evidence, test_repeated_walk_contributions, test_duplicate_identity_retains_physical_paths, test_order_deterministic, test_immutable_selection |
+| DL-04 | test_category_filter_after_walk, test_multiple_categories, test_none_and_empty_filter_differ, test_unresolved_declared_category, test_unfiltered_incomplete_record, test_declared_not_filename_or_directory, test_new_category_requires_no_code_change, test_unknown_category, test_string_not_collection |
+| DL-05 | test_framing_can_be_retained_independently, test_framing_can_be_excluded, test_no_implicit_framing, test_invalid_framing_flag |
+| DL-06 | test_foreign_navigation_rejected, test_foreign_record_rejected, test_foreign_scope_rejected, test_invalid_walk |
+| DL-07 | test_partial_and_failure_preserved, test_blocked_and_boundary_retained |
+
+L'incremento DOC-04B2.1 realizza la selezione di sorgenti e il filtro per categoria. Le dichiarazioni YAML del linguaggio normativo non cambiano. La politica per le prospettive basate sulla natura dei documenti richiede dichiarazioni e semantica proprie; non è implementata nei filtri di categoria.
+
+
+### 11.3 Contratti di natura e prospettive (DOC-04B2.2a)
+
+Il Document Schema Loader supporta esclusivamente la versione 2 del linguaggio normativo. `_read_common` verifica la versione prima di interpretare i campi specifici di v2; acquisisce il dominio `natures` e delega `perspectives` alla funzione `_read_perspectives`. Ogni valore viene verificato con i primitivi di `_RecordReader`. Le mappe di `PerspectiveSchema` e delle nature catturate sono copie private esposte tramite MappingProxyType. Non si introducono classi Python per ogni prospettiva.
+
+`_read_category` acquisisce `NatureSchema` tramite `_read_nature` dopo la compilazione dello schema identificativo e la lettura delle regole parent. I tre modi costituiscono la discriminante dichiarativa della strategia; il comportamento locale è centralizzato in `DocumentTypeSchema.local_nature`, senza catene di condizioni sui nomi delle categorie. L'estrazione usa il pattern già compilato; la mappa esplicita distingue le denominazioni catturate dal dominio delle nature. La risoluzione effettiva di inheritParent è distinta (§11.4) perché necessita di osservazioni di progetto. Non si duplica la verifica delle relazioni.
+
+`_reaching_categories` condivide un calcolo a punto fisso per verificare, separatamente, una possibile catena finita verso una radice della gerarchia e una possibile catena finita verso una natura locale. I rispettivi insiemi iniziali sono differenti e sono condizioni di fattibilità del contratto, non controlli di conformità dei documenti. Le origini normative sono quelle della categoria e del contratto comune. `PerspectiveSchema.origin` è il medesimo SchemaOrigin del contratto comune. Non si tenta di dimostrare universalmente la partecipazione e la copertura di gruppi regex: il mancato valore concreto è rifiutato da local_nature come errore normativo.
+
+| Requisito | Prove permanenti in test_nature_schema.py |
+|---|---|
+| DS-11 | test_domain_and_rules, test_framing_has_no_ordinary_nature, test_project_metadata_contract_unchanged, test_missing_domain, test_empty_domain, test_duplicate_nature, test_nonstring_nature, test_missing_nature_rule, test_unknown_mode, test_fixed_value_must_be_declared, test_fixed_requires_value, test_fixed_cannot_mix_strategies, test_missing_named_group, test_nonstring_group, test_empty_mapping, test_mapped_nature_must_exist, test_invalid_capture_mapping_value, test_inheritance_forbidden_parent, test_inheritance_no_local_value, test_optional_parent_possible_local_source, test_impossible_inheritance_chain, test_recursive_inheritance_possible |
+| DS-12 | test_perspectives, test_empty_profiles, test_unknown_profile_nature, test_duplicate_profile_nature, test_nonall_scalar_primary, test_empty_primary_natures, test_profile_boolean_type, test_unresolved_boolean_type, test_unknown_profile_key, test_missing_profile_key |
+| DS-13 | test_local_nature, test_local_nature_invalid_id, test_unmapped_actual_capture, test_optional_capture_not_present, test_named_group_not_hardcoded, test_mapping_is_authoritative |
+| DS-14 | test_extension_domain_category_and_profile, test_immutable_new_models, test_origins, test_order_independent_nature_contracts, test_old_version_without_new_fields, test_future_version |
+
+I test precedenti di schema sono adattati unicamente alle aspettative del cambio di versione e le suite degli altri componenti documentali restano invariate. I cinque record ordinari/comune acquisiscono le nuove dichiarazioni, mantenendo le regole preesistenti; il sesto record, Project Framing, resta invariato. La versione del linguaggio (2) e quella di distribuzione Python (0.5.0) sono distinte. Il comportamento di consultazione, selezione, navigazione e validazione già disponibile non viene modificato dall'aggiunta delle strategie. L'applicazione e la tracciabilità delle prospettive sono descritte in §11.5.
+
+
+### 11.4 Risoluzione effettiva delle nature (DOC-04B2.2b)
+
+La Facade `resolve_document_natures` riceve la vista esplicita
+`DocumentNavigation` (Dependency Injection). La fase privata `_observe`
+applica `local_nature` al contratto dichiarato e usa le funzioni private
+`_usable` e `_resolved_target` della navigazione per valutare l'unico
+padre osservato. Non implementa nuovamente le regole del Relations
+Validator. Gli errori della specifica non vengono catturati e trasformati
+in nature irrisolte.
+
+Il calcolo successivo è un cammino iterativo memoizzato sul grafo funzionale
+degli archi di ereditarietà: ogni nodo ha al più un successore. Le
+osservazioni terminali inizializzano gli esiti; un dizionario locale delle
+posizioni distingue il prefisso del cammino dai membri di un ciclo.
+I risultati noti vengono propagati in ordine inverso e riusati dagli
+altri cammini. Ogni nodo viene elaborato una volta dopo la sua
+osservazione locale; costo lineare rispetto ai record e ai controlli
+consultati, al netto delle valutazioni del pattern normativo.
+Non si usa la ricorsione né si memorizza una copia dell'intera catena per
+ogni documento. I modelli frozen e la mappa privata esposta con
+MappingProxyType preservano l'Immutable Snapshot. La consultazione trace
+materializza soltanto una catena richiesta, con arresto sui percorsi
+già visitati. Ordine pubblico: quello dell'indice.
+
+| Requisito | Prove permanenti in test_nature.py |
+|---|---|
+| NT-01 | test_local_rules, test_framing, test_framing_with_illegal_identity, test_empty_scope, test_deterministic_order |
+| NT-02 | test_written_identity_beats_path, test_no_path_inference, test_invalid_identity, test_duplicate_metadata, test_duplicate_identity_local, test_fixed_child_does_not_inherit, test_unmapped_capture_is_error, test_changed_mapping_is_authoritative, test_new_domain_and_category |
+| NT-03 | test_inherit_functional, test_inherit_security, test_inheritance_chain_and_trace, test_partial_observed_parent, test_dependency_not_inheritance |
+| NT-04 | test_missing_parent_field, test_nonstring_parent_field, test_missing_parent_target, test_partial_parent_target, test_ambiguous_parent, test_non_effective_parent, test_invalid_parent_id, test_incompatible_parent, test_self_parent, test_missing_optional_parent, test_unresolved_parent_nature |
+| NT-05 | test_cycle_and_prefix, test_long_chain_iterative, test_fixed_rule_terminates_inheritance |
+| NT-06 | test_original_evidence_and_no_second_resolution, test_inheritance_chain_and_trace, test_deterministic_order, test_immutable, test_unknown_trace |
+| NT-07 | test_empty_scope, test_partial_observed_parent, test_partial_parent_target, test_source_failure |
+
+La risoluzione non introduce codici diagnostici né cambia i due validatori.
+Le sei dichiarazioni normative YAML v2 rimangono invariate. L'applicazione
+delle prospettive riusa questo risultato e il servizio di selezione.
+
+
+### 11.5 Applicazione delle prospettive (DOC-04B2.2c)
+
+`perspective.py` espone la Facade `apply_document_perspective`.
+Dependency Injection: il servizio riceve la selezione e lo snapshot
+di natura già costruiti; `_check_revision` verifica l'identità della
+vista e dei record effettivamente utilizzati. Non combina snapshot
+equivalenti ma distinti. `_classify` interpreta i tre campi dichiarativi
+di PerspectiveSchema sui candidati iniziali, senza nomi di categoria o
+prospettiva cablati nel codice.
+
+I primari vengono fissati prima dell'espansione. Se ancestorContext è
+abilitato, si chiama `walk_documents` una volta per primario con direzione
+ancestors e profondità illimitata. Si riusa la semantica di navigazione
+(in particolare controlli individuali, arresto su ripetizione, evidenze
+bloccate), anziché introdurre un secondo algoritmo di visita. Le visite
+a partire da ogni singolo primario permettono di mantenere il motivo di
+inclusione e la distanza per ognuno di essi. Una sola visita multi-seed
+non distinguerebbe contributi e distanze relativi a tutti i primari.
+
+Un dizionario locale raccoglie i contributi di contesto per percorso;
+i nuovi item mantengono lo snapshot di natura e l'eventuale item base.
+Il ruolo primary ha precedenza su context, che prevale sulla semplice
+ritenzione unresolved o sull'esclusione di base/natura. La natura
+effettiva non cambia. Project Framing non è un target ordinario nel
+resolver condiviso e non viene mai usato come seed. I tipi frozen in
+`perspective_models.py` sono un Immutable Snapshot che conserva
+riferimenti ai risultati precedenti senza ricopiarne i contenuti.
+I contributi contengono le istanze originali della visita e del walk;
+i walk restano consultabili anche senza nuovi ascendenti.
+
+Il costo è lineare nella verifica degli input e nella classificazione
+dei candidati, oltre all'ordinamento dei percorsi e alla somma dei
+costi delle risalite richieste. In progetti con molti primari che condividono
+lunghe catene, si ripetono visite intenzionalmente per preservare la
+provenienza per primario; il numero di contributi può crescere
+proporzionalmente al numero di coppie primario–ascendente. Non si
+promettono prestazioni indipendenti dalla dimensione della vista.
+Un'eventuale ottimizzazione dovrà preservare tale evidenza.
+
+| Requisito | Prove permanenti in test_perspective.py |
+|---|---|
+| DP-01 | test_empty_request, test_unknown_profile, test_foreign_navigation_and_scope, test_foreign_selection_record, test_inconsistent_nature_snapshot |
+| DP-02 | test_functional_whole_scope, test_security_whole_scope, test_integrated_whole_scope, test_unresolved_retained_only_by_policy, test_unresolved_base_exclusion_is_not_overridden, test_duplicate_local_identity |
+| DP-03 | test_narrow_security_selection, test_primary_nature_outside_candidates_is_context, test_context_can_restore_category_exclusion, test_no_primary_no_context, test_no_implicit_context_when_disabled, test_unresolved_ancestor_remains_context, test_context_precedes_unresolved_retention, test_unresolved_candidate_does_not_seed_context, test_primary_remains_primary_with_context, test_explicit_dependency_selection_is_retained, test_dependency_not_context |
+| DP-04 | test_framing_respects_explicit_selection, test_framing_excluded, test_framing_is_not_a_context_target |
+| DP-05 | test_missing_parent_blocked, test_partial_parent_blocked, test_partial_observed_parent, test_ambiguous_parent, test_incompatible_parent, test_non_effective_parent, test_context_cycle_terminates, test_self_parent_blocked, test_long_ancestor_chain |
+| DP-06 | test_original_evidence, test_multiple_primary_contributions, test_order_deterministic, test_immutable_result |
+| DP-07 | test_no_reacquisition_or_resolution, test_source_failure, test_partial_parent_blocked, test_partial_observed_parent |
+| DP-08 | test_new_profile_and_domain, test_changed_profile_is_authoritative |
+
+Le sei dichiarazioni normative YAML v2 e le prove precedenti restano
+invariate. La distribuzione 0.5.0 comprende le API standalone di DOC-04B.
+La qualificazione GUI, la generazione guidata, la composizione Turtle e
+l'esposizione delle viste nell'editor non sono implicite in questo passo.
