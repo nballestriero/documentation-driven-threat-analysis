@@ -1,10 +1,9 @@
-"""Load version-2 normative document contracts (DS-01–14)."""
+"""Load version-3 normative document contracts (DS-01–16)."""
 from __future__ import annotations
 
-import ntpath
 import re
 from dataclasses import replace
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 from types import MappingProxyType
 from typing import Any, NoReturn
 
@@ -12,16 +11,18 @@ import yaml
 from ddta_markdown import MarkdownDocument, SourceSpan, parse_file
 from ddta_yaml import load_yaml
 
+from .path_rules import is_portable_component
 from .schema_models import (
     CommonSchema, DocumentSchemaError, DocumentSchemaSnapshot,
-    DocumentTypeSchema, IdentitySchema,
+    DocumentTypeSchema, GeneratedIdentity, IdentityGenerationGroup,
+    IdentityGenerationSchema, IdentitySchema,
     MetadataField, NatureSchema, OntologySchema, ParentSchema,
     PerspectiveSchema, ProjectDocumentSchema,
     SchemaOrigin, SectionsSchema, VerificationSchema,
 )
 
 SCHEMA_INFO = 'yaml ddta-document-schema'
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 
@@ -87,14 +88,7 @@ class _RecordReader:
     def segment(self, value: Any, field: str) -> str:
         """Require one portable, literal filesystem component."""
         name = self.string(value, field)
-        # ntpath.isreserved is available from Python 3.13; support the
-        # declared Python 3.11 minimum without deprecation warnings.
-        is_reserved = getattr(ntpath, 'isreserved', None)
-        reserved = (is_reserved(name) if is_reserved is not None
-                    else PureWindowsPath(name).is_reserved())
-        if (name in ('.', '..') or name.endswith('.')
-                or any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name)
-                or reserved):
+        if not is_portable_component(name):
             self.fail(field, 'Expected one portable path component')
         return name
 
@@ -151,7 +145,7 @@ def _read_common(data: dict[str, Any], r: _RecordReader) -> CommonSchema:
         r.fail('metadata.status', 'Expected declared status values')
     additional = r.boolean(data['additionalMetadata'], 'additionalMetadata')
     if additional:
-        r.fail('additionalMetadata', 'Open metadata is not supported in v2')
+        r.fail('additionalMetadata', 'Open metadata is not supported in v3')
     natures = r.strings(data['natures'], 'natures')
     if not natures:
         r.fail('natures', 'Expected a nonempty nature domain')
@@ -191,16 +185,51 @@ def _read_perspectives(
     return result
 
 
+# Bound explicit enumeration without attempting regex inversion.
+_MAX_GENERATED_IDENTITIES = 10_000
+_MAX_GENERATION_WIDTH = 9
+
+
+def _read_generation(value: Any, r: _RecordReader) -> IdentityGenerationSchema:
+    """Interpret a finite construction rule, not arbitrary formatting code."""
+    field = 'identity.generation'
+    data = r.mapping(value, field, ('template', 'first', 'last', 'width'),
+                     ('variants',))
+    template = r.string(data['template'], field + '.template')
+    first = r.integer(data['first'], field + '.first')
+    last = r.integer(data['last'], field + '.last')
+    width = r.integer(data['width'], field + '.width')
+    variants: tuple[str, ...] = ()
+    if 'variants' in data:
+        variants = r.strings(data['variants'], field + '.variants')
+        if not variants or any(not re.fullmatch(r'[A-Za-z0-9_-]+', item)
+                               for item in variants):
+            r.fail(field + '.variants', 'Expected nonempty portable variants')
+    # Only the two supported tokens and portable literal characters.
+    literal = template.replace('{number}', '').replace('{variant}', '')
+    if (template.count('{number}') != 1
+            or template.count('{variant}') != int(bool(variants))
+            or not re.fullmatch(r'[A-Za-z0-9_-]*', literal)):
+        r.fail(field + '.template', 'Unsupported identifier template')
+    if not 1 <= width <= _MAX_GENERATION_WIDTH:
+        r.fail(field + '.width', 'Expected width from 1 to 9')
+    if last < first or last >= 10 ** width:
+        r.fail(field, 'Invalid ordinal range for declared width')
+    if (last - first + 1) * max(1, len(variants)) > _MAX_GENERATED_IDENTITIES:
+        r.fail(field, 'Generation domain exceeds 10,000 identifiers')
+    return IdentityGenerationSchema(template, first, last, width, variants)
+
+
 def _read_identity(value: Any, r: _RecordReader) -> IdentitySchema:
     """Compile identity and sequence patterns; validate layout templates."""
     data = r.mapping(value, 'identity', ('pattern', 'filename', 'directory'),
-                     ('sequenceKeyPattern',))
+                     ('sequenceKeyPattern', 'generation'))
     pattern = r.pattern(data['pattern'], 'identity.pattern')
     if pattern.fullmatch('') is not None:
         r.fail('identity.pattern', 'An empty identifier is not admissible')
     filename = r.string(data['filename'], 'identity.filename')
     if filename != '{id}.md':
-        r.fail('identity.filename', 'Only {id}.md is supported in v2')
+        r.fail('identity.filename', 'Only {id}.md is supported in v3')
     directory = r.segment(data['directory'], 'identity.directory')
     sequence = None
     if 'sequenceKeyPattern' in data:
@@ -209,7 +238,10 @@ def _read_identity(value: Any, r: _RecordReader) -> IdentitySchema:
         if sequence.groups != 1:
             r.fail('identity.sequenceKeyPattern',
                    'Expected exactly one capture group')
-    return IdentitySchema(pattern, filename, directory, sequence, r.origin)
+    generation = (_read_generation(data['generation'], r)
+                  if 'generation' in data else None)
+    return IdentitySchema(pattern, filename, directory, sequence, r.origin,
+                          generation)
 
 
 def _read_parent(value: Any, r: _RecordReader) -> ParentSchema:
@@ -318,7 +350,7 @@ def _read_verification(value: Any, sections: SectionsSchema,
                          'verification.referenceFormat')
     if reference != '{id}:{verificationId}':
         r.fail('verification.referenceFormat',
-               'Unsupported reference format in v2')
+               'Unsupported reference format in v3')
     return VerificationSchema(section, pattern, minimum, unique, reference)
 
 
@@ -374,7 +406,7 @@ def _read_project(data: dict[str, Any],
     ontology = _read_ontology(data['ontology'], r)
     if allowed or not additional or ontology.allowed:
         r.fail('projectDocument',
-               'v2 supports a discursive project document only')
+               'v3 supports a discursive project document only')
     return ProjectDocumentSchema(filename, 'projectRoot', minimum, maximum,
                                  allowed, SectionsSchema((), (), additional),
                                  ontology, r.origin)
@@ -452,13 +484,13 @@ def load_schema_document(document: MarkdownDocument) -> DocumentSchemaSnapshot:
         document: Original Markdown acquisition, including source positions.
 
     Returns:
-        Fully resolved, immutable version-2 contract snapshot.
+        Fully resolved, immutable version-3 contract snapshot.
 
     Raises:
         DocumentSchemaError: Invalid, incompatible or unsupported contract.
 
     References:
-        DS-01–14; DDTA_DOCUMENTATION.md sections 3–7, 9–10 and 13.
+        DS-01–16; DDTA_DOCUMENTATION.md sections 3–7, 9–10 and 13.
     """
     common = None
     project = None
@@ -520,3 +552,79 @@ def load_schema_file(path: str | Path) -> DocumentSchemaSnapshot:
         DocumentSchemaError: Contract is invalid or unsupported.
     """
     return load_schema_document(parse_file(path))
+
+
+def generation_domain(
+    schema: DocumentSchemaSnapshot, category: str,
+) -> tuple[IdentityGenerationGroup, ...]:
+    """Qualify the finite identifier domain for an ordinary category.
+
+    Args:
+        schema: Normative snapshot, including all category patterns.
+        category: Category declared in the snapshot.
+
+    Returns:
+        Ordinal groups in increasing order; empty tuple for a manual-only
+        category. Alternatives preserve the declared variant order.
+
+    Raises:
+        KeyError: Unknown category.
+        DocumentSchemaError: A generated identifier lacks valid, unambiguous
+            identity, portable layout, local nature or consistent sequence key.
+
+    References:
+        DS-15, DS-16. No project index, allocation or file access is involved.
+    """
+    contract = schema.categories[category]
+    identity = contract.identity
+    rule = identity.generation
+    if rule is None:
+        return ()
+    field = 'identity.generation'
+    reader = _RecordReader(identity.origin)
+    groups: list[IdentityGenerationGroup] = []
+    used_keys: set[str] = set()
+    used_names: set[str] = set()
+    variants: tuple[str | None, ...] = rule.variants or (None,)
+    for number in range(rule.first, rule.last + 1):
+        identifiers: list[GeneratedIdentity] = []
+        keys: set[str] = set()
+        for variant in variants:
+            identifier = rule.template.replace(
+                '{number}', str(number).zfill(rule.width))
+            if variant is not None:
+                identifier = identifier.replace('{variant}', variant)
+            if len(identifier) + len('.md') > 255:
+                reader.fail(field, 'Generated filename exceeds 255 characters')
+            reader.segment(identifier + '.md', field)
+            if (identifier + '.md').casefold() == (
+                schema.project_document.filename.casefold()
+            ):
+                raise DocumentSchemaError(
+                    'Generated filename conflicts with the project document',
+                    identity.origin, field,
+                    related_origins=(schema.project_document.origin,),
+                )
+            if not identity.matches(identifier):
+                reader.fail(field,
+                            f'Generated ID does not match: {identifier!r}')
+            if schema.category_for_id(identifier) is not contract:
+                reader.fail(field,
+                            f'Unexpected category for {identifier!r}')
+            # A local rule must be usable; inherited nature needs a parent
+            # and is deliberately not resolved by the schema service.
+            contract.local_nature(identifier)
+            name = identifier.casefold()
+            if name in used_names:
+                reader.fail(field, f'Conflicting generated ID: {identifier!r}')
+            used_names.add(name)
+            keys.add(identity.sequence_key(identifier))
+            identifiers.append(GeneratedIdentity(identifier, variant))
+        if len(keys) != 1:
+            reader.fail(field, f'Variants do not share the key for {number}')
+        key = next(iter(keys))
+        if key in used_keys:
+            reader.fail(field, f'Repeated sequence key: {key!r}')
+        used_keys.add(key)
+        groups.append(IdentityGenerationGroup(number, key, tuple(identifiers)))
+    return tuple(groups)

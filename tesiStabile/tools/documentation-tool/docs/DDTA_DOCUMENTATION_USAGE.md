@@ -13,7 +13,7 @@ $env:PYTHONPATH = "$PWD\tools\common;$PWD\tools\diagnostic-tool;$PWD\tools\docum
 python -B -m unittest discover -s .\tools\documentation-tool\tests -v
 ```
 
-Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\diagnostic-tool .\tools\documentation-tool`. Il Diagnostic Service comune è richiesto dalla distribuzione 0.5.0. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
+Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\diagnostic-tool .\tools\documentation-tool`. Il Diagnostic Service comune è richiesto dalla distribuzione 0.6.0. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
 
 ## 3. Acquisizione e interrogazione
 
@@ -604,7 +604,7 @@ Questa API non applica direttamente una prospettiva (vedere §20), non genera Tu
 
 ## 18. Interrogazione delle dichiarazioni di natura e prospettiva (DOC-04B2.2a)
 
-La guida normativa usa la versione 2. Le dichiarazioni di progetto non richiedono migrazione dei rispettivi campi: non introdurre un campo `nature` nella metadata fence. La natura appartiene alle regole dichiarate nella scheda della categoria. Usare l'intera guida corrente, non una copia della versione 1.
+La guida normativa usa la versione 3. Le dichiarazioni di progetto non richiedono migrazione dei rispettivi campi: non introdurre un campo `nature` nella metadata fence. La natura appartiene alle regole dichiarate nella scheda della categoria. Usare l'intera guida corrente, non una copia di una versione precedente.
 
 ```python
 from ddta_documentation import load_schema_file
@@ -755,3 +755,192 @@ record inclusi, oppure le raccolte dei singoli ruoli per mantenere distinta
 la provenienza. Il servizio non sceglie quali triple Turtle comporre,
 non produce grafici o report e non determina il perimetro della
 validazione globale. L'integrazione in VS Code è distinta.
+
+
+## Qualificare il dominio degli identificativi
+
+La guida corrente può dichiarare `identity.generation` per ogni categoria
+ordinaria. Per consultare le alternative previste dalla guida:
+
+```python
+from ddta_documentation import generation_domain, load_schema_file
+
+schema = load_schema_file("docs/DDTA_DOCUMENTATION.md")
+groups = generation_domain(schema, "DEC")
+first_group = groups[0]
+print(first_group.sequence_key)  # DEC-001
+for alternative in first_group.identifiers:
+    print(alternative.variant, alternative.identifier)
+# FUN DEC-001-FUN
+# SEC DEC-001-SEC
+```
+
+Le due varianti appartengono alla stessa progressione. I risultati non
+rappresentano disponibilità nel progetto né riservano identificativi.
+L'API restituisce una tuple vuota per categorie senza dichiarazione di
+generazione; una categoria sconosciuta produce KeyError. Un dominio
+incoerente genera DocumentSchemaError con origine normativa.
+Per una categoria nuova è sufficiente aggiungere una scheda conforme,
+compresa la regola di costruzione se si vuole qualificare il suo dominio.
+La proposta del prossimo identificativo e la generazione del documento
+sono responsabilità distinte basate su questi contratti.
+
+
+## Suggerire un identificativo
+
+Dopo aver acquisito l'indice con tutti i documenti del progetto:
+
+```python
+from ddta_documentation import suggest_identifiers
+
+result = suggest_identifiers(
+    index, "DEC", scope="complete", variant="SEC",
+)
+if result.status == "suggested":
+    proposal = result.proposals[0]
+    print(proposal.identifier, proposal.project_path)
+    for relation in proposal.incoming_references:
+        print(relation.source.project_path, relation.kind)
+else:
+    print(result.status)
+    print(result.outside_domain)
+```
+
+Per esempio, con DEC-001-FUN e DEC-002-SEC osservati, il risultato
+contiene DEC-003-SEC e il percorso DEC/DEC-003-SEC.md. Senza il filtro
+variant, restituisce le alternative FUN e SEC dello stesso numero.
+Non utilizzare entrambe nella medesima progressione. Il consumatore
+dell'API deve confermare la scelta e verificare nuovamente la revisione
+e il percorso prima di creare il documento.
+
+`scope="complete"` è ammesso soltanto quando il chiamante ha acquisito
+l'intero perimetro pertinente; una selezione documentale o prospettiva
+parziale non è sufficiente. In presenza di metadati opachi, consultare
+result.unreadable_metadata; gli errori fisici sono in
+result.index.source_failures. Le occupazioni fuori dominio si consultano
+con result.outside_domain. Il massimo osservato (anche in un esito
+bloccato) è in result.highest_observed. Se il dominio è esaurito, non
+vengono automaticamente riutilizzati numeri inferiori.
+
+L'API non riserva numeri e non effettua scritture. Le occorrenze di
+riferimenti entranti sono evidenze da presentare all'utente, non una
+risoluzione automatica del riferimento.
+
+
+## Generare uno scheletro Markdown
+
+Per un documento ordinario, fornire i valori dell'autore; le sezioni
+obbligatorie sono derivate dal contratto:
+
+```python
+from ddta_documentation import generate_document
+
+draft = generate_document(
+    schema, "FR",
+    metadata={
+        "id": "FR-019",
+        "title": "Confronto degli identificativi",
+        "status": "underReview",
+        "parent": "DEC-004-FUN",
+    },
+    optional_sections=["Context"],
+    include_turtle=True,
+)
+print(draft.project_path)  # FR/FR-019.md
+print(draft.markdown)
+```
+
+Il testo contiene il fence dei metadati, H1, un fence Turtle vuoto
+perché richiesto, Requirement, Verification e Context nell'ordine
+previsto. Non contiene condizioni V01 precompilate, valori di esempio
+o testo che possa essere confuso con una specificazione approvata.
+Metadati incompatibili con i campi effettivi producono
+DocumentGenerationError; le violazioni sono disponibili nell'attributo
+violations. Un ID scelto manualmente deve soddisfare il pattern e
+produrre un nome portabile, ma non deve appartenere necessariamente al
+dominio di suggerimento.
+
+Per usare un identificativo proposto dal servizio precedente, scegliere
+esplicitamente una proposal di result.proposals e fornire
+proposal.identifier nel campo id. Non è previsto un uso implicito
+della prima alternativa. Il percorso restituito deriva dalla stessa
+guida, ma il generatore non verifica l'assenza del file sul disco.
+
+Per Project Framing:
+
+```python
+from ddta_documentation import generate_project_document
+
+framing = generate_project_document(
+    schema, title="Inquadramento del progetto",
+    sections=["Context", "Scope"],
+)
+print(framing.project_path)  # PROJECT_FRAMING.md
+print(framing.markdown)
+```
+
+La fonte non contiene metadati o RDF; il nome fisso deriva dalla guida.
+Se non si selezionano H2, viene generato soltanto il titolo.
+Entrambe le API operano in memoria e non devono essere usate come
+garanzia di unicità globale o conformità delle relazioni.
+
+Per verificare strutturalmente la bozza, riusare l'acquisizione già
+disponibile, senza analizzare di nuovo il testo:
+
+```python
+from ddta_documentation import (
+    build_document_index, validate_document_structure,
+)
+
+draft_index = build_document_index(
+    draft.schema, [(draft.project_path, draft.record.document)],
+)
+local_result = validate_document_structure(
+    draft_index, draft.project_path,
+)
+for finding in local_result.findings:
+    print(finding.code)
+# DDTA-DOC-VERIFICATION-MIN
+```
+
+Il minimo delle condizioni è volutamente non soddisfatto in una bozza
+FR priva di condizioni effettive. Questo esempio verifica la struttura
+locale, non l'intero progetto. La conferma dell'autore, il controllo
+della revisione e la creazione fisica del file sono operazioni distinte.
+
+## Provare una bozza nel progetto senza scrivere file
+
+Per conservare il contesto, costruire un nuovo indice di prova con le
+sorgenti dell'indice completo e la nuova bozza. Nell'esempio si presume
+che l'autore abbia già scelto la categoria e l'ID e che il percorso
+sia ancora libero nella revisione osservata.
+
+```python
+from ddta_documentation import (
+    build_document_index, validate_project_structure,
+    validate_project_relations,
+)
+
+if draft.schema is not index.schema:
+    raise ValueError("La bozza appartiene a un altro contratto.")
+if index.source_failures or draft.project_path in index.by_path:
+    raise ValueError("Acquisizione incompleta o percorso occupato.")
+
+sources = [(record.project_path, record.document)
+           for record in index.documents]
+sources.append((draft.project_path, draft.record.document))
+trial_index = build_document_index(index.schema, sources)
+structure = validate_project_structure(trial_index, scope="complete")
+relations = validate_project_relations(trial_index, scope="complete")
+print(structure.status, relations.status)
+```
+
+Questo esempio richiede che l'indice rappresenti l'intero perimetro di
+progetto, non una vista selezionata. I risultati sono riferiti
+esclusivamente alla revisione simulata. Non viene riacquisito il testo
+Markdown, non viene prenotato il percorso e nessun documento viene
+scritto. Prima di un'eventuale creazione fisica il chiamante deve
+ricontrollare la revisione, le identità e il percorso effettivi e ottenere
+la conferma dell'autore. Una modifica alla fonte normativa richiede di
+acquisire un nuovo schema e un nuovo indice, non di combinare snapshot
+differenti.

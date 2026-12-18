@@ -30,7 +30,7 @@ La conoscenza necessaria ai controlli semantici deve essere dichiarata nel model
 
 Ogni categoria documentale è descritta mediante una scheda che ne espone natura, finalità, criteri di individuazione, relazioni, formato ed esempi. Il formato è espresso mediante un contratto dichiarativo incorporato nella scheda.
 
-La definizione dichiarativa costituisce l'unica fonte normativa del formato per il futuro Documentation Tool. Dalla stessa definizione saranno derivati il controllo della conformità, la generazione dello scheletro dei documenti e l'assistenza all'editing in VS Code. Eventuali rappresentazioni derivate non costituiscono standard indipendenti mantenuti manualmente. I contratti delle schede e il contratto comune della sezione 10 costituiscono la specifica di riferimento R7. La loro rappresentazione interna e le interfacce software saranno progettate prima dell’implementazione.
+La definizione dichiarativa costituisce l'unica fonte normativa del formato per il Documentation Tool. Dalla stessa definizione sono derivati il controllo della conformità, il suggerimento degli identificativi e la generazione dello scheletro dei documenti. Anche l'assistenza all'editing in VS Code deve riusare i servizi e i contratti correnti. Eventuali rappresentazioni derivate non costituiscono standard indipendenti mantenuti manualmente. I contratti delle schede e il contratto comune della sezione 10 costituiscono la specifica di riferimento vigente; le interfacce software sono precisate nella sezione 13.
 
 La conformità formale non dimostra la correttezza metodologica della progettazione. La valutazione della granularità, della qualità delle motivazioni e dell'adeguatezza delle scelte rimane un'attività progettuale.
 
@@ -240,6 +240,11 @@ identity:
   pattern: ^MR-(?!000)[0-9]{3}$
   filename: '{id}.md'
   directory: MR
+  generation:
+    template: 'MR-{number}'
+    first: 1
+    last: 999
+    width: 3
 hierarchy:
   parent:
     allowed: false
@@ -377,6 +382,12 @@ identity:
   pattern: ^DEC-(?!000)[0-9]{3}-(?P<nature>FUN|SEC)$
   filename: '{id}.md'
   directory: DEC
+  generation:
+    template: 'DEC-{number}-{variant}'
+    first: 1
+    last: 999
+    width: 3
+    variants: [FUN, SEC]
   sequenceKeyPattern: ^(DEC-[0-9]{3})-(?:FUN|SEC)$
 hierarchy:
   parent:
@@ -467,6 +478,11 @@ identity:
   pattern: ^FR-(?!000)[0-9]{3}$
   filename: '{id}.md'
   directory: FR
+  generation:
+    template: 'FR-{number}'
+    first: 1
+    last: 999
+    width: 3
 hierarchy:
   parent:
     allowed: true
@@ -567,6 +583,11 @@ identity:
   pattern: ^SR-(?!000)[0-9]{3}$
   filename: '{id}.md'
   directory: SR
+  generation:
+    template: 'SR-{number}'
+    first: 1
+    last: 999
+    width: 3
 hierarchy:
   parent:
     allowed: true
@@ -727,7 +748,7 @@ La guida contiene i contratti nei fence `yaml ddta-document-schema`; i documenti
 
 ```yaml ddta-document-schema
 record: common
-version: 2
+version: 3
 natures:
 - common
 - functional
@@ -784,7 +805,7 @@ Un unico blocco metadati all'inizio, seguito da un titolo H1 corrispondente a `t
 
 ### 10.3 Generazione e estensibilità
 
-La generazione dello scheletro include le sezioni obbligatorie; le facoltative sono disponibili attraverso l'assistenza all'editing. Una nuova categoria che utilizzi capacità dichiarative già supportate deve poter essere acquisita dalla guida senza modifiche Python. Non si mantengono template o schemi normativi indipendenti. La specifica dichiarativa viene interpretata dal tool; le scelte di parser, modello interno e API sono oggetto della progettazione software successiva.
+La generazione dello scheletro include le sezioni obbligatorie; le facoltative sono disponibili attraverso l'assistenza all'editing. Una nuova categoria che utilizzi capacità dichiarative già supportate deve poter essere acquisita dalla guida senza modifiche Python. Non si mantengono template o schemi normativi indipendenti. La specifica dichiarativa viene interpretata dal Documentation Tool (§13.11–13.13); il generatore usa gli stessi vincoli dei metadati dello Structure Validator.
 
 ### 10.4 Condizioni di verifica e tracciabilità
 
@@ -907,7 +928,7 @@ Il Document Schema Loader acquisisce i contratti dichiarativi consolidati nella 
 
 ### 13.4 Acquisizione dei contratti normativi — Document Schema Loader
 
-Il servizio interpreta il linguaggio dichiarativo versione 2; non contiene un elenco delle categorie progettuali. Il contratto normativo di ciascuna categoria rimane quello della relativa scheda. Le regole seguenti definiscono l'interpretazione del linguaggio, non un secondo insieme di schemi per le categorie.
+Il servizio interpreta il linguaggio dichiarativo versione 3; non contiene un elenco delle categorie progettuali. Il contratto normativo di ciascuna categoria rimane quello della relativa scheda. Le regole seguenti definiscono l'interpretazione del linguaggio, non un secondo insieme di schemi per le categorie.
 
 | ID | Requisito software |
 |---|---|
@@ -926,13 +947,13 @@ Il servizio interpreta il linguaggio dichiarativo versione 2; non contiene un el
 | DS-13 | Determinare la natura locale da ID validi e dichiarazioni fisse o da gruppi nominati. Segnalare capture concrete non mappate come errori normativi; non indovinare la natura ereditata. |
 | DS-14 | Permettere nuove nature, categorie e prospettive conformi senza modifica del codice dei consumatori; mantenere immutabilità, provenienza e versione unica del linguaggio. |
 
-Il profilo operativo v2 prevede un record `common`, un `projectDocument` a nome fisso nella radice e almeno un `documentType` con `extends: common`. Le definizioni di categoria sono acquisite senza elenco precostituito. Le chiavi ammesse sono quelle dei costrutti normativi supportati. I campi comuni `id`, `title`, `status`, `parent` e `dependsOn` mantengono i rispettivi ruoli; la definizione dei valori di stato è dichiarativa. `parent` non ha un flag `required` nel contratto comune, perché tale decisione appartiene a `hierarchy.parent`. I tipi di campo supportati sono `string`, `documentReference` e `documentReferenceList`. `allowedValues` si applica al primo; `uniqueItems` alle liste. I campi non dichiarati sono vietati nel profilo v2 (`additionalMetadata: false`).
+Il profilo operativo v3 prevede un record `common`, un `projectDocument` a nome fisso nella radice e almeno un `documentType` con `extends: common`. Le definizioni di categoria sono acquisite senza elenco precostituito. Le chiavi ammesse sono quelle dei costrutti normativi supportati. I campi comuni `id`, `title`, `status`, `parent` e `dependsOn` mantengono i rispettivi ruoli; la definizione dei valori di stato è dichiarativa. `parent` non ha un flag `required` nel contratto comune, perché tale decisione appartiene a `hierarchy.parent`. I tipi di campo supportati sono `string`, `documentReference` e `documentReferenceList`. `allowedValues` si applica al primo; `uniqueItems` alle liste. I campi non dichiarati sono vietati nel profilo v3 (`additionalMetadata: false`).
 
-La posizione di categoria è una singola componente di percorso, distinta dalle altre categorie anche su filesystem Windows; il modello di nome è `{id}.md`. Il documento speciale è discorsivo, senza metadati o Turtle, con sezioni libere e cardinalità coerente con un unico file in `projectRoot`. Le liste di sezioni obbligatorie e facoltative sono prive di duplicati e disgiunte. Se `verification.minItems` è positivo, la sezione corrispondente è obbligatoria. Il formato di riferimento supportato è `{id}:{verificationId}`. Le regole incompatibili o i costrutti non supportati richiedono un aggiornamento esplicito del linguaggio e dei suoi consumatori, non un'interpretazione silenziosa.
+La posizione di categoria è una singola componente portabile di percorso (massimo 255 byte UTF-8 e 255 unità UTF-16), distinta dalle altre categorie anche su filesystem Windows; il modello di nome è `{id}.md`. Il documento speciale è discorsivo, senza metadati o Turtle, con sezioni libere e cardinalità coerente con un unico file in `projectRoot`. Le liste di sezioni obbligatorie e facoltative sono prive di duplicati e disgiunte. Se `verification.minItems` è positivo, la sezione corrispondente è obbligatoria. Il formato di riferimento supportato è `{id}:{verificationId}`. Le regole incompatibili o i costrutti non supportati richiedono un aggiornamento esplicito del linguaggio e dei suoi consumatori, non un'interpretazione silenziosa.
 
 Le espressioni regolari sono compilate secondo la sintassi Python e applicate all'intero identificativo. Un `sequenceKeyPattern` dichiarato deve avere un solo gruppo di cattura. L'uguaglianza testuale di due pattern di categoria è rifiutata in acquisizione. Il servizio non esegue una dimostrazione formale di disgiunzione o inclusione tra espressioni regolari arbitrarie: una sovrapposizione osservata su un identificativo o una chiave di progressione non estraibile da un ID valido generano un errore del contratto, con provenienza delle dichiarazioni, al momento dell'interrogazione. Non viene prodotto un risultato ambiguo per tale operazione. Queste situazioni non sono violazioni da attribuire al documento progettuale. La verifica automatica di tutte le possibili stringhe di espressioni regolari arbitrarie non costituisce una capacità del loader.
 
-Il loader non inverte espressioni regolari per produrre identificativi. La natura locale e le politiche di prospettiva sono interpretate dalle dichiarazioni della versione 2, secondo DS-11–14; la risoluzione della natura ereditata e l'applicazione delle prospettive appartengono a servizi distinti. La validazione dei documenti, inclusi i controlli comuni di struttura e di relazione descritti nelle sezioni precedenti, è responsabilità dei rispettivi validatori.
+Il loader non inverte espressioni regolari per produrre identificativi: in versione 3 acquisisce il costrutto esplicito di generazione descritto in §13.11. La natura locale e le politiche di prospettiva sono interpretate dalle dichiarazioni della versione 3, secondo DS-11–14; la risoluzione della natura ereditata e l'applicazione delle prospettive appartengono a servizi distinti. La validazione dei documenti, inclusi i controlli comuni di struttura e di relazione descritti nelle sezioni precedenti, è responsabilità dei rispettivi validatori.
 
 ### 13.5 Acquisizione documentale e Document Index
 
@@ -997,7 +1018,7 @@ Un indicatore separato esprime l'assenza di errori fisici di acquisizione nel pe
 
 L'ingresso da snapshot ammette evidenze di errore di accesso/risoluzione o decodifica già acquisite dal chiamante. Sono distinte dai percorsi dei documenti leggibili e dai percorsi esclusi; non si ammettono path logici duplicati o simultaneamente acquisiti e falliti nella stessa revisione. Entrambi gli ingressi producono lo stesso modello immutabile. Il Workspace può quindi conservare il controllo del perimetro, della lettura e delle revisioni senza richiedere al Document Index una seconda acquisizione.
 
-Questi servizi costituiscono il Document Index. La versione corrente del linguaggio normativo è 2; i costrutti di acquisizione e indicizzazione rimangono invariati. La validazione strutturale e relazionale, i servizi di generazione e selezione e l'integrazione nell'unico Language Server sono sviluppi distinti dall'indice.
+Questi servizi costituiscono il Document Index. La versione corrente del linguaggio normativo è 3; i costrutti di acquisizione e indicizzazione rimangono invariati. La validazione strutturale e relazionale e i servizi di generazione e selezione operano separatamente dall'indice; l'integrazione nell'unico Language Server costituisce una responsabilità distinta.
 
 ### 13.6 Structure Validator
 
@@ -1111,7 +1132,7 @@ Il servizio `check_reference_constraints(resolution)` consuma il risultato immut
 
 I due controlli sono indipendenti:
 
-- **DV-R04 — compatibilità del padre:** su una relazione `parent` applicabile con target `resolved`, la categoria dichiarata del target deve appartenere a `hierarchy.parent.categories` del contratto effettivo della sorgente. Non si presume un padre o una categoria dal nome del file, dalla cartella o dal solo ID di destinazione non risolto. In presenza di target assente, ambiguo o non effettivo, la compatibilità non è valutabile; lo stato di risoluzione resta disponibile e non si inventa una seconda violazione. Su `dependsOn` non esiste un ulteriore vincolo di categoria nel profilo v2: l'appartenenza alle identità ordinarie è verificata dal resolver, senza applicare le regole del padre.
+- **DV-R04 — compatibilità del padre:** su una relazione `parent` applicabile con target `resolved`, la categoria dichiarata del target deve appartenere a `hierarchy.parent.categories` del contratto effettivo della sorgente. Non si presume un padre o una categoria dal nome del file, dalla cartella o dal solo ID di destinazione non risolto. In presenza di target assente, ambiguo o non effettivo, la compatibilità non è valutabile; lo stato di risoluzione resta disponibile e non si inventa una seconda violazione. Su `dependsOn` non esiste un ulteriore vincolo di categoria nel profilo v3: l'appartenenza alle identità ordinarie è verificata dal resolver, senza applicare le regole del padre.
 - **DV-R05 — autoriferimenti:** per entrambe le relazioni, quando il resolver ha accertato un'identità sorgente utilizzabile, il ruolo ammesso e la forma valida del riferimento, si confrontano l'ID dichiarato dalla sorgente e l'ID scritto del target. Una perfetta uguaglianza è un autoriferimento vietato, anche quando il target ha dichiarazioni concorrenti o il perimetro è parziale. Non viene scelto un documento ambiguo. ID differenti non costituiscono un autoriferimento, anche se condividono una chiave di progressione. Questo confronto non attesta che il target esista.
 
 | Stato per controllo | Significato |
@@ -1238,7 +1259,7 @@ Ogni `DocumentSelectionItem` conserva il record esatto e le contribuzioni delle 
 La vista e tutte le visite originali rimangono accessibili, anche se tutti i candidati sono esclusi. Le informazioni di copertura, le sorgenti fallite e i riferimenti bloccati non sono cancellati dalla selezione; le visite al limite di profondità mantengono il proprio significato originario. La validazione globale conserva un perimetro indipendente. Le regole dichiarative della natura e delle prospettive sono acquisite come specificato in §13.10. La risoluzione della natura ereditata (§13.10.3), l'applicazione delle prospettive e l'arricchimento RDF appartengono a operazioni distinte.
 
 
-### 13.10 Natura e prospettive documentali — linguaggio normativo versione 2
+### 13.10 Natura e prospettive documentali — linguaggio normativo versione 3
 
 La categoria individua il contratto strutturale; la natura individua la prospettiva metodologica alla quale appartiene il documento. Queste dimensioni sono distinte. Si evita di aggiungere un metadato di natura ai documenti: la regola appartiene alla guida normativa. La versione operativa del linguaggio è 2, senza lettore di compatibilità con la versione 1. I campi, le sezioni, le identità ammesse, le progressioni e le relazioni dei documenti di progetto mantengono il significato già definito.
 
@@ -1276,7 +1297,7 @@ La politica ancestorContext, quando scelta, autorizza la risalita dagli effettiv
 
 Le dichiarazioni riguardano selezioni di documenti e non la visibilità di nodi RDF, l'esportazione Turtle o la grafica. Una vista di sicurezza può includere conoscenza funzionale necessaria per comprendere un obbligo di sicurezza. L'omissione di altri documenti non dimostra l'assenza di funzionalità dal progetto e non riduce il perimetro della validazione globale.
 
-Il loader v2 e la determinazione locale DS-13 alimentano il servizio di risoluzione effettiva (§13.10.3). L'applicazione delle regole di prospettiva (§13.10.4) costituisce un'operazione separata. I contratti dichiarativi sono una sola fonte normativa per tali servizi; non sono ancora generati documenti o completamenti LSP da queste nuove regole.
+Il loader v3 e la determinazione locale DS-13 alimentano il servizio di risoluzione effettiva (§13.10.3). L'applicazione delle regole di prospettiva (§13.10.4) costituisce un'operazione separata. I contratti dichiarativi sono una sola fonte normativa per tali servizi; non sono ancora generati documenti o completamenti LSP da queste nuove regole.
 
 
 #### 13.10.3 Risoluzione della natura effettiva
@@ -1388,3 +1409,193 @@ La visita iniziale non costituisce un proprio contributo contestuale.
 Le prospettive sono viste di sorgenti, non filtri RDF. La composizione
 Turtle, la consultazione semantica e la visualizzazione restano operazioni
 distinte; gli output aggregati non sostituiscono le sorgenti originali.
+
+
+### 13.11 Dominio dichiarativo per la generazione assistita
+
+Il contratto di categoria può contenere `identity.generation`. È facoltativo:
+la sua assenza non rende invalido un identificativo scritto manualmente e
+non autorizza a inventare una progressione. I pattern di identità e le chiavi
+di progressione restano i criteri di verifica, anche per gli ID proposti.
+Project Framing mantiene il nome fisso e non adotta questa regola.
+
+| ID | Requisito software |
+|---|---|
+| DS-15 | Acquisire immutabilmente una regola di costruzione finita, esplicita e indipendente dalle categorie note; rifiutare i costrutti non supportati con provenienza normativa. |
+| DS-16 | Qualificare ogni ID del dominio dichiarato rispetto a identità, categoria, nome file, natura locale e chiave; produrre gruppi ordinati senza ambiguità, con un'unica chiave per numero e chiavi distinte tra numeri. |
+
+`template` contiene una sola occorrenza di `{number}`; può contenere una sola
+occorrenza di `{variant}` se e solo se è dichiarata la lista `variants`, non
+vuota e priva di duplicati. I caratteri letterali e le varianti sono
+limitati a lettere ASCII, cifre, trattino e underscore. Non sono supportati
+espressioni, accessi ad attributi, conversioni o altri token di formattazione.
+`first` e `last` sono interi non negativi inclusivi e ordinati; `width` è
+la larghezza decimale con riempimento di zeri (da 1 a 9). Il massimo numero
+deve essere rappresentabile nella larghezza. Per limitare l'enumerazione,
+ogni categoria può dichiarare al massimo 10.000 identificativi (numero di
+ordinali moltiplicato per il numero di varianti, se presenti).
+I nomi generati devono essere componenti portabili di percorso, con
+lunghezza del nome file non superiore a 255 caratteri ASCII.
+
+Il loader verifica la forma della dichiarazione durante l'acquisizione.
+L'operazione esplicita `generation_domain(schema, category)` qualifica
+l'intero dominio finito prima di restituirlo. Come per i pattern generali,
+un errore concreto tra regole interagenti è un errore normativo, non una
+diagnostica sul documento progettuale. La categoria deve coincidere con
+quella risolta dall'intera guida; la natura locale deve essere interpretabile
+se non ereditata. Non sono restituiti domini parziali in caso di errore.
+Non sono ammessi nomi generati equivalenti ignorando le maiuscole,
+né nomi coincidenti con quello del documento speciale.
+Le varianti alternative di uno stesso numero devono condividere una chiave
+di progressione; numeri distinti non possono condividere tale chiave.
+Per DEC, 004-FUN e 004-SEC sono alternative dello stesso gruppo DEC-004,
+non due progressioni indipendenti.
+
+La qualificazione del dominio non sceglie un ID disponibile e non usa
+l'indice di progetto. La scelta assistita (§13.12) è un servizio separato basato
+sulle occorrenze indicizzate, non su una scansione autonoma o sui soli
+documenti validi. Una categoria priva di regola resta utilizzabile
+manualmente; il dominio costruttivo non sostituisce il pattern di validazione.
+
+
+### 13.12 Suggerimento degli identificativi
+
+Il servizio `suggest_identifiers(index, category, *, scope, variant=None)`
+usa soltanto il Document Index della revisione corrente e il dominio
+qualificato del contratto. La proposta non assegna, non riserva e non
+scrive alcun identificativo. La scelta resta al progettista.
+
+| ID | Requisito software |
+|---|---|
+| DG-01 | Riutilizzare il dominio DS-15/16 e lo snapshot DI; nessun parsing, accesso al filesystem o logica per categorie note. |
+| DG-02 | Conservare come occupazione prudenziale tutte le occorrenze pertinenti, anche non effettive, e i nomi file riconoscibili; distinguere dichiarazioni, nomi e alias portabili. |
+| DG-03 | Proporre il primo ordinale dichiarato se il dominio non ha occupazioni, altrimenti il primo ordinale superiore al massimo osservato; non riusare i vuoti. |
+| DG-04 | Tutte le varianti condividono la progressione della categoria; la variante richiesta filtra soltanto le alternative del prossimo ordinale. |
+| DG-05 | Richiedere l'asserzione esplicita di perimetro completo; non proporre ID se l'acquisizione o la lettura delle dichiarazioni è incompleta. |
+| DG-06 | Distinguere le categorie a identificazione manuale, gli ordinali non interpretabili e l'esaurimento; non indovinare o estendere il dominio. |
+| DG-07 | Restituire proposte immutabili legate all'indice originale, con percorso dichiarato e riferimenti entranti osservati, senza effetti sulla validazione o sulle sorgenti. |
+
+L'occupazione considera i gruppi di chiavi di progressione già indicizzati
+per la categoria, comprese le dichiarazioni concorrenti o non conformi.
+I nomi file riconosciuti costituiscono evidenza separata, anche se il
+documento è vuoto, collocato in una cartella diversa o dichiara un ID
+differente. Gli alias con confronto casefold di un ID o nome generabile
+sono conservati come occupazione prudenziale, non come nuove identità
+valide. Si considerano anche i percorsi esclusi dall'indice dei candidati.
+Una chiave realmente osservata e non rappresentata dal dominio impedisce
+una proposta: l'ordinale non può essere dedotto invertendo il pattern.
+Una variante manuale non generabile con una chiave rappresentata conta
+invece nella relativa progressione.
+
+Il perimetro `complete` è un'asserzione del chiamante, non deducibile
+dal numero di file indicizzati. Con `partial`, fallimenti di acquisizione
+o fence di metadati non interpretabili, anche in un'altra categoria, il
+servizio mantiene le evidenze ma rinuncia a suggerire un ID. Un documento
+senza dichiarazioni o con una mappa leggibile priva di ID stringa valido
+non costituisce invece una dichiarazione nascosta: i suoi eventuali nomi
+occupati restano osservabili. Non si introduce una dipendenza dal
+risultato dei validatori.
+
+Gli stati restituiti sono `suggested`, `manual-only`, `incomplete`,
+`outside-domain` ed `exhausted`. Per `suggested` viene restituito un
+solo gruppo, con una o più alternative secondo la variante richiesta.
+Non è lecito utilizzare più alternative del medesimo gruppo come ID
+indipendenti. Una categoria sconosciuta o una variante non dichiarata
+è un errore dell'ingresso; un dominio incoerente è un errore normativo.
+Lo stato `incomplete` ha precedenza su `outside-domain`, conservando
+comunque le occupazioni fuori dominio. Una categoria manuale non richiede
+una valutazione della progressione.
+
+I riferimenti entranti a un ID proposto sono conservati per rendere
+visibile al progettista un eventuale collegamento preesistente: un
+riferimento non è una dichiarazione di identità e non occupa da solo
+un ordinale. La proposta non risolve tali riferimenti e non determina
+la conformità del progetto. Anche con perimetro completo, la disponibilità
+fisica del percorso e la validità rispetto a revisioni successive
+richiedono una verifica al momento della creazione effettiva.
+
+
+### 13.13 Generazione dichiarativa del documento Markdown
+
+La generazione dello scheletro è distinta dal suggerimento di un
+identificativo. Il progettista può fornire un ID manuale conforme al
+pattern, anche in una categoria senza regola di generazione, oppure
+scegliere esplicitamente una delle alternative di §13.12.
+L'ID scelto non viene assegnato automaticamente dal generatore.
+
+| ID | Requisito software |
+|---|---|
+| DG-08 | Riutilizzare i vincoli effettivi dei metadati di DV-S03; richiedere valori espliciti per tutti i campi obbligatori e rifiutare campi vietati, sconosciuti o non conformi. |
+| DG-09 | Costruire il percorso dal contratto della categoria, verificando identità, chiave, natura locale e componenti portabili; non alterare l'ID né confondere il documento speciale. |
+| DG-10 | Riprodurre il titolo scritto come unico H1 immediatamente dopo il fence dei metadati, con corrispondenza esatta. |
+| DG-11 | Generare le H2 obbligatorie nell'ordine dichiarato, quelle facoltative esplicitamente selezionate nell'ordine dichiarato e, quando ammesse, le aggiuntive nell'ordine dell'autore; non inventare prosa, condizioni di verifica o contenuti. |
+| DG-12 | Interpretare la politica Turtle: includere un fence vuoto quando obbligatorio o facoltativo esplicitamente richiesto; non ottenerlo con un'opzione incompatibile con il contratto. |
+| DG-13 | Generare Project Framing secondo il distinto contratto a nome fisso, con titolo e H2 libere scelte dall'autore, senza metadati, ID o Turtle. |
+| DG-14 | Serializzare i valori espliciti senza alterazioni, acquisire una sola volta il Markdown generato con i servizi comuni e verificare la corrispondenza esatta di metadati e intestazioni. |
+| DG-15 | Restituire in memoria una bozza immutabile con percorso relativo e fonte acquisita; nessuna lettura o scrittura fisica, prenotazione ID, validazione relazionale o elaborazione RDF. |
+
+`generate_document(schema, category, *, metadata, optional_sections=(),
+additional_sections=(), include_turtle=None)` richiede i metadati
+espliciti, compresi id, title, status e parent quando obbligatorio.
+Le liste di riferimenti possono essere fornite come liste o tuple;
+le scelte sono distaccate dal chiamante. Il generatore condivide la
+verifica di forma, obbligatorietà e domini dei campi con DV-S03.
+La risoluzione e la compatibilità dei riferimenti, le unicità globali
+e i controlli specialistici rimangono responsabilità dei validatori.
+La generazione non implica che il documento sia conforme o completo.
+
+Il titolo e i nomi delle sezioni devono essere rappresentabili come
+intestazioni Markdown di una sola riga, non vuote, senza spazi esterni o
+caratteri di controllo (un tab interno è ammesso). Il testo scritto non
+viene abbreviato, corretto, ripulito o interpretato come HTML.
+Un nome dichiarato non rappresentabile costituisce un errore normativo
+al momento della costruzione. Per il nome del file si riusa la regola di
+componente portabile; si rifiuta anche un nome equivalente al documento
+speciale, indipendentemente dalla cartella. I limiti dei componenti non
+garantiscono la disponibilità o la lunghezza totale del percorso fisico.
+
+Le sezioni facoltative non selezionate non compaiono. Le aggiuntive
+sono ammesse soltanto con additionalSections: true e non possono
+duplicare nomi dichiarati o altre selezioni. Il titolo e le H2 sono
+riprodotti esattamente; la generazione usa una terminazione LF.
+L'opzione include_turtle assente segue il requisito della guida;
+True richiede esplicitamente il fence mentre False lo omette
+solo quando consentito. Il fence vuoto è collocato dopo H1 e prima
+delle prime H2, senza attribuirlo a una sezione metodologica.
+Una Verification obbligatoria compare come H2 vuota: una condizione
+non scritta non viene sostituita da una condizione fittizia e il
+controllo del minimo rimane applicabile.
+
+`generate_project_document(schema, *, title, sections=())` usa il nome
+speciale della guida. Nessuna struttura metodologica ordinaria viene
+applicata al documento discorsivo; il titolo e le eventuali sezioni sono
+forniti dall'autore.
+
+Entrambi restituiscono un `DocumentDraft` che conserva lo schema e il
+DocumentRecord appena acquisito, con testo e percorso logico, senza
+attribuire alla fonte un'identità fisica non ancora esistente.
+`DocumentGenerationError` descrive un ingresso non rappresentabile
+o non ammesso, con codice, campo ed eventuali violazioni dei metadati;
+un errore del contratto rimane `DocumentSchemaError`.
+La creazione effettiva del file è responsabilità del chiamante, che
+deve ricontrollare il percorso, la revisione e le identità nel progetto
+e ottenere la scelta esplicita dell'autore. Il generatore non compone
+Turtle, non genera Mermaid e non sostituisce i validatori.
+
+### 13.14 Collaborazione dei servizi di generazione e validazione
+
+La proposta è una consultazione di una revisione completa, non un'assegnazione.
+Dopo la scelta esplicita dell'autore, il generatore restituisce la fonte
+acquisita della bozza. Il consumatore può riutilizzare i MarkdownDocument
+già acquisiti e quello della bozza per costruire un nuovo indice di prova.
+Su tale indice i due validatori operano indipendentemente: un requisito
+può avere riferimenti conformi e una Verification ancora insufficiente.
+La stessa progressione non ammette due Decision con varianti diverse
+dello stesso numero; una proposta precedente non impedisce questo
+conflitto in una revisione successiva.
+
+Il suggerimento, la generazione e i validatori derivano le proprie regole
+dalla medesima guida: un'estensione che usa i costrutti supportati non
+richiede nuovi template o codice specifico per categoria. La verifica
+del flusso non equivale alla qualificazione GUI o alla garanzia di
+conformità metodologica o RDF.

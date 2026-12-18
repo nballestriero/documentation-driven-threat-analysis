@@ -96,14 +96,43 @@ class CommonSchema:
 
 
 @dataclass(frozen=True, slots=True)
+class IdentityGenerationSchema:
+    """Finite, explicitly declared identifier construction domain (DS-15)."""
+
+    template: str
+    first: int
+    last: int
+    width: int
+    variants: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class GeneratedIdentity:
+    """One admissible identifier and its optional variant."""
+
+    identifier: str
+    variant: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class IdentityGenerationGroup:
+    """One ordinal with a shared uniqueness key and its alternatives."""
+
+    number: int
+    sequence_key: str
+    identifiers: tuple[GeneratedIdentity, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class IdentitySchema:
-    """Identity validation and physical location rules, not ID generation."""
+    """Identity validation, physical layout and optional construction rules."""
 
     pattern: Pattern[str]
     filename: str
     directory: str
     sequence_key_pattern: Pattern[str] | None
     origin: SchemaOrigin
+    generation: IdentityGenerationSchema | None = None
 
     def matches(self, identifier: str) -> bool:
         """Return whether the entire identifier matches the pattern."""

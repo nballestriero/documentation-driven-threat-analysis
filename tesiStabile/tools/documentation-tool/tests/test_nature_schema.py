@@ -1,4 +1,4 @@
-"""Declared nature strategies and perspectives in language v2 (DS-11–14)."""
+"""Declared nature strategies and perspectives in language v3 (DS-11–14)."""
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError
@@ -30,7 +30,7 @@ class NatureSchemaTests(unittest.TestCase):
                       if "category: FR\n" in b.content)
 
     def load(self, source: str) -> DocumentSchemaSnapshot:
-        """Load a hypothetical language-v2 guide in memory."""
+        """Load a hypothetical language-v3 guide in memory."""
         return load_schema_document(
             parse_text(source, source_id="nature:test"),
         )
@@ -49,7 +49,7 @@ class NatureSchemaTests(unittest.TestCase):
 
     def test_domain_and_rules(self) -> None:
         """DS-11: the actual guide declares three nature strategies."""
-        self.assertEqual(self.schema.version, 2)
+        self.assertEqual(self.schema.version, 3)
         self.assertEqual(
             self.schema.common.natures, ("common", "functional", "security"),
         )
@@ -155,7 +155,7 @@ class NatureSchemaTests(unittest.TestCase):
 
     def test_future_version(self) -> None:
         """DS-09: unknown future language does not fall back."""
-        self.reject("version: 2", "version: 3", "version")
+        self.reject("version: 3", "version: 4", "version")
 
     def test_missing_domain(self) -> None:
         """DS-11: missing nature domain is not a default to current names."""

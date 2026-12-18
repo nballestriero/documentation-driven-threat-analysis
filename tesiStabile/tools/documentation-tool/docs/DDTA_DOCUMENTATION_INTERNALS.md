@@ -2,7 +2,7 @@
 
 ## 1. Responsabilità e dipendenze
 
-La specifica autorevole dei contratti documentali è [DDTA_DOCUMENTATION.md](DDTA_DOCUMENTATION.md). Il Document Schema Loader interpreta il linguaggio dichiarativo v2 e produce contratti effettivi. Non decide la validità dei documenti progettuali; non è un `DDTAEngine`, non registra motori e non ha dipendenze da VS Code, RDF o diagnostiche di progetto.
+La specifica autorevole dei contratti documentali è [DDTA_DOCUMENTATION.md](DDTA_DOCUMENTATION.md). Il Document Schema Loader interpreta il linguaggio dichiarativo v3 e produce contratti effettivi. Non decide la validità dei documenti progettuali; non è un `DDTAEngine`, non registra motori e non ha dipendenze da VS Code, RDF o diagnostiche di progetto.
 
 | Modulo | Responsabilità |
 |---|---|
@@ -125,11 +125,11 @@ Le interrogazioni sono metodi di `DocumentIndex`: applicano filtri su osservazio
 | DI-14 | `resolve_identifier`, `IdentifierResolution` | `test_resolved`, `test_resolution_not_validation`, `test_missing_not_observed`, `test_ambiguous_distinct_files`, `test_ambiguous_even_with_effective_occurrence`, `test_ambiguous_same_file`, `test_non_effective_single_occurrence`, `test_resolution_immutable` |
 | DI-15 | Perimetro unico e `acquisition_complete` | `test_incomplete_file_acquisition`, `test_external_failure_evidence`, `test_failure_only_scope`, `test_duplicate_failure_paths`, `test_invalid_failure_evidence` |
 
-La distribuzione del Documentation Tool comprende il Document Index, lo Structure Validator e il Relations Validator; la versione 0.5.0 aggiunge le API di navigazione e prospettiva. Produttori e consumatori usano il linguaggio normativo corrente (v2). Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
+La distribuzione 0.6.0 del Documentation Tool comprende il Document Index, lo Structure Validator, il Relations Validator e le API di navigazione, prospettiva, suggerimento degli identificativi e generazione Markdown. Produttori e consumatori usano il linguaggio normativo corrente (v3). Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
 
 ## 9. Structure Validator — profilo locale
 
-La Facade `validate_document_structure` in `structure.py` riceve `DocumentIndex` (Dependency Injection) e usa lo schema e il record della stessa revisione. I controlli sono funzioni distinte per gruppi di responsabilità, senza motore generico di regole, registro parallelo o condizioni per singola categoria. `_metadata_check` usa le evidenze `MetadataBlock` originali; `_fields_check` usa i campi effettivi o esclusivamente il contratto comune se la categoria non è risolta; `_field_violations` gestisce i tre tipi di campo supportati dalla versione 2; `_identity_check` confronta l'identità dichiarata e il percorso esatto; `_project_document_checks` usa il contratto speciale distinto. Le regole di esistenza, compatibilità e ciclicità dei target non sono ricostruite.
+La Facade `validate_document_structure` in `structure.py` riceve `DocumentIndex` (Dependency Injection) e usa lo schema e il record della stessa revisione. I controlli sono funzioni distinte per gruppi di responsabilità, senza motore generico di regole, registro parallelo o condizioni per singola categoria. `_metadata_check` usa le evidenze `MetadataBlock` originali; `_fields_check` usa i campi effettivi o esclusivamente il contratto comune se la categoria non è risolta; `metadata_rules.metadata_violations` e la funzione interna `_field_violations` gestiscono i tre tipi di campo supportati dalla versione 3; `_identity_check` confronta l'identità dichiarata e il percorso esatto; `_project_document_checks` usa il contratto speciale distinto. Le regole di esistenza, compatibilità e ciclicità dei target non sono ricostruite.
 
 Il modulo `structure_models` definisce dataclass frozen per evidenza, finding, esito di controllo e risultato. I gruppi di evidenze, origini, finding ed esiti sono tuple. Lo stato è derivato: prima le violazioni osservate, poi l'incompletezza, altrimenti conformità; l'indicatore separato `complete` non perde l'informazione sull'insufficienza di evidenze. Il profilo esplicito limita il significato della verifica. Il record e le occorrenze dell'indice non vengono riscritti. Non sono previste letture di file, parser aggiuntivi, cache, modifica della guida o generazione di ID. Il controllo dei riferimenti usa il resolver normativo dei pattern, non le mappe di destinazione del progetto.
 
@@ -139,7 +139,7 @@ La localizzazione riusa `SourceSpan` e `SchemaOrigin`; un finding può collegare
 |---|---|
 | DV-S01 | Facade; test_valid_local_profile, test_no_reacquisition, test_no_global_uniqueness, test_unknown_and_excluded_path |
 | DV-S02 | _metadata_check; test_missing_metadata, test_duplicate_metadata, test_nested_metadata, test_unclosed_metadata, test_malformed_yaml, test_duplicate_yaml_key, test_nonmapping_metadata, test_metadata_position, test_leading_whitespace, test_example_does_not_count |
-| DV-S03 | _fields_check, _field_violations; test_missing_mandatory_fields, test_forbidden_parent, test_unknown_field, test_wrong_scalar_types, test_invalid_status, test_blank_title, test_reference_format, test_scalar_reference_list, test_mixed_reference_list, test_empty_optional_list, test_ambiguous_reference_is_normative_error |
+| DV-S03 | _fields_check, metadata_rules.metadata_violations, _field_violations; test_missing_mandatory_fields, test_forbidden_parent, test_unknown_field, test_wrong_scalar_types, test_invalid_status, test_blank_title, test_reference_format, test_scalar_reference_list, test_mixed_reference_list, test_empty_optional_list, test_ambiguous_reference_is_normative_error |
 | DV-S04 | _identity_check, _project_document_checks; test_empty_id, test_wrong_id_type, test_wrong_filename, test_wrong_directory, test_nested_directory, test_case_mismatch, test_project_document_local, test_project_document_forbidden_metadata, test_project_document_placement |
 | DV-S11 | Immutable Snapshot, SourceSpan; test_original_evidence_crlf, test_empty_document, test_unclassified_and_immutable, test_deterministic |
 | DV-S12 | Esiti e incompletezza indipendenti; test_unresolved_id_common_fields, test_missing_metadata, test_unreadable_source, test_peer_failure_does_not_invalidate_local_check |
@@ -316,7 +316,7 @@ L'incremento DOC-04B2.1 realizza la selezione di sorgenti e il filtro per catego
 
 ### 11.3 Contratti di natura e prospettive (DOC-04B2.2a)
 
-Il Document Schema Loader supporta esclusivamente la versione 2 del linguaggio normativo. `_read_common` verifica la versione prima di interpretare i campi specifici di v2; acquisisce il dominio `natures` e delega `perspectives` alla funzione `_read_perspectives`. Ogni valore viene verificato con i primitivi di `_RecordReader`. Le mappe di `PerspectiveSchema` e delle nature catturate sono copie private esposte tramite MappingProxyType. Non si introducono classi Python per ogni prospettiva.
+Il Document Schema Loader supporta esclusivamente la versione 3 del linguaggio normativo. `_read_common` verifica la versione prima di interpretare i campi specifici di v3; acquisisce il dominio `natures` e delega `perspectives` alla funzione `_read_perspectives`. Ogni valore viene verificato con i primitivi di `_RecordReader`. Le mappe di `PerspectiveSchema` e delle nature catturate sono copie private esposte tramite MappingProxyType. Non si introducono classi Python per ogni prospettiva.
 
 `_read_category` acquisisce `NatureSchema` tramite `_read_nature` dopo la compilazione dello schema identificativo e la lettura delle regole parent. I tre modi costituiscono la discriminante dichiarativa della strategia; il comportamento locale è centralizzato in `DocumentTypeSchema.local_nature`, senza catene di condizioni sui nomi delle categorie. L'estrazione usa il pattern già compilato; la mappa esplicita distingue le denominazioni catturate dal dominio delle nature. La risoluzione effettiva di inheritParent è distinta (§11.4) perché necessita di osservazioni di progetto. Non si duplica la verifica delle relazioni.
 
@@ -329,7 +329,7 @@ Il Document Schema Loader supporta esclusivamente la versione 2 del linguaggio n
 | DS-13 | test_local_nature, test_local_nature_invalid_id, test_unmapped_actual_capture, test_optional_capture_not_present, test_named_group_not_hardcoded, test_mapping_is_authoritative |
 | DS-14 | test_extension_domain_category_and_profile, test_immutable_new_models, test_origins, test_order_independent_nature_contracts, test_old_version_without_new_fields, test_future_version |
 
-I test precedenti di schema sono adattati unicamente alle aspettative del cambio di versione e le suite degli altri componenti documentali restano invariate. I cinque record ordinari/comune acquisiscono le nuove dichiarazioni, mantenendo le regole preesistenti; il sesto record, Project Framing, resta invariato. La versione del linguaggio (2) e quella di distribuzione Python (0.5.0) sono distinte. Il comportamento di consultazione, selezione, navigazione e validazione già disponibile non viene modificato dall'aggiunta delle strategie. L'applicazione e la tracciabilità delle prospettive sono descritte in §11.5.
+I test precedenti di schema sono adattati unicamente alle aspettative del cambio di versione e le suite degli altri componenti documentali restano invariate. I cinque record ordinari/comune acquisiscono le nuove dichiarazioni, mantenendo le regole preesistenti; il sesto record, Project Framing, resta invariato. La versione corrente del linguaggio (3) e quella di distribuzione Python (0.6.0) sono distinte. Il comportamento di consultazione, selezione, navigazione e validazione già disponibile non viene modificato dall'aggiunta delle strategie. L'applicazione e la tracciabilità delle prospettive sono descritte in §11.5.
 
 
 ### 11.4 Risoluzione effettiva delle nature (DOC-04B2.2b)
@@ -367,7 +367,7 @@ già visitati. Ordine pubblico: quello dell'indice.
 | NT-07 | test_empty_scope, test_partial_observed_parent, test_partial_parent_target, test_source_failure |
 
 La risoluzione non introduce codici diagnostici né cambia i due validatori.
-Le sei dichiarazioni normative YAML v2 rimangono invariate. L'applicazione
+La risoluzione della natura non altera le dichiarazioni normative YAML. L'applicazione
 delle prospettive riusa questo risultato e il servizio di selezione.
 
 
@@ -421,7 +421,149 @@ Un'eventuale ottimizzazione dovrà preservare tale evidenza.
 | DP-07 | test_no_reacquisition_or_resolution, test_source_failure, test_partial_parent_blocked, test_partial_observed_parent |
 | DP-08 | test_new_profile_and_domain, test_changed_profile_is_authoritative |
 
-Le sei dichiarazioni normative YAML v2 e le prove precedenti restano
-invariate. La distribuzione 0.5.0 comprende le API standalone di DOC-04B.
-La qualificazione GUI, la generazione guidata, la composizione Turtle e
-l'esposizione delle viste nell'editor non sono implicite in questo passo.
+Le regole di natura e prospettiva restano indipendenti dalle API di
+generazione della distribuzione corrente. La qualificazione GUI,
+la composizione Turtle e l'esposizione delle viste nell'editor non
+sono implicite nella qualificazione standalone.
+
+
+## Dominio di generazione degli identificativi (DS-15–16)
+
+La versione 3 aggiunge `IdentityGenerationSchema` a `IdentitySchema`; i
+valori sono immutabili, incluse le varianti ordinate. `_read_generation`
+riusa i primitivi di `_RecordReader`. Non esegue codice dichiarato e non
+introduce un parser di espressioni. Il limite finito di 10.000 alternative
+per categoria, la larghezza massima di nove cifre e la sintassi dei due
+token sono capacità del linguaggio, non regole riservate a MR/DEC/FR/SR.
+
+`generation_domain` in schema.py riceve lo snapshot intero e restituisce
+una tuple immutabile di `IdentityGenerationGroup` (number, sequence_key,
+identifiers). Ogni `GeneratedIdentity` contiene identifier e variant
+(assente quando non dichiarata). Il dominio è verificato in un solo
+passaggio, mediante `IdentitySchema.matches`, `category_for_id`,
+`local_nature`, `sequence_key` e il controllo condiviso di componente
+portabile. Non si introduce un'inversione regex o un secondo catalogo
+di categorie. Il controllo dei nomi e delle chiavi evita collisioni
+interne, incluso il nome speciale; il servizio di proposta usa l'indice.
+La natura ereditata non è risolta dal loader. L'errore interrompe
+l'operazione con la provenienza del contratto coinvolto.
+
+I test permanenti in test_generation_schema.py verificano forma, dominio
+reale, estensibilità dichiarativa, consistenza delle chiavi, collisioni,
+provenienza e immutabilità. I validatori e le API esistenti non dipendono
+dalla generazione. La qualificazione del dominio si effettua quando
+richiesta, non al caricamento di una guida destinata alla sola validazione.
+
+
+## Suggerimento degli identificativi (DG-01–07)
+
+`identifiers.py` espone la funzione `suggest_identifiers`, che riceve
+`DocumentIndex` per Dependency Injection. `generation_domain` è l'unico
+costruttore del dominio normativo: il nuovo servizio non rilegge la guida.
+Le mappe locali chiave→gruppo e alias→gruppo rendono esplicita la
+corrispondenza tra quanto osservato e il dominio finito. `_occupancy` usa
+`by_sequence`, `by_identifier`, `by_path`, `excluded_paths` e la regola
+di chiave originaria per i nomi riconosciuti. Non usa i validatori.
+
+`IdentifierOccupancy` distingue kind (metadata o filename), identifier,
+sequence_key, number, project_path, occurrence originale e case_alias.
+number assente indica una chiave valida ma priva di ordinale rappresentato,
+non un ID da reinterpretare. L'ordine delle evidenze è deterministico
+(per percorso, tipo, ID, chiave e numero di fence). Due evidenze
+dello stesso numero non lo occupano due volte.
+
+`IdentifierSuggestion` conserva index, category, variant, scope, status,
+occupancy, unreadable_metadata, group e proposals. Le property
+outside_domain e highest_observed espongono le evidenze pertinenti.
+`IdentifierProposal` conserva GeneratedIdentity, project_path costruito
+dal contratto e le DocumentRelation originali di find_incoming.
+Non contiene un nuovo DocumentRecord o un documento Markdown generato.
+
+Le prove permanenti in test_identifier_suggestions.py coprono DG-01–07:
+progressioni, varianti, evidenze concorrenti, alias, incompletezza,
+esaurimento, dominio modificato, categoria sintetica, riferimenti entranti,
+immutabilità e assenza di accessi fisici. Il modello non introduce un
+contatore globale, un servizio di prenotazione o un sistema di cache.
+La responsabilità del generatore del testo e quella del consumatore
+che eventualmente scrive il file restano distinte.
+
+
+## Generazione del documento Markdown (DG-08–15)
+
+`generation.py` espone due funzioni, una per documenti ordinari e una
+per il documento speciale. Non esiste un template per categoria o un
+secondo catalogo di requisiti: la risoluzione delle regole effettive
+rimane nel Document Schema Loader. Le funzioni ricevono esplicitamente
+lo schema e i valori dell'autore (Dependency Injection).
+
+`metadata_rules.py` estrae da Structure Validator la verifica dei campi
+già interpretata da DV-S03. `metadata_violations` restituisce una tuple
+ordinata di MetadataViolation (field, code, message) senza coordinate
+o severità. Lo Structure Validator conserva i codici pubblici, le
+evidenze e la classificazione preesistenti; il generatore usa gli stessi
+esiti come errori di ingresso senza invocare un validatore. Non si
+duplicano regole di tipo, domini, riferimenti o campi obbligatori.
+Il controllo di portabilità di componente è condiviso in path_rules.py:
+la verifica delle parti letterali ora comprende il limite conservativo
+di 255 byte UTF-8 e 255 unità UTF-16 tanto per la guida quanto per il
+nome generato. Il percorso assoluto non è noto al servizio.
+
+Il generatore struttura il testo attraverso i dati ordinati dello
+schema; usa PyYAML safe_dump per emettere la mappa in ordine normativo,
+con un delimitatore Markdown più lungo delle eventuali sequenze di
+backtick emesse. Non implementa un dumper autonomo. La normale
+intestazione ATX preserva il testo scritto; se termina con hash,
+un delimitatore di chiusura esplicito mantiene l'hash letterale.
+L'uscita viene acquisita tramite parse_text e acquire_document,
+quindi confrontata con i metadati, le intestazioni e il fence Turtle
+previsti; non si costruiscono artificialmente token o coordinate.
+L'acquisizione del nuovo testo è una sola e non rilegge l'indice.
+
+`DocumentDraft` (generation_models.py) contiene schema e record,
+espone project_path, markdown, category, identifier e metadata come
+proprietà. Non rappresenta un file già esistente e non introduce
+stato di assegnazione. Le eccezioni normative mantengono le origini
+della guida; DocumentGenerationError è un errore della richiesta
+con eventuali MetadataViolation, non una diagnostica di progetto.
+La verifica strutturale indipendente può essere eseguita sullo
+snapshot dello scheletro, mantenendo visibili i requisiti non ancora
+soddisfatti, in particolare la cardinalità Verification.
+
+La suite test_document_generation.py verifica DG-08–15 attraverso
+la guida reale e modifiche sintetiche:
+forme e errori di metadati conformi a DV-S03, categoria e percorso,
+sezioni dichiarate e aggiuntive, titolo scritto e round-trip, Turtle
+obbligatorio/facoltativo/vietato, specializzazione Project Framing,
+selezione di una proposta generata, estensibilità dichiarativa e
+immutabilità senza I/O o chiamate ai validatori. Le prove precedenti
+verificano che l'estrazione delle regole comuni non cambi le
+diagnostiche dello Structure Validator.
+
+## Collaborazione e qualificazione standalone della generazione
+
+L'integrazione avviene mediante le API pubbliche: non si aggiunge una
+Facade che scelga automaticamente un identificativo o scriva la fonte.
+Il chiamante seleziona il prossimo identificativo e fornisce i metadati
+espliciti; per provare la bozza può costruire un nuovo indice con gli
+snapshot Markdown originali e quello appena generato. Il vecchio indice
+non viene modificato. La struttura e le relazioni vengono controllate
+in due operazioni separate.
+
+| Requisiti | Prove di collaborazione in test_generation_workflow.py |
+|---|---|
+| DG-01, DG-03, DG-07–15 | test_hierarchy_drafts |
+| DG-11, DG-15 | test_author_completes_verification |
+| DG-03, DG-07, DG-15 | test_proposal_does_not_allocate |
+| DG-03, DG-04, DG-07 | test_variants_advance_one_progression |
+| DG-04, DG-07, DG-15 | test_stale_alternative_is_not_reserved |
+| DG-02, DG-07 | test_incoming_reference_becomes_resolved |
+| DG-05, DG-15 | test_incomplete_scope_cannot_authorize_suggestion |
+| DS-15–16, DG-01, DG-08–15 | test_declarative_extension_workflow |
+
+Le prove complementano le verifiche di dominio, proposta e generazione
+(in particolare gli esiti di DG-06 restano nella suite delle proposte).
+Il caso di categoria sintetica cambia prefisso, cartella, primo ordinale e
+sezione obbligatoria tramite la sola guida in memoria. I validatori restano
+separati e la guida operativa non acquisisce categorie sintetiche.
+La regressione standalone viene eseguita da verify_framework.py.
+L'integrazione e la qualificazione nell'editor sono separate.

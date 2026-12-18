@@ -2,11 +2,11 @@
 
 Il Document Schema Loader acquisisce i contratti documentali dichiarati nella guida normativa e li rende disponibili attraverso un'API Python, senza dipendenze dall'editor o dai motori RDF.
 
-- [Specifica e metodologia](docs/DDTA_DOCUMENTATION.md), inclusi i requisiti DS-01–DS-14, DI-01–DI-15, DV-S01–DV-S14, DV-R01–DV-R11, DN-01–DN-07, DL-01–DL-07, NT-01–NT-07 e DP-01–DP-08.
+- [Specifica e metodologia](docs/DDTA_DOCUMENTATION.md), inclusi i requisiti DS-01–DS-16, DI-01–DI-15, DV-S01–DV-S14, DV-R01–DV-R11, DN-01–DN-07, DL-01–DL-07, NT-01–NT-07 e DP-01–DP-08, DG-01–DG-15.
 - [Guida di utilizzo](docs/DDTA_DOCUMENTATION_USAGE.md).
 - [Guida interna](docs/DDTA_DOCUMENTATION_INTERNALS.md), con la matrice di tracciabilità.
 
-Il componente (versione 0.5.0) acquisisce la specifica normativa, costruisce un indice immutabile dei documenti progettuali, anche incompleti, da un perimetro di sorgenti esplicito e offre API di interrogazione e risoluzione delle identità osservate. Lo Structure Validator verifica sia il singolo documento sia la struttura del progetto nel perimetro dichiarato, distinguendo conformità, violazioni e controlli non valutabili. La classificazione delle violazioni usa il Diagnostic Service comune.
+Il componente (versione 0.6.0) acquisisce la specifica normativa, costruisce un indice immutabile dei documenti progettuali, anche incompleti, da un perimetro di sorgenti esplicito e offre API di interrogazione e risoluzione delle identità osservate. Lo Structure Validator verifica sia il singolo documento sia la struttura del progetto nel perimetro dichiarato, distinguendo conformità, violazioni e controlli non valutabili. La classificazione delle violazioni usa il Diagnostic Service comune.
 
 - [Catalogo dei codici strutturali](diagnostics/catalog.yaml).
 - [Politica strutturale di riferimento](diagnostics/default-policy.yaml), da selezionare esplicitamente.
@@ -18,23 +18,52 @@ Il Relations Validator opera indipendentemente dallo Structure Validator: verifi
 
 La generazione, la navigazione e l'integrazione nell'editor rimangono responsabilità distinte dai validatori standalone. Il componente non mantiene una copia operativa dei contratti documentali in JSON o Python.
 
-Il servizio di navigazione esplicita (DOC-04B1) riusa l'indice, la risoluzione e i vincoli individuali per percorrere gerarchie e dipendenze, con direzione e profondità esplicite e fonti originali. Non esegue la validazione di progetto né introduce archi RDF. La selezione metodologica riusa questa base; la generazione e la composizione Turtle restano passi successivi.
+Il servizio di navigazione esplicita riusa l'indice, la risoluzione e i vincoli individuali per percorrere gerarchie e dipendenze, con direzione e profondità esplicite e fonti originali. Non esegue la validazione di progetto né introduce archi RDF. La selezione metodologica riusa questa base; il generatore usa lo stesso schema normativo. La composizione Turtle è un servizio distinto, ancora da realizzare.
 
-Il servizio di composizione (DOC-04B2.1) unisce selezioni per percorso e visite già eseguite sulla stessa revisione, conserva tutte le evidenze e applica filtri dichiarativi per categoria senza modificare le visite. La natura dei documenti e le relative prospettive sono una dimensione distinta.
+Il servizio di composizione delle selezioni unisce selezioni per percorso e visite già eseguite sulla stessa revisione, conserva tutte le evidenze e applica filtri dichiarativi per categoria senza modificare le visite. La natura dei documenti e le relative prospettive sono una dimensione distinta.
 
-DOC-04B2.2a aggiorna il linguaggio normativo alla versione 2: dominio delle nature, strategie locali o ereditarie e prospettive dichiarative. Le dichiarazioni dei documenti di progetto non cambiano. Il loader acquisisce i nuovi contratti per il servizio di risoluzione e l'applicazione delle prospettive.
+Il linguaggio normativo corrente conserva: dominio delle nature, strategie locali o ereditarie e prospettive dichiarative. Le dichiarazioni dei documenti di progetto non cambiano. Il loader acquisisce i nuovi contratti per il servizio di risoluzione e l'applicazione delle prospettive.
 
 
-DOC-04B2.2b risolve la natura effettiva tramite le regole dichiarate e i
+Il servizio di risoluzione della natura determina la natura effettiva tramite le regole dichiarate e i
 padri utilizzabili osservati nella vista di navigazione. Mantiene esiti
 immutabili, cause di mancata risoluzione e provenienza delle catene.
 Non modifica la struttura, la validazione o la selezione; l'applicazione
 dei profili metodologici è distinta.
 
 
-Il servizio di prospettiva (DOC-04B2.2c) combina una selezione esplicita e
+Il servizio di prospettiva combina una selezione esplicita e
 le nature effettive sulla medesima vista. Le prospettive dichiarate
 distinguono documenti primari, contestuali, di natura non risolta e il
 documento speciale. Ogni ascendente contestuale conserva i riferimenti
 ai primari che ne richiedono la presenza. Sono riusabili tramite API
 Python senza editor, scrittura sul filesystem, composizione RDF o grafica.
+
+
+Il linguaggio normativo v3 include una regola facoltativa di costruzione
+degli identificativi. L'API `generation_domain` qualifica le alternative e
+le relative chiavi di progressione usando esclusivamente la guida corrente,
+senza consultare il progetto o riservare identificativi. Il suggerimento
+assistito riusa questo contratto; la generazione Markdown resta distinta.
+
+
+`suggest_identifiers` propone il prossimo ordinale basandosi sul Document
+Index completo e sulle chiavi dichiarate, incluse le evidenze concorrenti
+e i nomi file. Le alternative non sono prenotazioni di identità. Il servizio
+segnala esplicitamente perimetro insufficiente, dominio non interpretabile
+ed esaurimento e conserva i riferimenti entranti alle proposte.
+
+
+`generate_document` e `generate_project_document` costruiscono scheletri
+Markdown in memoria, dai campi dell'autore e dal contratto corrente.
+Condividono le regole dei metadati con lo Structure Validator e riacquisiscono
+una sola volta il nuovo testo per preservarne le informazioni originali.
+Le H2 obbligatorie e le scelte facoltative guidano il documento;
+non vengono inventate condizioni di verifica, prosa o triple.
+Il risultato `DocumentDraft` è distinto dalla scrittura fisica e
+dalla validazione dell'intero progetto.
+
+La versione 0.6.0 comprende le API standalone di generazione e
+suggerimento. Le prove permanenti verificano anche il flusso integrato
+guida → proposta → scelta → bozza → nuovo indice → validatori, compresa
+l'estensione dichiarativa. Non costituiscono qualificazione dell'editor.

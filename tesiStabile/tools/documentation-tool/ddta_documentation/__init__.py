@@ -7,10 +7,11 @@ from .index_models import (
     IdentifierOccurrence, IdentifierResolution, RelationKind, ResolutionStatus,
     SourceFailureKind,
 )
-from .schema import load_schema_document, load_schema_file
+from .schema import generation_domain, load_schema_document, load_schema_file
 from .schema_models import (
     CommonSchema, DocumentSchemaError, DocumentSchemaSnapshot,
-    DocumentTypeSchema, IdentitySchema,
+    DocumentTypeSchema, GeneratedIdentity, IdentityGenerationGroup,
+    IdentityGenerationSchema, IdentitySchema,
     MetadataField, NatureMode, NatureSchema, OntologySchema, ParentSchema,
     PerspectiveSchema, ProjectDocumentSchema,
     SchemaOrigin, SectionsSchema, VerificationSchema,
@@ -61,7 +62,24 @@ from .perspective_models import (
     PerspectiveItem, PerspectiveRole,
 )
 
+from .identifiers import suggest_identifiers
+from .identifier_models import (
+    IdentifierOccupancy, IdentifierProposal, IdentifierSuggestion,
+    OccupancyKind, SuggestionScope, SuggestionStatus,
+)
+
+from .generation import generate_document, generate_project_document
+from .generation_models import DocumentDraft, DocumentGenerationError
+from .metadata_rules import MetadataViolation
+
 __all__ = [
+    "generate_document", "generate_project_document", "DocumentDraft",
+    "DocumentGenerationError", "MetadataViolation",
+    "suggest_identifiers", "IdentifierOccupancy", "IdentifierProposal",
+    "IdentifierSuggestion", "OccupancyKind", "SuggestionScope",
+    "SuggestionStatus",
+    "generation_domain", "GeneratedIdentity", "IdentityGenerationGroup",
+    "IdentityGenerationSchema",
     "apply_document_perspective", "ContextContribution", "DocumentPerspective",
     "PerspectiveExclusion", "PerspectiveItem", "PerspectiveRole",
     "resolve_document_natures", "DocumentNatureSnapshot", "NatureResolution",

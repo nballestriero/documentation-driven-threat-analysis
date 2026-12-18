@@ -51,7 +51,7 @@ class SchemaTests(unittest.TestCase):
 
     def test_real_guide(self) -> None:
         """DS-01–05: recognize all currently approved records (T01)."""
-        self.assertEqual(self.snapshot.version, 2)
+        self.assertEqual(self.snapshot.version, 3)
         self.assertEqual(set(self.snapshot.categories), {'MR', 'DEC', 'FR', 'SR'})
         self.assertEqual(len(self.blocks), 6)
         self.assertFalse(self.snapshot.common.additional_metadata)
@@ -222,11 +222,11 @@ class SchemaTests(unittest.TestCase):
 
     def test_version(self) -> None:
         """DS-09: unsupported contract versions are not interpreted (T11)."""
-        self.reject('version: 2', 'version: 1', 'version')
+        self.reject('version: 3', 'version: 2', 'version')
 
     def test_boolean_not_integer(self) -> None:
         """DS-03: Python's bool/int relationship must not relax schema types."""
-        self.reject('version: 2', 'version: true', 'version')
+        self.reject('version: 3', 'version: true', 'version')
 
     def test_duplicate_category(self) -> None:
         """DS-03: the same category cannot be declared twice (T10)."""
@@ -259,7 +259,7 @@ class SchemaTests(unittest.TestCase):
     def test_immutable(self) -> None:
         """DS-07: neither snapshot nor nested metadata can be altered (T12)."""
         with self.assertRaises(FrozenInstanceError):
-            self.snapshot.common.version = 3
+            self.snapshot.common.version = 4
         with self.assertRaises(TypeError):
             self.snapshot.categories['NEW'] = self.snapshot.categories['MR']
         with self.assertRaises(TypeError):
