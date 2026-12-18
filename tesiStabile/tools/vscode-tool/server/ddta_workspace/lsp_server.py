@@ -27,6 +27,13 @@ from .positions import offset, position
 from .syntax_adapter import SyntaxAdapter
 from .source_locator import locate
 from .workspace import ProjectConfig, ProjectIndex
+from .documentation_workspace import DocumentationWorkspace, DocumentationWorkspaceError
+from .documentation_diagnostics import DocumentationDiagnostics, publication_messages
+from .diagnostic_projection import lsp_severity
+from .documentation_authoring import DocumentationAuthoring
+from .documentation_completion import DocumentationCompletion
+from .documentation_views import DocumentationViews
+from .document_creation import DocumentCreation
 
 
 def file_path(uri: str) -> Path:
@@ -143,6 +150,13 @@ class Server:
         self.index.refresh()
         self.knowledge = KnowledgeService(self.config)
         self.knowledge.refresh(self.index.snapshot())
+        self.documentation = DocumentationWorkspace(self.config)
+        self.documentation_diagnostics = DocumentationDiagnostics(self.documentation)
+        self.documentation_authoring = DocumentationAuthoring(self.documentation)
+        self.documentation_completion = DocumentationCompletion(self.documentation)
+        self.documentation_views = DocumentationViews(self.documentation)
+        self.document_creation = DocumentCreation(self.documentation_authoring)
+        self._documentation_messages = set()
         self.editing = EditingService(self.index, Graph())
         self.editing.set_knowledge(self.knowledge.current)
         self.catalog_dirty = False
@@ -306,8 +320,7 @@ class Server:
                 context_paths_for_finding = (self.index.locations(URIRef(context_resource))
                                              if context_resource else ())
                 base = {'source': 'DDTA ' + engine['id'], 'code': finding['code'],
-                        'severity': {'error': 1, 'warning': 2,
-                                     'information': 3, 'hint': 4}[finding['severity']],
+                        'severity': lsp_severity(finding['severity']),
                         'data': finding}
                 evidence = finding.get('semanticEvidence')
                 locations = (locate(self.index, evidence, revision=results["revision"])
@@ -361,6 +374,20 @@ class Server:
                 for path in paths:
                     grouped[path].append({**base, 'range': anchor,
                         'message': '[Document-level] ' + finding['message']})
+        # Documentary validation is independent of semantic RDF completeness
+        # and shares the same versioned publication mechanism.
+        documentary = getattr(self, 'documentation_diagnostics', None)
+        if documentary is not None:
+            projected, status = documentary.collect(
+                self.index.snapshot(), self.open_uris)
+            for path, items in projected.items():
+                grouped[path].extend(items)
+            messages = publication_messages(status)
+            for level, message in dict.fromkeys(messages):
+                if (level, message) not in self._documentation_messages:
+                    self.notify('window/logMessage', {
+                        'type': level, 'message': message})
+            self._documentation_messages = set(messages)
         current = set()
         for path, diagnostics in grouped.items():
             uri = self.open_uris.get(path, path.as_uri())
@@ -495,6 +522,13 @@ class Server:
                 'knowledgeComponents': {item.name: item.error
                     for item in current.artifacts} if current else {}}
 
+    def _refresh_authoring(self) -> None:
+        """Check saved configuration and acquire latest sources before authoring."""
+        if ProjectConfig.load(self.config.root) != self.config:
+            raise ValueError("Project configuration changed; reopen the session.")
+        if self.index.refresh():
+            self.changed()
+
     def handle(self, method: str, params: dict,
                request_id: str | int | None) -> dict | list | None:
         """Dispatch the supported LSP subset and DDTA commands.
@@ -582,8 +616,16 @@ class Server:
             at = offset(doc.text, params['position'])
             region = region_at(path, doc.text, at, doc.regions)
             if region is None:
-                # Normal Markdown editing is left to VS Code.
-                return [] if method.endswith('completion') else None
+                # Only documentary metadata has additional DDTA assistance.
+                if not method.endswith('completion'):
+                    return None
+                if doc.role != 'model' or path.suffix.lower() != '.md':
+                    return []
+                try:
+                    return self.documentation_completion.complete(
+                        self.index.snapshot(), path, at)
+                except DocumentationWorkspaceError:
+                    return []
             local = at - region.start
             if method.endswith('hover'):
                 description = self.editing.hover(region.text, local)
@@ -641,6 +683,45 @@ class Server:
                     'externalStatus': self.external_status,
                     'externalVersion': self.external.info.get('version') if self.external else None,
                     'lastCompletion': self.last_completion}
+        elif method == 'ddta/documentationStatus':
+            _, status = self.documentation_diagnostics.collect(
+                self.index.snapshot(), self.open_uris)
+            return status
+        elif method == 'ddta/documentationViewContext':
+            self._refresh_authoring()
+            return self.documentation_views.context(self.index.snapshot(), params)
+        elif method == 'ddta/documentationSelection':
+            self._refresh_authoring()
+            return self.documentation_views.selection(self.index.snapshot(), params)
+        elif method == 'ddta/documentationComposition':
+            self._refresh_authoring()
+            return self.documentation_views.composition(self.index.snapshot(), params)
+        elif method == 'ddta/documentationAuthoringContext':
+            if params:
+                raise ValueError('Expected empty authoring context parameters')
+            self._refresh_authoring()
+            return self.documentation_authoring.context(self.index.snapshot())
+        elif method == 'ddta/documentationAuthoringChoices':
+            self._refresh_authoring()
+            return self.documentation_authoring.choices(self.index.snapshot(), params)
+        elif method == 'ddta/documentationDraft':
+            self._refresh_authoring()
+            return self.documentation_authoring.draft(self.index.snapshot(), params)
+        elif method == 'ddta/documentationCreate':
+            self._refresh_authoring()
+            result = self.document_creation.create(self.index.snapshot(), params)
+            try:
+                self.index.refresh()
+                self.changed()
+                result["indexed"] = (file_path(result["uri"]) in self.index.documents)
+                if not result["indexed"]:
+                    result["warning"] = "Created file is not selected by current model."
+            except Exception as exc:
+                # The file already exists; report the acquisition failure
+                # without implying that creation was rolled back.
+                result["indexed"] = False
+                result["warning"] = str(exc)
+            return result
         elif method == 'ddta/syntaxStatus':
             path = file_path(params['uri'])
             doc = self.index.documents.get(path)
@@ -706,7 +787,7 @@ class Server:
 
 
 def main() -> None:
-    """Start the local server with explicit paths, no writes to project sources."""
+    """Start the local server with explicit paths and confirmed draft creation."""
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('project', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)

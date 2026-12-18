@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / 'tools'
 SUITES = (
     ('common', 'ddta_markdown/tests/functional'),
+    ('common', 'ddta_rdf/tests'),
     ('documentation-tool', 'tests'),
     ('diagnostic-tool', 'tests'),
     ('ontology-tool', 'tests'),

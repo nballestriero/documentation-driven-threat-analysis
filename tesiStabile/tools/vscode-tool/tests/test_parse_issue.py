@@ -3,7 +3,7 @@ import unittest
 from rdflib import Graph
 from rdflib.plugins.parsers.notation3 import BadSyntax
 from ddta_workspace.document_regions import TurtleRegion
-from ddta_workspace.source_index import parse_issue
+from ddta_rdf.parser import parse_issue
 from ddta_workspace.positions import position
 
 

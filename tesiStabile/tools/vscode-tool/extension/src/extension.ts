@@ -3,6 +3,8 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
 import { LanguageClient, LanguageClientOptions, ServerOptions } from 'vscode-languageclient/node';
+import { registerDocumentationCommands } from './documentation_commands';
+import { registerViewCommands } from './view_commands';
 
 let client: LanguageClient | undefined;
 
@@ -308,6 +310,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         log.show(true);
         throw error;
     }
+    registerDocumentationCommands(context, service);
+    registerViewCommands(context, service);
     const runCheck = async (): Promise<void> => {
         try {
             await checkSession(service, root, log);

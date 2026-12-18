@@ -76,7 +76,8 @@ def runtime_roots(framework: Path) -> tuple[Path, ...]:
     vscode = tools / "vscode-tool"
     manifest = vscode / "server" / "engines.json"
     roots = {vscode / "extension", vscode / "server", tools / "common",
-             tools / "diagnostic-tool", tools / "vocabulary-tool"}
+             tools / "diagnostic-tool", tools / "vocabulary-tool",
+             tools / "documentation-tool"}
     for engine in read_json(manifest)["engines"].values():
         for value in engine.get("importRoots", []):
             root = (manifest.parent / value).resolve()
@@ -248,6 +249,7 @@ def install(framework: Path, root: Path, update: bool) -> dict:
             release / "server", release / "common", *runtime_roots(framework))))}
         run([str(python), "-B", "-c",
              "import rdflib,yaml,markdown_it,jsonschema,pyparsing,pyshacl,owlrl; "
+             "import ddta_documentation; "
              "from ddta_workspace.analysis import load_registry; "
              "from pathlib import Path; import importlib,sys; "
              "[importlib.import_module(s.module) for s in "

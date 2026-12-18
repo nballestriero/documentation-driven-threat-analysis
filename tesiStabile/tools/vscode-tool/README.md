@@ -40,3 +40,30 @@ con blocchi Turtle. Il filtro dei candidati RDF usa gli IRI, non le etichette.
 L’esempio `examples/authoring-smoke/authoring.md` illustra le prove incrociate.
 
 Il [progetto integrato di authoring](examples/authoring-project/README.md) riusa CORE e CRYPTOGRAPHY, con i quattro motori e prove TTL/Markdown. Preparare una nuova copia esterna mediante `prepare.py`; non modificare gli esempi ufficiali.
+
+La metodologia documentale è attivabile esplicitamente nel profilo
+progettuale mediante `documentation: {scope: complete}` oppure
+`{scope: partial}`. L'assenza mantiene l'uso ontologico e semantico
+indipendente. L'adattatore condivide gli snapshot Workspace e la guida
+dichiarativa, espone lo stato interno e integra la pubblicazione delle
+diagnostiche dei due validatori indipendenti nel Language Server unico.
+La qualificazione GUI resta da completare.
+
+Il comando `DDTA: Create Document` riutilizza i contratti, i candidati e
+le bozze del Documentation Tool. L'autore conferma un'anteprima di sola
+lettura prima della creazione esclusiva del file. Nessuna riserva di ID.
+
+Per la procedura e i limiti vedere [la guida d'uso](docs/DDTA_VSCODE_USAGE.md).
+
+Durante l'editing, Ctrl+Space nel blocco metadati DDTA propone chiavi,
+valori dichiarati e riferimenti compatibili con il contratto corrente;
+l'assistenza opera solo nei contesti semplici verificabili e lascia
+inalterati i completamenti Turtle.
+
+Le API server di navigazione, prospettive e composizione RDF sono
+collegate ai comandi DDTA dell'editor.
+
+`DDTA: Select Documents` presenta le selezioni e le visite documentali;
+`DDTA: Compose Turtle` apre Turtle derivato e riepilogo delle evidenze;
+`DDTA: Open View Source` permette di aprire una sorgente originale da
+una di queste anteprime. I risultati sono virtuali e di sola lettura.

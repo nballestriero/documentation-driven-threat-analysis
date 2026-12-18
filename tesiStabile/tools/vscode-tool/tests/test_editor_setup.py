@@ -31,7 +31,7 @@ class EditorSetupTests(unittest.TestCase):
         self.binary = b"verified binary fixture"
         self.vscode = self.framework / "tools/vscode-tool"
         for path in ("vscode-tool/extension", "vscode-tool/server", "common",
-                     "diagnostic-tool", "vocabulary-tool", "worker"):
+                     "diagnostic-tool", "vocabulary-tool", "documentation-tool", "worker"):
             (self.framework / "tools" / path).mkdir(parents=True)
         (self.vscode / "extension/package.json").write_text("{}")
         (self.vscode / "server/engines.json").write_text(json.dumps({
@@ -71,6 +71,11 @@ class EditorSetupTests(unittest.TestCase):
         output = self.vscode / "extension/out"
         output.mkdir()
         (output / "extension.js").write_text("generated")
+        self.assertEqual(before, setup.fingerprint(self.framework))
+        document_module = self.framework / "tools/documentation-tool/document.py"
+        document_module.write_text("# document runtime\n")
+        self.assertNotEqual(before, setup.fingerprint(self.framework))
+        document_module.unlink()
         self.assertEqual(before, setup.fingerprint(self.framework))
         self.worker.write_text("# version two\n")
         self.assertNotEqual(before, setup.fingerprint(self.framework))

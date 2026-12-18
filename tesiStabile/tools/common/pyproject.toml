@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ddta-yaml"
-version = "0.3.0"
-description = "Shared DDTA YAML and Markdown services"
+version = "0.5.0"
+description = "Shared DDTA YAML, Markdown and RDF services"
 requires-python = ">=3.11"
-dependencies = ["PyYAML>=6,<7", "markdown-it-py>=4.2,<5"]
+dependencies = ["PyYAML>=6,<7", "markdown-it-py>=4.2,<5", "rdflib>=7,<8"]
 
 [tool.setuptools]
-packages = ["ddta_yaml", "ddta_markdown"]
+packages = ["ddta_yaml", "ddta_markdown", "ddta_rdf"]

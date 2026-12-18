@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from ddta_markdown import ListItem
+from ddta_rdf import inspect_fence
 
 from .document_models import DocumentRecord
 from .schema_models import (
@@ -149,9 +150,9 @@ def _turtle_check(
     usable = 0
     for block in blocks:
         anchor = (_evidence(record, block.span),)
-        opening = record.document.extract(block.opening_span)
+        shape = inspect_fence(record.document, block)
         valid = True
-        if block.info != "turtle":
+        if not shape.exact_info:
             issues_list.append(_finding(
                 _TURTLE, "TURTLE-INFO",
                 "A semantic Turtle fence must have exact info string "
@@ -159,14 +160,14 @@ def _turtle_check(
                 anchor, origins,
             ))
             valid = False
-        if not block.top_level or not opening.startswith(block.delimiter):
+        if not shape.root_column_zero:
             issues_list.append(_finding(
                 _TURTLE, "TURTLE-POSITION",
                 "Turtle fences must be top-level and start at column zero.",
                 anchor, origins,
             ))
             valid = False
-        if not block.closed:
+        if not shape.closed:
             issues_list.append(_finding(
                 _TURTLE, "TURTLE-UNCLOSED", "Turtle fence is not closed.",
                 anchor, origins,

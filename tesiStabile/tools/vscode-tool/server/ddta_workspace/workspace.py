@@ -5,7 +5,7 @@ References: VS-DOC-01–04, VS-INDEX-01–06, VS-CTX-01–03.
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
 
 import re
 
@@ -13,10 +13,11 @@ import yaml
 from rdflib import BNode, Graph, URIRef
 from rdflib.term import Identifier
 
-from .document_regions import TurtleRegion, turtle_regions
-from .source_index import IncompleteRegion, Occurrence, ParseIssue, parse_region
-
-Triple = tuple[Identifier, Identifier, Identifier]
+from ddta_rdf import (
+    Occurrence, ParseIssue, RdfSource, Triple, TurtleRegion, acquire_source,
+    materialize_graph,
+)
+from .document_regions import check_line_endings
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,7 @@ class ProjectConfig:
     security_enabled: bool = False
     security_policy_sources: tuple[Path, ...] = ()
     security_semantics_manifest: Path | None = None
+    documentation_scope: Literal["complete", "partial"] | None = None
 
     @classmethod
     def load(cls, root: Path) -> "ProjectConfig":
@@ -48,7 +50,7 @@ class ProjectConfig:
         root = root.resolve()
         data = yaml.safe_load((root / "ddta-project.yaml").read_text(encoding="utf-8"))
         keys = {"project", "frameworkRoot", "model", "knowledge"}
-        optional = {"ontologyModules", "activeModules", "moduleKnowledge", "shacl", "patterns", "security"}
+        optional = {"ontologyModules", "activeModules", "moduleKnowledge", "shacl", "patterns", "security", "documentation"}
         if (not isinstance(data, dict) or not keys <= set(data)
                 or set(data) - keys - optional):
             raise ValueError("Expected project, frameworkRoot, model, knowledge")
@@ -194,13 +196,24 @@ class ProjectConfig:
                     raise ValueError("Expected a separate local YAML semantics manifest")
             if security_sources and "patterns" not in data:
                 raise ValueError("Security policies require configured patterns")
+        # Presence explicitly activates the documentary services; scope is
+        # a project-author declaration, not something inferred from globs.
+        documentation_scope = None
+        if "documentation" in data:
+            selection = data["documentation"]
+            if (not isinstance(selection, dict)
+                    or set(selection) != {"scope"}
+                    or selection["scope"] not in ("complete", "partial")):
+                raise ValueError("Invalid explicit documentation selection")
+            documentation_scope = selection["scope"]
         return cls(root, (root / data["frameworkRoot"]).resolve(), data["project"],
                    tuple(data["model"]), tuple(patterns),
                    tuple(module_paths), tuple(sorted(active)),
                    "shacl" in data, generate_shapes, tuple(shape_sources),
                    shacl_mode, shacl_cases, "patterns" in data,
                    tuple(pattern_sources), pattern_experimental,
-                   "security" in data, tuple(security_sources), semantics_manifest)
+                   "security" in data, tuple(security_sources), semantics_manifest,
+                   documentation_scope)
 
     def sources(self) -> dict[Path, str]:
         """Discover explicitly selected files; reject ambiguous source roles."""
@@ -244,6 +257,7 @@ class ExtractedDocument:
     editing_triples: frozenset[Triple] = frozenset()
     # VS-DOC-03: location of the first reliably positioned parse failure.
     parse_issue: ParseIssue | None = None
+    rdf_source: RdfSource | None = None
 
 
 class Extractor(Protocol):
@@ -274,41 +288,28 @@ class TurtleExtractor:
             are invented if the positional adapter cannot provide them.
         """
         try:
-            regions = turtle_regions(path, text)
+            check_line_endings(path, text)
+            source = acquire_source(path, text)
         except ValueError as exc:
             return ExtractedDocument(path, role, text, version, frozenset(), str(exc))
-        triples: set[Triple] = set()
-        editing_triples: set[Triple] = set()
-        errors = []
-        issue = None
-        location_errors = []
-        occurrences = []
-        for number, region in enumerate(regions, 1):
-            if not region.closed:
-                errors.append(f'Turtle block {number}: missing closing fence')
-            try:
-                graph, locations, location_error = parse_region(path, region)
-            except IncompleteRegion as exc:
-                errors.append(f'Turtle block {number}: {exc}')
-                if issue is None:
-                    issue = exc.issue
-                if role == 'model':
-                    editing_triples.update(exc.editing_triples)
-            except Exception as exc:
-                errors.append(f'Turtle block {number}: {exc}')
-            else:
-                if region.closed:
-                    triples.update(graph)
-                    occurrences.extend(locations)
-                    if location_error is not None:
-                        location_errors.append(f"Turtle block {number}: {location_error}")
-                elif role == 'model':
-                    editing_triples.update(graph)
-        return ExtractedDocument(path, role, text, version, frozenset(triples),
-                                 '\n'.join(errors) or None, regions,
-                                 tuple(occurrences) if not errors else (),
-                                 tuple(location_errors), frozenset(editing_triples),
-                                 issue)
+        # The existing Workspace contract suppresses all exact occurrences
+        # of an incomplete document, and recovers editing triples for model
+        # sources only. The common contribution retains the original facts.
+        error = source.error
+        contributions = source.contributions
+        return ExtractedDocument(
+            path, role, text, version, source.closed_triples, error,
+            tuple(item.region for item in contributions),
+            tuple(occ for item in contributions for occ in item.occurrences)
+            if error is None else (),
+            tuple(f'Turtle block {i}: {item.location_error}'
+                  for i, item in enumerate(contributions, 1)
+                  if item.location_error is not None),
+            source.editing_triples if role == 'model' else frozenset(),
+            next((item.parse_issue for item in contributions
+                  if item.parse_issue is not None), None),
+            source,
+        )
 
 
 @dataclass(frozen=True)
@@ -327,14 +328,11 @@ class Snapshot:
         """Materialize an independent graph for the requested source role."""
         if role not in {"model", "knowledge"}:
             raise ValueError(f"Unknown graph role: {role}")
-        graph = Graph()
-        for doc in self.documents:
-            if doc.role == role:
-                if doc.error is not None:
-                    raise ValueError(f"Incomplete snapshot: {doc.path}")
-                for triple in doc.triples:
-                    graph.add(triple)
-        return graph
+        selected = tuple(doc for doc in self.documents if doc.role == role)
+        for doc in selected:
+            if doc.error is not None:
+                raise ValueError(f"Incomplete snapshot: {doc.path}")
+        return materialize_graph(t for doc in selected for t in doc.triples)
 
 
 class ProjectIndex:

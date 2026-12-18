@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ddta-documentation"
-version = "0.6.0"
-description = "DDTA document contracts, index, validation, navigation, perspectives and generation"
+version = "0.8.0"
+description = "DDTA document contracts, index, validation, navigation, perspectives, generation and RDF composition and views"
 requires-python = ">=3.11"
-dependencies = ["ddta-yaml>=0.3,<1", "PyYAML>=6,<7", "ddta-diagnostics>=0.1,<1"]
+dependencies = ["ddta-yaml>=0.5,<1", "PyYAML>=6,<7", "ddta-diagnostics>=0.1,<1", "rdflib>=7,<8"]
 
 [tool.setuptools]
 packages = ["ddta_documentation"]

@@ -12,7 +12,7 @@ $out = Join-Path $env:TEMP "DDTA_PATTERN_DEMO"
 python .\examples\patterns\transmission\run_demo.py --out-dir $out
 ```
 
-Il demo genera CORE+CRYPTOGRAPHY, esegue sei casi con due pattern e due profili, verifica i conteggi e la specializzazione e invoca il visualization-tool. Usare `--skip-render` se si desidera solo il riconoscimento. Tutti gli output vanno fuori dalla cartella sorgente. Il servizio comune Markdown e YAML (ddta-yaml 0.3.0) viene installato con il secondo comando; il parser Markdown non è più una dipendenza diretta del Pattern Engine. Per il renderer e gli altri strumenti usare le dipendenze del framework. Le dipendenze del framework sono indicate nel `requirements.txt` della radice.
+Il demo genera CORE+CRYPTOGRAPHY, esegue sei casi con due pattern e due profili, verifica i conteggi e la specializzazione e invoca il visualization-tool. Usare `--skip-render` se si desidera solo il riconoscimento. Tutti gli output vanno fuori dalla cartella sorgente. Il servizio comune Markdown e YAML (ddta-yaml 0.5.0) viene installato con il secondo comando; il parser Markdown non è più una dipendenza diretta del Pattern Engine. Per il renderer e gli altri strumenti usare le dipendenze del framework. Le dipendenze del framework sono indicate nel `requirements.txt` della radice.
 
 ### Una singola analisi
 

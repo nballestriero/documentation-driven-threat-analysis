@@ -1599,3 +1599,44 @@ dalla medesima guida: un'estensione che usa i costrutti supportati non
 richiede nuovi template o codice specifico per categoria. La verifica
 del flusso non equivale alla qualificazione GUI o alla garanzia di
 conformità metodologica o RDF.
+
+### 13.15 Composizione del contesto Turtle — Turtle Context Builder
+
+La composizione materializza una vista RDF della conoscenza esplicitamente
+selezionata e non costituisce una nuova sorgente normativa. Non interpreta
+nuovi contratti documentali, non estende la selezione, non inferisce triple
+e non sostituisce la validazione del progetto.
+
+| ID | Requisito |
+|---|---|
+| TC-01 | Comporre esclusivamente i documenti inclusi in una selezione o prospettiva acquisita; nessuna espansione implicita e nessun obbligo di conformità documentale. |
+| TC-02 | Preservare identità RDF risolte dal servizio comune, provenienza di ogni tripla verso documento e regione, e tutte le occorrenze puntuali verificabili. Le triple duplicate sono uniche nel grafo ma conservano tutte le provenienze. Rifiutare una collisione di blank node fra regioni indipendenti anziché fonderle. |
+| TC-03 | Conservare per riferimento l'evidenza della selezione/prospettiva originale, inclusi ruoli, esclusioni, navigazioni, limiti ed archi bloccati. |
+| TC-04 | Pubblicare uno snapshot immutabile con grafi indipendenti; selezioni vuote e sorgenti senza Turtle restano vuote, senza interpretarle come errori. |
+| TC-05 | Riutilizzare, se forniti, i contributi RDF della medesima istanza Markdown condivisa e del percorso assoluto originale; rifiutare una revisione o un percorso incoerente. In assenza della raccolta, delegare l'acquisizione dei soli snapshot inclusi a ddta_rdf. Se la raccolta è fornita, un contributo mancante rimane indisponibile, senza fallback. |
+| TC-06 | Rendere distinti la completezza dell'acquisizione RDF dei documenti inclusi e il perimetro documentale. Il grafo ordinario rifiuta sorgenti incluse incomplete o indisponibili; una vista parziale esplicita contiene soltanto le sorgenti interamente acquisite, mai frammenti di un documento incompleto o contributi di editing. |
+| TC-07 | Consentire la composizione di tutte le sorgenti RDF progettuali configurate e fornite dal chiamante, incluse sorgenti TTL e Markdown non documentali, mantenendo gli errori di acquisizione espliciti. Non scoprire implicitamente sorgenti, profili o ontologie. |
+
+La completezza RDF di una selezione non equivale alla completezza del modello,
+anche quando il perimetro dell'indice è dichiarato completo. Le evidenze di
+copertura documentale rimangono nel contesto originale; un errore in una
+sorgente esterna alla selezione non impedisce di consultare il RDF delle
+sorgenti incluse interamente acquisite. I risultati non attestano coerenza
+ontologica, conformità strutturale o sufficienza metodologica. La serializzazione Turtle e le query di vista sono servizi separati;
+l'esposizione nell'editor non compete al Context Builder.
+
+### 13.16 Viste RDF e esportazione Turtle
+
+| ID | Requisito |
+|---|---|
+| TV-01 | Costruire una vista sull'intero contesto acquisito oppure sul sottoinsieme restituito dal servizio comune di query locale. Non ripetere selezione, acquisizione o validazione; nessuna espansione implicita. |
+| TV-02 | Conservare un riferimento al contesto originale, alla query e alle provenienze di tutte le triple conservate, inclusi i ruoli documentali. La vista è immutabile e non modifica il contesto. |
+| TV-03 | Rifiutare un contesto RDF incompleto per impostazione predefinita. Consentire il sottoinsieme disponibile solo su richiesta esplicita e mantenere evidenti lacune e copertura. |
+| TV-04 | Esportare esclusivamente le triple della vista come Turtle autonomo attraverso il servizio comune. Nessuna scrittura implicita, aggiunta di metadati documentali, generazione di grafici o perdita di provenienza nello snapshot in memoria. |
+
+Il risultato Turtle può essere consegnato a un visualizzatore indipendente
+dall'origine della selezione. Il testo Turtle esportato non incorpora
+la provenienza documentale: il consumatore conserva anche lo snapshot
+originale per navigare alle sorgenti. Non si introduce ora un
+vocabolario RDF dell'organizzazione documentale. Le modalità di
+presentazione e il Visualization Tool sono responsabilità separate.

@@ -13,7 +13,7 @@ $env:PYTHONPATH = "$PWD\tools\common;$PWD\tools\diagnostic-tool;$PWD\tools\docum
 python -B -m unittest discover -s .\tools\documentation-tool\tests -v
 ```
 
-Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\diagnostic-tool .\tools\documentation-tool`. Il Diagnostic Service comune è richiesto dalla distribuzione 0.6.0. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
+Il comando imposta il percorso di ricerca Python nella sessione corrente; in un ambiente con altri moduli DDTA conviene ripristinare il valore precedente dopo l'esecuzione. Le dipendenze possono essere installate, in un ambiente dedicato, con `python -m pip install .\tools\common .\tools\diagnostic-tool .\tools\documentation-tool`. Il Diagnostic Service comune è richiesto dalla distribuzione 0.8.0. L'API richiede esplicitamente il percorso della guida normativa; non ricerca versioni storiche o copie installate della guida.
 
 ## 3. Acquisizione e interrogazione
 
@@ -944,3 +944,97 @@ ricontrollare la revisione, le identità e il percorso effettivi e ottenere
 la conferma dell'autore. Una modifica alla fonte normativa richiede di
 acquisire un nuovo schema e un nuovo indice, non di combinare snapshot
 differenti.
+
+## Comporre un contesto RDF selezionato
+
+Usare la selezione o la prospettiva già ottenuta attraverso le API di
+navigazione. Passare sempre la radice fisica originale del progetto.
+
+```python
+from pathlib import Path
+from ddta_documentation import compose_document_context
+
+root = Path("my-project").resolve()
+context = compose_document_context(selection, project_root=root)
+if context.rdf_complete:
+    graph = context.graph()
+    for triple in graph:
+        for origin in context.origins(triple):
+            print(origin.source.project_path, origin.source.role,
+                  origin.contribution.region.start,
+                  origin.contribution.region.end)
+            for occurrence in origin.occurrences:
+                print(occurrence.subject, occurrence.predicate, occurrence.object)
+else:
+    for source in context.unavailable:
+        print(source.project_path, source.status,
+              source.rdf.error if source.rdf else source.failure)
+```
+
+Per riusare i contributi preacquisiti, passare `sources=cache`, un mapping
+dal percorso logico esatto al risultato `RdfSource` del servizio comune.
+La stessa istanza Markdown deve essere condivisa dall'indice documentale
+e dal servizio RDF. Una voce mancante non viene riletta né riparsata.
+Il chiamante può consultare `context.available_graph()` se intende
+esplicitamente usare un sottoinsieme; in tal caso deve rendere visibili
+i limiti e le sorgenti indisponibili. Consultare `context.selection`,
+`context.walks`, `context.scope` e `context.source_failures` per le
+evidenze di copertura separate dalla completezza RDF.
+
+Per comporre il modello progettuale senza filtrare per categoria:
+
+```python
+from ddta_documentation import compose_project_context
+from ddta_rdf import acquire_source
+
+# Testi originali forniti dal chiamante, senza letture implicite.
+rdf_sources = {
+    "model/functions.ttl": acquire_source(
+        root / "model/functions.ttl", "<urn:f> a <urn:Function> ."
+    )
+}
+context = compose_project_context(
+    rdf_sources, project_root=root, scope="partial"
+)
+graph = context.graph()
+```
+
+La modalità progetto usa esclusivamente le sorgenti esplicitamente
+configurate dal chiamante. Usare `source_failures` per ogni sorgente richiesta
+ma non acquisita, e `scope="complete"` soltanto quando il chiamante ha
+fornito l'intero perimetro configurato. Non è un certificato di completezza
+del modello ontologico, né un caricatore di ontologie.
+
+## Selezionare ed esportare una vista Turtle
+
+Dopo la composizione documentale oppure progettuale:
+
+```python
+from ddta_documentation import select_turtle_view, export_turtle_view
+
+whole = select_turtle_view(context)
+view = select_turtle_view(
+    context,
+    "CONSTRUCT WHERE { ?s a <urn:Function> }",
+)
+for triple in view.triples:
+    for origin in view.origins(triple):
+        print(origin.source.project_path, origin.source.role)
+text = export_turtle_view(view)
+```
+
+Sostituire `urn:Function` con l'IRI effettivo della classe desiderata.
+L'esempio seleziona solo le dichiarazioni di tipo, non tutte le
+proprietà delle istanze. Per ottenere un sottografo più ampio
+occorre esplicitare la query corrispondente. Una vista senza query
+mantiene l'intero contesto scelto. L'eventuale percorso di salvataggio
+del Turtle è responsabilità del chiamante. Il testo non contiene
+metadati aggiuntivi sulla provenienza: per la navigazione conservare
+`view.context` e consultare `view.origins(triple)`.
+
+Per ammettere un contesto RDF incompleto si deve passare
+`allow_partial=True`; il chiamante deve esporre lo stato e le
+sorgenti indisponibili senza presentare la vista come completa.
+La copertura documentale rimane distinta dalla completezza RDF.
+I limiti del profilo CONSTRUCT e gli errori del servizio sono definiti
+nella [guida comune RDF](../../common/docs/DDTA_RDF_USAGE.md).

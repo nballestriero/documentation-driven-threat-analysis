@@ -14,7 +14,7 @@ from time import monotonic
 import unittest
 
 from ddta_workspace.lsp_server import receive, position, offset, file_path, Server
-from ddta_workspace.source_index import ParseIssue
+from ddta_rdf.parser import ParseIssue
 from ddta_workspace.workspace import ExtractedDocument
 from types import SimpleNamespace
 

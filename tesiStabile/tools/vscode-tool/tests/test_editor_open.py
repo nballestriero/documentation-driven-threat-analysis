@@ -26,7 +26,7 @@ class EditorOpenTests(unittest.TestCase):
                                                   ("framework", "editor", "project"))
         vscode = self.framework / "tools/vscode-tool"
         for path in ("vscode-tool/extension", "vscode-tool/server", "common",
-                     "diagnostic-tool", "vocabulary-tool"):
+                     "diagnostic-tool", "vocabulary-tool", "documentation-tool"):
             (self.framework / "tools" / path).mkdir(parents=True)
         (vscode / "server/engines.json").write_text('{"engines": {}}')
         binary = b"verified fixture"

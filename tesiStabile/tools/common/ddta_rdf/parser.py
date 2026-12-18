@@ -1,10 +1,10 @@
-"""Positional RDFLib adapter and temporary occurrence records (VS-LOC-01/03)."""
+"""Positional RDFLib adapter and immutable occurrence records (VS-LOC-01/03)."""
 from dataclasses import dataclass
 from pathlib import Path
 from rdflib import Graph
 from rdflib.term import Identifier
 from rdflib.plugins.parsers.notation3 import BadSyntax, RDFSink, SinkParser
-from .document_regions import TurtleRegion
+from .regions import TurtleRegion
 
 Span = tuple[int, int]
 Triple = tuple[Identifier, Identifier, Identifier]

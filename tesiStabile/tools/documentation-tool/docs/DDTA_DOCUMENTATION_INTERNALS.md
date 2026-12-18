@@ -125,7 +125,7 @@ Le interrogazioni sono metodi di `DocumentIndex`: applicano filtri su osservazio
 | DI-14 | `resolve_identifier`, `IdentifierResolution` | `test_resolved`, `test_resolution_not_validation`, `test_missing_not_observed`, `test_ambiguous_distinct_files`, `test_ambiguous_even_with_effective_occurrence`, `test_ambiguous_same_file`, `test_non_effective_single_occurrence`, `test_resolution_immutable` |
 | DI-15 | Perimetro unico e `acquisition_complete` | `test_incomplete_file_acquisition`, `test_external_failure_evidence`, `test_failure_only_scope`, `test_duplicate_failure_paths`, `test_invalid_failure_evidence` |
 
-La distribuzione 0.6.0 del Documentation Tool comprende il Document Index, lo Structure Validator, il Relations Validator e le API di navigazione, prospettiva, suggerimento degli identificativi e generazione Markdown. Produttori e consumatori usano il linguaggio normativo corrente (v3). Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
+La distribuzione 0.8.0 del Documentation Tool comprende il Document Index, lo Structure Validator, il Relations Validator e le API di navigazione, prospettiva, suggerimento degli identificativi e generazione Markdown. Produttori e consumatori usano il linguaggio normativo corrente (v3). Si mantengono le API dei servizi comuni senza ulteriori adattatori o parsing.
 
 ## 9. Structure Validator — profilo locale
 
@@ -150,7 +150,7 @@ La localizzazione riusa `SourceSpan` e `SchemaOrigin`; un finding può collegare
 
 La Facade compone i controlli di metadati/identità con `_content_checks` in `structure_content.py`. Le funzioni `_title_check`, `_sections_check`, `_turtle_check` e `_verification_check` operano sulla stessa revisione e sullo stesso contratto. Non esiste un'altra API pubblica o un secondo profilo di metadati. I factory di evidenza/finding sono condivisi internamente in `structure_models.py`.
 
-Il Markdown Service decide l'esistenza, il tipo, la struttura, il contesto, la chiusura e gli intervalli di heading, section, fence e list item. Soltanto `_condition_prefix` interpreta la piccola grammatica specialistica di prefisso della condizione su una voce già acquisita (non analizza Markdown libero). Il pattern, sezione, minimo e unicità provengono da VerificationSchema. Non sono presenti condizioni per MR, DEC, FR o SR. Il controllo Turtle è strutturale, coerente con la selezione Workspace, senza chiamare RDFLib.
+Il Markdown Service decide l'esistenza, il tipo, la struttura, il contesto, la chiusura e gli intervalli di heading, section, fence e list item. Soltanto `_condition_prefix` interpreta la piccola grammatica specialistica di prefisso della condizione su una voce già acquisita (non analizza Markdown libero). Il pattern, sezione, minimo e unicità provengono da VerificationSchema. Non sono presenti condizioni per MR, DEC, FR o SR. Il controllo Turtle è strutturale: riusa i fatti di forma di `ddta_rdf.inspect_fence`, applicando il contratto documentale senza chiamare il parser RDFLib.
 
 Risultato e schema mantengono le loro proprietà immutabili. La Facade non esegue I/O. Un fence radice incompleto è trattato come evidenza di possibile contenuto non osservabile; le osservazioni positive rimangono disponibili. Non si inferiscono assenze dalla parte potenzialmente nascosta.
 
@@ -329,7 +329,7 @@ Il Document Schema Loader supporta esclusivamente la versione 3 del linguaggio n
 | DS-13 | test_local_nature, test_local_nature_invalid_id, test_unmapped_actual_capture, test_optional_capture_not_present, test_named_group_not_hardcoded, test_mapping_is_authoritative |
 | DS-14 | test_extension_domain_category_and_profile, test_immutable_new_models, test_origins, test_order_independent_nature_contracts, test_old_version_without_new_fields, test_future_version |
 
-I test precedenti di schema sono adattati unicamente alle aspettative del cambio di versione e le suite degli altri componenti documentali restano invariate. I cinque record ordinari/comune acquisiscono le nuove dichiarazioni, mantenendo le regole preesistenti; il sesto record, Project Framing, resta invariato. La versione corrente del linguaggio (3) e quella di distribuzione Python (0.6.0) sono distinte. Il comportamento di consultazione, selezione, navigazione e validazione già disponibile non viene modificato dall'aggiunta delle strategie. L'applicazione e la tracciabilità delle prospettive sono descritte in §11.5.
+I test precedenti di schema sono adattati unicamente alle aspettative del cambio di versione e le suite degli altri componenti documentali restano invariate. I cinque record ordinari/comune acquisiscono le nuove dichiarazioni, mantenendo le regole preesistenti; il sesto record, Project Framing, resta invariato. La versione corrente del linguaggio (3) e quella di distribuzione Python (0.8.0) sono distinte. Il comportamento di consultazione, selezione, navigazione e validazione già disponibile non viene modificato dall'aggiunta delle strategie. L'applicazione e la tracciabilità delle prospettive sono descritte in §11.5.
 
 
 ### 11.4 Risoluzione effettiva delle nature (DOC-04B2.2b)
@@ -567,3 +567,81 @@ sezione obbligatoria tramite la sola guida in memoria. I validatori restano
 separati e la guida operativa non acquisisce categorie sintetiche.
 La regressione standalone viene eseguita da verify_framework.py.
 L'integrazione e la qualificazione nell'editor sono separate.
+
+## 14. Turtle Context Builder
+
+Il package documentale usa il servizio comune `ddta_rdf` come dipendenza,
+senza accedere al parser RDFLib interno, al Workspace o ai validatori.
+La Facade espone due funzioni: `compose_document_context` (selezione oppure
+prospettiva) e `compose_project_context` (sorgenti esplicite).
+
+`turtle_context.py` verifica il percorso originale e la coerenza dell'istanza
+Markdown; quando la raccolta dei contributi non è fornita delega
+l'acquisizione al servizio comune fornendo la stessa istanza Markdown.
+La raccolta preacquisita è Dependency Injection: non viene ricostruita,
+né integrata con parsing implicito. Il percorso assoluto di progetto viene
+risolto dal chiamante; il compositore usa un'associazione lessicale con il
+percorso logico e non accede al filesystem.
+
+`turtle_context_models.py` contiene gli Immutable Snapshot:
+`ContextSource` conserva ruolo, percorso, record e contributo RDF; `TripleOrigin`
+conserva il contributo di regione e la tripla, proiettando le sue occorrenze
+esatte. `TurtleContext` conserva il risultato di selezione originale,
+un tuple di sorgenti ordinato per percorso, la mappa immutabile tripla-origini
+e gli errori di acquisizione del perimetro. La composizione visita una sola
+volta tutte le regioni valide e non condivide un grafo RDFLib mutabile.
+La tabella inversa coalesca le triple RDF uguali ma mai le provenienze;
+le occorrenze nella stessa regione vengono conservate. I blank node delle
+regioni provengono dal parser comune; un'identità accidentalmente condivisa
+tra regioni è rifiutata. Prefissi testuali e IRI relativi non vengono
+reinterpretati dal compositore.
+
+`rdf_complete` riguarda esclusivamente la disponibilità RDF delle sorgenti
+incluse. `graph()` richiede tale completezza; `available_graph()` è una
+consultazione esplicitamente parziale delle sole sorgenti complete.
+`origins(triple)` interroga la stessa unione disponibile, anche quando il
+contesto è incompleto. La selezione conserva i propri walk con confini e
+archi bloccati, la risoluzione e i record esclusi. In modalità progetto la
+completezza del perimetro è dichiarata dal chiamante; i fallimenti trascorrono
+come sorgenti indisponibili, non come documenti fittizi.
+
+| Requisiti | Test permanenti in test_turtle_context.py |
+|---|---|
+| TC-01 | test_explicit_selected_union, test_unselected_cache_entries_ignored |
+| TC-02 | test_duplicate_provenances, test_region_fallback_and_immutability, test_independent_blank_nodes_and_relative_iris, test_reject_inconsistent_blank_scope |
+| TC-03 | test_perspective_roles, test_unresolved_perspective_role, test_boundary_preserved |
+| TC-04 | test_empty_selection, test_empty_source_is_ready, test_region_fallback_and_immutability |
+| TC-05 | test_reuse_exact_source, test_acquire_from_existing_markdown, test_missing_supplied_source_no_fallback, test_stale_source, test_equal_but_independent_revision, test_wrong_physical_path |
+| TC-06 | test_missing_supplied_source_no_fallback, test_incomplete_document_excluded_atomically, test_open_fence, test_coverage_separate_from_rdf |
+| TC-07 | test_project_context, test_project_failure, test_project_invalid_paths_and_scope |
+
+## Viste RDF: proiezione, interrogazione ed esportazione
+
+`turtle_view.py` implementa la proiezione documentale, non un nuovo
+motore RDF. `select_turtle_view` riceve un TurtleContext immutabile,
+verifica la completezza richiesta e delega l'eventuale query a
+`ddta_rdf.select_triples`. Il risultato `TurtleView` conserva il contesto
+originale, il sottoinsieme immutabile, la query e la scelta esplicita
+sulle sorgenti incomplete. La funzione `origins` limita la consultazione
+alle asserzioni conservate e delega al contesto le provenienze originali;
+non ricostruisce le posizioni dai termini o dal Turtle esportato.
+Il metodo `graph` restituisce una copia indipendente.
+
+La Facade pubblica espone `export_turtle_view`, che delega al servizio
+comune `serialize_turtle` e non apre file. I ruoli primario/contestuale,
+le lacune e le revisioni restano nel contesto, non diventano triple del
+modello. La query è una selezione di asserzioni esistenti, non
+un'elaborazione semantica che genera nuove asserzioni. Un query
+result vuoto non riporta automaticamente al grafo iniziale.
+I test permanenti TV-01–04 sono in `tests/test_turtle_view.py`.
+
+## Integrazione opzionale nel Workspace
+
+Il contratto documentale può essere utilizzato in modalità standalone
+oppure dal Language Server unico DDTA. La metodologia resta opzionale.
+L'Adapter del Workspace (VS-DOCS-01–05) costruisce l'indice a partire
+dai medesimi MarkdownDocument del servizio RDF comune, senza importare
+Workspace nel Documentation Tool. L'Adapter conserva insieme revisioni
+e perimetro; i servizi documentali non interpretano configurazioni
+dell'editor né acquisiscono buffer. I dettagli sono nella guida
+[VS Code Internals](../../vscode-tool/docs/DDTA_VSCODE_INTERNALS.md).

@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from ddta_workspace import document_regions as regions
+from ddta_rdf import regions as rdf_regions
 from ddta_workspace.positions import offset, position
 
 
@@ -18,7 +19,7 @@ class MarkdownServiceTests(unittest.TestCase):
         second = '<urn:c> <urn:d> <urn:e> .'
         text = ('# 😀\r\n````text\r\n```turtle\r\nignored\r\n```\r\n````\r\n'
                 '``` turtle  \r\n' + first + '   ```\r\n~~~turtle\r\n' + second)
-        with patch.object(regions, 'parse_text', wraps=regions.parse_text) as parse:
+        with patch.object(rdf_regions, 'parse_text', wraps=rdf_regions.parse_text) as parse:
             one, two = regions.turtle_regions(path, text)
         parse.assert_called_once_with(text, source_id=str(path))
         self.assertEqual((one.text, two.text), (first, second))
@@ -48,7 +49,7 @@ class MarkdownServiceTests(unittest.TestCase):
                              ('', len(text), len(text)))
             self.assertFalse(region.closed)
         self.assertEqual(regions.turtle_regions(path, '```turtle extra\n```'), ())
-        with patch.object(regions, 'parse_text') as parse:
+        with patch.object(rdf_regions, 'parse_text') as parse:
             region, = regions.turtle_regions(Path('model.ttl'), 'x\r\n')
             parse.assert_not_called()
         self.assertEqual((region.text, region.start, region.end), ('x\r\n', 0, 3))

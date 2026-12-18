@@ -72,7 +72,17 @@ from .generation import generate_document, generate_project_document
 from .generation_models import DocumentDraft, DocumentGenerationError
 from .metadata_rules import MetadataViolation
 
+from .turtle_context import compose_document_context, compose_project_context
+from .turtle_context_models import (
+    ContextRole, ContextSource, ContextStatus, TripleOrigin, TurtleContext,
+)
+
+from .turtle_view import TurtleView, export_turtle_view, select_turtle_view
+
 __all__ = [
+    "TurtleView", "select_turtle_view", "export_turtle_view",
+    "compose_document_context", "compose_project_context", "TurtleContext",
+    "ContextRole", "ContextSource", "ContextStatus", "TripleOrigin",
     "generate_document", "generate_project_document", "DocumentDraft",
     "DocumentGenerationError", "MetadataViolation",
     "suggest_identifiers", "IdentifierOccupancy", "IdentifierProposal",

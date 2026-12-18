@@ -10,6 +10,10 @@ Il catalogo orienta la realizzazione di nuovi adattatori e l'uso delle API esist
 | `validate(kind, data)` | `common/ddta_engine/protocol.py` | Tipo di contratto e oggetto → successo o `ValueError` | Controlla schema locale e compatibilità JSON. |
 | `validate_result(data)` | `common/ddta_engine/protocol.py` | EngineResult → successo o `ValueError` | Verifica output e richiama il validatore di evidenze esistente. |
 | [`load_yaml(source, *, key_policy, eager)`](DDTA_YAML_USAGE.md) | `common/ddta_yaml` | Testo, byte o stream → valore Python | Caricamento sicuro, chiavi univoche, politica esplicita, senza validazione di dominio. |
+| [`acquire_source(path, text, markdown=...)`](DDTA_RDF_USAGE.md) | `common/ddta_rdf` | Testo o snapshot Markdown → RdfSource | Parsing RDF per regione, provenienza, errori, snapshot immutabile. |
+| `select_triples(triples, query)` | `common/ddta_rdf/query.py` | Triple e CONSTRUCT locale → sottoinsieme immutabile | Query RDF senza accessi a dataset esterni o nuove asserzioni. |
+| `serialize_turtle(triples)` | `common/ddta_rdf/export.py` | Triple → testo Turtle autonomo | Serializzazione verificata per isomorfismo; nessuna scrittura o visualizzazione. |
+| `inspect_fence(document, block)` | `common/ddta_rdf/regions.py` | Fence acquisita → FenceShape | Fatti di forma condivisi; nessun giudizio documentale. |
 | `decode_json(payload)` | `common/ddta_engine/protocol.py` | JSON testo/byte → valore | Rifiuta chiavi duplicate e costanti non finite. |
 | `encode_request(module, context, options)` / `decode_request(payload)` | `vscode-tool/server/ddta_workspace/worker_protocol.py` | AnalysisContext ↔ JSON v3 | Conserva identità RDF, datatype, lingua, sorgenti, registro e revisioni. Non riparsa Turtle. |
 | `load_registry(path)` | `ddta_workspace.analysis` | Manifest → mappa `EngineSpec` | Carica registrazione fidata e risolve i percorsi di importazione. |

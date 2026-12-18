@@ -326,7 +326,7 @@ Questa mappa integra le matrici delle specifiche specialistiche: non attribuisce
 | INT-API-04 | `tools/vscode-tool/server/engines.json`, `ddta_workspace/analysis.py`, `engine_worker.py`; adattatori nelle cartelle specialistiche | `test_engine_results.py`: `test_manifest`, `test_current_manifest_adapters`, `test_documented_adapter`; `test_analysis.py`: `test_isolation` |
 | INT-CTX-01/03, KC-01/02 | `tools/vocabulary-tool/ddta_vocabulary/api.py`; `tools/vscode-tool/server/ddta_workspace/knowledge.py`, `context.py`, `workspace.py` | `test_knowledge_context.py`: `test_selection_and_contracts`, `test_explicit_config`, `test_cache_and_isolation` |
 | INT-CTX-02, KC-03/04/05/07/08 | `tools/vscode-tool/server/ddta_workspace/knowledge.py`, `normative_artifact.py`, `worker_protocol.py`, `lsp_server.py` | `test_knowledge_context.py`: `test_transport`, `test_atomic_reload_and_old_results`; `test_shacl_integration.py`: `test_artifact_transport_and_required_knowledge`, `test_real_reload_and_stale_results`; `test_pattern_integration.py`: `test_saved_dependency_reload_and_repair` |
-| KC-06, VS-LOC-01–08 | `tools/vscode-tool/server/ddta_workspace/source_index.py`, `source_locator.py`, `positions.py`; `tools/diagnostic-tool/ddta_diagnostics/evidence.py` | `test_knowledge_context.py`: `test_shared_location`; suite `test_semantic_location.py`; `test_evidence.py`: `test_valid`, `test_invalid` |
+| KC-06, VS-LOC-01–08 | `tools/common/ddta_rdf/parser.py`, `source_locator.py`, `positions.py`; `tools/diagnostic-tool/ddta_diagnostics/evidence.py` | `test_knowledge_context.py`: `test_shared_location`; suite `test_semantic_location.py`; `test_evidence.py`: `test_valid`, `test_invalid` |
 | DG-CLS-01–03 | `tools/diagnostic-tool/ddta_diagnostics/policy.py` (`classify`, `load_policy`) | `test_policy.py`: `test_policy_switch`, `test_missing_and_repair`, `test_new_catalog` |
 | VS-RC-01/03, RC-API-06 | `tools/ontology-tool/ddta_ontology/contracts_adapter.py`, `reference_comparison.py` | `test_contract_input.py`: `test_equivalent_and_corrected`; `test_contract_regression.py`: `test_baseline_equivalence` |
 | VOC-VAL-05/06 | `tools/vocabulary-tool/ddta_vocabulary/adapter.py`, `validation.py` | `test_vocabulary_integration.py`: `test_joint_profile_and_correction`, `test_dirty_catalog_and_reload`, `test_registered_worker_and_location` |
@@ -334,3 +334,25 @@ Questa mappa integra le matrici delle specifiche specialistiche: non attribuisce
 | PAT-INT-01–06 | `tools/pattern-tool/pattern_knowledge.py`, `pattern_engine.py`, `pattern_adapter.py` | suite `test_pattern_integration.py` e suite `test_pattern_engine.py` |
 
 Il controllo degli adattatori correnti verifica i moduli effettivamente registrati, la loro collocazione, l'uso del Template Method e l'assenza di import diretti dei servizi dell'editor nei loro percorsi eseguibili. Le importazioni utilizzate esclusivamente per le annotazioni di tipo sono ammesse. Il controllo statico non dimostra l'assenza di ogni dipendenza dinamica: le prove di esecuzione reale, equivalenza e isolamento restano obbligatorie. Il contratto comune rimane indipendente dall'ereditarietà Python per motori futuri.
+
+## Adozione modulare della metodologia documentale (VS-DOCS-01–05)
+
+Il framework DDTA separa l'infrastruttura di rappresentazione e analisi
+della conoscenza dalla metodologia di organizzazione documentale.
+Quest'ultima è una componente attivabile esplicitamente mediante il
+profilo del progetto, non un vincolo imposto all'intero framework.
+Un progetto ontologico o di analisi semantica può utilizzare i motori
+esistenti senza adottare le categorie documentali. I servizi sono
+combinabili, non livelli obbligatori di maturità.
+
+Questa scelta favorisce la riusabilità dei componenti in contesti
+progettuali diversi e l'adozione incrementale: l'integrazione non
+introduce un secondo Language Server, una seconda acquisizione di
+Markdown/RDF o una seconda definizione delle regole. Il nuovo Adapter
+proietta lo snapshot Workspace in un indice documentale immutabile,
+riutilizzato dai consumatori della stessa revisione. Il contratto
+normativo dichiarativo resta proprietà del Documentation Tool.
+La prova della separazione comprende attivazione/disattivazione,
+identità degli snapshot, modifica della guida e invarianza degli input
+RDF dei motori; cfr. `tools/vscode-tool/tests/test_documentation_workspace.py`.
+Le prove GUI e l'integrazione completa dei controlli restano distinte.

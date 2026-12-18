@@ -199,7 +199,7 @@ build riproducibile byte per byte.
 ## 1. Requisiti per l'uso autonomo delle API
 
 Python 3.11 o successivo, RDFLib, PyYAML, jsonschema e il servizio comune
-Markdown/YAML (ddta-yaml 0.3.0). Dalla radice del componente
+Markdown/YAML/RDF (ddta-yaml 0.5.0). Dalla radice del componente
 `<DDTA_ROOT>/tools/vscode-tool`, installare le dipendenze nell'ambiente Python
 scelto (`python -m pip install -e ../common -r server/requirements.txt`). Non occorre VS Code
 per usare il nucleo di indicizzazione.
@@ -463,3 +463,193 @@ di esempio T01–T18 non abilita Security. Per un progetto con Security occorre
 configurare esplicitamente le fonti e il profilo secondo le guide del motore;
 installazione e apertura dell'editor seguono la stessa procedura ordinaria.
 Il comando generale di analisi non riscrive il profilo.
+
+## Attivazione esplicita dei servizi documentali
+
+La configurazione del progetto può includere:
+
+```yaml
+documentation:
+  scope: complete
+```
+
+Omettere la chiave documentation per non adottare la metodologia
+documentale. È ammesso anche scope: partial quando si desidera operare
+su un perimetro incompleto. La configurazione è letta all'apertura del
+progetto; per cambiarla riaprire la sessione. Non sono previste ulteriori
+impostazioni o cambi automatici di scope.
+
+Includere nelle voci model i percorsi o glob di tutti i documenti
+metodologici desiderati, compreso PROJECT_FRAMING.md nella radice e
+le cartelle delle categorie dichiarate nella guida. Il perimetro
+complete va dichiarato soltanto quando model rappresenta l'intera
+documentazione da verificare. Esempio di sole voci pertinenti,
+da adattare al resto della configurazione esistente:
+
+```yaml
+model:
+  - PROJECT_FRAMING.md
+  - MR/*.md
+  - DEC/*.md
+  - FR/*.md
+  - SR/*.md
+  - model/*.ttl
+documentation:
+  scope: complete
+```
+
+Non copiare implicitamente le sorgenti knowledge nel modello. La guida
+viene acquisita dal framework configurato, non da una copia del progetto.
+Le categorie non sono cablate nel codice dell'editor: l'esempio mostra
+i glob delle categorie correnti, che il progettista può estendere al
+perimetro selezionato. L'endpoint di stato del server è disponibile agli
+adattatori; le diagnostiche sono pubblicate mediante il meccanismo LSP
+esistente. I comandi di creazione, navigazione e composizione sono disponibili.
+
+### Diagnostiche documentali
+
+Con il servizio attivo, le diagnostiche hanno sorgente `DDTA structure`
+o `DDTA relations`. Sono aggiornate anche durante le modifiche non salvate.
+Per esempio, un parent inesistente viene segnalato sul riferimento scritto
+nel documento; le dichiarazioni pertinenti, se disponibili, compaiono come
+informazioni correlate. La correzione rimuove il risultato non più valido.
+Le politiche diagnostiche del framework determinano la severità.
+
+Un problema di progetto senza sorgente primaria (per esempio un documento
+obbligatorio assente in scope complete) è disponibile nel log LSP e
+nello stato interno del servizio, non come sottolineatura su un file
+estraneo. Uno span non disponibile su un documento esistente è distinto
+mediante il prefisso Document-level. Le politiche o la guida modificate
+sono rilette alla successiva pubblicazione o richiesta di stato; per
+forzare una nuova sessione si può riaprire il progetto.
+
+La metodologia è indipendente dai controlli semantici Turtle: un errore
+di sintassi può sospendere questi ultimi secondo il comportamento già
+descritto, senza impedire l'analisi documentale della parte Markdown.
+Questa integrazione è verificata dal lato server; il collaudo GUI è ancora da effettuare.
+
+### Generazione assistita
+
+Il Language Server espone già agli adattatori il catalogo dichiarativo,
+le proposte di identificativi, i riferimenti osservati e la generazione
+di bozze in memoria. Per esempio, una Decision mostra le alternative
+della stessa progressione e i parent ammessi dal contratto corrente.
+La bozza di un FR include le sezioni obbligatorie, ma una Verification
+vuota rimane incompleta; non viene inventato il testo di una condizione.
+
+Una proposta non è una prenotazione: anche i riferimenti a identità
+ancora assenti sono esposti al consumatore. Con scope partial,
+l'identificativo deve essere scelto manualmente quando la proposta
+automatica non è disponibile. Se durante la selezione viene modificato
+un sorgente o la guida, la selezione deve essere ripetuta.
+Le API di catalogo, candidati e bozza rimangono di sola lettura rispetto ai sorgenti.
+
+### Creazione guidata nell'editor
+
+Nel progetto attendibile con metodologia documentale attiva, aprire la
+palette (Ctrl+Shift+P) e scegliere `DDTA: Create Document`.
+
+1. Scegliere una categoria dichiarata oppure il documento di progetto, se
+   non ancora osservato.
+2. Scegliere una proposta di ID o immetterne uno esplicito, poi compilare
+   i campi richiesti. Sono offerti i riferimenti osservati compatibili;
+   è possibile immettere riferimenti manualmente.
+3. Scegliere le sezioni opzionali, eventuali sezioni aggiuntive e il blocco
+   Turtle se consentiti. Le sezioni obbligatorie sono generate dal servizio.
+4. Esaminare il Markdown in un editor virtuale di sola lettura. Confermare
+   con Create document nella notifica oppure annullare.
+5. Il nuovo file viene aperto e l'indice viene aggiornato. Le diagnostiche
+   restano indipendenti e possono segnalare contenuti ancora incompleti.
+
+Il percorso è determinato dalla guida, non da una cartella scelta liberamente.
+Deve essere incluso dai glob model (per esempio `**/*.md` o un glob
+specifico di categoria) e non da knowledge o da sorgenti normative.
+Il comando non modifica il manifest di progetto e non sovrascrive alcun file.
+Un token scaduto, una collisione o una configurazione cambiata richiedono
+una nuova selezione (o la riapertura del progetto per la configurazione).
+In scope partial la conferma esplicita non attesta l'unicità globale.
+La pubblicazione richiede un filesystem che supporti hard link (per esempio
+NTFS); se non disponibile, la creazione fallisce senza sostituire file.
+Il completamento dei metadati è disponibile anche durante l'editing, indipendentemente dalla selezione guidata.
+
+### Suggerimenti durante la modifica dei metadati
+
+Nel blocco `yaml ddta-document` di un documento ordinario si può usare
+Ctrl+Space su una chiave in corso di scrittura, dopo i due punti e uno
+spazio nei campi scalari, oppure dopo trattino e spazio per un elemento
+di una lista di riferimenti YAML a blocchi.
+
+Per esempio, `status: ` offre i valori dichiarati nel contratto corrente;
+`parent: ` offre gli identificativi osservati compatibili con le categorie
+parent ammesse. Nelle liste con uniqueItems vengono esclusi i riferimenti
+già presenti. I candidati non attestano la validità complessiva delle relazioni.
+
+I suggerimenti non inventano testo libero e non assegnano un nuovo ID
+durante la modifica di un documento: per la proposta di nuovi ID si usa
+Create Document. Non sono assistiti valori citati in corso di modifica,
+liste YAML inline, commenti sulla riga corrente, mappe annidate o sintassi
+complessa non verificabile. Nessun suggerimento metodologico in prosa,
+nei fence estranei, nel Project Framing o a metodologia disattivata.
+L'assistenza Turtle continua a funzionare nei rispettivi blocchi.
+
+### Viste documentali e composizione
+
+Il servizio server ora espone le selezioni per percorso esatto, le visite
+ancestors, descendants, dependencies e dependents (con profondità
+esplicita), i filtri per categoria e le prospettive della guida.
+Le viste distinguono documenti primari, contestuali, non risolti ed esclusi.
+
+La composizione RDF dispone di due modalità: documenti inclusi nella
+selezione oppure tutte le sorgenti model del progetto. Entrambe possono
+essere proiettate attraverso una query CONSTRUCT locale supportata dal
+servizio comune. Il risultato Turtle è un testo derivato in memoria,
+non un nuovo documento del modello. Le sorgenti RDF incomplete sono
+escluse dalla composizione disponibile e l'utente deve esprimere opt-in
+prima di ottenere un risultato parziale; lo scope documentale rimane
+distinto. Non si genera Mermaid.
+
+#### Selezionare e consultare documenti
+
+1. Aprire Ctrl+Shift+P e scegliere **DDTA: Select Documents**.
+2. Selezionare uno o più documenti per percorso. Le stesse scelte
+   costituiscono i seed delle eventuali visite. Selezionare tutte le
+   direzioni desiderate; lasciare vuota la scelta per una selezione diretta.
+3. Per ciascuna direzione indicare una profondità (0 = solo seed,
+   campo vuoto = illimitata).
+4. Scegliere tutte le categorie oppure un filtro, e una prospettiva
+   dichiarata oppure nessuna prospettiva. Le categorie sono filtrate
+   dopo le visite. Project Framing viene mantenuto solo se già incluso
+   nelle scelte; non viene aggiunto implicitamente.
+5. Il riepilogo virtuale mostra percorsi, ruoli, natura, esclusioni,
+   visite e riferimenti bloccati. L'editor non modifica il modello.
+
+#### Comporre Turtle
+
+1. Scegliere **DDTA: Compose Turtle**.
+2. Selezionare la modalità: documenti/perspettiva oppure tutte le
+   sorgenti model (anche TTL autonomi).
+3. Per la modalità documentale ripetere le scelte di selezione.
+4. Immettere una query CONSTRUCT locale su una sola riga oppure lasciare
+   vuoto per l'unione completa. La query è interpretata dal servizio RDF,
+   non dall'editor.
+5. Se alcune sorgenti RDF sono incomplete, controllare l'elenco della
+   finestra di conferma. Si può annullare oppure autorizzare il solo RDF
+   disponibile. Lo scope dichiarato e la completezza RDF restano distinti.
+6. Il Turtle generato appare in un editor virtuale di sola lettura;
+   accanto, un riepilogo testuale indica la revisione catturata, le
+   sorgenti, gli stati, i conteggi e le regioni originali. I nomi delle
+   anteprime Turtle segnalano eventuale scope partial e RDF incompleto.
+
+#### Aprire una sorgente originale
+
+Da una delle anteprime appena create, scegliere **DDTA: Open View Source**
+e il percorso desiderato. Il comando apre il documento reale nel Workspace,
+non una copia. Le anteprime non sono aggiornate automaticamente e
+rimangono legate alla revisione catturata. Se la revisione è cambiata,
+il comando richiede conferma per aprire il percorso corrente ancora
+osservato, senza riposizionare il cursore sulla base di coordinate obsolete.
+Se il percorso non è più osservato è necessario rigenerare la vista.
+
+Non ci sono scritture automatiche, esportazione su file o report grafici.
+La copia manuale del Turtle è possibile come testo; l'anteprima virtuale
+non è una sorgente del progetto e non viene analizzata dal Language Server.

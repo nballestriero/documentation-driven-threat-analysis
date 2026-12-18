@@ -161,8 +161,8 @@ test automatico della presentazione grafica o della digitazione.
 
 ## 6. Regioni Turtle e coordinamento del servizio esterno
 
-`document_regions.turtle_regions()` acquisisce il buffer una sola volta tramite
-`ddta_markdown.parse_text` (MD-08D). Il servizio comune seleziona i fence per
+`TurtleExtractor` delega a `ddta_rdf.acquire_source()`, che acquisisce il buffer
+una sola volta tramite `ddta_markdown.parse_text`. Il servizio RDF seleziona i fence per
 info normalizzata e fornisce contesto, delimitatori, chiusura e intervalli.
 Il Workspace conserva il vincolo di fence Turtle non annidati a colonna zero
 e rifiuta CR isolati. Una `TurtleRegion` usa direttamente `content_span` e
@@ -174,7 +174,7 @@ normalizzato non è necessaria e non viene duplicata.
 distingue il cursore in una regione dal cursore nel testo o sulla fence.
 `TurtleExtractor` analizza ogni regione con un grafo RDFLib distinto e IRI
 base del documento originale; `ProjectIndex` conserva contributi per documento.
-Il worker riceve le triple e l’indicazione di errore, non le mappe di editing.
+Il contributo RDF per regione è conservato in `ExtractedDocument.rdf_source`. Il worker riceve le triple e l’indicazione di errore, non le mappe di editing o lo snapshot Markdown.
 
 ```mermaid
 flowchart TD
@@ -218,7 +218,7 @@ versione o riferita a una regione ritirata non è pubblicata. Le posizioni
 sono validate e rimappate. Il server aggrega i risultati sintattici correnti
 con quelli specialistici della stessa generazione, senza sostituire i secondi
 quando arriva una notifica sintattica. In mancanza di un errore sintattico
-esterno utilizzabile, il parsing interno produce `DDTA-PARSE`. `source_index.parse_issue` isola la dipendenza dalla struttura di `BadSyntax` di RDFLib: verifica la corrispondenza del buffer, la coerenza di riga e offset e il motivo disponibile. `ParseIssue` conserva motivo e intervallo nel sorgente, acquisiti da `workspace` con la regione Turtle; `Server.publish` converte gli offset in coordinate LSP UTF-16. Il range è di un carattere quando verificabile (punto a EOF); coordinate non verificabili degradano all’ancoraggio documentale, senza ricostruzioni ipotetiche. Un errore sintattico esterno corrente sopprime la duplicazione del fallback, non lo stato di parsing incompleto. Le diagnostiche semantiche del modello incompleto sono sospese fino alla correzione. Le regressioni `test_parse_issue`, `test_parse_location` e `test_external_syntax` verificano anche CRLF, Unicode, Markdown, versioni obsolete e ripristino senza salvataggio.
+esterno utilizzabile, il parsing interno produce `DDTA-PARSE`. `ddta_rdf.parser.parse_issue` isola la dipendenza dalla struttura di `BadSyntax` di RDFLib: verifica la corrispondenza del buffer, la coerenza di riga e offset e il motivo disponibile. `ParseIssue` conserva motivo e intervallo nel sorgente, acquisiti da `workspace` con la regione Turtle; `Server.publish` converte gli offset in coordinate LSP UTF-16. Il range è di un carattere quando verificabile (punto a EOF); coordinate non verificabili degradano all’ancoraggio documentale, senza ricostruzioni ipotetiche. Un errore sintattico esterno corrente sopprime la duplicazione del fallback, non lo stato di parsing incompleto. Le diagnostiche semantiche del modello incompleto sono sospese fino alla correzione. Le regressioni `test_parse_issue`, `test_parse_location` e `test_external_syntax` verificano anche CRLF, Unicode, Markdown, versioni obsolete e ripristino senza salvataggio.
 Il campo `reportedVersion` distingue una risposta vuota del servizio esterno
 all’ultima versione dall’invalidazione delle vecchie diagnostiche. Il comando
 interno `ddta/syntaxStatus` espone questa evidenza al controllo della sessione.
@@ -252,7 +252,7 @@ Python.
 
 ## Localizzazione semantica (VS-LOC-01–08)
 
-`source_index.py` isola l'adattatore delle produzioni interne di RDFLib. `parse_region()` produce insieme il grafo e le occorrenze esplicite; verifica che ogni tripla localizzata appartenga al grafo e traduce gli offset attraverso `TurtleRegion.original()`. `ExtractedDocument.occurrences` è la mappa temporanea immutabile del documento. Non esiste un secondo indice mutabile con versionamento indipendente: il `ProjectIndex` sostituisce la mappa insieme al contributo RDF anche per variazioni di soli spazi o ritorni a capo. Le altre mappe non vengono ricostruite. Una versione identica nel contenuto può riutilizzare gli stessi intervalli; un errore sintattico annulla la mappa del documento. Le posizioni non attraversano il protocollo del worker.
+`common/ddta_rdf/parser.py` isola l'adattatore delle produzioni interne di RDFLib. `parse_region()` produce insieme il grafo e le occorrenze esplicite; verifica che ogni tripla localizzata appartenga al grafo e traduce gli offset attraverso `TurtleRegion.original()`. `ExtractedDocument.occurrences` è la mappa temporanea immutabile del documento. Non esiste un secondo indice mutabile con versionamento indipendente: il `ProjectIndex` sostituisce la mappa insieme al contributo RDF anche per variazioni di soli spazi o ritorni a capo. Le altre mappe non vengono ricostruite. Una versione identica nel contenuto può riutilizzare gli stessi intervalli; un errore sintattico annulla la mappa del documento. Le posizioni non attraversano il protocollo del worker.
 
 `source_locator.locate()` interpreta soltanto `semanticEvidence` (specifica comune del Diagnostic Tool). Decodifica i termini RDF, usa gli indici soggetto/riferimenti per restringere le fonti e verifica ruolo e triple, non le etichette. Per ogni evidenza primaria conserva le occorrenze distinte. Le relazioni mancanti sono ancorate al soggetto, non a una tripla inesistente. Le evidenze di contesto sono collegate mediante `relatedInformation`, senza creare una violazione nel riferimento. `publish()` verifica la revisione del risultato e usa gli intervalli UTF-16 dello stesso contributo. Una diagnostica può apparire in più posizioni senza modificare il finding originale nel report.
 
@@ -427,3 +427,255 @@ completo delle dipendenze transitive, né verifica l'integrità di ogni
 componente installato. Le versioni risolte Python sono in `python-freeze.txt`;
 le dipendenze npm risultano dalla release compilata e dal suo lockfile se
 presente. Non è previsto un gestore generale di ambienti o di rollback.
+
+## Adapter documentale e contratto di attivazione
+
+`ProjectConfig.documentation_scope` è None (disattivato), complete o
+partial. Il server crea un `DocumentationWorkspace` inattivo fino alla
+prima richiesta; senza attivazione non carica il package specialistico
+né la guida. Il percorso normativo è
+`tools/documentation-tool/docs/DDTA_DOCUMENTATION.md` del framework
+configurato. Il servizio usa lo stesso criterio di importazione dei
+moduli specialistici dal framework fidato, nel processo singolo del server.
+L'installatore include il runtime documentale nel fingerprint e ne
+verifica l'importazione; la guida normativa rimane separata dall'identità
+del software installato.
+
+`capture(snapshot)` legge i byte correnti della guida e delega la loro
+acquisizione al servizio Markdown e al loader normativo. Memorizza
+esclusivamente l'ultima acquisizione riuscita; riusa il contratto per
+byte identici e l'indice per la medesima istanza di contratto e per
+gli stessi contributi immutabili del Workspace (non soltanto il numero di
+revisione). Gli snapshot precedenti già ottenuti restano consultabili,
+ma non sono restituiti come attuali quando l'acquisizione fallisce.
+
+`DocumentationSnapshot` conserva la revisione Workspace, l'indice
+documentale, il perimetro dichiarato e i contributi RDF model originali.
+L'indice riceve tutti i Markdown model già acquisiti; le categorie e i
+documenti esclusi vengono riconosciuti unicamente dal Documentation Tool.
+I contributi TTL autonomi non diventano record documentali.
+Un errore Turtle non elimina il Markdown già acquisito. Se manca proprio
+il Markdown condiviso non si dichiara falsamente assente il documento:
+l'adattatore rifiuta l'acquisizione corrente. Le sorgenti RDF autonome
+non disponibili sono elencate separatamente.
+
+L'endpoint interno `ddta/documentationStatus` (parametri vuoti)
+restituisce enabled, status (disabled/ready/unavailable) e revision.
+In stato ready aggiunge scope, schemaVersion, documents, excluded,
+unavailableRdfPaths e incompleteRdfPaths; in stato unavailable espone
+error. Ready indica l'acquisizione dell'indice, non conformità,
+completezza RDF o qualificazione metodologica. Il perimetro è dichiarato
+dal chiamante relativamente ai glob model; non viene verificato mediante
+una seconda scansione del disco. Il protocollo dei worker RDF e la loro
+schedulazione restano invariati. I controlli sono collegati mediante il coordinatore diagnostico; le
+azioni GUI restano da integrare.
+
+### Coordinamento e proiezione delle diagnostiche documentali
+
+`DocumentationDiagnostics` è un adapter del Workspace: invoca i due
+validatori pubblici e i rispettivi classificatori del Documentation Tool.
+I cataloghi e le politiche predefinite sono acquisiti da
+`tools/documentation-tool/diagnostics` mediante il loader YAML comune.
+Nessuna regola documentale è duplicata nel Language Server.
+
+La cache conserva al massimo un esito per passaggio, associato
+all'identità dello snapshot documentale e ai byte di catalogo e politica.
+La guida e le politiche sono rilette alla successiva acquisizione/pubblicazione
+o richiesta di stato; non si aggiunge un watcher autonomo. I passaggi sono
+sincroni nel coordinatore a singolo scrittore; non si introducono nuovi worker
+o protocolli. Un risultato non è riutilizzato dopo un errore del passaggio.
+
+`diagnostic_projection` converte gli span originali in coordinate LSP
+UTF-16 mediante il servizio di posizione esistente. La struttura proietta
+le evidenze osservate; nelle relazioni, il riferimento è primario e la
+dichiarazione di destinazione è correlata. Un'evidenza relativa a un
+documento esistente ma priva di span è esplicitamente ancorata al documento.
+Nessuna posizione è inventata per documenti assenti o sorgenti non
+corrispondenti alla revisione. Il payload data conserva il finding
+classificato e la provenienza; la normalizzazione della severità LSP è
+condivisa con le diagnostiche RDF. Le pubblicazioni sono aggregate per URI
+nello stesso meccanismo esistente di aggiornamento e ritiro dei risultati.
+
+`ddta/documentationStatus` in stato ready include validation, con le
+chiavi structure e relations. Ogni esito valutato espone status=evaluated,
+complete, outcome (esito nativo), findings (conteggio) e unlocatedFindings
+(finding classificati senza posizione primaria). Un esito indisponibile
+espone status=unavailable ed error; l'altro passaggio rimane indipendente.
+Il log segnala indisponibilità e finding non localizzati senza ripetere
+lo stesso messaggio a ogni pubblicazione consecutiva. Gli errori sintattici
+Turtle mantengono il comportamento preesistente per i motori RDF e non
+impediscono la verifica del Markdown disponibile.
+
+### Adapter di authoring documentale
+
+`DocumentationAuthoring` usa il medesimo `DocumentationWorkspace`,
+senza riacquisire i documenti del progetto o introdurre regole di generazione.
+Proietta i contratti effettivi e interroga `suggest_identifiers`,
+`generate_document` e `generate_project_document`. I candidati relazionali
+sono una selezione conservativa delle dichiarazioni risolte nell'indice:
+la categoria del parent deriva dal contratto della sorgente, il dominio
+eventuale dal campo. Non rappresentano una verifica dei cicli gerarchici
+o della validità globale; quest'ultima rimane al Relations Validator.
+
+Il protocollo interno prevede tre richieste (JSON-RPC sul server esistente):
+
+- `ddta/documentationAuthoringContext`, parametri vuoti: restituisce token,
+  revision, schemaVersion, scope, categories (schede effettive) e
+  projectDocument. Sono esposti i domini dei campi, le scelte di sezioni
+  e la politica Turtle, non una seconda dichiarazione normativa.
+- `ddta/documentationAuthoringChoices`, token, category e identifier
+  facoltativo: restituisce identifierStatus, proposals (ID, variante,
+  percorso ed eventuali riferimenti entranti) e referenceCandidates per
+  ciascun campo di riferimento. Se lo scope è parziale le proposte native
+  automatiche non attestano un nuovo ordinale. I riferimenti senza
+  risoluzione e il documento speciale sono esclusi dai candidati.
+- `ddta/documentationDraft`, token e kind: per ordinary sono richiesti
+  category e metadata, con optionalSections, additionalSections e
+  includeTurtle facoltativi; per project sono richiesti title e,
+  facoltativamente, sections. Restituisce la bozza nativa (markdown,
+  projectPath, category, identifier), scope, token e
+  physicalAvailabilityChecked=false.
+
+Il token opaco è emesso per l'identità dell'acquisizione corrente;
+la revisione numerica Workspace da sola non è sufficiente poiché la guida
+può cambiare senza un edit del progetto. Ogni richiesta ricattura lo stato
+corrente; un token obsoleto richiede di ricominciare la selezione. Non
+vengono mantenute prenotazioni né una cache delle bozze. Un'acquisizione
+fallita invalida il token. Il controllo preventivo di collisioni osservate
+usa indice, chiavi di progressione e occupazione nativa per le categorie
+con dominio di generazione. Non sostituisce la verifica fisica e non
+prova l'unicità fuori dallo scope dichiarato. Una bozza può ancora
+contenere relazioni o Verification incomplete.
+
+Le tre richieste restano di sola lettura. La richiesta separata di creazione
+è descritta di seguito.
+
+### Creazione documentale esplicita
+
+`authoring_flow.ts` orchestra i passi attraverso una porta tipizzata
+(Dependency Injection), indipendente dall'API VS Code. L'adattatore
+`documentation_commands.ts` traduce le scelte in Quick Pick e input,
+registra il provider virtuale di sola lettura e richiede conferma esplicita.
+Nessuno dei due interpreta la guida o genera direttamente Markdown.
+
+Il coordinatore LSP aggiorna il Workspace prima di ogni richiesta di
+authoring, preservando i buffer e verificando che la configurazione su disco
+sia quella attiva. `ddta/documentationCreate` riceve request, preview
+(projectPath e markdown) e confirmPartial. DocumentCreation rigenera la
+bozza tramite l'adattatore esistente, confronta l'anteprima esatta e
+verifica il perimetro fisico. Il matcher applica glob ancorati per file
+prospettici; un selettore finale ** non è sufficiente (semantica variabile
+tra versioni Python). Rifiuta alias di maiuscole, percorsi reindirizzati,
+collisioni e percorsi riservati. Il file temporaneo fratello è pubblicato
+mediante hard link esclusivo: non esiste fallback con sovrascrittura.
+
+La pubblicazione non è una prenotazione distribuita di ID, né una sandbox
+contro modifiche ostili concorrenti al filesystem. Una creazione fallita
+può lasciare directory vuote. Dopo il successo il coordinatore aggiorna
+l'indice e le diagnostiche; un fallimento di aggiornamento è distinto dalla
+mancata creazione. Nessuna modifica automatica del profilo.
+I test Python verificano perimetro, collisioni, revisioni e pubblicazione;
+i test Node del flusso simulano le porte senza dipendere da VS Code.
+
+### Completamento documentale nell'unico LSP
+
+Il dispatcher lascia invariato il ramo Turtle e, fuori da quelle regioni,
+delega le richieste di completion su Markdown model a DocumentationCompletion.
+L'adattatore riusa DocumentationWorkspace e l'indice corrente, scegliendo
+la categoria solo se le osservazioni disponibili sono coerenti. La
+funzione reference_candidates in documentation_candidates.py è condivisa
+con l'authoring guidato; non replica le regole del Relations Validator.
+
+Il fence è identificato dal Markdown Service. Un riconoscimento limitato
+del token sulla riga corrente individua una possibile chiave, valore
+scalare o voce di sequenza a blocchi. Una copia temporanea dei metadati
+sostituisce quel token con un marcatore univoco e il loader YAML comune
+verifica la posizione semantica del marcatore in una mappa. Se il contesto
+non è verificabile non si propongono modifiche. Non è introdotto un parser
+YAML alternativo né una politica di riparazione automatica del documento.
+Le coordinate della proposta sono ricavate dal sorgente originale tramite
+positions.py. La richiesta non acquisisce nuovi documenti da disco, non
+genera ID e non modifica sorgenti; la revisione normativa viene verificata
+dal servizio condiviso. I due validatori rimangono indipendenti.
+
+### Protocollo delle viste documentali (DOC-04E4.1)
+
+DocumentationViews usa il capture di DocumentationWorkspace e mantiene
+una vista di navigazione nativa per l'identità di quello snapshot. Il
+coordinatore riusa il refresh che preserva i buffer e verifica la
+configurazione. Non ci sono algoritmi di visita o composizione nel server.
+
+- `ddta/documentationViewContext`, parametri vuoti: restituisce token,
+  revision, scope, coverageComplete (copertura identitaria documentale),
+  unresolvedIdentityPaths, documents (percorsi e URI esatti), categories,
+  perspectives, excludedPaths e modelSources.
+- `ddta/documentationSelection`, token e selection: il contratto di
+  selection contiene paths (array), walks (array di oggetti seeds,
+  direction, maxDepth), categories (array o null), includeProjectDocument
+  (booleano) e perspective (nome dichiarato o null). Le visite sono
+  indipendenti e la loro unione e i filtri sono nativi.
+  Il risultato contiene items con ruolo, inclusione, esclusione, natura,
+  contributi delle visite, contextFor; walks e contextWalks riportano
+  percorsi, distanze, confini e riferimenti seguiti o bloccati con
+  l'intervallo UTF-16 dell'intero fence originale.
+- `ddta/documentationComposition`, token, mode (documents o project),
+  selection (come sopra, null in project), query (CONSTRUCT locale o
+  null), allowPartial (booleano). Il risultato contiene selection (o
+  null), sources (URI, ruolo, stato, errore), rdfComplete,
+  availableTripleCount, requiresPartialConfirmation, query, turtle,
+  tripleCount, origins. Se una sorgente inclusa è incompleta e non è
+  stato espresso opt-in, turtle e tripleCount sono null e origins è vuoto:
+  non si esegue neppure la query. Il consumatore può confermare e ripetere
+  esattamente la richiesta con allowPartial=true e lo stesso token.
+
+La modalità project include le sorgenti model, anche Markdown non
+documentale e TTL autonomi; non include knowledge. Se una sorgente non
+ha alcun contributo RDF condiviso e non è classificabile come I/O o
+decode, il servizio rifiuta la composizione project invece di inventare
+una causa. In documents un contributo mancante rimane unavailable.
+Lo scope partial non implica, da solo, RDF incompleto. Nessun risultato
+è una certificazione di conformità o chiusura del modello.
+
+La proiezione origins riporta il conteggio delle asserzioni distinte
+selezionate che hanno origine in ogni sorgente e gli intervalli delle
+regioni originali che contribuiscono. Una tripla può avere più sorgenti:
+la somma dei conteggi non è necessariamente il totale del grafo. Non si
+associa una riga del Turtle serializzato a una tripla originale: prefissi,
+ordine e label dei blank node sono presentazione. Il modello nativo
+mantiene l'evidenza per tripla; il trasporto espone il riepilogo per
+sorgente e regione. I comandi UI riutilizzano esclusivamente questo trasporto.
+
+### Adattatore UI delle viste (DOC-04E4.2)
+
+`view_flow.ts` orchestra i passi tramite ViewPort, senza dipendenze
+dall'API VS Code; `view_commands.ts` implementa la porta con Quick Pick,
+input, conferme e trasporto LanguageClient. I nomi di categoria e
+prospettiva provengono dal catalogo corrente. L'interfaccia semplifica
+la richiesta nativa utilizzando gli stessi seed per tutte le direzioni
+scelte, con profondità indipendenti. La selezione diretta non aggiunge
+implicitamente Project Framing. Il protocollo nativo conserva la
+possibilità di specificare seed distinti per visita.
+
+Il provider `ddta-view` pubblica testo immutabile tramite URI unici.
+La composizione presenta il testo Turtle restituito senza commenti
+aggiunti e un secondo documento virtuale testuale con riepilogo
+dell'evidenza. Il riepilogo non è il Report Builder e non ricostruisce
+la semantica. Il documentSelector del client rimane limitato allo
+scheme file: le anteprime non partecipano alla sincronizzazione,
+composizione o diagnostica del progetto. Le entry in memoria sono
+rimosse alla chiusura del documento; le anteprime aperte restano
+utilizzabili come snapshot. Non c'è aggiornamento live o esportazione
+automatica del file.
+
+Per la composizione parziale la porta richiede conferma esplicita
+prima di ripetere la stessa richiesta con allowPartial=true. Il server
+ricontrolla il token. Il comando Open View Source espone solo URI
+associati alla vista ricevuta e ricattura il catalogo dopo la scelta.
+Un token cambiato può dipendere anche dall'apertura di un file.
+In tal caso verifica la presenza del percorso corrente e richiede
+conferma; controlla nuovamente il token dopo la conferma e apre
+soltanto il file, senza riutilizzare intervalli di testo obsoleti.
+
+I test Node esercitano il flusso con porte simulate e l'adattatore
+con un mock dell'API VS Code; la compilazione verifica i tipi. Non sostituiscono il collaudo
+manuale della GUI sulla distribuzione installata.

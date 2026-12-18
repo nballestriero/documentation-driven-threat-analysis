@@ -21,7 +21,7 @@ Solo l'Adapter conosce i token di markdown-it-py. Non ci sono dipendenze da YAML
 
 I componenti integrati con il servizio comune sono `ddta_ontology/source.py`, `ddta_shacl/extractor.py`, `pattern_engine.py` e `ddta_workspace/document_regions.py`. I componenti conservano i controlli specialistici, le posizioni e le aspettative di regressione. Il workspace usa `positions.py` per coordinate LSP UTF-16: non è un sostituto della SourceMap Markdown; rimane esterno. Il renderer verrà affrontato nella riprogettazione prevista, senza anticiparne il refactoring.
 
-La distribuzione comune mantiene il nome `ddta-yaml` (dipendenza dichiarata da Ontology e Diagnostic Tool), ha versione 0.3.0 ed espone entrambi i package in `common/pyproject.toml`. La dipendenza markdown-it-py >=4.2,<5 è gestita dal servizio comune. Ontology Tool, SHACL Tool, Pattern Tool e Workspace VS Code utilizzano le API pubbliche di ddta_markdown, conservando le rispettive regole specialistiche di selezione e interpretazione dei contenuti.
+La distribuzione comune mantiene il nome `ddta-yaml` (dipendenza dichiarata da Ontology e Diagnostic Tool), ha versione 0.5.0 ed espone i package YAML, Markdown e RDF in `common/pyproject.toml`. La dipendenza markdown-it-py >=4.2,<5 è gestita dal servizio comune. Ontology Tool, SHACL Tool, Pattern Tool e Workspace VS Code utilizzano le API pubbliche di ddta_markdown, conservando le rispettive regole specialistiche di selezione e interpretazione dei contenuti.
 
 ## Verifica
 

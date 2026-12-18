@@ -50,6 +50,35 @@ class WorkspaceTests(unittest.TestCase):
         self.index.close_buffer(self.elements)
         self.assertEqual(set(before.graph("model")), set(self.index.snapshot().graph("model")))
 
+    def test_shared_rdf_revision(self):
+        """RDF-04, VS-INDEX-03: retain the exact RDF source across revisions."""
+        before = self.index.documents[self.elements]
+        source = before.rdf_source
+        self.assertIsNotNone(source)
+        self.assertEqual(source.path, self.elements)
+        self.assertEqual(source.text, before.text)
+        self.assertEqual(source.closed_triples, before.triples)
+        self.index.update_buffer(self.elements, before.text, 1)
+        self.assertIs(self.index.documents[self.elements].rdf_source, source)
+        self.index.update_buffer(self.elements, before.text + "\n# new", 2)
+        after = self.index.documents[self.elements]
+        self.assertIsNot(after.rdf_source, source)
+        self.assertEqual(after.rdf_source.text, after.text)
+        self.assertEqual(source.text, before.text)
+
+    def test_shared_rdf_editing_policy(self):
+        """RDF-03: retain source facts but expose recovery only to model editing."""
+        from ddta_workspace import TurtleExtractor
+
+        text = '<urn:a> <urn:p> <urn:b> .\nunknown:p <urn:p> <urn:c> .'
+        for role in ('model', 'knowledge'):
+            doc = TurtleExtractor().extract(self.elements, role, text, 1)
+            self.assertIsNotNone(doc.error)
+            self.assertFalse(doc.rdf_source.complete)
+            self.assertTrue(doc.rdf_source.editing_triples)
+            self.assertEqual(bool(doc.editing_triples), role == 'model')
+            self.assertEqual(doc.occurrences, ())
+
     def test_invalid(self):
         """VS-DOC-03: malformed buffers cannot silently reuse old graphs."""
         self.index.update_buffer(self.elements, 'not valid Turtle !!!', 1)

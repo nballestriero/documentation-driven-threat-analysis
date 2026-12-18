@@ -262,7 +262,7 @@ class LocationTests(unittest.TestCase):
         self.assertIsNone(doc.error)
         self.assertTrue(doc.triples)
         self.assertFalse(doc.occurrences)
-        with patch('ddta_workspace.source_index.LocatedParser', side_effect=RuntimeError('API changed')):
+        with patch('ddta_rdf.parser.LocatedParser', side_effect=RuntimeError('API changed')):
             doc = TurtleExtractor().extract(self.ttl, 'model', PREFIX + 'ex:A a d:Contract .', 1)
             self.assertIsNone(doc.error)
             self.assertTrue(doc.triples)

@@ -6,7 +6,7 @@ Il Document Schema Loader acquisisce i contratti documentali dichiarati nella gu
 - [Guida di utilizzo](docs/DDTA_DOCUMENTATION_USAGE.md).
 - [Guida interna](docs/DDTA_DOCUMENTATION_INTERNALS.md), con la matrice di tracciabilità.
 
-Il componente (versione 0.6.0) acquisisce la specifica normativa, costruisce un indice immutabile dei documenti progettuali, anche incompleti, da un perimetro di sorgenti esplicito e offre API di interrogazione e risoluzione delle identità osservate. Lo Structure Validator verifica sia il singolo documento sia la struttura del progetto nel perimetro dichiarato, distinguendo conformità, violazioni e controlli non valutabili. La classificazione delle violazioni usa il Diagnostic Service comune.
+Il componente (versione 0.8.0) acquisisce la specifica normativa, costruisce un indice immutabile dei documenti progettuali, anche incompleti, da un perimetro di sorgenti esplicito e offre API di interrogazione e risoluzione delle identità osservate. Lo Structure Validator verifica sia il singolo documento sia la struttura del progetto nel perimetro dichiarato, distinguendo conformità, violazioni e controlli non valutabili. La classificazione delle violazioni usa il Diagnostic Service comune.
 
 - [Catalogo dei codici strutturali](diagnostics/catalog.yaml).
 - [Politica strutturale di riferimento](diagnostics/default-policy.yaml), da selezionare esplicitamente.
@@ -18,7 +18,7 @@ Il Relations Validator opera indipendentemente dallo Structure Validator: verifi
 
 La generazione, la navigazione e l'integrazione nell'editor rimangono responsabilità distinte dai validatori standalone. Il componente non mantiene una copia operativa dei contratti documentali in JSON o Python.
 
-Il servizio di navigazione esplicita riusa l'indice, la risoluzione e i vincoli individuali per percorrere gerarchie e dipendenze, con direzione e profondità esplicite e fonti originali. Non esegue la validazione di progetto né introduce archi RDF. La selezione metodologica riusa questa base; il generatore usa lo stesso schema normativo. La composizione Turtle è un servizio distinto, ancora da realizzare.
+Il servizio di navigazione esplicita riusa l'indice, la risoluzione e i vincoli individuali per percorrere gerarchie e dipendenze, con direzione e profondità esplicite e fonti originali. Non esegue la validazione di progetto né introduce archi RDF. La selezione metodologica riusa questa base; il generatore usa lo stesso schema normativo. La composizione Turtle è un servizio distinto, realizzato tramite le API descritte di seguito.
 
 Il servizio di composizione delle selezioni unisce selezioni per percorso e visite già eseguite sulla stessa revisione, conserva tutte le evidenze e applica filtri dichiarativi per categoria senza modificare le visite. La natura dei documenti e le relative prospettive sono una dimensione distinta.
 
@@ -37,7 +37,7 @@ le nature effettive sulla medesima vista. Le prospettive dichiarate
 distinguono documenti primari, contestuali, di natura non risolta e il
 documento speciale. Ogni ascendente contestuale conserva i riferimenti
 ai primari che ne richiedono la presenza. Sono riusabili tramite API
-Python senza editor, scrittura sul filesystem, composizione RDF o grafica.
+Python senza editor, scrittura sul filesystem o grafica; la composizione RDF rimane un servizio distinto.
 
 
 Il linguaggio normativo v3 include una regola facoltativa di costruzione
@@ -63,7 +63,20 @@ non vengono inventate condizioni di verifica, prosa o triple.
 Il risultato `DocumentDraft` è distinto dalla scrittura fisica e
 dalla validazione dell'intero progetto.
 
-La versione 0.6.0 comprende le API standalone di generazione e
+La versione 0.8.0 comprende le API standalone di generazione e
 suggerimento. Le prove permanenti verificano anche il flusso integrato
 guida → proposta → scelta → bozza → nuovo indice → validatori, compresa
 l'estensione dichiarativa. Non costituiscono qualificazione dell'editor.
+
+Il Turtle Context Builder compone la selezione o la prospettiva in un grafo
+RDF di sola lettura (copia indipendente), mantenendo provenienza per tripla,
+ruoli, revisione e limiti di copertura. Usa il servizio comune `ddta_rdf`.
+Le API `compose_document_context` e `compose_project_context` non eseguono
+validazione, discovery, query SPARQL o visualizzazione. La modalità progetto
+accetta anche TTL autonomi dichiarati dal chiamante.
+
+`select_turtle_view` proietta il contesto intero o una query CONSTRUCT
+locale conservativa, mantenendo provenienze e copertura. `export_turtle_view`
+restituisce Turtle autonomo verificato dal servizio RDF comune; il
+Visualization Tool potrà riceverlo senza interpretare i documenti
+originali. L'integrazione nell'editor è separata.

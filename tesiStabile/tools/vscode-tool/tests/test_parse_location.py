@@ -99,7 +99,7 @@ class ParseLocationTests(unittest.TestCase):
 
     def test_p06_no_position(self) -> None:
         """P06: unknown parser failure must not invent a source position."""
-        with patch('ddta_workspace.workspace.parse_region', side_effect=ValueError('no position')):
+        with patch('ddta_rdf.acquisition.parse_region', side_effect=ValueError('no position')):
             payload = self.edit(INVALID)
         diagnostic = payload['diagnostics'][0]
         self.assertEqual(diagnostic['code'], 'DDTA-PARSE')

@@ -250,7 +250,7 @@ class SourceLocationTests(unittest.TestCase):
     def test_document_level_fallback(self) -> None:
         """A parser location failure keeps the graph and marks coarse precision."""
         text = self.server.index.documents[self.md].text
-        with patch('ddta_workspace.source_index.LocatedParser',
+        with patch('ddta_rdf.parser.LocatedParser',
                    side_effect=RuntimeError('test location failure')):
             self.server.index.update_buffer(self.md, '\n' + text, 1)
         doc = self.server.index.documents[self.md]

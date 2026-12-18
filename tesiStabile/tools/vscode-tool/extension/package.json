@@ -15,7 +15,11 @@
     "onCommand:ddta.manageEngines",
     "onCommand:ddta.checkSession",
     "workspaceContains:ddta-project.yaml",
-    "onCommand:ddta.reloadKnowledge"
+    "onCommand:ddta.reloadKnowledge",
+    "onCommand:ddta.createDocument",
+    "onCommand:ddta.selectDocuments",
+    "onCommand:ddta.composeTurtle",
+    "onCommand:ddta.openViewSource"
   ],
   "contributes": {
     "commands": [
@@ -34,6 +38,22 @@
       {
         "command": "ddta.reloadKnowledge",
         "title": "DDTA: Reload Knowledge"
+      },
+      {
+        "command": "ddta.createDocument",
+        "title": "DDTA: Create Document"
+      },
+      {
+        "command": "ddta.selectDocuments",
+        "title": "DDTA: Select Documents"
+      },
+      {
+        "command": "ddta.composeTurtle",
+        "title": "DDTA: Compose Turtle"
+      },
+      {
+        "command": "ddta.openViewSource",
+        "title": "DDTA: Open View Source"
       }
     ],
     "configuration": {
@@ -91,7 +111,8 @@
     ]
   },
   "scripts": {
-    "compile": "tsc -p ."
+    "compile": "tsc -p .",
+    "test": "npm run compile && node --test tests/test_authoring_flow.cjs tests/test_view_flow.cjs tests/test_view_commands.cjs"
   },
   "dependencies": {
     "vscode-languageclient": "9.0.1"

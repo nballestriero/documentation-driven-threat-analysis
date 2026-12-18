@@ -405,3 +405,94 @@ L’integrazione SHACL usa lo stesso manifest e protocollo, senza dipendenze tra
 
 
 Patterns usa `requiredKnowledge: ["patterns"]`, l’artefatto catturato in request 3 e la risposta v1 senza schema parallelo. Il watcher dei file salvati ricarica cataloghi e definizioni note; un modello modificato non ricarica il catalogo. Il report conserva le occorrenze e le relative evidenze semantiche senza trasformarle in diagnostiche; PAT-INT-01–06 in [DDTA_PATTERNS](../../../ontologies/patterns/DDTA_PATTERNS.md#13-regole-di-integrazione-ddta-pat-int).
+
+## Integrazione documentale opzionale (VS-DOCS-01–05)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-01 | Attivare la metodologia documentale soltanto mediante una dichiarazione esplicita nella configurazione di progetto, con perimetro completo o parziale. L'assenza non impone contratti documentali né acquisizione della guida. |
+| VS-DOCS-02 | Costruire l'indice documentale dal medesimo snapshot Workspace delle sorgenti model Markdown, senza ripetere l'acquisizione dei testi, il parsing Markdown o il parsing RDF. Escludere sorgenti knowledge e mantenere il contributo RDF anche dei model TTL autonomi. |
+| VS-DOCS-03 | Conservare insieme la revisione Workspace e il contratto normativo corrente; riusare l'indice soltanto per la stessa revisione effettiva delle sorgenti e della guida. Una modifica del contratto vale dalla successiva acquisizione. |
+| VS-DOCS-04 | Rifiutare contratti o snapshot documentali non acquisibili, senza mascherarli con dati precedenti. Distinguere la disponibilità dell'indice documentale dalla completezza RDF e dal perimetro dichiarato. |
+| VS-DOCS-05 | Offrire lo stato nel Language Server unico, senza modificare gli ingressi, la configurazione di attivazione o la pubblicazione degli altri motori. Rendere disponibile il contributo condiviso alla composizione documentale. |
+
+Le verifiche di questi requisiti sono in
+`tests/test_documentation_workspace.py`. L'acquisizione e la pubblicazione delle diagnostiche documentali sono
+integrate nel server. La qualificazione GUI resta da effettuare.
+
+### Pubblicazione delle diagnostiche documentali (VS-DOCS-06–10)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-06 | Eseguire indipendentemente Structure Validator e Relations Validator sullo stesso indice, con i rispettivi cataloghi e politiche diagnostiche esterne, senza replicare regole. |
+| VS-DOCS-07 | Pubblicare coordinate UTF-16 sul sorgente acquisito; distinguere riferimenti primari, evidenze correlate e ancoraggi documentali; non attribuire coordinate a documenti assenti. |
+| VS-DOCS-08 | Aggiornare le diagnostiche al cambiamento della revisione Workspace, compresi buffer non salvati; ritirare risultati obsoleti o non più disponibili. Conservare codice, severità classificata e provenienza. |
+| VS-DOCS-09 | Conservare gli esiti e le evidenze senza posizione nello stato di progetto; rendere visibili nel log indisponibilità e risultati non localizzati. Il fallimento di un passaggio non deve sopprimere l'altro né modificare la politica dei motori RDF. |
+| VS-DOCS-10 | Integrare la pubblicazione nel Language Server unico e mantenere il comportamento dei progetti senza attivazione documentale, anche in presenza di errori Turtle. |
+
+Verifiche software: `tests/test_documentation_diagnostics.py` (compresa
+una sessione LSP stdio reale). La qualifica GUI rimane distinta.
+
+### Servizi di authoring documentale (VS-DOCS-11–15)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-11 | Esporre il catalogo delle categorie, i campi effettivi, le sezioni, le opzioni Turtle e il contratto del documento speciale dal medesimo snapshot normativo, senza un secondo schema o template editor. |
+| VS-DOCS-12 | Delegare le proposte di ID al servizio dichiarativo nativo, preservando scope, stato e riferimenti entranti; offrire candidati osservati per i campi di riferimento, filtrando ambiguità, autoriferimenti e categorie parent non ammesse. Non presentare una proposta come ID riservato né un candidato come relazione validata. |
+| VS-DOCS-13 | Delegare la costruzione in memoria di bozze ordinarie e speciali al generatore nativo, con scelte esplicite; non creare file, inventare contenuti o aggirare vincoli. |
+| VS-DOCS-14 | Associare catalogo, candidati e bozza alla stessa acquisizione corrente (sorgenti, guida); rifiutare richieste obsolete, identità, progressioni e percorsi già osservati. La disponibilità fisica non è attestata dall'anteprima. |
+| VS-DOCS-15 | Rifiutare authoring documentale quando il servizio è disattivato o il contratto non è acquisibile, senza riutilizzare scelte precedenti e senza modificare gli altri motori. |
+
+Verifiche: `tests/test_documentation_authoring.py`. Le API server sono
+operative e riutilizzate dal comando di creazione.
+
+### Creazione guidata (VS-DOCS-16–19)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-16 | Offrire un'interazione basata sul catalogo effettivo, senza categorie o template duplicati nel client. |
+| VS-DOCS-17 | Presentare un'anteprima immutabile e richiedere conferma esplicita; l'annullamento non crea file. |
+| VS-DOCS-18 | Rigenerare e confrontare la bozza confermata con lo stato corrente; verificare perimetro, scope parziale e destinazione nuova prima della pubblicazione esclusiva UTF-8. Non modificare la configurazione. |
+| VS-DOCS-19 | Aggiornare indice e diagnostiche dopo la creazione, distinguendo un errore successivo di indicizzazione da una mancata creazione. |
+
+Verifiche: `tests/test_document_creation.py` e
+`extension/tests/test_authoring_flow.cjs` (npm test). La qualificazione
+nell'editor installato resta distinta.
+
+### Completamento dei metadati (VS-DOCS-20–22)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-20 | Derivare suggerimenti di chiavi mancanti, valori enumerati e riferimenti osservati dai contratti effettivi e dall'indice corrente, condividendo la selezione di candidati con la creazione guidata. |
+| VS-DOCS-21 | Restituire proposte non invasive con intervallo di sostituzione UTF-16 esatto; non riservare identificativi, scrivere file o modificare la revisione durante una richiesta. |
+| VS-DOCS-22 | Limitare l'assistenza ai blocchi metadati documentali univoci e ai contesti YAML semplici verificabili; nessuna proposta in caso di disattivazione, contratto non disponibile o contesto ambiguo. Conservare il completamento Turtle esistente. |
+
+Verifiche: `tests/test_documentation_completion.py`. Il completamento
+dei metadati è parte del server unico; non richiede un provider YAML DDTA
+separato. Qualificazione GUI ancora da eseguire.
+
+### Navigazione e composizione documentale: servizio server (VS-DOCS-23–27)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-23 | Esporre i percorsi osservati, le categorie e le prospettive dichiarate, distinguendo documenti, sorgenti model RDF e sorgenti escluse, con scope effettivo. |
+| VS-DOCS-24 | Delegare visite direzionali, selezioni e prospettive ai servizi nativi sullo stesso indice. Conservare ruoli, esclusioni, profondità, confini, riferimenti bloccati ed evidenza disponibile. |
+| VS-DOCS-25 | Comporre le sorgenti incluse in una selezione documentale oppure l'intero insieme model RDF, senza knowledge, senza una nuova acquisizione e distinguendo copertura documentale da completezza RDF. Richiedere opt-in per RDF incompleto. |
+| VS-DOCS-26 | Delegare la selezione SPARQL CONSTRUCT locale e l'esportazione Turtle al servizio esistente. Conservare riepilogo di provenienza per sorgente e regioni originali senza inventare coordinate nell'output serializzato. |
+| VS-DOCS-27 | Collegare le richieste a un token della revisione corrente (sorgenti e guida); rifiutare opzioni non supportate, selezioni obsolete e metodologia non attiva. Non scrivere file, modificare sorgenti o configurazione. |
+
+Verifiche: `tests/test_documentation_views.py`. Il servizio è operativo nel
+Language Server ed è collegato ai comandi dell'editor.
+
+### Interazione con le viste (VS-DOCS-28–31)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-28 | Consentire selezioni esplicite tramite percorsi osservati, visite direzionali con profondità dichiarata, filtri per categoria e prospettive normative. Delegare al server i risultati. |
+| VS-DOCS-29 | Offrire composizione documentale o dell'intero model e filtro CONSTRUCT opzionale; richiedere conferma esplicita per composizione RDF incompleta, senza creare un'anteprima se annullata. |
+| VS-DOCS-30 | Mostrare testo Turtle esatto in un documento virtuale di sola lettura e un riepilogo separato delle evidenze, dell'acquisizione e della copertura. Non aggiungere output al modello né generare grafica. |
+| VS-DOCS-31 | Consentire l'apertura delle sorgenti originali da una vista. Verificare nuovamente il token; se obsoleto, consentire solo apertura del percorso ancora osservato, con conferma esplicita, senza applicare posizioni precedenti. |
+
+Verifiche: `extension/tests/test_view_flow.cjs` e
+`extension/tests/test_view_commands.cjs` (npm test). I test
+simulano le porte utente e trasporto. La qualificazione GUI resta distinta.
