@@ -63,7 +63,7 @@ def prepare(framework: Path, root: Path, project: Path, check_only: bool) -> dic
     """Validate installed paths and project, then optionally configure and launch.
 
     Check-only does not write project settings or create output directories.
-    Existing non-DDTA settings are retained; unsupported JSONC fails closed.
+    Only managed workspace settings are updated; unsupported JSONC fails closed.
     """
     framework, root, project = (p.resolve() for p in (framework, root, project))
     if (overlaps(repository_root(framework), root) or overlaps(root, project)
@@ -125,7 +125,9 @@ def prepare(framework: Path, root: Path, project: Path, check_only: bool) -> dic
     existing = settings_object(settings_path)
     managed = {"ddta.python": record["python"], "ddta.externalServer": str(binary),
                "ddta.externalRoot": str(workspaces), "ddta.reportRoot": str(reports),
-               "ddta.startupCheck": False}
+               "ddta.startupCheck": False,
+               # VS-DOCS-44: open source tabs without replacing composed preview.
+               "markdown.preview.openMarkdownLinks": "inEditor"}
     desired = existing | managed
     launch = command + ["--new-window", "--extensionDevelopmentPath=" + record["extension"], str(project)]
     result = {"project": str(project), "release": str(release), "settings": managed,

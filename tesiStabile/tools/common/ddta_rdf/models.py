@@ -33,6 +33,8 @@ class RegionContribution:
     location_error: str | None = None
     editing_triples: frozenset[Triple] = frozenset()
     parse_issue: ParseIssue | None = None
+    # Effective, region-local bindings; presentation metadata (RDF-E03).
+    namespace_bindings: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)

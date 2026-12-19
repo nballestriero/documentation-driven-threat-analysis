@@ -80,3 +80,12 @@ locale conservativa, mantenendo provenienze e copertura. `export_turtle_view`
 restituisce Turtle autonomo verificato dal servizio RDF comune; il
 Visualization Tool potrà riceverlo senza interpretare i documenti
 originali. L'integrazione nell'editor è separata.
+
+## Selezione contestuale (DOC-05B)
+
+Le API `build_document_tree`, `select_default_context` e `select_tree_documents` operano sulla navigazione acquisita. Riutilizzano la risoluzione e la selezione esistenti, senza acquisire nuovamente sorgenti. Il risultato `DocumentSelection` resta indipendente da RDF, composizione testuale, LSP ed editor. Cfr. DOC05-C01–C03 nella specifica e le guide di uso e interne.
+
+
+## DOC-05C — Esportazione Turtle leggibile
+
+DOC-05C: la resa Turtle naturale usa il servizio RDF comune RDF-E03; nessun serializzatore documentale né dipendenza dal Visualization Tool.

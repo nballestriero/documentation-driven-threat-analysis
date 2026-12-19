@@ -64,21 +64,24 @@ class DocumentationViewsTests(unittest.TestCase):
         return json.loads(json.dumps(self.server.handle(
             "ddta/documentation" + name, params, 1)))
 
-    def context(self):
-        return self.request("ViewContext", {})
+    def context(self, anchor=None):
+        return self.request("ViewContext", {"contractVersion": 1,
+                                            "anchorPath": anchor})
 
     @staticmethod
     def spec(**options):
-        return {"paths": [], "walks": [], "categories": None,
+        return {"paths": [], "branches": [], "walks": [], "categories": None,
                 "includeProjectDocument": True, "perspective": None, **options}
 
     def selection(self, spec, token=None):
         return self.request("Selection", {
+            "contractVersion": 1,
             "token": token or self.context()["token"], "selection": spec,
         })
 
     def compose(self, spec=None, *, mode="documents", token=None, **options):
         return self.request("Composition", {
+            "contractVersion": 1,
             "token": token or self.context()["token"], "mode": mode,
             "selection": spec, "query": None, "allowPartial": False, **options,
         })
@@ -208,7 +211,8 @@ class DocumentationViewsTests(unittest.TestCase):
         token = self.context()["token"]
         count = self.server.index.parse_count
         before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
-        with patch("ddta_documentation.build_document_navigation", side_effect=AssertionError):
+        with (patch("ddta_documentation.build_document_navigation", side_effect=AssertionError),
+              patch("ddta_documentation.build_document_tree", side_effect=AssertionError)):
             self.compose(self.spec(paths=[MR]), token=token)
         self.assertEqual(self.server.index.parse_count, count)
         self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
@@ -237,3 +241,115 @@ class DocumentationViewsTests(unittest.TestCase):
         self.server = self.open_server()
         with self.assertRaisesRegex(ValueError, "not enabled"):
             self.context()
+
+    def test_contextual_default_and_branch(self) -> None:
+        """VS-DOCS-32/33: native forest, direct siblings and exact branch union."""
+        sibling = "DEC/DEC-002-SEC.md"
+        (self.root / sibling).write_text(
+            document("DEC-002-SEC", "MR-001").replace("urn:a", "urn:sibling"),
+            encoding="utf-8",
+        )
+        result = self.context(DEC)
+        self.assertEqual(result["contractVersion"], 1)
+        self.assertEqual(result["defaultContext"]["status"], "ready")
+        self.assertEqual(set(result["defaultContext"]["paths"]), {MR, DEC, sibling, FR})
+        nodes = {row["projectPath"]: row for row in result["documents"]}
+        self.assertEqual(nodes[DEC]["parentPath"], MR)
+        self.assertEqual(nodes[FR]["parentPath"], DEC)
+        self.assertEqual(nodes[MR]["treeStatus"], "root")
+        self.assertEqual(nodes[DEC]["treeStatus"], "attached")
+        self.assertEqual(nodes[DEC]["parentChecks"][0]["target"], MR)
+        self.assertEqual(set(self.context(MR)["defaultContext"]["paths"]),
+                         {MR, DEC, sibling})
+        self.assertEqual(self.context(FRAME)["defaultContext"]["status"],
+                         "not-applicable")
+        spec = self.spec(paths=[sibling], branches=[DEC])
+        composed = self.compose(spec, token=result["token"])
+        self.assertEqual(self.subjects(composed),
+                         {"urn:sibling", "urn:dec", "urn:fr"})
+        self.assertEqual(composed["tripleCount"], 3)
+        filtered = self.selection(self.spec(branches=[DEC], categories=["FR"]))
+        self.assertEqual([x["projectPath"] for x in filtered["items"]
+                          if x["included"]], [FR])
+
+    def test_context_policy_from_project(self) -> None:
+        """VS-DOCS-38: configured selection reaches the same composition."""
+        self.config["documentation"]["context"] = {
+            "includeCurrent": False, "includeAncestors": False,
+            "includeSiblings": False, "descendantsDepth": None,
+        }
+        self.server = self.open_server()
+        result = self.context(MR)
+        self.assertEqual(set(result["defaultContext"]["paths"]), {DEC, FR})
+        composed = self.compose(self.spec(
+            paths=result["defaultContext"]["paths"],
+            includeProjectDocument=False), token=result["token"])
+        self.assertEqual(self.subjects(composed), {"urn:dec", "urn:fr"})
+        self.config["documentation"]["context"]["descendantsDepth"] = 0
+        (self.root / "ddta-project.yaml").write_text(json.dumps(self.config),
+                                                   encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "configuration changed"):
+            self.context(MR)
+        self.server = self.open_server()
+        self.assertEqual(self.context(MR)["defaultContext"]["paths"], [])
+
+    def test_invalid_context_configuration(self) -> None:
+        """VS-DOCS-38: reject incomplete, unknown or incorrectly typed policy."""
+        valid = {"includeCurrent": True, "includeAncestors": True,
+                 "includeSiblings": True, "descendantsDepth": 1}
+        for case in (None, {}, {**valid, "unknown": True},
+                     {**valid, "includeCurrent": 1},
+                     {**valid, "includeSiblings": "false"},
+                     {**valid, "descendantsDepth": True},
+                     {**valid, "descendantsDepth": -1},
+                     {**valid, "descendantsDepth": 1.5}):
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                self.config["documentation"]["context"] = case
+                self.open_server()
+
+    def test_unresolved_default(self) -> None:
+        """VS-DOCS-32: malformed links detach, never infer a default."""
+        self.server.index.update_buffer(
+            self.root / DEC, document("DEC-001-SEC", "MR-999"), 1)
+        result = self.context(FR)
+        self.assertEqual(result["defaultContext"]["status"], "unresolved")
+        self.assertEqual(result["defaultContext"]["unresolvedPath"], DEC)
+        self.assertEqual(result["defaultContext"]["paths"], [])
+        node = next(row for row in result["documents"] if row["projectPath"] == DEC)
+        self.assertIsNone(node["parentPath"])
+        self.assertEqual(node["treeStatus"], "parent-unresolved")
+        self.assertEqual(node["bufferVersion"], 1)
+        self.assertEqual(node["parentChecks"][0]["targetId"], "MR-999")
+
+    def test_assertion_evidence_and_versions(self) -> None:
+        """VS-DOCS-34: preserve distinct origin regions and exact buffer versions."""
+        text = document("DEC-001-SEC", "MR-001").replace("urn:a", "urn:mr")
+        self.server.index.update_buffer(self.root / DEC, text, 5)
+        result = self.compose(self.spec(paths=[MR, DEC]))
+        self.assertEqual(result["tripleCount"], 1)
+        evidence, = result["assertionOrigins"]
+        self.assertEqual(evidence["terms"], ["<urn:mr>", "<urn:p>", "<urn:b>"])
+        origins = {row["projectPath"]: row for row in evidence["origins"]}
+        self.assertEqual(set(origins), {MR, DEC})
+        self.assertIsNone(origins[MR]["bufferVersion"])
+        self.assertEqual(origins[DEC]["bufferVersion"], 5)
+        self.assertEqual(len(origins[DEC]["occurrences"]), 1)
+        self.assertEqual(origins[DEC]["occurrences"][0]["subject"]["start"]["character"], 0)
+        self.assertEqual(len(result["origins"]), 2)
+        self.assertEqual(self.subjects(result), {"urn:mr"})
+
+    def test_versioned_contract(self) -> None:
+        """VS-DOCS-32: reject missing, wrong and obsolete transport options."""
+        for params in ({}, {"contractVersion": 2, "anchorPath": None},
+                       {"contractVersion": True, "anchorPath": None},
+                       {"contractVersion": 1, "anchorPath": "../outside.md"}):
+            with self.subTest(params=params), self.assertRaises(ValueError):
+                self.request("ViewContext", params)
+        with self.assertRaises(ValueError):
+            self.selection(self.spec(branches=["../outside.md"]))
+        with self.assertRaises(ValueError):
+            self.selection(self.spec(branches="DEC"))
+        spec = self.spec()
+        del spec["branches"]
+        with self.assertRaises(ValueError):
+            self.selection(spec)

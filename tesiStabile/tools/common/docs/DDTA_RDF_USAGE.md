@@ -55,3 +55,20 @@ produrrebbero nuove asserzioni; `RdfExportError` indica un'esportazione
 non equivalente o non riuscita. Il chiamante sceglie se scrivere il
 testo e dove. Non usare il profilo locale come endpoint pubblico o
 come garanzia di limiti alle risorse. Non viene eseguito alcun rendering.
+
+Per utilizzare i prefissi già acquisiti, senza rileggere il testo sorgente:
+
+```python
+bindings = {
+    binding
+    for triple in selected
+    for origin in source.origins(triple)
+    for binding in origin.namespace_bindings
+}
+text = serialize_turtle(selected, namespace_bindings=bindings)
+```
+
+Questo esempio presuppone che source sia completa e che selected sia
+un suo sottoinsieme. I prefissi sono suggerimenti di resa, non modificano
+gli IRI delle triple. La stabilità del testo è riferita al runtime
+RDFLib qualificato; non alla riproduzione letterale del sorgente.

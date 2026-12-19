@@ -70,4 +70,10 @@ def export_turtle_view(view: TurtleView) -> str:
     The caller owns any destination file and the presentation of coverage
     and provenance. The TTL contains only the view's RDF statements.
     """
-    return serialize_turtle(view.triples)
+    bindings = {
+        binding
+        for triple in view.triples
+        for origin in view.origins(triple)
+        for binding in origin.contribution.namespace_bindings
+    }
+    return serialize_turtle(view.triples, namespace_bindings=bindings)

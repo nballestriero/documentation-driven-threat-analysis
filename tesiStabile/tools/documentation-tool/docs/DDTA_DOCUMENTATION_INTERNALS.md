@@ -645,3 +645,36 @@ Workspace nel Documentation Tool. L'Adapter conserva insieme revisioni
 e perimetro; i servizi documentali non interpretano configurazioni
 dell'editor né acquisiscono buffer. I dettagli sono nella guida
 [VS Code Internals](../../vscode-tool/docs/DDTA_VSCODE_INTERNALS.md).
+
+## DOC-05B — Context selection
+
+`context_selection.py` espone record immutabili `DocumentTreeNode`, `DocumentTree` e `ContextSelection`. La funzione di proiezione usa `DocumentNavigation`, i predicati `_usable` e `_resolved_target` condivisi con la navigazione e `find_hierarchy_cycles(resolution)`. I nodi mantengono le osservazioni dei padri anche quando l’arco non è proiettato. Un padre non rappresentato come relazione perché non stringa è distinto da un padre non dichiarato. Il percorso logico, non l’identificativo, è la chiave del nodo. La proiezione taglia gli archi dei membri ciclici, quindi l’esplorazione della foresta non richiede un ulteriore rilevatore di cicli. `select_default_context` e `select_tree_documents` delegano la materializzazione degli insiemi al servizio `select_documents`; la selezione conserva la stessa istanza di navigazione. Non ci sono nuove dipendenze da RDF, Markdown parser o LSP. Test permanenti: `tests/test_context_selection.py` (DOC05-C01–C03). Il controller VS Code riutilizza questo servizio mediante il contratto LSP; le verifiche di presentazione sono distinte dai test del servizio.
+
+
+## DOC-05C — Esportazione Turtle leggibile
+
+DOC-05C: export_turtle_view raccoglie i binding delle sole origini delle triple della vista e delega tutta la scelta degli alias, la canonicalizzazione e la serializzazione al servizio comune RDF-E03. La proiezione non rilegge le fonti e non rimappa le provenienze. Test permanente: test_export_uses_only_contributing_bindings in test_turtle_view.py.
+
+### Politica contestuale (DOC-05E.1b)
+
+La selezione del default espone quattro parametri keyword-only validati.
+La visita limitata dei discendenti e l'espansione esplicita dei rami
+riusano _subtree_paths, sulla foresta proiettata già osservata. Il
+servizio select_documents materializza l'unione senza duplicazioni.
+La catena irrisolta rimane bloccante anche se gli antenati sono esclusi.
+Le radici non diventano fratelli e non si seguono dipendenze trasversali.
+Il modulo non legge il progetto YAML e non conosce il client.
+
+
+### DOC-05E.4 — text_view
+
+compose_document_text(selection, tree) richiede identità della navigazione
+catturata, usa i nodi già risolti della foresta e proietta solo i percorsi
+di DocumentSelection.documents. La visita preorder serve esclusivamente
+all'ordine di lettura. Non rifà la risoluzione di parent o dependsOn.
+TextDocument e TextSection sono record immutabili. Gli intervalli
+di corpo provengono dalle intestazioni già riconosciute in MarkdownDocument;
+la composizione usa extract e le span dei fence tecnici, conserva le
+sottosezioni e il testo non strutturato. Il delimitatore per eventuale
+fence non tecnico top-level incompleto è un'indicazione di presentazione,
+non una correzione del file. Nessuna dipendenza da RDFLib o dai motori.

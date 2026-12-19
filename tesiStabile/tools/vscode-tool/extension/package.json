@@ -19,7 +19,8 @@
     "onCommand:ddta.createDocument",
     "onCommand:ddta.selectDocuments",
     "onCommand:ddta.composeTurtle",
-    "onCommand:ddta.openViewSource"
+    "onCommand:ddta.openViewSource",
+    "onCommand:ddta.openContextualAuthoring"
   ],
   "contributes": {
     "commands": [
@@ -54,6 +55,57 @@
       {
         "command": "ddta.openViewSource",
         "title": "DDTA: Open View Source"
+      },
+      {
+        "command": "ddta.openContextualAuthoring",
+        "title": "DDTA: Open Contextual Authoring"
+      },
+      {
+        "command": "ddta.includeContextBranch",
+        "title": "DDTA: Include Document and Descendants"
+      },
+      {
+        "command": "ddta.excludeContextBranch",
+        "title": "DDTA: Exclude Document and Descendants"
+      },
+      {
+        "command": "ddta.selectAllContextDocuments",
+        "title": "DDTA: Select All Context Documents"
+      },
+      {
+        "command": "ddta.clearContextSelection",
+        "title": "DDTA: Clear Context Selection"
+      },
+      {
+        "command": "ddta.resetContextSelection",
+        "title": "DDTA: Reset Context to Default"
+      },
+      {
+        "command": "ddta.pinContextSelection",
+        "title": "DDTA: Pin Context Selection",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "ddta.unpinContextSelection",
+        "title": "DDTA: Unpin Context Selection",
+        "icon": "$(pinned)"
+      },
+      {
+        "command": "ddta.openComposedDocumentation",
+        "title": "DDTA: Open Composed Documentation",
+        "icon": "$(book)"
+      },
+      {
+        "command": "ddta.filterComposedSections",
+        "title": "DDTA: Filter Composed Sections"
+      },
+      {
+        "command": "ddta.resetComposedSections",
+        "title": "DDTA: Reset Composed Sections"
+      },
+      {
+        "command": "ddta.toggleComposedDocumentationLayout",
+        "title": "DDTA: Toggle Composed Documentation Layout"
       }
     ],
     "configuration": {
@@ -88,6 +140,24 @@
           "type": "string",
           "default": "",
           "description": "Disposable external-language workspace outside source trees"
+        },
+        "ddta.contextRefreshDelayMs": {
+          "type": "integer",
+          "default": 2000,
+          "minimum": 250,
+          "maximum": 30000,
+          "scope": "window",
+          "description": "Milliseconds of inactivity before refreshing the contextual document view. Sources are invalidated immediately."
+        },
+        "ddta.composedDocumentationLayout": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "standard"
+          ],
+          "default": "compact",
+          "scope": "window",
+          "description": "Default layout of the DDTA composed documentation only. Compact uses smaller linked document headings and bold section labels. Standard retains the full heading layout."
         }
       }
     },
@@ -108,11 +178,104 @@
           ".ttl"
         ]
       }
-    ]
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "ddta.contextDocuments",
+          "name": "DDTA Documents",
+          "when": "ddta.contextAuthoringActive"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "ddta.openContextualAuthoring",
+          "when": "view == ddta.contextDocuments",
+          "group": "navigation"
+        },
+        {
+          "command": "ddta.selectAllContextDocuments",
+          "when": "view == ddta.contextDocuments",
+          "group": "1_selection@1"
+        },
+        {
+          "command": "ddta.clearContextSelection",
+          "when": "view == ddta.contextDocuments",
+          "group": "1_selection@2"
+        },
+        {
+          "command": "ddta.resetContextSelection",
+          "when": "view == ddta.contextDocuments",
+          "group": "1_selection@3"
+        },
+        {
+          "command": "ddta.pinContextSelection",
+          "when": "view == ddta.contextDocuments && !ddta.contextPinned",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ddta.unpinContextSelection",
+          "when": "view == ddta.contextDocuments && ddta.contextPinned",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ddta.openComposedDocumentation",
+          "when": "view == ddta.contextDocuments",
+          "group": "navigation@3"
+        },
+        {
+          "command": "ddta.filterComposedSections",
+          "when": "view == ddta.contextDocuments",
+          "group": "2_text@1"
+        },
+        {
+          "command": "ddta.resetComposedSections",
+          "when": "view == ddta.contextDocuments",
+          "group": "2_text@2"
+        },
+        {
+          "command": "ddta.toggleComposedDocumentationLayout",
+          "when": "view == ddta.contextDocuments",
+          "group": "2_text@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "ddta.includeContextBranch",
+          "when": "view == ddta.contextDocuments && viewItem == ddtaContextBranch",
+          "group": "1_selection@1"
+        },
+        {
+          "command": "ddta.excludeContextBranch",
+          "when": "view == ddta.contextDocuments && viewItem == ddtaContextBranch",
+          "group": "1_selection@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ddta.includeContextBranch",
+          "when": "false"
+        },
+        {
+          "command": "ddta.excludeContextBranch",
+          "when": "false"
+        },
+        {
+          "command": "ddta.pinContextSelection",
+          "when": "ddta.contextAuthoringActive && !ddta.contextPinned"
+        },
+        {
+          "command": "ddta.unpinContextSelection",
+          "when": "ddta.contextAuthoringActive && ddta.contextPinned"
+        }
+      ]
+    }
   },
   "scripts": {
     "compile": "tsc -p .",
-    "test": "npm run compile && node --test tests/test_authoring_flow.cjs tests/test_view_flow.cjs tests/test_view_commands.cjs"
+    "test": "npm run compile && node --test tests/test_authoring_flow.cjs tests/test_view_flow.cjs tests/test_view_commands.cjs tests/test_context_authoring.cjs"
   },
   "dependencies": {
     "vscode-languageclient": "9.0.1"

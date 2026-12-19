@@ -151,3 +151,46 @@ class ExportTests(unittest.TestCase):
         with patch("rdflib.Graph.serialize", side_effect=RuntimeError("test")):
             with self.assertRaisesRegex(RdfExportError, "test"):
                 serialize_turtle(TRIPLES)
+
+    def test_reserved_alias_and_input_order(self) -> None:
+        """RDF-E03: collisions do not steal an explicitly declared alias."""
+        namespaces = ["https://example.invalid/" + x + "#"
+                      for x in ("a", "b", "c")]
+        triples = [tuple(URIRef(ns + x) for x in ("S", "p", "O"))
+                   for ns in namespaces]
+        hints = [("ex", namespaces[0]), ("ex", namespaces[1]),
+                 ("ex_2", namespaces[2])]
+        text = serialize_turtle(triples, namespace_bindings=hints)
+        for prefix, namespace in zip(("ex", "ex_3", "ex_2"), namespaces):
+            self.assertIn(f"@prefix {prefix}: <{namespace}>", text)
+        self.assertEqual(text, serialize_turtle(
+            reversed(triples), namespace_bindings=reversed(hints)))
+        self.assertEqual(set(Graph().parse(data=text, format="turtle")),
+                         set(triples))
+
+    def test_default_prefix_collision(self) -> None:
+        """RDF-E03: the default alias is legal and independently resolved."""
+        a, b = "https://example.invalid/a#", "https://example.invalid/b#"
+        triples = [tuple(URIRef(ns + x) for x in ("S", "p", "O"))
+                   for ns in (a, b)]
+        text = serialize_turtle(triples, namespace_bindings=(("", a), ("", b)))
+        self.assertIn(f"@prefix : <{a}>", text)
+        self.assertIn(f"@prefix ns_2: <{b}>", text)
+        self.assertEqual(set(Graph().parse(data=text, format="turtle")),
+                         set(triples))
+
+    def test_reparsed_shared_blank_node(self) -> None:
+        """RDF-E03: explicit blank node labels are stable in detached output."""
+        body = """@prefix ex: <https://example.invalid/#> .
+        ex:A ex:p _:x . ex:B ex:p _:x . _:x ex:q "città"@it .
+        """
+        first = Graph().parse(data=body, format="turtle")
+        second = Graph().parse(data=body, format="turtle")
+        original = frozenset(first)
+        hints = (("ex", "https://example.invalid/#"),)
+        text = serialize_turtle(first, namespace_bindings=hints)
+        self.assertEqual(text, serialize_turtle(second, namespace_bindings=hints))
+        self.assertEqual(frozenset(first), original)
+        self.assertTrue(isomorphic(
+            first, Graph().parse(data=text, format="turtle")
+        ))

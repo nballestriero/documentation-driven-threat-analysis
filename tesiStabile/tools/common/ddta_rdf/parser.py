@@ -217,7 +217,8 @@ def parse_region(path: Path, region: TurtleRegion) -> tuple[Graph, tuple[Occurre
         Anonymous complex statements are parsed normally but have no spans.
         References: VS-LOC-01 through VS-LOC-05, VS-LOC-08.
     """
-    graph = Graph()
+    # DOC-05C: retain only the effective bindings of this region.
+    graph = Graph(bind_namespaces="none")
     parser = None
     try:
         parser = LocatedParser(graph, graph.absolutize(path.as_uri()))
@@ -240,8 +241,9 @@ def parse_region(path: Path, region: TurtleRegion) -> tuple[Graph, tuple[Occurre
         # Distinguish invalid Turtle from an incompatible positional adapter.
         # Use a new graph, never any partially emitted triples or positions.
         try:
-            graph = Graph().parse(data=region.text, format="turtle",
-                                  publicID=path.as_uri())
+            graph = Graph(bind_namespaces="none").parse(
+                data=region.text, format="turtle", publicID=path.as_uri()
+            )
         except Exception as syntax_error:
             # Reparse only a verified prefix of the CURRENT text. Never retain
             # the failed parser's graph, guess a terminator, or reuse old RDF.

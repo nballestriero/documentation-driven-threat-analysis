@@ -35,7 +35,8 @@ Vedere [uso](DDTA_RDF_USAGE.md) e [interni](DDTA_RDF_INTERNALS.md).
 | RDF-Q02 | Restituire uno snapshot immutabile contenente esclusivamente triple già asserite nell'ingresso, oppure rifiutare l'intero risultato. Un risultato vuoto è valido; nessuna inferenza, espansione implicita o fallback. |
 | RDF-Q03 | Separare gli errori di sintassi, capacità non supportate e valutazione dalla selezione riuscita; non modificare l'ingresso. |
 | RDF-E01 | Serializzare un insieme esplicito di triple in Turtle autonomo, senza leggere o scrivere file, montare ontologie o generare grafici. |
-| RDF-E02 | Verificare che il Turtle prodotto rappresenti un grafo isomorfo all'ingresso; rifiutare esportazioni non equivalenti. Non garantire ordinamento, prefissi, etichette dei blank node o identità dei byte. |
+| RDF-E02 | Verificare che il Turtle prodotto rappresenti un grafo isomorfo all'ingresso; rifiutare esportazioni non equivalenti. Non garantire identità dei byte tra versioni RDFLib. |
+| RDF-E03 | Per DOC-05C conservare i binding effettivi delle regioni chiuse e valide; accettare tali metadati in esportazione, risolvere collisioni indipendentemente dall’ordine di ingresso e produrre Turtle raggruppato e stabile nel runtime RDFLib qualificato, senza alterare identità e provenienze delle asserzioni di ingresso. |
 
 Il profilo SPARQL supporta pattern di triple e percorsi, JOIN, OPTIONAL,
 UNION, MINUS, VALUES, filtri ed espressioni locali selezionate, proiezione,

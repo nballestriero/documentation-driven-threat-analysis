@@ -1261,7 +1261,7 @@ La vista e tutte le visite originali rimangono accessibili, anche se tutti i can
 
 ### 13.10 Natura e prospettive documentali — linguaggio normativo versione 3
 
-La categoria individua il contratto strutturale; la natura individua la prospettiva metodologica alla quale appartiene il documento. Queste dimensioni sono distinte. Si evita di aggiungere un metadato di natura ai documenti: la regola appartiene alla guida normativa. La versione operativa del linguaggio è 2, senza lettore di compatibilità con la versione 1. I campi, le sezioni, le identità ammesse, le progressioni e le relazioni dei documenti di progetto mantengono il significato già definito.
+La categoria individua il contratto strutturale; la natura individua la prospettiva metodologica alla quale appartiene il documento. Queste dimensioni sono distinte. Si evita di aggiungere un metadato di natura ai documenti: la regola appartiene alla guida normativa. La versione operativa del linguaggio è 3, senza lettori di compatibilità con versioni precedenti. I campi, le sezioni, le identità ammesse, le progressioni e le relazioni dei documenti di progetto mantengono il significato già definito.
 
 #### 13.10.1 Strategie dichiarative di natura
 
@@ -1640,3 +1640,33 @@ la provenienza documentale: il consumatore conserva anche lo snapshot
 originale per navigare alle sorgenti. Non si introduce ora un
 vocabolario RDF dell'organizzazione documentale. Le modalità di
 presentazione e il Visualization Tool sono responsabilità separate.
+
+### 13.17 — Selezione contestuale e albero logico (DOC-05B)
+
+| ID | Contratto |
+|---|---|
+| DOC05-C01 | Proiettare tutti i candidati indicizzati in una foresta immutabile, per percorso esatto; mantenere osservazioni, cicli, fonti non acquisite e percorsi esclusi distinguibili. Collegare un nodo soltanto mediante un padre utilizzabile; interrompere gli archi dei membri dei cicli. Non costruire archi da dipendenze trasversali o da nomi. |
+| DOC05-C02 | Sul documento ordinario con catena valida applicare la politica contestuale: inclusione del corrente, di tutti gli antenati, dei soli fratelli diretti e profondità dei discendenti configurabili indipendentemente. Il default include corrente, antenati, fratelli e figli diretti. Le radici non hanno fratelli; la profondità 0 esclude i discendenti, null visita tutti i discendenti proiettati; una catena irrisolta produce un insieme vuoto con stato unresolved e percorso del nodo che interrompe la catena. Project Framing non ha un default applicabile. La copertura e le evidenze della navigazione sono conservate indipendentemente dallo stato locale. Revisione DOC-05E.1b dopo collaudo funzionale. |
+| DOC05-C03 | Selezionare per percorso singolo oppure per il ramo della foresta proiettata; unire senza duplicati. Nessuna espansione implicita di dipendenze, antenati o prospettive. I documenti acquisiti non conformi sono esplicitamente selezionabili; le sorgenti non acquisite non sono candidati. |
+
+Il default non è una certificazione globale. Le opzioni di selezione e composizione precedenti rimangono valide. La proiezione non modifica i validatori, l’indice o le relazioni, e non conosce il formato di destinazione. La ricomposizione testuale DOC05-F09 è definita in §13.19; l’interazione editor appartiene al VS Code Tool.
+
+
+## DOC-05C — Esportazione Turtle leggibile
+
+DOC-05C: l’export della vista passa al servizio RDF comune i binding effettivi delle regioni che contribuiscono alle triple selezionate. Il Turtle risultante è standalone, raggruppato e verificato per isomorfismo; la stabilità testuale è riferita alla versione RDFLib qualificata. Le provenienze mantengono le triple e le regioni originali.
+
+
+### 13.19 — Composizione testuale contestuale (DOC-05E.4)
+
+| ID | Requisito |
+|---|---|
+| DOC05-F09a | Proiettare esclusivamente i documenti dalla DocumentSelection sul medesimo DocumentTree. L'ordine è deterministico, preorder della foresta osservata (padre prima dei figli), senza inclusione implicita di nodi. Conservare il percorso, l'identità e i contenuti originali; anomalie documentali non generano relazioni artificiali. |
+| DOC05-F09b | Ricavare i confini delle sezioni dalle intestazioni root H1/H2 di ddta_markdown, senza nuovo parsing. Il primo H1 identifica il documento; H2 e ulteriori H1 sono filtri di titolo esatto, compresi titoli nuovi, ripetuti o non conformi. Conservare testo introduttivo, sottosezioni, liste e altri fence. Escludere i fence osservati yaml ddta-document e turtle (già rappresentati separatamente), mantenendo un separatore di blocco. Nessuna valutazione di validità RDF o qualità testuale. |
+| DOC05-F09c | Risultato immutabile con DocumentRecord e sezioni (titolo opzionale, intervallo originale, testo estratto, eventuale delimitatore di chiusura per un fence non tecnico incompleto). Niente I/O o modifiche ai sorgenti; rifiutare selezione e albero da revisioni differenti. |
+
+La composizione testuale è indipendente dai compositori RDF e dal
+Visualization Tool. Il filtro delle sezioni appartiene alla presentazione,
+non alla selezione dei documenti. Gli intervalli identificano le regioni
+originali prima dell'omissione dei fence. Non si presume esaustività del
+progetto. Test permanenti: tests/test_text_view.py.

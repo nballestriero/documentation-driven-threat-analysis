@@ -1038,3 +1038,41 @@ sorgenti indisponibili senza presentare la vista come completa.
 La copertura documentale rimane distinta dalla completezza RDF.
 I limiti del profilo CONSTRUCT e gli errori del servizio sono definiti
 nella [guida comune RDF](../../common/docs/DDTA_RDF_USAGE.md).
+
+## DOC-05B — Selezione contestuale standalone
+
+```python
+from ddta_documentation import (
+    build_document_tree, select_default_context, select_tree_documents,
+)
+
+tree = build_document_tree(navigation)
+result = select_default_context(tree, "DEC/DEC-001-FUN.md")
+# result.status: ready, unresolved oppure not-applicable
+# result.selection: contratto DocumentSelection già esistente
+explicit = select_tree_documents(
+    tree, paths=["DEC/DEC-001-FUN.md"], branches=["MR/MR-001.md"],
+)
+```
+
+Il default include corrente, antenati, fratelli diretti e figli diretti. La radice senza padre non ha fratelli, ma può includere sé stessa e i propri discendenti. I parametri keyword-only sono include_current, include_ancestors, include_siblings (booleani, tutti True) e descendants_depth (intero non negativo, default 1, None per tutti). Per il solo contesto esterno impostare include_current=False e descendants_depth=0. Un padre assente, ambiguo o non utilizzabile, una identità non risolta o un ciclo nella catena impediscono il default; `unresolved_path` indica il punto di interruzione. I risultati conservano la copertura di `tree.navigation.resolution`. `tree.roots` comprende radici ordinarie e nodi scollegati con il loro stato. `tree.navigation.index.source_failures` e `excluded_paths` non sono documenti selezionabili. Una selezione per ramo percorre soltanto i figli proiettati; la scelta di un documento singolo non espande il ramo. Nessun file viene modificato.
+
+
+## DOC-05C — Esportazione Turtle leggibile
+
+DOC-05C: il Turtle esportato riutilizza dove possibile i prefissi dei contributi selezionati; eventuali collisioni ricevono alias distinti. Non è una trascrizione dei blocchi originali. Le provenienze e i testi dei documenti rimangono nel contesto documentale.
+
+
+### Comporre i testi dei documenti selezionati
+
+    from ddta_documentation import compose_document_text
+    documents = compose_document_text(selection, tree)
+    for document in documents:
+        print(document.record.project_path)
+        for section in document.sections:
+            print(section.title, section.text)
+
+selection e tree devono appartenere alla stessa navigazione catturata.
+Un insieme vuoto produce una tupla vuota. I testi non sono una nuova
+specificazione normativa: conservano le fonti originali. I fence di
+metadati DDTA e Turtle sono omessi; la vista RDF resta distinta.

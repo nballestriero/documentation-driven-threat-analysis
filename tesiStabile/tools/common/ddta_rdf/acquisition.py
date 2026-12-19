@@ -24,8 +24,13 @@ def _acquire_region(path: Path, region: TurtleRegion) -> RegionContribution:
     if unclosed:
         return RegionContribution(region, errors=(unclosed,),
                                   editing_triples=frozenset(graph))
+    bindings = tuple(sorted(
+        (str(prefix or ""), str(namespace))
+        for prefix, namespace in graph.namespaces()
+    ))
     return RegionContribution(region, frozenset(graph), locations,
-                              location_error=location_error)
+                              location_error=location_error,
+                              namespace_bindings=bindings)
 
 
 def acquire_source(path: Path, text: str, *,

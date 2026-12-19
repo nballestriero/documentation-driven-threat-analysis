@@ -5,6 +5,7 @@ import * as fs from 'fs';
 import { LanguageClient, LanguageClientOptions, ServerOptions } from 'vscode-languageclient/node';
 import { registerDocumentationCommands } from './documentation_commands';
 import { registerViewCommands } from './view_commands';
+import { registerContextAuthoring } from './context_authoring';
 
 let client: LanguageClient | undefined;
 
@@ -312,6 +313,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     registerDocumentationCommands(context, service);
     registerViewCommands(context, service);
+    registerContextAuthoring(context, service, root, watcher);
     const runCheck = async (): Promise<void> => {
         try {
             await checkSession(service, root, log);

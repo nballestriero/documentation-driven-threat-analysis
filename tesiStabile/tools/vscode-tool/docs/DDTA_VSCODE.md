@@ -346,7 +346,7 @@ indipendentemente dall'editor.
 |---|---|
 | VS-SETUP-01 | Installare in una directory persistente esterna ai sorgenti, con ambiente Python dedicato e client compilato; pubblicare il manifest soltanto dopo verifica delle dipendenze. |
 | VS-SETUP-02 | Acquisire il server Turtle dichiarato nel manifest, verificare SHA256 e mantenere il provider del fornitore fuori dal profilo DDTA. Rifiutare un binario non corrispondente. |
-| VS-SETUP-03 | Aprire un progetto valido con una release compatibile, i percorsi DDTA e il profilo isolato; l'utente decide se autorizzare il workspace. |
+| VS-SETUP-03 | Aprire un progetto valido con una release compatibile, i percorsi DDTA e il profilo isolato; configurare nel workspace la navigazione Markdown inEditor per i sorgenti della vista composta (VS-DOCS-44). L'utente decide se autorizzare il workspace. |
 | VS-SETUP-04 | Riaprire un progetto senza installare, scaricare o ricompilare; conservare le impostazioni quando già coerenti. |
 | VS-SETUP-05 | Rifiutare installazioni incompatibili, configurazioni non leggibili o percorsi non ammessi; consentire un controllo preliminare senza scritture nel progetto. |
 | VS-SETUP-06 | Preparare l'aggiornamento in una nuova release, pubblicarlo solo dopo verifica e mantenere il manifest precedente in caso di fallimento; riallineare le impostazioni all'apertura. |
@@ -484,6 +484,20 @@ separato. Qualificazione GUI ancora da eseguire.
 Verifiche: `tests/test_documentation_views.py`. Il servizio è operativo nel
 Language Server ed è collegato ai comandi dell'editor.
 
+### Contesto documentale interattivo: trasporto (DOC-05D)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-32 | Esporre albero, stati, padri, cicli e default dal servizio Context Selection nativo; versionare l'unico contratto per contesto, selezione e composizione, rifiutando contratti incompatibili. |
+| VS-DOCS-33 | Espandere rami e singoli percorsi sullo stesso albero e unire esplicitamente le visite, con i filtri e le prospettive esistenti. |
+| VS-DOCS-34 | Esporre provenienze per asserzione, regione, eventuali occorrenze e versione del buffer associata al token; non ricostruire coordinate nel Turtle generato. |
+| VS-DOCS-35 | Verificare token e revisione delle risposte, invalidare generazioni precedenti; in assenza di default risolto o RDF completo non presentare una composizione implicita. |
+
+Verifiche: test_documentation_views.py, test_context_protocol.py,
+extension/tests/test_view_flow.cjs. Gli eventi del pannello sono integrati
+nel controller dell'authoring contestuale (DOC-05E). I test di trasporto
+non sostituiscono il collaudo funzionale in VS Code.
+
 ### Interazione con le viste (VS-DOCS-28–31)
 
 | ID | Requisito |
@@ -496,3 +510,66 @@ Language Server ed è collegato ai comandi dell'editor.
 Verifiche: `extension/tests/test_view_flow.cjs` e
 `extension/tests/test_view_commands.cjs` (npm test). I test
 simulano le porte utente e trasporto. La qualificazione GUI resta distinta.
+
+
+### Primo authoring contestuale (DOC-05E.1)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-36 | Attivare esplicitamente una vista di albero documentale nativa, distinta dall'Explorer fisico, con gerarchia e anomalie restituite dal server; distinguere indicazione di inclusione e apertura sorgente. |
+| VS-DOCS-37 | Mostrare un unico documento Turtle virtuale di sola lettura a fianco del Markdown; seguire il documento originale corrente escludendo il focus della vista virtuale; rifiutare default irrisolti, RDF incompleto e risultati obsoleti. |
+| VS-DOCS-38 | Leggere la politica contestuale opzionale da documentation.context nel progetto, con quattro campi esatti: includeCurrent, includeAncestors, includeSiblings (booleani) e descendantsDepth (intero non negativo o null). In assenza del blocco si applica il default nativo DOC05-C02. Modifiche alla configurazione richiedono riapertura della sessione; nessuna selezione precedente viene pubblicata come corrente. |
+| VS-DOCS-39 | Invalidare subito la vista al cambiamento dei sorgenti e ricomporla automaticamente dopo inattività configurabile in VS Code (default 2000 ms; intervallo intero 250–30000 ms). Coalescere eventi buffer e file, cancellare ritardi e richieste obsolete su navigazione, refresh manuale e dispose; usare lo snapshot corrente anche non salvato, senza ripresentare una vista incompleta. |
+
+Test permanenti: extension/tests/test_context_authoring.cjs;
+test_documentation_views.py e test_context_protocol.py; il collaudo
+funzionale G4 richiede una sessione reale VS Code su progetto isolato.
+E.1c anticipa il ricalcolo durante editing. Pin e persistenza tra
+anchor/sessioni sono definiti in E.3.
+
+### Selezione interattiva (DOC-05E.2)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-40 | La checkbox agisce sul singolo documento. Azioni separate di inclusione/esclusione del ramo delegano l'espansione al servizio nativo. Il conteggio N/M comprende il nodo e i suoi discendenti; la spunta indica solo il nodo. Sono disponibili selezione di tutti i documenti indicizzati, svuotamento e ripristino del default. |
+| VS-DOCS-41 | Conservare la selezione manuale per lo stesso anchor anche durante invalidazione, modifiche del buffer e default irrisolto. Rimuovere e segnalare percorsi non più presenti senza aggiungere implicitamente nuovi documenti o rimappare rinominati. La composizione riceve l'insieme esatto, incluso Project Framing solo se esplicitamente selezionato in modalità manuale; niente RDF parziale. In modalità Follow il cambio di anchor ripristina il default. |
+
+Test permanenti: extension/tests/test_context_authoring.cjs e test_view_flow.cjs;
+G5 richiede anche il collaudo reale VS Code.
+
+### Selezione condivisa E.2/E.4
+
+DOC05-F04/F09: un solo albero con un'unica selezione di documenti
+condivisa tra composizione Turtle e composizione testuale.
+La vista testuale può filtrare le sezioni dei documenti selezionati
+senza modificare l'insieme dei documenti e senza un secondo selettore
+per documento. I due compositori restano indipendenti, alimentati
+dalla stessa selezione e revisione. Il Visualization Tool riceve
+unicamente il Turtle generato.
+
+
+### Pin e persistenza del contesto documentale (DOC-05E.3)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-42 | In modalità Pinned conservare l'insieme esatto della selezione risolta, anche se si apre un documento diverso o si perde il focus dell'editor Markdown. La selezione resta modificabile tramite gli stessi controlli E.2. L'indicatore del documento corrente è indipendente dalle spunte. Il ricalcolo automatico continua sullo snapshot corrente, senza RDF parziale. Unpin e Reset in modalità Pinned ripristinano Follow e il default dell'ultimo sorgente corrente (o il catalogo se assente). |
+| VS-DOCS-43 | Persistenza locale VS Code specifica del progetto, limitata ai percorsi confermati della selezione Pinned (anche vuota). Ripristino alla prima attivazione esplicita dell'authoring nel medesimo workspace; ricomposizione da sorgenti correnti senza anchor. Rifiutare contratti incompatibili; rimuovere percorsi scomparsi, segnalare la rimozione e aggiornare lo stato salvato. Unpin/Reset cancellano lo stato persistito. Non salvare Turtle, token, revisione o buffer. |
+
+Test permanenti: extension/tests/test_context_authoring.cjs,
+test_view_flow.cjs e test_context_protocol.py (stdio reale anchorless).
+Il gate G6 richiede anche il collaudo funzionale in VS Code, inclusa
+la ricarica della finestra con ripristino del pin.
+
+
+### Composizione testuale contestuale (DOC-05E.4)
+
+| ID | Requisito |
+|---|---|
+| VS-DOCS-44 | Aprire esplicitamente una vista Markdown composta read-only con gli stessi percorsi e revisione della selezione contestuale. Mantenere il renderer agganciato al documento virtuale anche durante la navigazione dei sorgenti, indipendentemente da Follow/Pinned. Identificare i documenti e le fonti; mantenere ordine della foresta, sezioni osservate e testi originali. Nessun file temporaneo nel progetto. Ricalcolo su selezione, Follow/Pinned, editing e refresh; niente pubblicazione di risposte obsolete. Testo disponibile anche con RDF incompleto. |
+| VS-DOCS-45 | Filtrare e ripristinare nella vista testuale i titoli delle sezioni realmente osservate (o regioni introduttive). La selezione dei documenti, il pin, il Turtle e la diagnostica non cambiano. Filtro locale alla sessione e non persistito. |
+| VS-DOCS-46 | Offrire layout compact predefinito e standard alternativo per la documentazione composta, configurabili tramite ddta.composedDocumentationLayout e commutabili durante la sessione. Variazioni di presentazione sul risultato testuale già acquisito, senza chiamate al server, effetti sulla selezione, RDF o filtri. Non alterare gli stili globali Markdown o i corpi originali. |
+
+La vista composta usa la Markdown Preview virtuale bloccata. I link
+relativi alla radice del workspace aprono i sorgenti nel medesimo ambiente,
+con la preferenza inEditor gestita dal lanciatore (VS-SETUP-03).
+Le verifiche automatiche e il collaudo funzionale restano distinti.

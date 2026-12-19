@@ -122,3 +122,18 @@ __all__ = [
     'ParentSchema', 'ProjectDocumentSchema', 'SchemaOrigin', 'SectionsSchema',
     'VerificationSchema', 'load_schema_document', 'load_schema_file',
 ]
+
+from .context_selection import (
+    ContextSelection, ContextStatus, DocumentTree, DocumentTreeNode, TreeStatus,
+    build_document_tree, select_default_context, select_tree_documents,
+)
+
+__all__ += [
+    "ContextSelection", "ContextStatus", "DocumentTree", "DocumentTreeNode",
+    "TreeStatus", "build_document_tree", "select_default_context",
+    "select_tree_documents",
+]
+
+from .text_view import TextDocument, TextSection, compose_document_text
+
+__all__ += ["TextDocument", "TextSection", "compose_document_text"]

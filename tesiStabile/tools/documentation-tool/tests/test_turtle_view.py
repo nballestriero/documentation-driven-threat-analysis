@@ -159,3 +159,26 @@ class TurtleViewTests(unittest.TestCase):
         with self.assertRaises(RdfQueryError):
             select_turtle_view(self.capture(self.branch(), (MR,)),
                                "SELECT * WHERE {?s ?p ?o}")
+
+    def test_export_uses_only_contributing_bindings(self) -> None:
+        """DOC-05C: reuse selected region metadata, not unrelated aliases."""
+        a = '@prefix ex: <https://example.invalid/a#> .\nex:S ex:p ex:O .'
+        b = '@prefix ex: <https://example.invalid/b#> .\nex:S ex:p ex:O .'
+        nav = self.index(
+            source("MR-001", ttl=fence(a)),
+            source("DEC-001-FUN", "MR-001", fence(a)),
+            source("MR-002", ttl=fence(b)),
+        )
+        context = self.capture(nav, (MR, DEC, OTHER_MR))
+        view = select_turtle_view(
+            context, "CONSTRUCT WHERE { <https://example.invalid/a#S> ?p ?o }"
+        )
+        triple, = view.triples
+        original = view.origins(triple)
+        self.assertEqual(len(original), 2)
+        text = export_turtle_view(view)
+        self.assertIn("@prefix ex: <https://example.invalid/a#>", text)
+        self.assertNotIn("https://example.invalid/b#", text)
+        self.assertEqual(set(Graph().parse(data=text, format="turtle")),
+                         {triple})
+        self.assertEqual(view.origins(triple), original)

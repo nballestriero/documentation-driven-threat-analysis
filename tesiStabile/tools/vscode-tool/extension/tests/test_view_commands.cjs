@@ -3,14 +3,14 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 
-const header = {token:'t', revision:42, scope:'complete', coverageComplete:true,
+const header = {contractVersion:1, token:'t', revision:42, scope:'complete', coverageComplete:true,
     unresolvedIdentityPaths:[]};
-const catalog = {...header,documents:[],categories:[],perspectives:[],
+const catalog = {...header,documents:[],cycles:[],defaultContext:null,categories:[],perspectives:[],
     excludedPaths:[],modelSources:['extra.ttl']};
-const source = {projectPath:'extra.ttl',uri:'file:///extra.ttl',role:'project',status:'ready',error:null};
+const source = {projectPath:'extra.ttl',uri:'file:///extra.ttl',role:'project',status:'ready',error:null,bufferVersion:null};
 const result = {...header,mode:'project',selection:null,sources:[source],rdfComplete:true,
     availableTripleCount:1,requiresPartialConfirmation:false,query:null,
-    turtle:'<urn:a> <urn:b> <urn:c> .\n',tripleCount:1,origins:[]};
+    turtle:'<urn:a> <urn:b> <urn:c> .\n',tripleCount:1,origins:[],assertionOrigins:[]};
 
 function uri(value) {
     return {scheme:value.scheme, path:value.path,
@@ -55,6 +55,7 @@ function fixture(answers, partial=false) {
         const {registerViewCommands}=require('../out/view_commands.js');
         registerViewCommands({subscriptions:[]},{
             async sendRequest(method,params) {
+                assert.equal(params.contractVersion,1);
                 if(method==='ddta/documentationViewContext') return catalog;
                 assert.equal(method,'ddta/documentationComposition');
                 if(partial && !params.allowPartial) return {...result,rdfComplete:false,

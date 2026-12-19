@@ -73,7 +73,10 @@ class EditorOpenTests(unittest.TestCase):
 
     def test_check_only(self):
         """VS-SETUP-03/05: validate without project or output writes."""
-        self.assertTrue(self.prepare(True)["settingsChangeRequired"])
+        result = self.prepare(True)
+        self.assertTrue(result["settingsChangeRequired"])
+        self.assertEqual(result["settings"]["markdown.preview.openMarkdownLinks"],
+                         "inEditor")
         self.assertFalse(self.settings.exists())
         self.assertEqual(list((self.root / "reports").iterdir()), [])
         self.assertEqual(len(self.calls), 2)
@@ -85,12 +88,35 @@ class EditorOpenTests(unittest.TestCase):
         first = self.prepare()
         self.assertEqual(setup.read_json(self.settings)["editor.fontSize"], 17)
         self.assertEqual(setup.read_json(self.settings)["ddta.python"], self.record["python"])
+        self.assertEqual(setup.read_json(self.settings)["markdown.preview.openMarkdownLinks"],
+                         "inEditor")
         before = self.settings.stat().st_mtime_ns
         self.assertFalse(self.prepare()["settingsChangeRequired"])
         self.assertEqual(before, self.settings.stat().st_mtime_ns)
         self.assertIn("--new-window", first["command"])
         self.assertEqual(len(self.calls), 6)
         self.assertTrue(all("--install-extension" not in call for call in self.calls))
+
+    def test_managed_markdown_navigation(self) -> None:
+        """VS-DOCS-44: configure local tabs, preserving other native settings."""
+        self.settings.parent.mkdir()
+        original = {"markdown.preview.openMarkdownLinks": "inPreview",
+                    "markdown.preview.fontSize": 19}
+        setup.publish_json(self.settings, original)
+        before = self.settings.read_bytes()
+        result = self.prepare(True)
+        self.assertTrue(result["settingsChangeRequired"])
+        self.assertEqual(self.settings.read_bytes(), before)
+        self.prepare()
+        configured = setup.read_json(self.settings)
+        self.assertEqual(configured["markdown.preview.openMarkdownLinks"],
+                         "inEditor")
+        self.assertEqual(configured["markdown.preview.fontSize"], 19)
+        self.assertFalse((Path(self.record["editorProfile"]) /
+                          "User/settings.json").exists())
+        previous = self.settings.stat().st_mtime_ns
+        self.assertFalse(self.prepare()["settingsChangeRequired"])
+        self.assertEqual(self.settings.stat().st_mtime_ns, previous)
 
     def test_invalid_settings(self):
         """VS-SETUP-05/07: unsupported JSONC and duplicates remain untouched."""

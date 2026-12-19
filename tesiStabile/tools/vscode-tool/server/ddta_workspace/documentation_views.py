@@ -11,16 +11,28 @@ from .positions import position
 if TYPE_CHECKING:
     from ddta_documentation import (
         DocumentNavigation, DocumentPerspective, DocumentRecord,
-        DocumentSelection, ReferenceConstraintCheck, NavigationResult,
+        DocumentSelection, DocumentTree, ReferenceConstraintCheck, NavigationResult,
         TurtleView,
     )
     from .workspace import Snapshot
+
+
+VIEW_CONTRACT_VERSION = 1
 
 
 def _fields(value: object, names: set[str]) -> None:
     """Require the current exact JSON contract, not silently ignored options."""
     if not isinstance(value, dict) or set(value) != names:
         raise ValueError(f"Expected fields: {', '.join(sorted(names))}")
+
+
+def _request(value: object, names: set[str]) -> None:
+    """Require the single current DOC-05D wire contract (VS-DOCS-32)."""
+    _fields(value, names | {"contractVersion"})
+    assert isinstance(value, dict)
+    if (type(value["contractVersion"]) is not int
+            or value["contractVersion"] != VIEW_CONTRACT_VERSION):
+        raise ValueError("Unsupported document view contract version.")
 
 
 def _strings(value: object) -> tuple[str, ...]:
@@ -108,26 +120,61 @@ def _selection(result: DocumentSelection | DocumentPerspective, root: Path) -> d
     }
 
 
-def _view_origins(view: TurtleView) -> list[dict]:
-    """Summarize retained original assertions by source, not generated lines."""
+def _range(text: str, span: tuple[int, int]) -> dict:
+    """Convert a verified native source interval to UTF-16 LSP coordinates."""
+    return {"start": position(text, span[0]), "end": position(text, span[1])}
+
+
+def _view_origins(view: TurtleView, versions: dict[Path, int | None]) -> tuple:
+    """Project native assertion evidence and its existing source summary.
+
+    Args:
+        view: Selected immutable RDF assertions with original provenance.
+        versions: Open-buffer versions from the same Workspace snapshot.
+
+    Returns:
+        Source summary and per-assertion evidence. Term labels describe
+        original acquired terms within this token, not exported line identities.
+    References:
+        DOC05-F07, VS-DOCS-26, VS-DOCS-34.
+    """
     counts: dict[str, int] = {}
     ranges: dict[str, dict[tuple[int, int], dict]] = {}
-    for triple in view.triples:
+    assertions = []
+    for triple in sorted(view.triples, key=lambda t: tuple(x.n3() for x in t)):
         origins = view.origins(triple)
         for path in {origin.source.project_path for origin in origins}:
             counts[path] = counts.get(path, 0) + 1
+        evidence = []
         for origin in origins:
             path = origin.source.project_path
             region = origin.contribution.region
             rdf = origin.source.rdf
             assert rdf is not None
-            ranges.setdefault(path, {})[(region.start, region.end)] = {
-                "start": position(rdf.text, region.start),
-                "end": position(rdf.text, region.end),
-            }
-    return [{"projectPath": path, "tripleCount": count,
-             "regions": [ranges[path][key] for key in sorted(ranges[path])]}
-            for path, count in sorted(counts.items())]
+            span = (region.start, region.end)
+            region_range = _range(rdf.text, span)
+            ranges.setdefault(path, {})[span] = region_range
+            evidence.append({
+                "projectPath": path,
+                "bufferVersion": versions[origin.source.path],
+                "region": region_range,
+                "occurrences": [
+                    {"subject": _range(rdf.text, item.subject),
+                     "predicate": _range(rdf.text, item.predicate),
+                     "object": _range(rdf.text, item.object)}
+                    for item in origin.occurrences
+                ],
+            })
+        assertions.append({
+            "terms": [term.n3() for term in triple],
+            "origins": evidence,
+        })
+    summary = [
+        {"projectPath": path, "tripleCount": count,
+         "regions": [ranges[path][key] for key in sorted(ranges[path])]}
+        for path, count in sorted(counts.items())
+    ]
+    return summary, assertions
 
 
 class DocumentationViews:
@@ -137,6 +184,7 @@ class DocumentationViews:
         self.workspace = workspace
         self._capture: DocumentationSnapshot | None = None
         self._navigation: DocumentNavigation | None = None
+        self._tree: DocumentTree | None = None
         self._token: str | None = None
 
     def _current(self, snapshot: Snapshot) -> DocumentationSnapshot:
@@ -146,17 +194,21 @@ class DocumentationViews:
             if captured is None:
                 raise ValueError("Document methodology is not enabled for this project.")
             if captured is not self._capture:
-                from ddta_documentation import build_document_navigation
+                from ddta_documentation import (
+                    build_document_navigation, build_document_tree,
+                )
 
                 self._navigation = build_document_navigation(
                     captured.index, scope=captured.scope,
                 )
+                self._tree = build_document_tree(self._navigation)
                 self._capture = captured
                 self._token = uuid4().hex
             return captured
         except Exception:
             self._capture = None
             self._navigation = None
+            self._tree = None
             self._token = None
             raise
 
@@ -168,21 +220,62 @@ class DocumentationViews:
 
     def _header(self, captured: DocumentationSnapshot) -> dict:
         assert self._navigation is not None
-        return {"token": self._token, "revision": captured.workspace.revision,
+        return {"contractVersion": VIEW_CONTRACT_VERSION,
+                "token": self._token, "revision": captured.workspace.revision,
                 "scope": captured.scope,
                 "coverageComplete": self._navigation.resolution.coverage_complete,
                 "unresolvedIdentityPaths": list(
                     self._navigation.resolution.unresolved_identity_paths)}
 
     def context(self, snapshot: Snapshot, params: dict) -> dict:
-        """Expose current paths and policy names for explicit user selection."""
-        _fields(params, set())
+        """Expose the native logical forest and optional default (DOC05-F02/03)."""
+        from ddta_documentation import select_default_context
+
+        _request(params, {"anchorPath"})
         captured = self._current(snapshot)
+        assert self._tree is not None
         schema = captured.index.schema
+        anchor = params["anchorPath"]
+        if anchor is not None and not isinstance(anchor, str):
+            raise ValueError("Expected an exact document path or null.")
+        default = None
+        if anchor is not None:
+            policy = self.workspace.config.documentation_context
+            if policy is None:
+                selection = select_default_context(self._tree, anchor)
+            else:
+                selection = select_default_context(
+                    self._tree, anchor,
+                    include_current=policy.include_current,
+                    include_ancestors=policy.include_ancestors,
+                    include_siblings=policy.include_siblings,
+                    descendants_depth=policy.descendants_depth,
+                )
+            default = {
+                "anchorPath": selection.anchor_path,
+                "status": selection.status,
+                "unresolvedPath": selection.unresolved_path,
+                "paths": [record.project_path
+                          for record in selection.selection.documents],
+            }
+        root = self.workspace.config.root
+        versions = {doc.path: doc.version for doc in captured.workspace.documents}
+        documents = []
+        for node in self._tree.nodes:
+            row = _document(node.record, root)
+            path = root.joinpath(*node.record.project_path.split("/"))
+            row.update(
+                parentPath=node.parent_path,
+                treeStatus=node.status,
+                parentChecks=[_edge(check) for check in node.parent_checks],
+                bufferVersion=versions[path],
+            )
+            documents.append(row)
         return {
             **self._header(captured),
-            "documents": [_document(r, self.workspace.config.root)
-                          for r in captured.index.documents],
+            "documents": documents,
+            "cycles": [list(cycle.project_paths) for cycle in self._tree.cycles],
+            "defaultContext": default,
             "categories": list(schema.categories),
             "perspectives": list(schema.common.perspectives),
             "excludedPaths": list(captured.index.excluded_paths),
@@ -194,13 +287,18 @@ class DocumentationViews:
         """Delegate union, walks, category filters and perspective to native APIs."""
         from ddta_documentation import (
             apply_document_perspective, resolve_document_natures,
-            select_documents, walk_documents,
+            select_documents, select_tree_documents, walk_documents,
         )
 
-        _fields(spec, {"paths", "walks", "categories",
+        _fields(spec, {"paths", "branches", "walks", "categories",
                        "includeProjectDocument", "perspective"})
         assert self._navigation is not None
+        assert self._tree is not None
         paths = _strings(spec["paths"])
+        branches = _strings(spec["branches"])
+        if branches:
+            expanded = select_tree_documents(self._tree, paths=paths, branches=branches)
+            paths = tuple(record.project_path for record in expanded.documents)
         categories = None if spec["categories"] is None else _strings(spec["categories"])
         if not isinstance(spec["walks"], list):
             raise ValueError("Expected an array of walks.")
@@ -224,11 +322,43 @@ class DocumentationViews:
 
     def selection(self, snapshot: Snapshot, params: dict) -> dict:
         """Return a navigable read-only result from an explicit selection."""
-        _fields(params, {"token", "selection"})
+        _request(params, {"token", "selection"})
         captured = self._require(snapshot, params["token"])
         selected = self._select(params["selection"])
         return {**self._header(captured),
                 **_selection(selected, self.workspace.config.root)}
+
+    def text_composition(self, snapshot: Snapshot, params: dict) -> dict:
+        """Project exact selected text on the same captured document revision."""
+        from ddta_documentation import compose_document_text, select_documents
+
+        _request(params, {"token", "paths"})
+        captured = self._require(snapshot, params["token"])
+        paths = _strings(params["paths"])
+        assert self._navigation is not None and self._tree is not None
+        selected = select_documents(self._navigation, paths=paths)
+        if set(paths) != {record.project_path for record in selected.documents}:
+            raise ValueError("Requested text paths differ from native selection.")
+        root = self.workspace.config.root
+        versions = {doc.path: doc.version for doc in captured.workspace.documents}
+        documents = []
+        for item in compose_document_text(selected, self._tree):
+            record = item.record
+            path = root.joinpath(*record.project_path.split("/"))
+            headings = record.document.find_headings(level=1)
+            documents.append({
+                **_document(record, root),
+                "heading": next((h.title for h in headings if not h.context), None),
+                "bufferVersion": versions.get(path),
+                "sections": [
+                    {"title": section.title, "text": section.text,
+                     "closingFence": section.closing_fence,
+                     "range": _range(record.document.source,
+                                     (section.span.start, section.span.end))}
+                    for section in item.sections
+                ],
+            })
+        return {**self._header(captured), "documents": documents}
 
     def composition(self, snapshot: Snapshot, params: dict) -> dict:
         """Compose and optionally query captured model RDF; never write a file."""
@@ -237,7 +367,7 @@ class DocumentationViews:
             export_turtle_view, select_turtle_view,
         )
 
-        _fields(params, {"token", "mode", "selection", "query", "allowPartial"})
+        _request(params, {"token", "mode", "selection", "query", "allowPartial"})
         captured = self._require(snapshot, params["token"])
         if type(params["allowPartial"]) is not bool:
             raise ValueError("allowPartial must be a boolean.")
@@ -262,22 +392,26 @@ class DocumentationViews:
             )
         else:
             raise ValueError("Expected documents mode or project mode without selection.")
+        versions = {doc.path: doc.version for doc in captured.workspace.documents}
         response = {
             **self._header(captured), "mode": params["mode"],
             "selection": _selection(selected, root) if selected is not None else None,
             "sources": [{"projectPath": s.project_path, "uri": s.path.as_uri(),
                          "role": s.role, "status": s.status,
+                         "bufferVersion": versions.get(s.path),
                          "error": s.rdf.error if s.rdf is not None else
                          "Shared RDF contribution unavailable."}
                         for s in context.sources],
             "rdfComplete": context.rdf_complete,
             "availableTripleCount": len(context.available_triples),
             "requiresPartialConfirmation": not context.rdf_complete and not params["allowPartial"],
-            "query": query, "turtle": None, "tripleCount": None, "origins": [],
+            "query": query, "turtle": None, "tripleCount": None,
+            "origins": [], "assertionOrigins": [],
         }
         if response["requiresPartialConfirmation"]:
             return response
         view = select_turtle_view(context, query, allow_partial=params["allowPartial"])
+        origins, assertions = _view_origins(view, versions)
         response.update(turtle=export_turtle_view(view), tripleCount=len(view.triples),
-                        origins=_view_origins(view))
+                        origins=origins, assertionOrigins=assertions)
         return response

@@ -403,7 +403,9 @@ SHA256 del percorso risolto con `casefold()` su Windows.
 duplicate e costanti numeriche non standard; non tenta una correzione
 silenziosa. Il merge conserva i valori non gestiti e aggiorna solo
 `ddta.python`, `ddta.externalServer`, `ddta.externalRoot`, `ddta.reportRoot`
-e `ddta.startupCheck`. Se i valori coincidono non riscrive il file. Se
+`ddta.startupCheck` e `markdown.preview.openMarkdownLinks` (inEditor,
+VS-DOCS-44). Quest'ultima chiave riguarda il workspace, non il profilo User.
+Se i valori coincidono non riscrive il file. Se
 occorre scrivere usa `publish_json()`; la formattazione può cambiare.
 `-CheckOnly` non crea output, non modifica impostazioni e non lancia la
 finestra; effettua comunque controlli di lettura e interroga la lista delle
@@ -416,7 +418,7 @@ estensioni. L'avvio usa il percorso dell'estensione compilata e i parametri
 | Requisiti | Verifica automatica |
 |---|---|
 | VS-SETUP-01/02/06/07 | `tests/test_editor_setup.py` (5 casi) |
-| VS-SETUP-03/04/05/07 | `tests/test_editor_open.py` (6 casi) |
+| VS-SETUP-03/04/05/07 | `tests/test_editor_open.py` (7 casi) |
 
 I test utilizzano filesystem temporanei e sostituti delle utility esterne;
 la prova Windows reale è distinta. Il collaudo del 16 dicembre 2026 ha
@@ -598,22 +600,34 @@ positions.py. La richiesta non acquisisce nuovi documenti da disco, non
 genera ID e non modifica sorgenti; la revisione normativa viene verificata
 dal servizio condiviso. I due validatori rimangono indipendenti.
 
-### Protocollo delle viste documentali (DOC-04E4.1)
+### Protocollo delle viste documentali (DOC-05D, contractVersion=1)
 
 DocumentationViews usa il capture di DocumentationWorkspace e mantiene
-una vista di navigazione nativa per l'identità di quello snapshot. Il
+una vista di navigazione e il corrispondente albero nativo per l'identità di quello snapshot. Il
 coordinatore riusa il refresh che preserva i buffer e verifica la
 configurazione. Non ci sono algoritmi di visita o composizione nel server.
 
-- `ddta/documentationViewContext`, parametri vuoti: restituisce token,
+Tutte le richieste e le risposte hanno contractVersion=1. I campi
+richiesti sono esatti: versioni mancanti, incompatibili e opzioni sconosciute
+sono rifiutate. Non è mantenuto il precedente contratto non versionato.
+
+- `ddta/documentationViewContext`, anchorPath (percorso logico esatto o null): restituisce token,
   revision, scope, coverageComplete (copertura identitaria documentale),
   unresolvedIdentityPaths, documents (percorsi e URI esatti), categories,
-  perspectives, excludedPaths e modelSources.
+  perspectives, excludedPaths e modelSources. Ogni document espone parentPath,
+  treeStatus, parentChecks e bufferVersion; cycles conserva i cicli rilevati.
+  defaultContext è null se anchorPath è null, altrimenti contiene anchorPath,
+  status (ready, unresolved, not-applicable), unresolvedPath e paths
+  selezionati dal servizio nativo secondo la politica attiva del progetto. Un percorso sconosciuto è rifiutato.
+  Un anchor non applicabile o irrisolto non comporta composizione implicita.
 - `ddta/documentationSelection`, token e selection: il contratto di
-  selection contiene paths (array), walks (array di oggetti seeds,
+  selection contiene paths (array), branches (array di radici dei rami), walks (array di oggetti seeds,
   direction, maxDepth), categories (array o null), includeProjectDocument
   (booleano) e perspective (nome dichiarato o null). Le visite sono
-  indipendenti e la loro unione e i filtri sono nativi.
+  indipendenti e la loro unione e i filtri sono nativi. Le radici dei rami
+  sono espanse da select_tree_documents sul medesimo albero; si uniscono
+  ai paths prima dei filtri e della prospettiva. Non diventano implicitamente
+  semi delle visite esplicite.
   Il risultato contiene items con ruolo, inclusione, esclusione, natura,
   contributi delle visite, contextFor; walks e contextWalks riportano
   percorsi, distanze, confini e riferimenti seguiti o bloccati con
@@ -623,8 +637,10 @@ configurazione. Non ci sono algoritmi di visita o composizione nel server.
   null), allowPartial (booleano). Il risultato contiene selection (o
   null), sources (URI, ruolo, stato, errore), rdfComplete,
   availableTripleCount, requiresPartialConfirmation, query, turtle,
-  tripleCount, origins. Se una sorgente inclusa è incompleta e non è
-  stato espresso opt-in, turtle e tripleCount sono null e origins è vuoto:
+  tripleCount, origins, assertionOrigins. Ogni source espone bufferVersion (null
+  se non aperta). Se una sorgente inclusa è incompleta e non è
+  stato espresso opt-in, turtle e tripleCount sono null e origins e
+  assertionOrigins sono vuoti:
   non si esegue neppure la query. Il consumatore può confermare e ripetere
   esattamente la richiesta con allowPartial=true e lo stesso token.
 
@@ -642,8 +658,22 @@ regioni originali che contribuiscono. Una tripla può avere più sorgenti:
 la somma dei conteggi non è necessariamente il totale del grafo. Non si
 associa una riga del Turtle serializzato a una tripla originale: prefissi,
 ordine e label dei blank node sono presentazione. Il modello nativo
-mantiene l'evidenza per tripla; il trasporto espone il riepilogo per
-sorgente e regione. I comandi UI riutilizzano esclusivamente questo trasporto.
+mantiene l'evidenza per tripla; assertionOrigins contiene terms (tre forme N3
+dei termini originali, non dei label canonicalizzati) e origins con
+projectPath, bufferVersion, region e occurrences. Ogni occurrence ha subject,
+predicate e object come intervalli LSP UTF-16 verificati. Le costruzioni senza
+posizioni puntuali hanno occurrences vuoto e conservano la regione.
+I termini dei blank node sono significativi soltanto entro il token.
+Il riepilogo per sorgente resta disponibile. Le coordinate non vanno applicate
+a un'altra revisione.
+
+Il client verifica versione, token e revision delle risposte; prima di una
+nuova anteprima ricontrolla il token corrente. ContextViewRequests consente
+la richiesta del default senza wizard e invalida le generazioni precedenti;
+l'adattatore E.1 chiama invalidate quando cambia il contesto.
+Il consumer non interpreta YAML, RDF o gerarchia e non crea una cache
+alternativa dei buffer. Le verifiche DOC-05D sono headless; il cablaggio degli
+eventi dell'editor è introdotto in DOC-05E.1, con qualificazione GUI separata.
 
 ### Adattatore UI delle viste (DOC-04E4.2)
 
@@ -679,3 +709,163 @@ soltanto il file, senza riutilizzare intervalli di testo obsoleti.
 I test Node esercitano il flusso con porte simulate e l'adattatore
 con un mock dell'API VS Code; la compilazione verifica i tipi. Non sostituiscono il collaudo
 manuale della GUI sulla distribuzione installata.
+
+
+### DOC-05E.1 — Presentazione nativa dell'albero e del default
+
+context_authoring.ts è un Adapter dell'estensione, registrato sullo stesso
+LanguageClient e FileSystemWatcher. Riusa ContextViewRequests: la generazione
+è invalidata sincronicamente per cambio del sorgente o modifica dei buffer.
+Un ticket di presentazione impedisce che una richiesta già conclusa
+aggiorni una vista successivamente invalidata. L'albero usa parentPath e
+treeStatus già proiettati dal server; non risolve relazioni. Il provider
+virtuale ddta-context espone una singola URI Context.ttl read-only, separata
+dai documenti reali e dalle anteprime statiche ddta-view.
+L'apertura dei nodi usa URI originali dopo una verifica di appartenenza
+corrente; non applica coordinate precedenti. Il cambio documento segue
+il nuovo anchor e ignora il focus del virtuale. L'editing in E.1 sostituisce
+il contenuto valido con un commento di stato esplicito, non con un risultato
+parziale; la riattivazione manuale o il cambio documento ricalcola il
+default subito, mentre E.1c aggiunge il ricalcolo differito dopo editing.
+Le spunte diventano interattive in E.2. I test mock non qualificano
+disposizione dei gruppi o comportamento grafico reale.
+
+### DOC-05E.1b — Configurazione della politica contestuale
+
+ProjectConfig.load usa il caricatore YAML del progetto già esistente.
+DocumentationContextPolicy è un record immutabile con i quattro campi
+validati; se context è assente, il server delega al default nativo.
+DocumentationViews passa i parametri a select_default_context senza
+calcolare relazioni nel server o nel client. Il controllo esistente
+_refresh_authoring rifiuta una configurazione modificata a sessione
+aperta. La politica non modifica DocumentSelection, la composizione
+RDF o le diagnostiche. Il contratto wire conserva forma, campi e
+contractVersion=1: paths è sempre il risultato della politica attiva,
+non una lista normativa fissa.
+
+### DOC-05E.1c — Debounce e ciclo di vita (VS-DOCS-39)
+
+ContextAuthoring usa un unico timer standard dell'estensione, senza
+servizio di parsing, composizione o watcher aggiuntivo. scheduleRefresh
+riusa invalidate e quindi annulla timer, generazione ContextViewRequests
+e ticket di presentazione prima di programmare una nuova richiesta.
+Il timer conserva l'identità dell'anchor; refresh, cambio sorgente,
+riattivazione manuale e dispose lo cancellano. La callback usa il flusso
+refresh esistente, o catalogue senza anchor. Il ritardo si legge dalla
+configurazione VS Code ad ogni evento. Non è introdotto un polling.
+La chiusura dell'anteprima non viene annullata da un refresh automatico
+dopo che l'anteprima è stata mostrata. Le garanzie di token/revisione,
+RDF completo e provenienza sono invariate. I test simulano il tempo,
+incluso un risultato precedente in ritardo; il collaudo editor resta
+separato.
+
+
+### DOC-05E.2 — Stato della selezione (VS-DOCS-40/41)
+
+ContextAuthoring mantiene l'intenzione manuale indipendentemente
+dall'output RDF: insieme base di percorsi e azioni ordinate ancora
+da risolvere. Le checkbox native, con manageCheckboxStateManually,
+non propagano azioni agli altri nodi. Il provider usa parentPath già
+proiettato dal server solo per il conteggio visivo del ramo; non
+implementa una politica di selezione o un nuovo indice.
+
+ContextViewRequests.refreshContext riusa la richiesta nativa di contesto;
+risolve il default o applica l'intenzione manuale ai percorsi osservati.
+L'espansione di un ramo delega a ddta/documentationSelection. Le azioni
+sono risolte in ordine; generazione e token rendono innocue le risposte
+obsolete. La composizione riceve percorsi esatti e allowPartial=false;
+il risultato viene verificato rispetto all'insieme richiesto. Solo una
+pubblicazione corrente conferma lo stato risolto e svuota le azioni.
+Una selezione manuale non dipende dal successo della composizione RDF.
+
+ContextView.selection conserva l'insieme risolto e la modalità, con lo
+snapshot contestuale della stessa richiesta. Costituirà l'ingresso
+comune alla vista testuale E.4, senza introdurre un secondo albero.
+I filtri delle sezioni resteranno locali a quella vista. Nessuna modifica
+a contratti LSP, servizi Python, parser, motori o Visualization Tool.
+
+
+### DOC-05E.3 — Modalità Follow/Pinned e persistenza (VS-DOCS-42/43)
+
+ContextAuthoring separa activeAnchor (editor) da anchor (contesto Follow).
+La modalità Pinned usa la stessa ManualContextSelection E.2 e una cattura
+nativa con anchorPath=null; ContextViewRequests richiede un'intenzione
+esplicita in questo caso, rifiuta un default implicito e verifica token,
+revisione, insieme dei percorsi e completezza RDF come in E.2.
+Il cambio di editor aggiorna solo il marcatore current durante il pin:
+non annulla il debounce o la ricomposizione in corso. L'uscita dal pin
+invalida generazioni e ticket prima del ritorno a Follow.
+
+Persistenza tramite ExtensionContext.workspaceState (Memento), con chiave
+ddta.contextPin: seguita dal percorso assoluto del progetto. Contratto
+locale StoredPin: oggetto con esattamente contractVersion=1 e paths,
+array di percorsi canonici relativi distinti, ordinati. L'assenza del
+record equivale a Follow; un array vuoto è un pin valido. Versioni o
+forme incompatibili vengono ignorate con avviso. Nessun fallback o
+migrazione a un altro contratto, nessuna persistenza dell'output RDF.
+Il ripristino avviene alla prima attivazione esplicita della vista;
+la riconciliazione con il catalogo è quella già implementata in E.2.
+
+Le scritture Memento vengono serializzate e solo le selezioni risolte
+da una cattura corrente vengono persistite; aggiornamenti identici
+non riscrivono lo stato. Unpin accoda la cancellazione dopo eventuali
+scritture precedenti. Gli errori di persistenza vengono notificati senza
+alterare la selezione operativa. Nessuna modifica al protocollo LSP,
+ai servizi Python o al Visualization Tool. La vista E.4 riceve
+la medesima ContextView.selection, indipendentemente da Follow/Pinned.
+
+
+### DOC-05E.4 — Composizione testuale (VS-DOCS-44/45)
+
+Nuova operazione additiva ddta/documentationTextComposition sul medesimo
+contratto versionato: richiesta con campi esatti contractVersion=1, token
+e paths (array di percorsi logici esatti). Risposta con ViewHeader e
+documents in preorder: campi documentali già usati nella proiezione
+documentale, heading (primo H1 root o null), bufferVersion e sections
+(array di title o null, text, closingFence o null, range UTF-16 del corpo
+originale). La cattura e la selezione native sono riutilizzate. La
+risposta non contiene RDF e non invoca il compositore Turtle.
+
+ContextTextView è adapter di presentazione su una URI virtuale
+ddta-context-text:/Documentation.md, con la preview Markdown nativa
+bloccata tramite markdown.showLockedPreviewToSide. Il lock impedisce
+al renderer nativo di seguire il sorgente corrente; non blocca il buffer
+virtuale né la selezione DDTA. È indipendente dal pin Follow/Pinned.
+In caso di errore nell'apertura resta disponibile il Markdown virtuale,
+senza aprire una preview dinamica.
+Il controller ContextAuthoring passa il ContextView corrente; il
+client verifica token, revisione, insieme dei percorsi e URI. Il
+fallimento di composizione RDF non pubblica Turtle e non impedisce
+una proiezione testuale della selezione ancora corrente. Le generazioni
+della vista testuale rifiutano risposte tardive. Il filtro è locale al
+risultato strutturato, non richiede selezione, parsing o chiamate server.
+Aprire l'anteprima non modifica l'anchor. Le etichette generate sono
+distinte dai corpi Markdown originali. I link relativi interni e le
+risorse dei singoli file non vengono riscritti nella prima versione.
+
+Test permanenti: test_context_authoring.cjs, test_view_flow.cjs e
+test_context_protocol.py (stdio reale; buffer non salvato, token obsoleto,
+RDF non valido). Il test editor reale resta distinto.
+
+
+#### Layout della documentazione composta (VS-DOCS-46)
+
+renderText supporta compact (titolo H3 collegato al sorgente, etichetta
+sezione in grassetto, separatore tra documenti e riepilogo breve) e standard
+(H1/H2 con link sorgente separato). Entrambe le modalità usano lo stesso
+TextComposition, mantengono i testi e il lock di Documentation.md.
+ContextTextView mantiene il layout come stato di presentazione: il
+comando Toggle Composed Documentation Layout cambia lo stato solo per
+la sessione e richiama renderCapture. Il listener di configurazione
+ddta.composedDocumentationLayout aggiorna la preferenza a vista aperta.
+Non vengono eseguite richieste JSON-RPC, né CSS globali o parsing dei
+corpi Markdown. La preferenza non modifica la persistenza del pin.
+
+I link generati da DDTA usano sourceLink in context_text.ts: costruisce
+un percorso root-relative dalla projectPath osservata e codificata
+per segmento (un solo workspace richiesto dall'attivazione DDTA).
+Rifiuta segmenti non validi, traversal e URI di origine non file. Non
+modifica l'URI del contratto né i link nel testo sorgente. Non invoca
+URI esterne vscode://file o command:; la navigazione dall'albero resta
+sempre disponibile. L'apertura dal buffer virtuale nel tab del medesimo
+workspace è un criterio GUI G6T, non simulato dai test del formatter.

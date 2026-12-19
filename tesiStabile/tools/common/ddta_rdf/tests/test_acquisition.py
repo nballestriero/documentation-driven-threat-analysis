@@ -154,3 +154,31 @@ class AcquisitionTests(unittest.TestCase):
             acquire_source(self.path.with_suffix('.ttl'), '', markdown=parse_text(''))
         self.assertFalse(acquire_source(self.path.with_suffix('.txt'), '').complete)
         self.assertTrue(acquire_source(self.path, '# no Turtle').complete)
+
+    def test_namespace_snapshots(self) -> None:
+        """RDF-E03: effective bindings are acquired per closed region."""
+        first = '@prefix ex: <urn:first:> .\nex:a ex:p ex:b .'
+        second = '@prefix : <urn:second:> .\n:a :p :b .'
+        source = acquire_source(self.path, fence(first) + fence(second))
+        self.assertTrue(source.complete, source.error)
+        self.assertEqual(source.contributions[0].namespace_bindings,
+                         (("ex", "urn:first:"),))
+        self.assertEqual(source.contributions[1].namespace_bindings,
+                         (("", "urn:second:"),))
+        self.assertEqual(len(source.contributions[0].occurrences), 1)
+        plain = acquire_source(self.path, fence(SIMPLE))
+        self.assertEqual(plain.contributions[0].namespace_bindings, ())
+
+    def test_namespace_fallback_and_invalid(self) -> None:
+        """RDF-E03: fallback retains hints; incomplete regions do not."""
+        body = '@prefix ex: <urn:first:> .\nex:a ex:p ex:b .'
+        with patch('ddta_rdf.parser.LocatedParser', side_effect=RuntimeError):
+            source = acquire_source(self.path, fence(body))
+        self.assertTrue(source.complete)
+        self.assertEqual(source.contributions[0].namespace_bindings,
+                         (("ex", "urn:first:"),))
+        for text in (fence(body + "\nunknown:x ex:p ex:b ."),
+                     "```turtle\n" + body):
+            source = acquire_source(self.path, text)
+            self.assertFalse(source.complete)
+            self.assertEqual(source.contributions[0].namespace_bindings, ())

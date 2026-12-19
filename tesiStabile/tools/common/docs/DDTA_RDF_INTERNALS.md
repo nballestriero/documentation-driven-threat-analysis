@@ -44,8 +44,8 @@ documentale delle viste o la visualizzazione.
 ## Query Service ed Export Service
 
 `query.py` e `export.py` sono due Adapter indipendenti di RDFLib,
-esposti dalla medesima Facade `ddta_rdf`. Entrambi ricevono soltanto
-triple, non percorsi, documenti o indici. `query.py` prepara la query
+esposti dalla medesima Facade `ddta_rdf`. Entrambi ricevono triple, non percorsi, documenti o indici.
+L’export può ricevere anche i binding effettivi delle regioni acquisiti. `query.py` prepara la query
 mediante RDFLib e visita ricorsivamente l'algebra tradotta con una
 lista esplicita di operatori locali supportati. Non analizza il testo
 con regex per riconoscere parole riservate. La qualificazione delle
@@ -60,7 +60,7 @@ Turtle standard e riparsa soltanto il testo appena generato in memoria.
 Il confronto per isomorfismo evita di confondere i nomi dei blank node
 con il loro significato. Un'alterazione lessicale di un termine RDF
 può impedire l'esportazione; non viene sostituita silenziosamente.
-La serializzazione non è un formato canonico. Le API non assumono
+La serializzazione non è un formato canonico di scambio stabile tra versioni RDFLib. Le API non assumono
 responsabilità di scrittura su disco, rendering o gestione delle risorse.
 
 Le verifiche RDF-Q01–03 e RDF-E01–02 sono in
@@ -68,3 +68,19 @@ Le verifiche RDF-Q01–03 e RDF-E01–02 sono in
 prima della valutazione, risultati vuoti, nuovi termini e triple
 sintetizzate, esportazione con blank node, datatype, lingua e Unicode,
 e serializzazioni non equivalenti.
+
+## DOC-05C — RDF-E03
+
+Il parser usa grafi regionali senza namespace preinstallati; il fallback
+ordinario ha lo stesso comportamento. Il contributo chiuso e valido
+conserva `namespace_bindings` come tupla ordinata di coppie prefisso/IRI
+effettivi. Non rappresenta la storia delle direttive e non serve alla
+risoluzione delle triple già acquisite. Nessun binding da regioni invalide
+o aperte. `serialize_turtle` riceve opzionalmente questi binding; ordina
+le coppie, usa un alias per namespace e in caso di collisione assegna
+suffissi numerici senza occupare alias esplicitamente offerti. Canonicalizza
+i blank node soltanto nel grafo distaccato con RDFLib; inserisce le triple
+in ordine stabile e delega la resa al serializzatore standard. Resta
+obbligatorio l'isomorfismo rispetto alle triple originali. La forma
+letterale esatta del sorgente non è un contratto di esportazione.
+I test RDF-E03 sono in test_acquisition.py e test_query_export.py.

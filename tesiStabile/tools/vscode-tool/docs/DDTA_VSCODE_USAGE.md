@@ -88,7 +88,7 @@ sorgente e i seguenti file nella radice del progetto:
 |---|---|---|
 | `ddta-project.yaml` | Identità, framework, fonti, ontologie e conoscenza normativa | Autore del progetto |
 | `analysis-profile.yaml` | Motori, attivazione, timeout e opzioni | Autore del progetto |
-| `.vscode/settings.json` | Impostazioni tecniche VS Code; cinque chiavi DDTA gestite dal lanciatore | Lanciatore e utente per le altre impostazioni |
+| `.vscode/settings.json` | Impostazioni tecniche VS Code; sei chiavi gestite dal lanciatore (cinque DDTA e una Markdown) | Lanciatore e utente per le altre impostazioni |
 | `installation.json` | Contratto dell'ambiente attivo, nella directory di installazione (non nel progetto) | Installatore |
 
 Per esempio, per un progetto minimale con sola ontologia CORE, copiare il
@@ -140,7 +140,11 @@ Per riaprire lo stesso progetto, chiudere la precedente finestra DDTA e
 ripetere il comando. Non vengono effettuati download, compilazioni o
 installazioni. Il lanciatore aggiorna le impostazioni soltanto se necessario;
 `settingsChangeRequired: false` indica che erano già allineate. Non modifica
-le fonti o le configurazioni semantiche. Conserva le altre chiavi di
+le fonti o le configurazioni semantiche. La preferenza Markdown gestita
+`markdown.preview.openMarkdownLinks` viene impostata a `inEditor` nel
+workspace DDTA anche se prima valeva inPreview. Questo riguarda tutte
+le preview Markdown di quel workspace, non la configurazione User.
+Conserva le altre chiavi di
 `settings.json`, ma riserializza il JSON quando deve modificarlo: non conserva
 necessariamente la formattazione. Attualmente accetta soltanto un oggetto
 JSON rigoroso, senza commenti JSONC, virgole finali o chiavi duplicate.
@@ -344,7 +348,7 @@ Per esaminare la configurazione tecnica prodotta dal lanciatore usare
 `-CheckOnly`, che stampa i percorsi, le impostazioni gestite e gli argomenti
 di avvio senza scriverli. La procedura manuale equivalente, utilizzando
 un'installazione già verificata, consiste nel leggere il manifest, impostare
-le cinque chiavi riportate dal controllo e invocare `code` con profilo e
+le sei chiavi riportate dal controllo e invocare `code` con profilo e
 estensioni isolati. Per esempio, nella sessione PowerShell dell'Avvio rapido:
 
 ```powershell
@@ -353,9 +357,10 @@ $installation = Get-Content -LiteralPath `
 & "$scripts\Open-DDTAProject.ps1" -ProjectRoot $project -CheckOnly
 ```
 
-Le cinque chiavi da riportare in `.vscode/settings.json` sono
+Le sei chiavi da riportare in `.vscode/settings.json` sono
 `ddta.python`, `ddta.externalServer`, `ddta.externalRoot`,
-`ddta.reportRoot` e `ddta.startupCheck` (false). Usare i valori assoluti
+`ddta.reportRoot`, `ddta.startupCheck` (false) e
+`markdown.preview.openMarkdownLinks` (inEditor). Usare i valori assoluti
 mostrati dal controllo, preservando le altre impostazioni; per le due
 radici di output creare le directory indicate, esterne al progetto e al
 framework. Non copiare letteralmente percorsi di un'altra installazione.
@@ -625,6 +630,14 @@ distinto. Non si genera Mermaid.
 
 #### Comporre Turtle
 
+Il trasporto DOC-05D (contractVersion=1) espone anche albero logico, default,
+selezione di rami e provenienze per asserzione; il primo pannello contestuale
+è disponibile in DOC-05E.1 (vedi sotto). I comandi e i dialoghi esistenti
+restano disponibili, verificano nuovamente token e revisione prima di aprire
+una nuova anteprima e rifiutano una risposta relativa a una cattura mutata.
+Aggiornare congiuntamente server e sorgenti dell'estensione; non usare un
+client precedente con il nuovo protocollo.
+
 1. Scegliere **DDTA: Compose Turtle**.
 2. Selezionare la modalità: documenti/perspettiva oppure tutte le
    sorgenti model (anche TTL autonomi).
@@ -653,3 +666,160 @@ Se il percorso non è più osservato è necessario rigenerare la vista.
 Non ci sono scritture automatiche, esportazione su file o report grafici.
 La copia manuale del Turtle è possibile come testo; l'anteprima virtuale
 non è una sorgente del progetto e non viene analizzata dal Language Server.
+
+
+### DOC-05E.1 — Attivare l'authoring contestuale
+
+Aprire un documento Markdown indicizzato DDTA, preferibilmente una
+Decision. Dalla Command Palette eseguire DDTA: Open Contextual Authoring.
+L'Explorer mostra la sezione DDTA Documents, con il documento corrente
+distinto dai documenti inclusi automaticamente. Context.ttl appare
+affiancato, in sola lettura. Cliccare un altro nodo per aprire il Markdown
+originale e osservare il nuovo default; l'apertura non equivale a una spunta.
+Le checkbox sono interattive da E.2 (vedi sotto). Raggiungere l'albero
+dal normale Explorer se è nascosto. La vista viene invalidata subito
+dopo una modifica e ricalcolata automaticamente (E.1c, vedi sotto).
+Il comando rimane disponibile per un aggiornamento immediato. Non
+modificare il Turtle virtuale né includerlo nelle sorgenti di progetto.
+
+### DOC-05E.1b — Configurare il contesto iniziale
+
+Il default è rivisto dopo il collaudo: include il documento aperto, tutti
+gli antenati, i fratelli diretti e i figli diretti. Per scegliere una
+politica diversa modificare il file ddta-project.yaml del progetto:
+
+    documentation:
+      scope: complete
+      context:
+        includeCurrent: true
+        includeAncestors: true
+        includeSiblings: true
+        descendantsDepth: 1
+
+Il blocco context è opzionale; quando presente richiede tutti e quattro
+i campi. I primi tre sono booleani; descendantsDepth vale 0 per nessun
+discendente, 1 per soli figli, 2 per figli e nipoti, null per tutti.
+Per ricostruire il solo contesto esterno impostare includeCurrent: false
+e descendantsDepth: 0. Le radici non sono fratelli; Project Framing
+e le catene irrisolte conservano lo stato esplicito precedente.
+Salvare la configurazione e riaprire la sessione DDTA (Reload Window).
+Le indicazioni dell'albero distinguono corrente e incluso, anche
+quando coincidono; la selezione manuale può sovrascrivere il default.
+
+### DOC-05E.1c — Aggiornamento automatico
+
+Dopo una modifica a un buffer o un evento sui file del workspace,
+il pannello mostra immediatamente uno stato di attesa anziché il
+Turtle precedente. Dopo 2 secondi dall'ultimo evento ricompone
+lo snapshot corrente, anche con buffer non salvati. Il ritardo è
+configurabile nelle impostazioni VS Code:
+
+    "ddta.contextRefreshDelayMs": 2000
+
+Il valore è espresso in millisecondi, intero tra 250 e 30000;
+valori non validi usano il default. Il comando Open Contextual
+Authoring forza l'aggiornamento immediato. Il cambio documento
+annulla il ritardo precedente e aggiorna subito il nuovo contesto.
+Se il Turtle selezionato non è valido, nessuna composizione parziale
+è implicita; correggendo il sorgente il pannello si aggiorna da solo.
+Una scheda di anteprima già chiusa non viene riaperta durante un
+aggiornamento automatico; il comando manuale può riaprirla. La
+ricarica della finestra rimane necessaria per modifiche alla
+configurazione di progetto, distinta dalle modifiche dei documenti.
+
+
+### DOC-05E.2 — Selezionare i documenti una sola volta
+
+Nell'albero DDTA Documents la checkbox include o esclude soltanto il
+documento corrispondente; cliccare sul nome apre invece il sorgente.
+Su un nodo con figli, il menu contestuale offre DDTA: Include Document and Descendants
+ed DDTA: Exclude Document and Descendants: agiscono sul nodo e su tutti i discendenti.
+La descrizione branch N/M indica quanti documenti del ramo sono inclusi,
+anche se la checkbox del nodo non è spuntata.
+
+Nel menu della vista (tre puntini) usare Select All Context Documents,
+Clear Context Selection o Reset Context to Default. Tutti significa tutti
+i documenti indicizzati nell'albero, non tutte le sorgenti del workspace.
+Reset torna alla politica in ddta-project.yaml. Una modifica manuale
+ricompone immediatamente; l'editing continua a usare il ritardo E.1c
+senza azzerare le spunte. La selezione sopravvive anche a un errore
+Turtle temporaneo; nessuna vista RDF parziale è implicita. I percorsi
+scomparsi sono rimossi e segnalati; i nuovi documenti non sono inclusi
+implicitamente in modalità manuale. In modalità Follow un nuovo anchor torna al default.
+Per conservare la selezione durante la navigazione usare il pin E.3.
+
+Queste spunte costituiranno l'unica selezione documentale anche per la
+vista testuale E.4; essa potrà filtrare le sezioni, senza cambiare
+la selezione dei documenti o il Turtle.
+
+
+### DOC-05E.3 — Bloccare e ripristinare il contesto
+
+Nell'intestazione DDTA Documents il comando DDTA: Pin Context Selection
+blocca la selezione corrente (anche vuota, purché risolta). La descrizione
+della vista diventa Pinned. Aprire altri documenti non modifica le spunte
+o il Turtle; il marcatore current segue invece il sorgente in modifica.
+Il pin non congela i contenuti: le modifiche continuano a ricomporre il
+Turtle dopo il ritardo E.1c. Si possono cambiare le checkbox, includere
+rami, selezionare tutti o svuotare la selezione mentre è bloccata.
+
+Dopo Reload Window o riapertura dello stesso progetto nello stesso
+profilo VS Code, eseguire DDTA: Open Contextual Authoring: il pin
+viene ripristinato e il Turtle ricomposto dai sorgenti correnti.
+Se un percorso non esiste più, viene rimosso e segnalato. Non è
+necessario riaprire il documento originario. Il salvataggio è locale
+al workspace, non modifica Git né i file del progetto e non trasferisce
+il pin tra profili/ambienti VS Code. Una configurazione persistita
+incompatibile viene ignorata con avviso, senza conversione automatica.
+
+DDTA: Unpin Context Selection oppure Reset Context to Default
+in modalità Pinned cancellano il pin anche dalla persistenza e
+ripristinano Follow active document, con il default del documento
+corrente (o il catalogo se non c'è un sorgente attivo).
+
+
+### DOC-05E.4 — Leggere insieme i documenti selezionati
+
+Nella vista DDTA Documents usare il comando DDTA: Open Composed
+Documentation (icona libro o Command Palette). La preview Markdown viene bloccata sul documento virtuale
+Documentation.md e mostra una pagina con i documenti selezionati dallo stesso albero del Turtle,
+nell'ordine logico della foresta. Ogni documento riporta ID/titolo e link
+alla fonte. Aprire un altro sorgente non trasforma la preview nella
+visualizzazione di quel solo file. Il lock del renderer è indipendente
+dal pin del contesto documentale DDTA. Se la preview integrata non è disponibile per errore viene
+aperto il Markdown virtuale read-only. Non sono generati file fisici.
+Turtle e metadata tecnici sono omessi dalla vista testuale.
+
+DDTA: Filter Composed Sections (menu della vista o Command Palette)
+mostra i titoli di sezione osservati, con selezione multipla. Un titolo
+seleziona tutte le sue occorrenze nei documenti inclusi. Reset Composed
+Sections mostra di nuovo tutti i testi. Il filtro non cambia il Turtle,
+le spunte o il pin e non viene persistito al Reload Window. Modifiche
+ai documenti, anche non salvate, aggiornano la vista dopo il ritardo
+E.1c; durante un errore Turtle la documentazione resta leggibile.
+In questa prima versione le immagini e i collegamenti Markdown relativi
+ai singoli sorgenti non vengono riallocati. I file originali restano
+accessibili dall'albero e dai link di fonte.
+
+
+#### Layout compatto
+
+Per ridurre l'ingombro verticale, la composizione DDTA usa per default
+il layout compact: titolo breve del documento collegato alla fonte,
+etichette delle sezioni in grassetto e separatori fra documenti.
+DDTA: Toggle Composed Documentation Layout (menu della vista o
+Command Palette) alterna compact e standard senza modificare spunte,
+Turtle, pin e filtri. La commutazione vale per la sessione.
+Per scegliere il default persistente, impostare nelle impostazioni
+VS Code ddta.composedDocumentationLayout su compact oppure standard.
+Le intestazioni originali eventualmente presenti nel corpo mantengono
+la resa Markdown nativa. Non vengono modificati gli stili delle altre
+preview Markdown.
+
+Il titolo/link Source deve aprire il sorgente nella stessa finestra.
+Il lanciatore configura automaticamente la preferenza nativa
+`markdown.preview.openMarkdownLinks` su `inEditor` nel workspace,
+per aprire Markdown come tab di testo senza sostituire la composizione.
+Non modifica la sicurezza del renderer né la configurazione User.
+Se il collegamento non è disponibile, usare il nodo del documento
+nell'albero contestuale. Non alterare le protezioni della preview.

@@ -693,6 +693,9 @@ class Server:
         elif method == 'ddta/documentationSelection':
             self._refresh_authoring()
             return self.documentation_views.selection(self.index.snapshot(), params)
+        elif method == 'ddta/documentationTextComposition':
+            self._refresh_authoring()
+            return self.documentation_views.text_composition(self.index.snapshot(), params)
         elif method == 'ddta/documentationComposition':
             self._refresh_authoring()
             return self.documentation_views.composition(self.index.snapshot(), params)

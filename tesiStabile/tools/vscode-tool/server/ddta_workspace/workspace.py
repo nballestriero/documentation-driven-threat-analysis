@@ -21,6 +21,30 @@ from .document_regions import check_line_endings
 
 
 @dataclass(frozen=True)
+class DocumentationContextPolicy:
+    """Explicit immutable configuration of the documentary default."""
+
+    include_current: bool
+    include_ancestors: bool
+    include_siblings: bool
+    descendants_depth: int | None
+
+    @classmethod
+    def load(cls, value: object) -> "DocumentationContextPolicy":
+        """Validate all four fields of the current project policy contract."""
+        flags = ("includeCurrent", "includeAncestors", "includeSiblings")
+        if (not isinstance(value, dict)
+                or set(value) != {*flags, "descendantsDepth"}
+                or any(type(value[key]) is not bool for key in flags)):
+            raise ValueError("Invalid documentation.context inclusion policy")
+        depth = value["descendantsDepth"]
+        if depth is not None and (type(depth) is not int or depth < 0):
+            raise ValueError("Invalid documentation.context descendantsDepth")
+        return cls(value["includeCurrent"], value["includeAncestors"],
+                   value["includeSiblings"], depth)
+
+
+@dataclass(frozen=True)
 class ProjectConfig:
     """Explicit project and knowledge source selection."""
 
@@ -43,6 +67,7 @@ class ProjectConfig:
     security_policy_sources: tuple[Path, ...] = ()
     security_semantics_manifest: Path | None = None
     documentation_scope: Literal["complete", "partial"] | None = None
+    documentation_context: DocumentationContextPolicy | None = None
 
     @classmethod
     def load(cls, root: Path) -> "ProjectConfig":
@@ -199,13 +224,18 @@ class ProjectConfig:
         # Presence explicitly activates the documentary services; scope is
         # a project-author declaration, not something inferred from globs.
         documentation_scope = None
+        documentation_context = None
         if "documentation" in data:
             selection = data["documentation"]
             if (not isinstance(selection, dict)
-                    or set(selection) != {"scope"}
+                    or "scope" not in selection
+                    or set(selection) - {"scope", "context"}
                     or selection["scope"] not in ("complete", "partial")):
                 raise ValueError("Invalid explicit documentation selection")
             documentation_scope = selection["scope"]
+            if "context" in selection:
+                documentation_context = DocumentationContextPolicy.load(
+                    selection["context"])
         return cls(root, (root / data["frameworkRoot"]).resolve(), data["project"],
                    tuple(data["model"]), tuple(patterns),
                    tuple(module_paths), tuple(sorted(active)),
@@ -213,7 +243,7 @@ class ProjectConfig:
                    shacl_mode, shacl_cases, "patterns" in data,
                    tuple(pattern_sources), pattern_experimental,
                    "security" in data, tuple(security_sources), semantics_manifest,
-                   documentation_scope)
+                   documentation_scope, documentation_context)
 
     def sources(self) -> dict[Path, str]:
         """Discover explicitly selected files; reject ambiguous source roles."""
