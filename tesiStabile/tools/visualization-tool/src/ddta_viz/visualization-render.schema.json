@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ddta:visualization-render-v1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "options": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "format",
+    "options"
+  ],
+  "additionalProperties": false
+}

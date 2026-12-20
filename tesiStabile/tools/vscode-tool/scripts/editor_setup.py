@@ -78,6 +78,9 @@ def runtime_roots(framework: Path) -> tuple[Path, ...]:
     roots = {vscode / "extension", vscode / "server", tools / "common",
              tools / "diagnostic-tool", tools / "vocabulary-tool",
              tools / "documentation-tool"}
+    visualization = tools / "visualization-tool/src"
+    if visualization.is_dir():
+        roots.add(visualization)
     for engine in read_json(manifest)["engines"].values():
         for value in engine.get("importRoots", []):
             root = (manifest.parent / value).resolve()

@@ -2,7 +2,8 @@
 
 Infrastruttura comune di authoring e analisi. Documenti:
 [Specifica](docs/DDTA_VSCODE.md), [Installazione e utilizzo](docs/DDTA_VSCODE_USAGE.md),
-[Architettura interna](docs/DDTA_VSCODE_INTERNALS.md).
+[Architettura interna](docs/DDTA_VSCODE_INTERNALS.md),
+[Visualizzazione contestuale](docs/DDTA_VSCODE_VISUALIZATION.md).
 
 ## Avvio rapido (Windows x64)
 

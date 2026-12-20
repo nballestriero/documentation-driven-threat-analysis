@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from typing import Any
-from rdflib.query import Result
 
 import hashlib
 import json
@@ -60,13 +59,6 @@ def write_graph(graph: Graph, path: Path) -> None:
     if isinstance(data, bytes):
         data = data.decode('utf-8')
     path.write_text(data, encoding='utf-8')
-
-
-def ensure_spo_query(rows: Result) -> None:
-    """Reject query results whose selected variables are not exactly s, p, o."""
-    vars_ = [str(v) for v in rows.vars]
-    if vars_ != ['s', 'p', 'o']:
-        raise ValueError(f'La query deve selezionare esattamente ?s ?p ?o; trovato {vars_}')
 
 
 def qname_or_uri(graph: Graph, value: str) -> str:

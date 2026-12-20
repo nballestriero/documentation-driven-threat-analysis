@@ -62,9 +62,13 @@ flowchart LR
 | `compile_rules.py` | Unificazione e validazione del catalogo grafico, gestione asset |
 | `common.py` | Serializzazione YAML/JSON, caricamento RDF, helper IRI |
 | `load_graph.py` | Unificazione facoltativa di Turtle |
-| `select_graph.py` | Applicazione di query `SELECT ?s ?p ?o` |
+| `select_graph.py` | Adattatore CLI per query CONSTRUCT locali tramite `ddta_rdf.select_triples` |
 | `project_view.py` | Composizione di contenitori, gruppi, individui e archi nell'IR |
-| `render_mermaid.py` | Emissione Mermaid da IR e catalogo, senza interrogare l'RDF |
+| `view_selection.py` | Selezione dichiarativa da snapshot RDF e Registry; non ancora connessa alla CLI completa |
+| `graphic_catalog.py` | Catalogo dichiarativo con titolarità e controllo delle sovrapposizioni; collegamento al proiettore da consolidare |
+| `model_builder.py` | Costruzione del Graphic Model dall'IR di proiezione CORE |
+| `graphic_model.py` | Snapshot grafico immutabile e controllo del contratto |
+| `render_mermaid.py` | Backend Mermaid dal Graphic Model; la funzione di ingresso storica delega allo stesso builder/backend |
 | `pipeline.py` | Orchestrazione end-to-end e diagnostiche |
 | `__init__.py` | Confine del pacchetto Python |
 
@@ -164,3 +168,116 @@ La suite non deve dipendere da nomi di release, cartelle di output storiche o ha
 Non incorporare direttamente `out/`, release storiche, copie della guida o fixture legate a un singolo progetto applicativo. Gli script di audit esistenti richiedono un controllo delle dipendenze prima di essere inclusi come componenti stabili.
 
 Prima dell'importazione nel repository definitivo occorre riallineare la descrizione della politica `alternate-view` delle guide al comportamento approvato di più occorrenze grafiche per lo stesso IRI. Resta da decidere separatamente se le regole `multipleParents: error` dichiarate da altre relazioni vadano mantenute o riformulate. Non introdurre una decisione normativa soltanto perché il Python è già capace di disegnare qualcosa.
+
+## 10. Collegamento al catalogo grafico modulare (G2B.2B.2A)
+
+- `graphic_catalog.Catalog` è lo snapshot immutabile acquisito dalle guide:
+  report, regole, autorità, dipendenze, asset e binding di namespace.
+  Il report passa a `ddta-graphic-catalog-v2` perché i binding partecipano
+  alla revisione riproducibile; non vengono mantenuti due formati di report.
+- `projection_catalog.prepare_rules` usa il risolutore `choose_style`
+  già presente. Conserva l'ordine dichiarato delle regole secondo
+  dipendenze e provenienza. Il profilo di capacità del proiettore è distinto
+  dai filtri semantici dell'utente.
+- `catalog.Catalog.from_rules` riutilizza gli indici esistenti senza
+  rileggere file YAML o SVG; gli asset vengono presi dalla dichiarazione
+  acquisita, non cercati in cartelle di altri moduli.
+- `projection_catalog.project_selected` coordina il selettore già
+  qualificato, il proiettore e il costruttore del modello. Non incorpora
+  un renderer, l'editor, i documenti o una seconda acquisizione RDF.
+- I confronti preservano tutte le primitive del modello e i byte Mermaid.
+  La provenienza degli asset usa ora i percorsi originali delle guide,
+  non i nomi temporanei del compilatore storico.
+- Politica interattiva: le anomalie grafiche locali qualificate (stile
+  mancante/ambiguo, ruolo composto non applicabile) non bloccano gli
+  altri elementi. L'errore strutturale e l'isolamento generale di
+  componenti non proiettabili richiedono un incremento ulteriore.
+  Non si valida semanticamente il modello e non si reinseriscono elementi
+  esclusi. Le diagnostiche rimangono separate dal modello.
+- Il caricamento storico del catalogo resta soltanto per CLI e guide non
+  ancora migrate: non va introdotto come seconda fonte nel nuovo
+  servizio. Si ritirerà quando l'equivalenza dei consumatori sarà dimostrata.
+
+## 11. Contratto pubblico e strategie di rendering (G2B.2B.2B)
+
+Responsabilità e riuso:
+
+- `VisualizationService` (Facade, Dependency Injection): valida la
+  richiesta, coordina acquisizione RDF, selezione, proiezione, renderer e
+  risultato; non interpreta gerarchie documentali. Non mantiene stato di
+  progetto e non apre file delle guide durante il rendering.
+- `ddta_rdf.parse_turtle_text`: acquisizione Turtle standalone condivisa;
+  nessun recupero parziale per l'editing, nessun accesso a documenti;
+  base esplicita o direttiva assoluta nella sorgente. I blank node sono
+  canonicalizzati nel nuovo grafo per diagnostiche riproducibili.
+- `VisualizationKnowledge` (Immutable Snapshot): Registry, catalogo
+  compilato, perimetro di capacità e revisione. L'insieme dei moduli
+  visibili appartiene invece alla vista. Il Registry e il servizio
+  CONSTRUCT comuni restano le fonti della selezione.
+- `graphic_catalog.resolve_variant_choices`: risolve le scelte
+  dichiarate per slot e ID; nessun controllo autorizzativo. La variante
+  scelta vale anche per l'individuazione delle relazioni inline,
+  non soltanto per i colori; non può ritoccare il catalogo originale.
+- `RendererBackend` (Strategy): formato, media type, revisione,
+  validazione delle opzioni, serializzazione da Graphic Model e
+  presentazione dichiarata. `MermaidBackend` riusa
+  `MermaidPresentation` e `render_model`. Non riceve RDF o documenti.
+  Il test con un backend testuale fittizio verifica il contratto,
+  non una implementazione SVG.
+- `presets`: acquisizione esplicita di YAML tramite il loader comune,
+  validazione su schema, copia di configurazione. Il servizio non
+  conosce gli ID dei preset.
+- `result`, `revisions` e `visualization_diagnostics`: envelope
+  validato, hash, statistiche, diagnostiche e riferimenti RDF verificati.
+  Non è un motore di validazione ontologica.
+
+Gli schemi view e request sono v2; il result è v3 e il Graphic Model
+è v2. Produttori, consumatori di prova e test sono aggiornati insieme. Una sola versione per
+contratto; render/preset sono schemi condivisi v1. Le capacità e le
+opzioni di un backend sono validate a runtime, non tramite una lista
+di nomi di renderer codificata nello schema. Si accetta un solo
+artefatto testuale per richiesta riuscita; le estensioni binarie o
+multi-artefatto richiederanno una revisione esplicita del contratto.
+
+Le revisioni distinguono contenuto e base della sorgente, token del
+client, vista risolta, conoscenza acquisita, formato/versione del
+renderer e opzioni/presentazione. Non sono timestamp o ID della
+richiesta. La revisione del modello resta quella del Graphic Model.
+
+La selezione parziale non inventa triple o stili. Gli errori globali
+non producono un diagramma, e la politica di reporting non elimina i
+vincoli esplicitamente bloccanti delle primitive ancora storiche.
+La GUI gestirà transizioni, richieste obsolete, debounce, cache e
+persistenza senza modificare il contratto semantico. Le guide e i CLI storici restano per ora protetti dalle regressioni.
+
+## 12. Proiezione delle primitive composte (G3)
+
+- `primitive_features`: selettori espliciti, composizione di ruoli binari
+  e riuso del gruppo di contratti già dichiarato. L'indice operativo è una
+  copia per proiezione; nessuna modifica al catalogo acquisito.
+- `Catalog`: ereditarietà grafica esplicita e asset della regola di
+  origine. La gerarchia Registry risolve tra tipi esplicitamente
+  asseriti e verifica l'applicabilità dei ruoli; non aggiunge classi RDF
+  e non usa automaticamente stili di superclassi non dichiarati.
+- `CompoundLayout`: riordina occorrenze già selezionate usando relazioni
+  e campi delle dichiarazioni composte. Una condizione condivisa può
+  avere più occorrenze con lo stesso IRI. Il join di rami sovrapposti
+  resta esterno al gruppo; non si genera un arco RDF.
+- `context_layout`: costruisce occorrenze contestuali secondo
+  `objectPresentation`; conserva le occorrenze con altri ruoli.
+- `layout_plan`, `model_builder`, `appearance`: assegnano scope,
+  endpoint, marker, attributi grafici e riferimenti a una struttura
+  indipendente da Mermaid. `render_mermaid` serializza soltanto le
+  primitive del modello v2, incluso diamond/circle/displayText.
+- `projection_catalog`: riusa il selettore comune; controlla la perdita
+  di membri dichiarati di una composizione concorrente senza
+  reintrodurre elementi esclusi. Le anomalie rappresentative sono
+  separate dai motori di validazione.
+
+Non sono introdotti renderer specifici per PROCESS o DATA nel nuovo
+servizio. Il vecchio percorso rimane soltanto per consumatori non
+migrati e per la verifica di conservazione. Il perimetro di capacità,
+le scelte di stile, la selezione semantica e la serializzazione restano
+separati. Le regole grafiche effettivamente supportate oggi non
+equivalgono a un linguaggio arbitrario di layout. Una nuova primitiva
+richiede specifica, implementazione generale e test.

@@ -19,7 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     src.add_argument('--guides-md',nargs='+',type=Path,help='Una o più guide Markdown da cui estrarre YAML')
     src.add_argument('--rules-yaml',nargs='+',type=Path,help='Uno o più YAML grafici già estratti')
     ap.add_argument('--ttl',nargs='+',required=True,type=Path,help='Uno o più file Turtle del sistema')
-    ap.add_argument('--query',type=Path,help='Query SELECT ?s ?p ?o; assente = tutti i dati')
+    ap.add_argument('--query',type=Path,help='Query locale CONSTRUCT; assente = tutti i dati')
     ap.add_argument('--focus',help='IRI/QName radice; senza focus si mostrano le radici del grafo')
     ap.add_argument('--view',choices=['association','functional-flow'],default='association',help='Vista della comunicazione')
     ap.add_argument('--strict',action='store_true',help='Blocca generazione in presenza di ambiguità')

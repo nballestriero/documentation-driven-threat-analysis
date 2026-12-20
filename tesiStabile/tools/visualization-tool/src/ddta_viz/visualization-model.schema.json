@@ -1,0 +1,618 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ddta:graphic-model-v2",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "ddta-graphic-model-v2"
+    },
+    "direction": {
+      "enum": [
+        "TB",
+        "BT",
+        "LR",
+        "RL",
+        "TD"
+      ]
+    },
+    "roots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "elements": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/element"
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/asset"
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "relation",
+              "layout"
+            ]
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "directed": {
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/style"
+                },
+                "label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "source",
+                "target",
+                "directed",
+                "style",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rdfReference": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rdfReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decorations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "scope",
+          "source",
+          "target",
+          "segments",
+          "rdfReference",
+          "decorations",
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "iriReferencesResolved": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "direction",
+    "roots",
+    "elements",
+    "assets",
+    "connections",
+    "iriReferencesResolved"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "properties": {
+        "module": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetIri": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "module",
+        "kind",
+        "key",
+        "targetIri"
+      ],
+      "additionalProperties": false
+    },
+    "rdfReference": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "direct",
+            "projection"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "format": "uri"
+        },
+        "predicate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "predicateText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "object": {
+          "type": "string",
+          "format": "uri"
+        },
+        "rule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "subject",
+        "predicate",
+        "predicateText",
+        "object",
+        "rule"
+      ],
+      "additionalProperties": false
+    },
+    "style": {
+      "type": "object",
+      "properties": {
+        "fill": {
+          "type": "string"
+        },
+        "stroke": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "strokeWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "strokePattern": {
+          "enum": [
+            "solid",
+            "dashed"
+          ]
+        },
+        "dashArray": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "asset": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "image/svg+xml"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "module": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "module",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "mediaType",
+        "sha256",
+        "content",
+        "origins"
+      ],
+      "additionalProperties": false
+    },
+    "element": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "node",
+            "container",
+            "group",
+            "label",
+            "symbol"
+          ]
+        },
+        "label": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "text"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "asset": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "assetSize": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "text",
+                "asset",
+                "assetSize"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "identity"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "typeText": {
+                  "type": "string"
+                },
+                "role": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "details": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "references": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "labelColor": {
+                        "type": "string"
+                      },
+                      "style": {
+                        "$ref": "#/$defs/style"
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "iri": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "rdfReference": {
+                              "$ref": "#/$defs/rdfReference"
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "iri",
+                            "rdfReference"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "labelColor",
+                      "style",
+                      "values"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "asset": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "assetSize": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "displayText": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "name",
+                "typeText",
+                "role",
+                "details",
+                "references",
+                "asset",
+                "assetSize"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "enum": [
+                "TB",
+                "BT",
+                "LR",
+                "RL",
+                "TD"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "enum": [
+                "rectangle",
+                "rounded",
+                "capsule",
+                "diamond",
+                "circle"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asset": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "individualIri": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "typeIris": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "uniqueItems": true
+        },
+        "rule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "label",
+        "style",
+        "children",
+        "direction",
+        "shape",
+        "asset",
+        "height",
+        "individualIri",
+        "typeIris",
+        "rule"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

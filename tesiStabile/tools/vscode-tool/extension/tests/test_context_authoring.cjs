@@ -37,7 +37,7 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
         editEvents=emitter(), watchEvents=emitter(), checkboxEvents=emitter(), configurationEvents=emitter(), subscriptions=[], requests=[];
     let tree, settings={}, revision=1, incomplete=false, nextComposition, currentRows=[...initialRows];
     const warnings=[], writes=[], executions=[];
-    let nextText, pickedSections, failRdf=false;
+    let nextText, pickedSections, pickedPreset, failRdf=false;
     let markdownPreview=null, failMarkdownPreview=false;
     // Model VS Code Markdown preview focus behavior at the editor boundary.
     sourceEvents.event(editor=>{
@@ -66,6 +66,7 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
         async showErrorMessage(message) {throw new Error(message);},
         async showWarningMessage(message) {warnings.push(message);},
         async showQuickPick(options,settings) {
+            if (!settings.canPickMany) return options.find(item=>item.id===pickedPreset);
             assert.equal(settings.canPickMany,true);
             return pickedSections===undefined?undefined:options.filter(item=>pickedSections.includes(item.key));
         },
@@ -108,6 +109,11 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
     const service={async sendRequest(method,params) {
         requests.push({method,params});
         const capture={...header,revision,token:String(revision)};
+        if(method==='ddta/visualizationPresets') return {contractVersion:1, defaultPreset:'complete',
+            presets:[{id:'complete',name:'Complete',description:'All'},{id:'functional',name:'Functional',description:'Functions'}]};
+        if(method==='ddta/visualize') return {schema:'ddta-visualization-result-v3',status:'success',
+            requestId:params.requestId,revisions:{sourceToken:params.source.revision},diagnostics:[],
+            artifacts:[{format:'mermaid',content:params.presetId+' '+params.source.content}]};
         if(method==='ddta/documentationViewContext') {
             const anchor=params.anchorPath;
             return {...capture,documents:currentRows,cycles:[],categories:['MR','DEC','FR'],
@@ -146,6 +152,7 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
         Module._load=(name,...args)=>name==='vscode'?vscode:load(name,...args);
         delete require.cache[require.resolve('../out/context_authoring.js')];
         delete require.cache[require.resolve('../out/context_text.js')];
+        delete require.cache[require.resolve('../out/context_visualization.js')];
         const workspaceState={get:key=>stored.get(key),async update(key,value) {
             writes.push({key,value});
             if(nextStorage) {
@@ -165,6 +172,8 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
     const provider=providers.get('ddta-context');
     return {commands,settings,tree,shown,window,requests,stored,warnings,writes,executions,
         documentation:()=>providers.get('ddta-context-text').provideTextDocumentContent(),
+        graph:()=>providers.get('ddta-visualization').provideTextDocumentContent(),
+        pickPreset(id){pickedPreset=id;},
         markdownPreview:()=>markdownPreview,
         failMarkdownPreview(){failMarkdownPreview=true;},
         pickSections(keys){pickedSections=keys;},
@@ -827,5 +836,27 @@ test('E4: workspace-root links preserve encoded path segments and reject unsafe 
             assert.match(markdown,/^### MR-001 — Synthetic$/m);
             assert.doesNotMatch(markdown,/\]\(/);
         }
+    } finally {f.dispose();}
+});
+
+test('VIS-INT01: same published Turtle; independent preset and locked graph tab',async()=>{
+    const f=fixture();
+    try {
+        await f.commands.get('ddta.openContextualAuthoring')();
+        assert.equal(f.requests.filter(r=>r.method==='ddta/visualize').length,0);
+        await f.commands.get('ddta.openContextVisualization')(); await turn();
+        assert.equal(f.markdownPreview().resource.scheme,'ddta-visualization');
+        assert.equal(f.markdownPreview().locked,true);
+        assert.equal(f.requests.filter(r=>r.method==='ddta/visualize').at(-1).params.source.content,f.text());
+        const count=f.requests.filter(r=>r.method==='ddta/documentationComposition').length;
+        f.pickPreset('functional');
+        await f.commands.get('ddta.chooseVisualizationPreset')();
+        assert.equal(f.requests.filter(r=>r.method==='ddta/documentationComposition').length,count);
+        assert.match(f.graph(),/Functional/);
+        f.check(other,false); await turn(); await turn();
+        assert.equal(f.requests.filter(r=>r.method==='ddta/visualize').at(-1).params.source.content,f.text());
+        assert.doesNotMatch(f.graph(),/DEC-002-SEC/);
+        f.edit(true); assert.doesNotMatch(f.graph(),/```mermaid/);
+        assert.equal(f.stored.get('ddta.visualizationPreset:'+root),'functional');
     } finally {f.dispose();}
 });

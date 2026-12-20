@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ddta:visualization-request-v2",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "ddta-visualization-request-v2"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "text/turtle"
+        },
+        "content": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseIri": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "iri",
+              "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mediaType",
+        "content",
+        "revision",
+        "baseIri"
+      ],
+      "additionalProperties": false
+    },
+    "view": {
+      "$ref": "urn:ddta:visualization-view-v2"
+    },
+    "render": {
+      "$ref": "urn:ddta:visualization-render-v1"
+    },
+    "highlights": {
+      "type": "array",
+      "maxItems": 0
+    }
+  },
+  "required": [
+    "schema",
+    "requestId",
+    "source",
+    "view",
+    "render",
+    "highlights"
+  ],
+  "additionalProperties": false
+}

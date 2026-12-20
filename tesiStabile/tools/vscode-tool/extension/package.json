@@ -20,7 +20,9 @@
     "onCommand:ddta.selectDocuments",
     "onCommand:ddta.composeTurtle",
     "onCommand:ddta.openViewSource",
-    "onCommand:ddta.openContextualAuthoring"
+    "onCommand:ddta.openContextualAuthoring",
+    "onCommand:ddta.openContextVisualization",
+    "onCommand:ddta.chooseVisualizationPreset"
   ],
   "contributes": {
     "commands": [
@@ -106,6 +108,16 @@
       {
         "command": "ddta.toggleComposedDocumentationLayout",
         "title": "DDTA: Toggle Composed Documentation Layout"
+      },
+      {
+        "command": "ddta.openContextVisualization",
+        "title": "DDTA: Open Context Visualization",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "ddta.chooseVisualizationPreset",
+        "title": "DDTA: Choose Visualization View",
+        "icon": "$(symbol-enum)"
       }
     ],
     "configuration": {
@@ -239,6 +251,16 @@
           "command": "ddta.toggleComposedDocumentationLayout",
           "when": "view == ddta.contextDocuments",
           "group": "2_text@3"
+        },
+        {
+          "command": "ddta.openContextVisualization",
+          "when": "view == ddta.contextDocuments",
+          "group": "navigation@4"
+        },
+        {
+          "command": "ddta.chooseVisualizationPreset",
+          "when": "view == ddta.contextDocuments",
+          "group": "3_visualization@1"
         }
       ],
       "view/item/context": [
@@ -270,12 +292,19 @@
           "command": "ddta.unpinContextSelection",
           "when": "ddta.contextAuthoringActive && ddta.contextPinned"
         }
+      ],
+      "editor/title": [
+        {
+          "command": "ddta.chooseVisualizationPreset",
+          "when": "resourceScheme == ddta-visualization",
+          "group": "navigation"
+        }
       ]
     }
   },
   "scripts": {
     "compile": "tsc -p .",
-    "test": "npm run compile && node --test tests/test_authoring_flow.cjs tests/test_view_flow.cjs tests/test_view_commands.cjs tests/test_context_authoring.cjs"
+    "test": "npm run compile && node --test tests/test_authoring_flow.cjs tests/test_view_flow.cjs tests/test_view_commands.cjs tests/test_context_authoring.cjs tests/test_visualization_flow.cjs"
   },
   "dependencies": {
     "vscode-languageclient": "9.0.1"

@@ -11,6 +11,10 @@ from rdflib import Graph, Namespace, RDF
 
 TOOL=Path(__file__).resolve().parents[1]
 ROOT=TOOL.parents[1]
+
+# Use the common service from this DDTA distribution.
+sys.path.insert(0, str(ROOT / 'tools/common'))
+from ddta_rdf import materialize_graph, select_triples
 CORE=Namespace('https://w3id.org/ddta/core#')
 PROCESS=Namespace('https://w3id.org/ddta/process#')
 DATA=Namespace('https://w3id.org/ddta/data#')
@@ -84,8 +88,8 @@ def inputs():
             check(not list(g.objects(operand,PROCESS.referencesResource)),'Obsolete resource reference')
         check(not list(g.objects(EX.CheckOCRRetrainingThreshold,PROCESS.usesConfiguration)),'usesConfiguration targets content')
     for _,_,target in expected: check((target,RDF.type,DATA.DataBlock) in g15,'Missing DATA specialization')
-    q=block(doc,'### 14.4 Query SPARQL','sparql');sel=Graph()
-    for row in g14.query(q):sel.add(tuple(row))
+    q = block(doc, '### 14.4 Query SPARQL', 'sparql')
+    sel = materialize_graph(select_triples(g14, q))
     check(len(sel)==102 and expected<=set(sel),'Selective query misses references')
     # The DATA ontology example exercises a block as a read/write target without PROCESS.
     data_example=rdf(block(docs['data'],'## 9. Esempi integrativi','turtle'))

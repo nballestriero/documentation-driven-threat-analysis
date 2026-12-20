@@ -313,7 +313,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     registerDocumentationCommands(context, service);
     registerViewCommands(context, service);
-    registerContextAuthoring(context, service, root, watcher);
+    const contextual = registerContextAuthoring(context, service, root, watcher);
     const runCheck = async (): Promise<void> => {
         try {
             await checkSession(service, root, log);
@@ -327,6 +327,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     context.subscriptions.push(vscode.commands.registerCommand('ddta.checkSession', runCheck));
     // Reload through the shared knowledge service; never parse OWL in the client.
     context.subscriptions.push(vscode.commands.registerCommand('ddta.reloadKnowledge', async () => {
+        contextual.pauseVisualization();
         try {
             const status = await service.sendRequest<{knowledgeRevision: string | null; knowledgeError: string | null}>('ddta/reloadKnowledge', {});
             if (status.knowledgeError) {
@@ -335,6 +336,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
                 void vscode.window.showInformationMessage(`DDTA knowledge: ${status.knowledgeRevision}`);
             }
         } catch (error) { void vscode.window.showErrorMessage(`DDTA: ${String(error)}`); }
+        finally { void contextual.reloadVisualization(); }
     }));
     // Commands share the same server and snapshot pipeline as live diagnostics.
     context.subscriptions.push(vscode.commands.registerCommand('ddta.analyze', async () => {

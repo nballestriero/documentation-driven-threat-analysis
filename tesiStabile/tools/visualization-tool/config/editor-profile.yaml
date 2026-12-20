@@ -1,0 +1,18 @@
+# VIS-INT01. Acquisizione dichiarativa delle guide; nessuna logica di vista.
+schema: ddta-visualization-editor-profile-v1
+defaultPreset: complete
+presetDirectory: tools/visualization-tool/config/presets
+prefixes:
+  ddta: https://w3id.org/ddta/core#
+  process: https://w3id.org/ddta/process#
+  data: https://w3id.org/ddta/data#
+guides:
+  core:
+    path: ontologies/core/DDTA_CORE_VISUALIZATION.md
+    dependencies: []
+  process:
+    path: ontologies/process/DDTA_PROCESS_VISUALIZATION.md
+    dependencies: [core]
+  data:
+    path: ontologies/data/DDTA_DATA_VISUALIZATION.md
+    dependencies: [core]

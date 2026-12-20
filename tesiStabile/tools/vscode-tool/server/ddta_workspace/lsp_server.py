@@ -26,6 +26,7 @@ from .document_regions import region_at
 from .positions import offset, position
 from .syntax_adapter import SyntaxAdapter
 from .source_locator import locate
+from .visualization import WorkspaceVisualization
 from .workspace import ProjectConfig, ProjectIndex
 from .documentation_workspace import DocumentationWorkspace, DocumentationWorkspaceError
 from .documentation_diagnostics import DocumentationDiagnostics, publication_messages
@@ -149,6 +150,7 @@ class Server:
         self.index = ProjectIndex(self.config)
         self.index.refresh()
         self.knowledge = KnowledgeService(self.config)
+        self.visualization = WorkspaceVisualization(self.config.framework_root)
         self.knowledge.refresh(self.index.snapshot())
         self.documentation = DocumentationWorkspace(self.config)
         self.documentation_diagnostics = DocumentationDiagnostics(self.documentation)
@@ -601,6 +603,7 @@ class Server:
             if updated or knowledge_changed or was_dirty != self.catalog_dirty:
                 self.changed()
         elif method == 'ddta/reloadKnowledge':
+            self.visualization.reload()
             self.index.refresh()
             self._refresh_knowledge(reload_ontology=True)
             self.changed()
@@ -687,6 +690,13 @@ class Server:
             _, status = self.documentation_diagnostics.collect(
                 self.index.snapshot(), self.open_uris)
             return status
+        elif method == 'ddta/visualizationPresets':
+            return self.visualization.presets(params)
+        elif method == 'ddta/visualize':
+            current = self.knowledge.current
+            if current is None or self.knowledge.error is not None or self.catalog_dirty:
+                raise ValueError('Current Vocabulary Registry unavailable or stale; reload knowledge')
+            return self.visualization.render(params, current.vocabulary)
         elif method == 'ddta/documentationViewContext':
             self._refresh_authoring()
             return self.documentation_views.context(self.index.snapshot(), params)

@@ -7,6 +7,8 @@ import os
 sys.dont_write_bytecode = True
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
+# Resolve the shared services from the same stable distribution.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 # Unico punto d'ingresso DDTA: CORE invariato per default; PROCESS opzionale.
 # PROCESS R5: modular extension under tools/visualization-tool/src.

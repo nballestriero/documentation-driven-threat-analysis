@@ -6,10 +6,10 @@ Tool Python per generare grafici Mermaid a partire da uno o più grafi RDF/Turtl
 
 ## Uso
 
-Requisito: Python 3.11+ e dipendenze indicate in `requirements.txt`.
+Requisito: Python 3.11+ e dipendenze indicate in `requirements.txt`. Gli script CLI usano il servizio RDF comune dalla stessa distribuzione DDTA; non copiare il solo tool in una directory separata.
 
 ```powershell
-$repo = "$env:USERPROFILE\Documents\tesiStabile"
+$repo = "$env:USERPROFILE\Documents\TESI\tesiStabile"
 $tool = "$repo\tools\visualization-tool"
 python -m pip install -r "$tool\requirements.txt"
 python "$tool\scripts\pipeline.py" `
@@ -19,7 +19,7 @@ python "$tool\scripts\pipeline.py" `
 code "$env:TEMP\ddta-viz-output\05_graph.md"
 ```
 
-La CLI supporta anche più guide (`--guides-md <file1> <file2>`) e più TTL (`--ttl <file1> <file2>`), più `--query`, `--focus`, `--view association|functional-flow`, `--strict`. Per dettagli e diagrammi, leggere [Guida al funzionamento](docs/GUIDA_FUNZIONAMENTO.md) e [Logica di sviluppo](docs/LOGICA_DI_SVILUPPO.md).
+La CLI supporta anche più guide (`--guides-md <file1> <file2>`) e più TTL (`--ttl <file1> <file2>`), più `--query` (CONSTRUCT locale che seleziona solo triple già presenti), `--focus`, `--view association|functional-flow`, `--strict`. Per dettagli e diagrammi, leggere [Guida al funzionamento](docs/GUIDA_FUNZIONAMENTO.md) e [Logica di sviluppo](docs/LOGICA_DI_SVILUPPO.md).
 
 ## Struttura
 
@@ -39,3 +39,13 @@ python -m unittest discover -s tests -v
 Le occorrenze multiple dello stesso IRI RDF sono consentite e riportate come diagnostiche `info`. Gli errori di proiezione esplicitamente previsti nelle regole non vengono soppressi. I test sulle nuove ontologie non sostituiscono la validazione delle loro guide prima dell'adozione.
 
 Gli output (`01_rules_extracted.yaml` fino a `06_diagnostics.json`, i Mermaid `.mmd` e `.md` e le icone incorporate) si generano nella directory indicata dall'utente, **non** si versionano nel tool.
+
+## Servizio riusabile e preset
+
+Il percorso modulare in qualifica espone `ddta_viz.service.VisualizationService`
+e legge i preset da una directory esplicita (esempi in `config/presets`).
+L'API riceve il Turtle completo, la vista risolta e uno snapshot di conoscenza;
+restituisce Graphic Model, Mermaid, diagnostiche e revisioni. Non accede al
+sistema documentale. Per il contratto v2 e le capacità attuali, vedere
+[Guida al funzionamento, §10](docs/GUIDA_FUNZIONAMENTO.md).
+La CLI storica resta disponibile durante la migrazione.

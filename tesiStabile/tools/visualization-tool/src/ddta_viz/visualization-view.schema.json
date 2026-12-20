@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ddta:visualization-view-v2",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "ddta-visualization-view-v2"
+    },
+    "visibleModules": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "uniqueItems": true
+        }
+      ]
+    },
+    "classes": {
+      "type": "object",
+      "properties": {
+        "include": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "iri",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "iri",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "uniqueItems": true
+        },
+        "includeSubclasses": {
+          "type": "boolean"
+        },
+        "excludeSubclasses": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "include",
+        "exclude",
+        "includeSubclasses",
+        "excludeSubclasses"
+      ],
+      "additionalProperties": false
+    },
+    "properties": {
+      "type": "object",
+      "properties": {
+        "include": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "iri",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "iri",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "include",
+        "exclude"
+      ],
+      "additionalProperties": false
+    },
+    "individuals": {
+      "type": "object",
+      "properties": {
+        "include": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "iri",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "iri",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "include",
+        "exclude"
+      ],
+      "additionalProperties": false
+    },
+    "characterizations": {
+      "type": "object",
+      "properties": {
+        "include": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "iri",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "iri",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "include",
+        "exclude"
+      ],
+      "additionalProperties": false
+    },
+    "focus": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "root": {
+              "type": "string",
+              "format": "iri",
+              "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+            },
+            "depth": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            },
+            "properties": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "iri",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>]+$"
+                  },
+                  "uniqueItems": true
+                }
+              ]
+            }
+          },
+          "required": [
+            "root",
+            "depth",
+            "properties"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "query": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "variants": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "propertyNames": {
+        "minLength": 1
+      }
+    },
+    "specializationPolicy": {
+      "const": "strict"
+    },
+    "excludedElementPolicy": {
+      "const": "omit"
+    },
+    "validationPolicy": {
+      "const": "report"
+    },
+    "projectionMode": {
+      "enum": [
+        "association",
+        "functional-flow"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "visibleModules",
+    "classes",
+    "properties",
+    "individuals",
+    "characterizations",
+    "focus",
+    "query",
+    "variants",
+    "specializationPolicy",
+    "excludedElementPolicy",
+    "validationPolicy",
+    "projectionMode"
+  ],
+  "additionalProperties": false
+}

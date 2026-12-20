@@ -1,0 +1,36 @@
+# Configurazione modificabile della vista; nessun comportamento codificato per id.
+schema: ddta-visualization-preset-v1
+id: contracts
+name: Funzioni e contratti
+description: Include Function, Contract e ContractElement e le sottoclassi, mantenendo solo le relazioni
+  compatibili con la selezione.
+view:
+  schema: ddta-visualization-view-v2
+  visibleModules: null
+  classes:
+    include:
+    - https://w3id.org/ddta/core#Function
+    - https://w3id.org/ddta/core#Contract
+    - https://w3id.org/ddta/core#ContractElement
+    exclude: []
+    includeSubclasses: true
+    excludeSubclasses: true
+  properties:
+    include: null
+    exclude: []
+  individuals:
+    include: null
+    exclude: []
+  characterizations:
+    include: null
+    exclude: []
+  focus: null
+  query: null
+  variants: {}
+  specializationPolicy: strict
+  excludedElementPolicy: omit
+  validationPolicy: report
+  projectionMode: association
+render:
+  format: mermaid
+  options: {}

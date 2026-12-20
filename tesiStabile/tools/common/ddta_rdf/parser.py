@@ -1,7 +1,11 @@
 """Positional RDFLib adapter and immutable occurrence records (VS-LOC-01/03)."""
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
-from rdflib import Graph
+import re
+
+from rdflib import BNode, Graph, Literal, URIRef
+from rdflib.compare import to_canonical_graph
 from rdflib.term import Identifier
 from rdflib.plugins.parsers.notation3 import BadSyntax, RDFSink, SinkParser
 from .regions import TurtleRegion
@@ -261,3 +265,82 @@ def parse_region(path: Path, region: TurtleRegion) -> tuple[Graph, tuple[Occurre
                 syntax_error, recovered, parse_issue(syntax_error, region)
             ) from syntax_error
         return graph, (), str(error)
+
+
+class RdfParseError(ValueError):
+    """The standalone Turtle text has no complete RDF graph."""
+
+
+def parse_turtle_text(text: str, *, base_iri: str | None = None) -> Graph:
+    """Parse standalone Turtle in memory, without a document path or I/O.
+
+    Args:
+        text: Exact Turtle snapshot.
+        base_iri: Explicit document base, or None when none is supplied.
+            An absolute @base/BASE inside the text is still supported.
+
+    Returns:
+        Complete detached RDF graph, with effective namespace bindings.
+        Blank-node names are canonicalized in this new source graph for
+        reproducible anonymous-node diagnostics; no IRI/triple is invented.
+
+    Raises:
+        RdfParseError: Incomplete/invalid Turtle or a relative IRI without
+            a declared base. No recovered editing prefix is returned.
+
+    Notes:
+        RDFLib normally uses cwd when no base is supplied. Use a reserved,
+        non-hierarchical guard IRI only at its parser boundary. RDFLib
+        rejects ordinary relative paths against it; reject any residual
+        guard-derived term, datatype or binding before publishing RDF.
+        Absolute in-text BASE directives work using the same RDFLib parser.
+        The source-path positional acquisition above remains unchanged.
+        References: RDF-01, VIS-F01/F05, VIS-API02.
+    """
+    if not isinstance(text, str):
+        raise RdfParseError("Expected Turtle text")
+    if base_iri is not None and (
+        not isinstance(base_iri, str)
+        or re.fullmatch(r"[A-Za-z][A-Za-z0-9+.-]*:[^\s<>]+", base_iri) is None
+    ):
+        raise RdfParseError("Expected an absolute base IRI")
+    try:
+        encoded = text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise RdfParseError("Invalid Unicode in Turtle text") from exc
+    guard = "urn:ddta:unbased:" + sha256(encoded).hexdigest()
+    effective = base_iri if base_iri is not None else guard
+    try:
+        graph = Graph(bind_namespaces="none").parse(
+            data=text, format="turtle", publicID=effective,
+        )
+        bindings = tuple(sorted((str(prefix or ""), str(namespace))
+                                for prefix, namespace in graph.namespaces()))
+        if base_iri is None:
+            def is_guard(iri: object) -> bool:
+                """Recognize only this parse's reserved guard identity."""
+                return str(iri) == guard or str(iri).startswith(guard + "#")
+
+            if any(is_guard(namespace) for _, namespace in bindings) or any(
+                (isinstance(term, URIRef) and is_guard(term))
+                or (isinstance(term, Literal) and term.datatype is not None
+                    and is_guard(term.datatype))
+                for triple in graph for term in triple
+            ):
+                raise RdfParseError("Relative IRI requires an explicit base")
+        if any(isinstance(term, BNode) for triple in graph for term in triple):
+            canonical = to_canonical_graph(graph)
+            detached = Graph(bind_namespaces="none")
+            for prefix, namespace in bindings:
+                detached.bind(prefix, namespace)
+            for triple in sorted(canonical, key=lambda row: tuple(t.n3() for t in row)):
+                detached.add(triple)
+            return detached
+        return graph
+    except RdfParseError:
+        raise
+    except Exception as exc:
+        message = str(exc)
+        if base_iri is None and guard in message:
+            raise RdfParseError("Relative IRI requires an explicit base") from exc
+        raise RdfParseError(f"Invalid Turtle: {message}") from exc

@@ -67,7 +67,11 @@ def runner(repo,guide,ttl,view,out):
     src=repo/'tools/visualization-tool/src'
     if not (src/'ddta_viz/pipeline.py').exists():
         raise FileNotFoundError(f'Pipeline DDTA non trovata: {src}')
-    env=os.environ.copy();env['PYTHONPATH']=str(src)+(os.pathsep+env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+    env = os.environ.copy()
+    paths = [str(src), str(repo / 'tools/common')]
+    if env.get('PYTHONPATH'):
+        paths.append(env['PYTHONPATH'])
+    env['PYTHONPATH'] = os.pathsep.join(paths)
     cmd=[sys.executable,'-m','ddta_viz.pipeline','--guides-md',str(guide),'--ttl',str(ttl),'--view',view,'--out-dir',str(out)]
     r=subprocess.run(cmd,env=env,cwd=repo,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace')
     if r.returncode!=0:raise RuntimeError(f'Renderer: {r.stdout}')
@@ -92,6 +96,7 @@ def main():
         raise ValueError('Le regole YAML della candidata non corrispondono alla guida installata: sincronizzazione bloccata')
     examples=get_study_examples(s) if a.study_guide else get_examples(s);changes=[];report=[]
     src_lib=repo/'tools/visualization-tool/src'
+    sys.path.insert(0, str(repo / 'tools/common'))
     sys.path.insert(0,str(src_lib))
     from ddta_viz.extract_guides import extract_guides
     from ddta_viz.compile_rules import compile_rules

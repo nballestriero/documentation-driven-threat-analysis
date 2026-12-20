@@ -2,7 +2,7 @@ PREFIX ex: <https://example.org/ddta/test-communication#>
 PREFIX ddta: <https://w3id.org/ddta/core#>
 
 # Query dimostrativa: funzione + contratti + elementi, senza il resto del sistema.
-SELECT ?s ?p ?o WHERE {
+CONSTRUCT { ?s ?p ?o } WHERE {
   {
     { BIND(ex:ReadUserRecord AS ?s) }
     UNION

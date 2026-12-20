@@ -10,6 +10,9 @@ from pathlib import Path
 from rdflib import Graph, RDF, URIRef, Literal
 from .catalog import Catalog, RuleError
 from .common import dump_json, load_graph, local_name, qname_or_uri
+from .primitive_features import binary_parts, selected_marker
+from .compound_layout import CompoundLayout, reindex_occurrences
+from .context_layout import arrange_contexts, display_name
 
 
 
@@ -67,15 +70,35 @@ def _order_declared_sibling_edges(items, edges, predicates, diagnostics, group_n
     lookup = {item['iri']:item for item in items}
     return [lookup[iri] for iri in ordered]
 
-def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: str = 'association', strict: bool = False) -> dict:
-    """Build the graphical intermediate representation from the selected RDF and declared rules."""
+def project(
+    graph: Graph, rules: Catalog, *, focus: URIRef | None = None,
+    view: str = "association", strict: bool = False, partial: bool = False,
+    omitted_compound_roles: frozenset[tuple[str, str]] = frozenset(),
+) -> dict:
+    """Build the graphical IR from selected RDF and declared rules.
+
+    In interactive partial mode, unresolved local class styles and grouped
+    target roles are reported without blocking unrelated primitives. The
+    historical CLI default retains its declared error/strict semantics.
+    """
     diag = []
     defs = {}
+    # VIS-IR01: retain the effective IRI of the graphical QName. The
+    # Graphic Model builder must not infer ontology namespaces from spelling.
+    term_iris = {}
+
     def curie(value):
-        return graph.namespace_manager.qname(value)
+        name = rules.term_name(graph, value)
+        term_iris[name] = str(value)
+        return name
+
     def iri(value):
-        try: return graph.namespace_manager.expand_curie(value)
-        except ValueError: return None  # regole di un'altra ontologia assente nel TTL
+        try:
+            resolved = rules.term_iri(graph, value)
+        except ValueError:
+            return None  # regola di un'altra ontologia assente nel TTL
+        term_iris[value] = str(resolved)
+        return resolved
     def rdf_types(subject):
         return {curie(x) for x in graph.objects(subject, RDF.type)}
     def selected_type(subject):
@@ -88,11 +111,11 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
         if pred is None: return []
         return sorted((graph.subjects(pred,s) if inverse else graph.objects(s,pred)),key=str)
     def attributes(subject):
-        values = {}
-        for p,o in graph.predicate_objects(subject):
-            if isinstance(o,Literal):
-                values[curie(p)] = o.toPython()
-        return values
+        values = defaultdict(list)
+        for p, o in graph.predicate_objects(subject):
+            if isinstance(o, Literal):
+                values[curie(p)].append(o.toPython())
+        return {key: items[0] for key, items in sorted(values.items()) if len(items) == 1}
     all_subjects=sorted({s for s,o in graph.subject_objects(RDF.type)},key=str)
     for subject in all_subjects:
         if not isinstance(subject,URIRef):
@@ -101,10 +124,47 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
             diag.append({'code':'NO_CLASS_STYLE','severity':'warning','individual':str(subject),
                          'types':sorted(rdf_types(subject))})
     typed = sorted({s for s in all_subjects if isinstance(s,URIRef) and rdf_types(s).intersection(rules.classes)}, key=str)
-    selected = set(typed)
     for s in typed:
-        typ = selected_type(s)
-        defs[str(s)] = {'iri':str(s),'name':local_name(str(s)),'rdfType':typ,'types':sorted(rdf_types(s)),'attributes':attributes(s)}
+        try:
+            typ = selected_type(s)
+        except RuleError as exc:
+            if not partial:
+                raise
+            diag.append({'code': 'AMBIGUOUS_CLASS_STYLE', 'severity': 'warning',
+                         'individual': str(s), 'message': str(exc)})
+            continue
+        item = {'iri':str(s),'name':local_name(str(s)),'rdfType':typ,'types':sorted(rdf_types(s)),'attributes':attributes(s)}
+        record = rules.classes[typ]
+        if "displayName" in record.get("label", {}).get("compactFields", []):
+            item["name"] = display_name(graph, str(s), item["name"])
+        if record.get("node", {}).get("shape") == "kind-dependent":
+            # Never choose between multiple values based on Graph iteration.
+            kind_property = record.get("projection", {}).get("kindProperty")
+            values = props(s, kind_property) if kind_property else []
+            marker = (selected_marker(record, rules.projections, item["attributes"],
+                                      normalize=rules.declared_name)
+                      if len(values) == 1 else None)
+            if marker is None:
+                if not partial:
+                    raise RuleError(f"Unrepresentable kind-dependent marker: {s}")
+                diag.append({"code": "VIZ-MARKER-NOT-REPRESENTABLE", "severity": "warning",
+                             "individual": str(s), "message": "No unique declared graphical marker"})
+                continue
+            item["marker"] = marker
+        defs[str(s)] = item
+
+    typed = [s for s in typed if str(s) in defs]
+    selected = set(typed)
+    for subject in typed:
+        item = defs[str(subject)]
+        record = rules.classes[item["rdfType"]]
+        if record.get("container", {}).get("parts"):
+            parts = binary_parts(record, subject, props, matches, item["attributes"], selected)
+            if parts is not None:
+                item["binaryParts"] = parts
+            else:
+                diag.append({"code": "VIZ-PARTS-NOT-REPRESENTABLE", "severity": "warning",
+                             "individual": str(subject), "message": "Selected parts do not match the declared composition"})
 
     # Inline references are graphical annotations, not ownership or RDF containment.
     inline = defaultdict(list)
@@ -133,6 +193,8 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
     # Graph of RDF-declared parent-child relationships, prior to generating any layout.
     for subj in typed:
         t = selected_type(subj)
+        for part in defs[str(subj)].get("binaryParts", {}).get("children", []):
+            ownership[part["iri"]].add(str(subj))
         grouped = rules.group_rule(t)
         if grouped:
             for g in grouped.get('groups',[]):
@@ -140,7 +202,15 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
                     prop = spec.get('property') or spec.get('inverseProperty')
                     if not prop: continue
                     for obj in props(subj, prop, bool(spec.get('inverseProperty'))):
-                        if obj in selected: ownership[str(obj)].add(str(subj))
+                        if obj not in selected:
+                            continue
+                        if partial and spec.get('targetClass') and not matches(
+                                obj, spec['targetClass']):
+                            continue
+                        if partial and g.get('subgroups') and not any(
+                                matches(obj, sub['class']) for sub in g['subgroups']):
+                            continue
+                        ownership[str(obj)].add(str(subj))
         for rule in rules.relations.values():
             if rule['representation']['type'] != 'containment': continue
             repr_ = rule['representation']
@@ -302,7 +372,15 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
                     else:
                         for obj in linked:
                             if spec.get('targetClass') and not matches(obj,spec['targetClass']):
-                                raise RuleError(f'{obj}: atteso {spec["targetClass"]} per {pred}')
+                                if not partial:
+                                    raise RuleError(f'{obj}: atteso {spec["targetClass"]} per {pred}')
+                                diag.append({
+                                    'code': 'VIZ-COMPOSED-TARGET-NOT-REPRESENTABLE',
+                                    'severity': 'warning', 'individual': str(obj),
+                                    'rdfSubject': key, 'predicate': pred,
+                                    'message': 'Selected types do not satisfy the graphical role',
+                                })
+                                continue
                             mark(obj if inverse else subject,pred,subject if inverse else obj)
                             bridge = display_bridges.get((key,str(obj),pred)) if inverse else None
                             display_subject = URIRef(bridge) if bridge else obj
@@ -328,6 +406,12 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
                 if obj not in selected:continue
                 mark(subject if parent_subject else obj,pred,obj if parent_subject else subject)
                 element['children'].append(build(obj,parent_path+(occurrence,)))
+        # Ordered operand roles are independent graphical occurrences, not
+        # additional RDF subjects or predicates.
+        for part in defs[key].get("binaryParts", {}).get("children", []):
+            obj = URIRef(part["iri"])
+            mark(subject, part["relation"], obj)
+            element["children"].append(build(obj, parent_path + (occurrence, part["relation"])))
         # For class containers with visibleChildRelations not necessarily declared as relation-style.
         for cls in rules.lineage(defs[key]['rdfType']):
             for pred in rules.classes[cls].get('container',{}).get('visibleChildRelations',[]):
@@ -340,6 +424,11 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
         return element
 
     result_roots=[build(URIRef(k)) for k in roots]
+    compound = CompoundLayout(graph, rules, result_roots, diag, omitted_compound_roles)
+    compound.run()
+    contextual_edges = arrange_contexts(graph, rules, result_roots, diag)
+    if compound.changed or contextual_edges:
+        occurrences = defaultdict(list, reindex_occurrences(result_roots))
     # A semantic "realizes" relation may request a graphical-only outer container.
     # Relocate an independent source root next to the realized target's occurrence.
     # Only unambiguous one-to-one layouts are composed; multi-target cases receive
@@ -415,14 +504,39 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
                      'message':'Più occorrenze grafiche per uno stesso IRI RDF; nessun nuovo individuo RDF creato',
                      'individuals':{k:len(v) for k,v in sorted(repeated.items())}})
     visible=set(occurrences)
-    edges=[]
+    edges=[*compound.edges, *contextual_edges]
+    for edge in edges:
+        mark(URIRef(edge["rdfSubject"]), edge["predicate"], URIRef(edge["rdfObject"]))
     for pred,rule in sorted(rules.relations.items()):
         rep=rule['representation']
-        if rep['type'] in ('containment','inline-reference'):continue
+        if rep['type'] in ('containment','inline-reference','nested-contract-reference'):continue
         p=iri(pred)
         if p is None: continue
         for s,o in sorted(graph.subject_objects(p),key=lambda so:(str(so[0]),str(so[1]))):
             if str(s) not in visible or str(o) not in visible:continue
+            if rule.get("objectPresentation"):
+                # The contextual pass either materialized the declared role
+                # or reported its local omission. Never replace it by an
+                # ordinary edge to a different presentation.
+                continue
+            explicit_target = None
+            if (str(s), pred) in compound.omitted_members:
+                continue
+            if rep.get("targetOccurrence") == "existing-core-occurrence":
+                target_occurrences = [loc for loc in occurrences[str(o)]
+                                      if not loc.get("contextual")]
+                if len(target_occurrences) != 1:
+                    diag.append({"code": "VIZ-TARGET-OCCURRENCE-AMBIGUOUS", "severity": "warning",
+                                 "rdfSubject": str(s), "rdfPredicate": str(p), "rdfObject": str(o)})
+                    continue
+                explicit_target = target_occurrences[0]["id"]
+            if rep['type'] == 'derived-start-marker':
+                source_paths = occurrences[str(s)]
+                target_paths = occurrences[str(o)]
+                if not any(loc['id'] in dest['path'] for loc in source_paths for dest in target_paths):
+                    diag.append({'code': 'VIZ-MARKER-OWNER-NOT-REPRESENTABLE', 'severity': 'warning',
+                                 'rdfSubject': str(s), 'rdfPredicate': str(p), 'rdfObject': str(o)})
+                    continue
             scope=rule.get('scope',{})
             if scope.get('subjectClass') and not matches(s,scope['subjectClass']):continue
             if scope.get('objectClass') and not matches(o,scope['objectClass']):continue
@@ -430,7 +544,9 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
             src= str(s) if rep.get('source')!='object' else str(o)
             dst= str(o) if rep.get('destination')!='subject' else str(s)
             edges.append({'kind':rep['type'], 'predicate':pred,'rdfSubject':str(s),'rdfObject':str(o),
-                          'source':src,'target':dst,'rule':rule})
+                          'source':src,'target':dst,'rule':rule,
+                          **({"targetOccurrence": explicit_target} if explicit_target else {}),
+                          **({"scopeSource": True} if (str(s), pred) in compound.member_scopes else {})})
     # A communication-flow projection is driven by RDF *directional channel
     # associations*, never inferred from the presence/identity of contracts.
     # All predicate names and presentation rules come from the compiled YAML.
@@ -487,6 +603,8 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
                             'source': str(source), 'target': str(target),
                             'rule': pr['render'], 'label': role_rule['label'],
                             'renderRole': role_key,
+                            'projectionRule': pr.get('id'),
+                            'projectionModule': pr.get('module'),
                         })
                         mark(function, predicate, channel)
                 # A non-qualified usesChannel still denotes an association,
@@ -520,13 +638,16 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
         result_roots = order_nested_siblings(result_roots)
 
     # Relazioni selezionate senza regola grafica: mai inventare un edge.
-    graphical_props={str(iri(x)) for x in rules.relations if iri(x) is not None}
+    graphical_props={str(iri(x)) for x in set(rules.relations) | compound.claimed if iri(x) is not None}
     for rule in rules.groups.values():
         for group in rule.get('groups',[]):
             for spec in (group.get('relations') or [group]):
                 prop=spec.get('property') or spec.get('inverseProperty')
                 if prop and iri(prop) is not None:graphical_props.add(str(iri(prop)))
     for rule in rules.classes.values():
+        for part in rule.get("container", {}).get("parts", {}).values():
+            if isinstance(part, dict) and part.get("relation"):
+                graphical_props.add(str(iri(part["relation"])))
         for prop in rule.get('container',{}).get('visibleChildRelations',[]):
             if iri(prop) is not None: graphical_props.add(str(iri(prop)))
     for s,p,o in sorted(graph, key=lambda t: tuple(map(str,t))):
@@ -537,7 +658,8 @@ def project(graph: Graph, rules: Catalog, *, focus: URIRef | None = None, view: 
         raise RuleError('Ambiguità della proiezione (modalità --strict): '+str(diag))
     return {'schema':'ddta-graph-ir-v2','view':view,'roots':result_roots,'nodes':defs,
             'occurrences':dict(sorted(occurrences.items())),'edges':edges,
-            'diagnostics':diag,'realizationPlacements':realization_placements,'statistics':{'selectedTriples':len(graph),'rdfIndividuals':len(defs),
+            'diagnostics':diag,'termIris':dict(sorted(term_iris.items())),
+            'realizationPlacements':realization_placements,'statistics':{'selectedTriples':len(graph),'rdfIndividuals':len(defs),
                                             'roots':len(result_roots),'visualOccurrences':sum(map(len,occurrences.values())),
                                             'edges':len(edges)}}
 

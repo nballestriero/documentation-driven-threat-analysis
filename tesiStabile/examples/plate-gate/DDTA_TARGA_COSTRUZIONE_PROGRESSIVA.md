@@ -2157,7 +2157,7 @@ PREFIX ex: <https://example.org/ddta/plate-gate#>
 
 # Sottografo relativo a RecognizePlateNumberProcess.
 # Nessuna aggiunta o modifica al Turtle sorgente.
-SELECT DISTINCT ?s ?p ?o
+CONSTRUCT { ?s ?p ?o }
 WHERE {
   ex:RecognizePlateNumberProcess
     (
@@ -2186,7 +2186,6 @@ WHERE {
   # disegniamo solo il contenuto del processo.
   FILTER(?p != ddta:realizesFunction)
 }
-ORDER BY ?s ?p ?o
 ```
 
 ### 10.4 Mermaid della vista PROCESS (generato dal proiettore R7)
@@ -2459,7 +2458,7 @@ PREFIX ex: <https://example.org/ddta/plate-gate#>
 
 # Sottografo relativo a RecognizePlateNumberProcess.
 # Nessuna aggiunta o modifica al Turtle sorgente.
-SELECT DISTINCT ?s ?p ?o
+CONSTRUCT { ?s ?p ?o }
 WHERE {
   ex:RecognizePlateNumberProcess
     (
@@ -2488,7 +2487,6 @@ WHERE {
   # disegniamo solo il contenuto del processo.
   FILTER(?p != ddta:realizesFunction)
 }
-ORDER BY ?s ?p ?o
 ```
 
 ### 11.4 Mermaid generato dal renderer PROCESS (vista selettiva)
@@ -2869,7 +2867,7 @@ PREFIX ex: <https://example.org/ddta/plate-gate#>
 
 # Sottografo relativo a RecognizePlateNumberProcess.
 # Nessuna aggiunta o modifica al Turtle sorgente.
-SELECT DISTINCT ?s ?p ?o
+CONSTRUCT { ?s ?p ?o }
 WHERE {
   ex:RecognizePlateNumberProcess
     (
@@ -2898,7 +2896,6 @@ WHERE {
   # disegniamo solo il contenuto del processo.
   FILTER(?p != ddta:realizesFunction)
 }
-ORDER BY ?s ?p ?o
 ```
 
 ### 12.4 Mermaid generato dal renderer PROCESS — vista selettiva
@@ -3439,7 +3436,7 @@ PREFIX ex: <https://example.org/ddta/plate-gate#>
 
 # Sottografo relativo a RecognizePlateNumberProcess.
 # Nessuna aggiunta o modifica al Turtle sorgente.
-SELECT DISTINCT ?s ?p ?o
+CONSTRUCT { ?s ?p ?o }
 WHERE {
  {
   ex:RecognizePlateNumberProcess
@@ -3478,7 +3475,6 @@ UNION {
   BIND(ddta:Process AS ?o)
 }
 }
-ORDER BY ?s ?p ?o
 ```
 
 ### 13.4 Mermaid PROCESS — vista selettiva generata da Python
@@ -3674,7 +3670,7 @@ PREFIX ex: <https://example.org/ddta/plate-gate#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 # Vista circoscritta alla comunicazione di escalation e al sistema di revisione.
-SELECT DISTINCT ?s ?p ?o WHERE {
+CONSTRUCT { ?s ?p ?o } WHERE {
   VALUES ?s {
     ex:ProcessingEnvironment ex:PlateRecognitionSystem
     ex:HumanReviewEnvironment ex:HumanReviewSystem
@@ -3693,7 +3689,6 @@ SELECT DISTINCT ?s ?p ?o WHERE {
              || (?p = ddta:hasSupportFunction && ?o = ex:SendPlateImageForReview)))
   )
 }
-ORDER BY ?s ?p ?o
 ```
 
 ### 13.6 Mermaid CORE — comunicazione verso revisione umana
@@ -4173,7 +4168,7 @@ PREFIX ddta: <https://w3id.org/ddta/core#>
 PREFIX process: <https://w3id.org/ddta/process#>
 PREFIX data: <https://w3id.org/ddta/data#>
 PREFIX ex: <https://example.org/ddta/plate-gate#>
-SELECT DISTINCT ?s ?p ?o WHERE {
+CONSTRUCT { ?s ?p ?o } WHERE {
   {
     ex:RecognizePlateNumberProcess
       ( ddta:hasStep | process:hasSubProcess | process:hasInitialStep
@@ -4206,7 +4201,7 @@ SELECT DISTINCT ?s ?p ?o WHERE {
     ?store (ddta:stores | data:hasDataBlock)* ?s .
     ?s ?p ?o .
   }
-} ORDER BY ?s ?p ?o
+}
 ```
 
 ### 14.5 Mermaid PROCESS — vista selettiva generata da Python

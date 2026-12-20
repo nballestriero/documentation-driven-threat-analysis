@@ -2,6 +2,7 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import type { LanguageClient } from 'vscode-languageclient/node';
+import { ContextVisualization, isVisualizationContextUri } from './context_visualization';
 import { ContextTextView, isTextContextUri } from './context_text';
 import {
     ContextViewRequests, requestViewContext,
@@ -163,6 +164,7 @@ class ContextAuthoring implements vscode.Disposable {
     private readonly tree = new DocumentTreeProvider();
     private readonly preview = new ContextPreview();
     private readonly textView: ContextTextView;
+    private readonly visualization: ContextVisualization;
     private readonly view: vscode.TreeView<TreeDocument>;
     private readonly disposables: vscode.Disposable[] = [];
     private enabled = false;
@@ -185,10 +187,11 @@ class ContextAuthoring implements vscode.Disposable {
         private readonly storage: vscode.Memento) {
         this.storageKey = 'ddta.contextPin:' + path.resolve(root);
         this.textView = new ContextTextView(port);
+        this.visualization = new ContextVisualization(port, storage, root);
         this.view = vscode.window.createTreeView(treeId, {
             treeDataProvider: this.tree, manageCheckboxStateManually: true,
         });
-        this.disposables.push(this.view, this.tree, this.preview, this.textView,
+        this.disposables.push(this.view, this.tree, this.preview, this.textView, this.visualization,
             vscode.workspace.registerTextDocumentContentProvider(scheme, this.preview),
             vscode.commands.registerCommand(commandId, () => this.activate()),
             vscode.commands.registerCommand(nodeCommand, (projectPath: string) => this.openNode(projectPath)),
@@ -209,6 +212,8 @@ class ContextAuthoring implements vscode.Disposable {
             vscode.commands.registerCommand(resetCommand, () => this.resetSelection()),
             vscode.commands.registerCommand(pinCommand, () => this.pinSelection()),
             vscode.commands.registerCommand(unpinCommand, () => this.unpinSelection()),
+            vscode.commands.registerCommand('ddta.openContextVisualization', () => this.openVisualization()),
+            vscode.commands.registerCommand('ddta.chooseVisualizationPreset', () => this.visualization.choosePreset()),
             vscode.commands.registerCommand(openTextCommand, () => this.openText()),
             vscode.commands.registerCommand(filterTextCommand, () => this.textView.chooseSections()),
             vscode.commands.registerCommand(resetTextCommand, () => this.textView.resetSections()),
@@ -252,6 +257,7 @@ class ContextAuthoring implements vscode.Disposable {
         this.pending = null;
         this.ready = false;
         this.textView.invalidate(message);
+        this.visualization.invalidate(message);
         // Preserve the last resolved selection while output is invalidated.
         // The view message explicitly distinguishes a pending result.
         this.status(message);
@@ -277,6 +283,14 @@ class ContextAuthoring implements vscode.Disposable {
             }
         }, delay);
     }
+
+    private async openVisualization(): Promise<void> {
+        if (!this.enabled) await this.activate();
+        if (!this.disposed) await this.visualization.open();
+    }
+
+    pauseVisualization(): void { this.visualization.pause(); }
+    reloadVisualization(): Promise<void> { return this.visualization.reload(); }
 
     private async openText(): Promise<void> {
         if (!this.enabled) await this.activate();
@@ -306,7 +320,7 @@ class ContextAuthoring implements vscode.Disposable {
         if (this.pinned) {
             this.observeEditor(editor);
             await this.refresh(null);
-        } else if ((!editor || (editor.document.uri.scheme === scheme || isTextContextUri(editor.document.uri))) && this.anchor) {
+        } else if ((!editor || (editor.document.uri.scheme === scheme || isTextContextUri(editor.document.uri) || isVisualizationContextUri(editor.document.uri))) && this.anchor) {
             await this.refresh(this.anchor);
         } else {
             await this.follow(editor, true);
@@ -330,7 +344,7 @@ class ContextAuthoring implements vscode.Disposable {
 
     /** Track the actual editor even while selection is pinned. */
     private observeEditor(editor: vscode.TextEditor | undefined): void {
-        if (!editor || (editor.document.uri.scheme === scheme || isTextContextUri(editor.document.uri))) return;
+        if (!editor || (editor.document.uri.scheme === scheme || isTextContextUri(editor.document.uri) || isVisualizationContextUri(editor.document.uri))) return;
         const projectPath = this.relative(editor.document.uri);
         this.activeAnchor = projectPath !== null && editor.document.languageId === 'markdown'
             ? {path: projectPath, column: editor.viewColumn ?? vscode.ViewColumn.One} : null;
@@ -338,7 +352,7 @@ class ContextAuthoring implements vscode.Disposable {
     }
 
     private async follow(editor: vscode.TextEditor | undefined, force = false): Promise<void> {
-        if (!this.enabled || this.disposed || editor && (editor.document.uri.scheme === scheme || isTextContextUri(editor.document.uri))) return;
+        if (!this.enabled || this.disposed || editor && (editor.document.uri.scheme === scheme || isTextContextUri(editor.document.uri) || isVisualizationContextUri(editor.document.uri))) return;
         // A tree focus can temporarily leave no active editor. It is not a new anchor.
         if (!editor && !force) return;
         this.observeEditor(editor);
@@ -443,6 +457,7 @@ class ContextAuthoring implements vscode.Disposable {
                 this.tree.update(known, null);
                 this.status('The active Markdown file is not an indexed DDTA document.');
                 this.textView.invalidate('The active Markdown file is not an indexed DDTA document.');
+                this.visualization.invalidate('The active Markdown file is not an indexed DDTA document.');
                 return;
             }
             const result = await this.requests.refreshContext(this.port, anchor?.path ?? null, this.manual);
@@ -450,6 +465,7 @@ class ContextAuthoring implements vscode.Disposable {
             if (!result) {
                 this.status('Context changed while loading. Refresh the context.');
                 this.textView.invalidate('Context changed while loading. Refresh the context.');
+                this.visualization.invalidate('Context changed while loading. Refresh the context.');
                 return;
             }
             await this.publish(result);
@@ -458,6 +474,7 @@ class ContextAuthoring implements vscode.Disposable {
             if (this.pending !== ticket || this.disposed) return;
             this.status('Context unavailable: ' + String(error));
             this.textView.invalidate('Context unavailable: ' + String(error));
+            this.visualization.invalidate('Context unavailable: ' + String(error));
         }
     }
 
@@ -504,6 +521,7 @@ class ContextAuthoring implements vscode.Disposable {
             this.status(native?.status === 'unresolved'
                 ? 'Default unresolved at ' + native.unresolvedPath
                 : 'No default context for this document.');
+            this.visualization.invalidate('No resolved context selection.');
             return;
         }
         const composition = result.composition;
@@ -513,6 +531,7 @@ class ContextAuthoring implements vscode.Disposable {
             this.status((result.compositionError
                 ? 'Contextual Turtle unavailable: ' + result.compositionError
                 : 'Selected RDF is incomplete. No contextual Turtle published.') + removed);
+            this.visualization.invalidate('Selected RDF is incomplete. No graph published.');
             await persisted;
             return;
         }
@@ -520,6 +539,8 @@ class ContextAuthoring implements vscode.Disposable {
             composition.tripleCount + ' RDF assertions · revision ' + composition.revision +
             ' · ' + selected.mode + removed;
         this.preview.update(composition.turtle);
+        void this.visualization.refresh({mediaType: 'text/turtle', content: composition.turtle,
+            revision: composition.token + ':' + composition.revision, baseIri: null});
         await persisted;
     }
 
@@ -554,8 +575,10 @@ class ContextAuthoring implements vscode.Disposable {
 
 /** Register the first context view on the existing LanguageClient and watcher. */
 export function registerContextAuthoring(context: vscode.ExtensionContext, service: LanguageClient,
-    root: string, watcher: vscode.FileSystemWatcher): void {
-    context.subscriptions.push(new ContextAuthoring(root,
+    root: string, watcher: vscode.FileSystemWatcher): ContextAuthoring {
+    const authoring = new ContextAuthoring(root,
         {request: <T>(method: string, params: object) => service.sendRequest<T>(method, params)},
-        watcher, context.workspaceState));
+        watcher, context.workspaceState);
+    context.subscriptions.push(authoring);
+    return authoring;
 }

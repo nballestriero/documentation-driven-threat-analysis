@@ -1,0 +1,32 @@
+# Configurazione modificabile della vista; nessun comportamento codificato per id.
+schema: ddta-visualization-preset-v1
+id: complete
+name: Vista completa
+description: Tutte le asserzioni selezionabili; possono mancare regole grafiche per alcuni elementi.
+view:
+  schema: ddta-visualization-view-v2
+  visibleModules: null
+  classes:
+    include: null
+    exclude: []
+    includeSubclasses: false
+    excludeSubclasses: true
+  properties:
+    include: null
+    exclude: []
+  individuals:
+    include: null
+    exclude: []
+  characterizations:
+    include: null
+    exclude: []
+  focus: null
+  query: null
+  variants: {}
+  specializationPolicy: strict
+  excludedElementPolicy: omit
+  validationPolicy: report
+  projectionMode: association
+render:
+  format: mermaid
+  options: {}

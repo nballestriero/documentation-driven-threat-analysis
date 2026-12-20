@@ -59,7 +59,11 @@ def main(argv=None):
     content=args.guide.read_bytes();original=content.decode('utf-8-sig').replace('\r\n','\n')
     examples=gather(original)
     out=args.out_dir.resolve();out.mkdir(parents=True,exist_ok=True)
-    env=os.environ.copy();env['PYTHONPATH']=str(args.core_src)+(os.pathsep+env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+    env = os.environ.copy()
+    paths = [str(args.core_src), str(args.core_src.parents[1] / 'common')]
+    if env.get('PYTHONPATH'):
+        paths.append(env['PYTHONPATH'])
+    env['PYTHONPATH'] = os.pathsep.join(paths)
     common=out/'CORE_EMPTY';common.mkdir(exist_ok=True)
     run([sys.executable,'-m','ddta_viz.pipeline','--guides-md',str(args.core_guide),'--ttl',str(args.core_baseline),'--out-dir',str(common)],env)
     graph_core=common/'05_graph.mmd'
@@ -74,7 +78,7 @@ def main(argv=None):
         command=[sys.executable,str(args.process_renderer),'--core-ttl',str(args.core_baseline),
                  '--core-guide',str(args.core_guide),'--process-ttl',str(src),
                  '--process-guide',str(args.guide),'--core-mermaid',str(graph_core)]
-        for dest in (left,right):run(command+['--out-dir',str(dest)])
+        for dest in (left,right):run(command+['--out-dir',str(dest)], env)
         mmd=(left/'05_graph.mmd').read_bytes()
         if mmd!=(right/'05_graph.mmd').read_bytes():raise RuntimeError(f'ESEMPIO_{number:02d}: nondeterministic Mermaid')
         body=mmd.decode('utf8')
