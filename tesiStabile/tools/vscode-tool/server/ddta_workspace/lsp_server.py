@@ -690,12 +690,12 @@ class Server:
             _, status = self.documentation_diagnostics.collect(
                 self.index.snapshot(), self.open_uris)
             return status
-        elif method == 'ddta/visualizationPresets':
-            return self.visualization.presets(params)
-        elif method == 'ddta/visualize':
+        elif method in ('ddta/visualizationViews', 'ddta/visualize'):
             current = self.knowledge.current
             if current is None or self.knowledge.error is not None or self.catalog_dirty:
                 raise ValueError('Current Vocabulary Registry unavailable or stale; reload knowledge')
+            if method == 'ddta/visualizationViews':
+                return self.visualization.views(params, current.vocabulary)
             return self.visualization.render(params, current.vocabulary)
         elif method == 'ddta/documentationViewContext':
             self._refresh_authoring()

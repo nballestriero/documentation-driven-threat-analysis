@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from pathlib import Path
 import shutil
 import tempfile
@@ -106,27 +107,37 @@ class ContextVisualizationTests(unittest.TestCase):
         self.assertTrue(result["rdfComplete"])
         return result
 
-    def render(self, composed: dict, preset: str, request_id: str) -> dict:
+    def views(self) -> dict:
+        return self.request("ddta/visualizationViews", {"contractVersion": 2})
+
+    def render(self, composed: dict, preset: str, request_id: str,
+               edit=None) -> dict:
         source = {
             "mediaType": "text/turtle", "content": composed["turtle"], "baseIri": None,
             "revision": composed["token"] + ":" + str(composed["revision"]),
         }
+        menu = self.views()
+        base = next(item for item in menu["presets"] if item["id"] == preset)
+        configuration = {key: deepcopy(base[key]) for key in ("view", "render")}
+        if edit is not None:
+            edit(configuration["view"])
         result = self.request("ddta/visualize", {
-            "contractVersion": 1, "source": source, "presetId": preset,
-            "requestId": request_id,
+            "contractVersion": 2, "source": source, "configuration": configuration,
+            "knowledgeRevision": menu["knowledgeRevision"], "requestId": request_id,
         })
         self.assertEqual(result["status"], "success", result["diagnostics"])
         self.assertEqual(result["requestId"], request_id)
         self.assertEqual(result["revisions"]["sourceToken"], source["revision"])
+        self.assertEqual(result["revisions"]["knowledge"], menu["knowledgeRevision"])
         return result
 
     def test_composition_selection_preset_unsaved_and_reload(self) -> None:
         """Same Turtle, changing views; changing source, same rules."""
         adapter = self.server.visualization
-        menu = self.request("ddta/visualizationPresets", {"contractVersion": 1})
+        menu = self.views()
         self.assertEqual(menu["defaultPreset"], "complete")
         self.assertEqual(len(menu["presets"]), 4)
-        self.assertIsNone(adapter._knowledge)
+        self.assertIsNotNone(adapter._knowledge)
         first = self.compose()
         start = perf_counter()
         all_result = self.render(first, "complete", "a")
@@ -160,18 +171,75 @@ class ContextVisualizationTests(unittest.TestCase):
         self.assertIn("CaptureImage", self.render(unsaved, "complete", "f")["artifacts"][0]["content"])
         self.assertIs(adapter._registry, self.server.knowledge.current.vocabulary)
 
-    def test_unknown_preset_and_no_document_parameters(self) -> None:
-        """Reject caller-supplied selection paths or undeclared view ids."""
+    def test_explicit_views_and_no_document_parameters(self) -> None:
+        """VIS-INT02: reject obsolete or uncorrelated transport and paths."""
         source = {"mediaType": "text/turtle", "content": "", "baseIri": None,
                   "revision": "empty"}
-        params = {"contractVersion": 1, "requestId": "r", "source": source,
-                  "presetId": "not-declared"}
+        menu = self.views()
+        base = next(item for item in menu["presets"] if item["id"] == "complete")
+        params = {"contractVersion": 2, "requestId": "r", "source": source,
+                  "configuration": {key: base[key] for key in ("view", "render")},
+                  "knowledgeRevision": menu["knowledgeRevision"]}
         with self.assertRaises(ValueError):
-            self.request("ddta/visualize", params)
+            self.request("ddta/visualizationViews", {"contractVersion": 1})
         with self.assertRaises(ValueError):
-            self.request("ddta/visualize", {**params, "presetId": "complete", "paths": []})
-        valid = self.request("ddta/visualize", {**params, "presetId": "complete"})
+            self.request("ddta/visualize", {**params, "paths": []})
+        with self.assertRaises(ValueError):
+            self.request("ddta/visualize", {**params, "knowledgeRevision": "stale"})
+        with self.assertRaises(ValueError):
+            self.request("ddta/visualize", {**params, "contractVersion": 1})
+        valid = self.request("ddta/visualize", params)
         self.assertEqual(valid["status"], "success", valid["diagnostics"])
+
+    def test_independent_explicit_selection_and_cache(self) -> None:
+        """Module ownership and class selection are independent (VIS-INT02)."""
+        composed = self.compose()
+        core = "https://w3id.org/ddta/core#"
+        def core_only(view):
+            view["visibleModules"] = ["core"]
+        def no_process(view):
+            core_only(view)
+            view["classes"]["exclude"] = [core + "Process"]
+        def no_relation(view):
+            core_only(view)
+            view["properties"]["exclude"] = [core + "hasSubFunction"]
+        baseline = self.render(composed, "complete", "core", core_only)
+        self.assertIn("Workflow", baseline["artifacts"][0]["content"])
+        filtered = self.render(composed, "complete", "no-process", no_process)
+        self.assertNotIn("Workflow", filtered["artifacts"][0]["content"])
+        self.assertNotEqual(baseline["artifacts"], filtered["artifacts"])
+        self.assertIn("Workflow", self.render(composed, "complete", "again", core_only)
+                      ["artifacts"][0]["content"])
+        relation = self.render(composed, "complete", "no-rel", no_relation)
+        self.assertNotIn("hasSubFunction", relation["artifacts"][0]["content"])
+
+    def test_vocabulary_includes_available_specialist_without_style(self) -> None:
+        """A new ontology is exposed without a Python/TypeScript entry."""
+        from rdflib import Graph, Namespace, RDF, RDFS, OWL
+        from ddta_vocabulary.api import OntologySource, load_vocabulary
+        registry = self.server.knowledge.current.vocabulary
+        sources = []
+        for module, triples in registry.triples.items():
+            graph = Graph()
+            for triple in triples:
+                graph.add(triple)
+            sources.append(OntologySource(module, registry.documents[module], graph))
+        extra = Graph()
+        ns = Namespace("urn:extra:")
+        core = Namespace("https://w3id.org/ddta/core#")
+        extra.add((ns.SpecialFunction, RDF.type, OWL.Class))
+        extra.add((ns.SpecialFunction, RDFS.subClassOf, core.Function))
+        extra.add((ns.specialRelation, RDF.type, OWL.ObjectProperty))
+        sources.append(OntologySource("extra", "extra.ttl", extra))
+        available = load_vocabulary(sources).select_modules(["core"])
+        menu = self.server.visualization.views({"contractVersion": 2}, available)
+        extra_module = next(module for module in menu["modules"] if module["id"] == "extra")
+        self.assertFalse(extra_module["active"])
+        self.assertFalse(extra_module["hasGuide"])
+        self.assertEqual(extra_module["classes"][0]["iri"], str(ns.SpecialFunction))
+        self.assertTrue(extra_module["properties"][0]["editable"])
+        contracts = next(item for item in menu["presets"] if item["id"] == "contracts")
+        self.assertIn(str(ns.SpecialFunction), contracts["classBounds"]["include"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,52 @@
+:root {
+    color-scheme: light dark;
+    font-family: var(--vscode-font-family, system-ui, sans-serif);
+    font-size: var(--vscode-font-size, 13px);
+    color: var(--vscode-editor-foreground, #d7dce2);
+    background: var(--vscode-editor-background, #202327);
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--vscode-panel-border, #555); background: transparent; padding: 5px 9px; border-radius: 4px; white-space: normal; }
+button:hover { background: var(--vscode-toolbar-hoverBackground, #6665); }
+button:focus-visible, input:focus-visible { outline: 1px solid var(--vscode-focusBorder, #4787e5); outline-offset: 2px; }
+button:disabled, input:disabled { opacity: .5; cursor: default; }
+button[aria-pressed="true"] { border-color: var(--vscode-focusBorder, #4787e5); background: var(--vscode-list-activeSelectionBackground, #24456b); color: var(--vscode-list-activeSelectionForeground, #fff); }
+.tabbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-bottom: 1px solid var(--vscode-panel-border, #555); }
+#tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.tab { text-align: left; }
+#workspace { display: flex; flex: 1; min-height: 0; }
+#selection { width: clamp(210px, 30vw, 320px); flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; background: var(--vscode-sideBar-background, #262a30); border-right: 1px solid var(--vscode-panel-border, #555); }
+.collapsed #selection { display: none; }
+.section-title, .section-tools, .section-footer { padding: 9px; }
+.section-title { display: flex; justify-content: space-between; align-items: center; }
+.section-tools { display: flex; flex-direction: column; gap: 7px; padding-top: 0; }
+#kinds { display: flex; gap: 4px; }
+#kinds button { flex: 1; }
+#filter { width: 100%; background: var(--vscode-input-background, #303541); border: 1px solid var(--vscode-input-border, #555); padding: 5px; }
+#modules { flex: 1; overflow: auto; min-height: 0; padding: 0 7px; }
+.module { margin-bottom: 5px; }
+.module-header { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 3px; background: var(--vscode-list-hoverBackground, #8882); }
+.module-header .check { font-weight: 600; flex: 1; }
+.toggle { padding: 2px 3px; border: none; min-width: 20px; }
+.check { display: flex; align-items: center; gap: 6px; min-height: 25px; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
+.check input { margin: 0; accent-color: var(--vscode-focusBorder, #4787e5); }
+.check:has(input:disabled) { opacity: .62; cursor: default; }
+.term-list { padding: 1px 3px 4px 27px; }
+.count, .module-note, #counts, #mode, #scale { color: var(--vscode-descriptionForeground, #a5a9ae); font-size: .87em; }
+.module-note { padding-left: 27px; }
+.section-footer { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid var(--vscode-panel-border, #555); overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 5px; }
+#selection-error { color: var(--vscode-errorForeground, #e78284); }
+#graph-area { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.graph-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--vscode-panel-border, #555); }
+.zoom { display: flex; align-items: center; gap: 3px; }
+#status { font-size: .9em; color: var(--vscode-descriptionForeground, #a5a9ae); }
+#canvas-wrap { position: relative; flex: 1; min-height: 0; }
+#graph { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+#graph-message { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; overflow-wrap: anywhere; background: var(--vscode-editor-background, #202327); }
+#diagnostics { padding: 7px 12px; max-height: 28vh; overflow: auto; border-top: 1px solid var(--vscode-panel-border, #555); }
+#diagnostic-list { margin: 6px 0; padding-left: 18px; font-size: .88em; overflow-wrap: anywhere; }
+@media (max-width: 500px) { #selection { width: 45%; min-width: 125px; } .tabbar { align-items: start; } #reference { max-width: 95px; } }

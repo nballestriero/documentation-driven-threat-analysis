@@ -184,10 +184,10 @@ class ContextAuthoring implements vscode.Disposable {
     constructor(private readonly root: string,
         private readonly port: Pick<ViewPort, 'request'>,
         watcher: vscode.FileSystemWatcher,
-        private readonly storage: vscode.Memento) {
+        private readonly storage: vscode.Memento, extensionUri: vscode.Uri) {
         this.storageKey = 'ddta.contextPin:' + path.resolve(root);
         this.textView = new ContextTextView(port);
-        this.visualization = new ContextVisualization(port, storage, root);
+        this.visualization = new ContextVisualization(port, storage, root, extensionUri);
         this.view = vscode.window.createTreeView(treeId, {
             treeDataProvider: this.tree, manageCheckboxStateManually: true,
         });
@@ -213,7 +213,8 @@ class ContextAuthoring implements vscode.Disposable {
             vscode.commands.registerCommand(pinCommand, () => this.pinSelection()),
             vscode.commands.registerCommand(unpinCommand, () => this.unpinSelection()),
             vscode.commands.registerCommand('ddta.openContextVisualization', () => this.openVisualization()),
-            vscode.commands.registerCommand('ddta.chooseVisualizationPreset', () => this.visualization.choosePreset()),
+            vscode.commands.registerCommand('ddta.chooseVisualizationPreset', () => this.openVisualizationChoice()),
+            vscode.commands.registerCommand('ddta.openVisualizationReference', () => this.openVisualizationReference()),
             vscode.commands.registerCommand(openTextCommand, () => this.openText()),
             vscode.commands.registerCommand(filterTextCommand, () => this.textView.chooseSections()),
             vscode.commands.registerCommand(resetTextCommand, () => this.textView.resetSections()),
@@ -287,6 +288,16 @@ class ContextAuthoring implements vscode.Disposable {
     private async openVisualization(): Promise<void> {
         if (!this.enabled) await this.activate();
         if (!this.disposed) await this.visualization.open();
+    }
+
+    private async openVisualizationChoice(): Promise<void> {
+        if (!this.enabled) await this.activate();
+        if (!this.disposed) await this.visualization.choosePreset();
+    }
+
+    private async openVisualizationReference(): Promise<void> {
+        if (!this.enabled) await this.activate();
+        if (!this.disposed) await this.visualization.openReference();
     }
 
     pauseVisualization(): void { this.visualization.pause(); }
@@ -578,7 +589,7 @@ export function registerContextAuthoring(context: vscode.ExtensionContext, servi
     root: string, watcher: vscode.FileSystemWatcher): ContextAuthoring {
     const authoring = new ContextAuthoring(root,
         {request: <T>(method: string, params: object) => service.sendRequest<T>(method, params)},
-        watcher, context.workspaceState);
+        watcher, context.workspaceState, context.extensionUri);
     context.subscriptions.push(authoring);
     return authoring;
 }

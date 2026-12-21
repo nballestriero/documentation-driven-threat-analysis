@@ -6,6 +6,7 @@ service boundary. This adapter does not read or select project documents.
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from pathlib import Path
 import sys
 from typing import TYPE_CHECKING, Any
@@ -86,16 +87,65 @@ class WorkspaceVisualization:
         self._profile = profile
         return profile
 
-    def presets(self, params: dict) -> dict:
-        """Return a menu derived only from the declared preset metadata."""
-        if params != {"contractVersion": 1}:
-            raise ValueError("Unsupported visualization preset request")
+    def views(self, params: dict, registry: Registry) -> dict:
+        """Describe editable views using the available Registry and rule catalog.
+
+        No semantic inference, Markdown traversal or second vocabulary loader.
+        Ambiguous declarations and rdf:type are visible but not editable.
+        """
+        from rdflib.namespace import RDF
+        from ddta_viz.rule_authority import primary_owner
+        from ddta_viz.view_selection import resolve_class_filter
+
+        if params != {"contractVersion": 2}:
+            raise ValueError("Unsupported visualization views request")
         profile = self._load_profile()
+        snapshot = self._capture(registry)
+        modules = [{
+            "id": module,
+            "active": module in registry.active_modules,
+            "hasGuide": module in snapshot.projection_modules,
+            "classes": [], "properties": [],
+        } for module in sorted(registry.documents)]
+        by_module = {module["id"]: module for module in modules}
+        properties = {"property", "object-property", "datatype-property", "annotation-property"}
+        for term in sorted(registry.declarations,
+                           key=lambda t: (t.local_name.casefold(), t.iri, t.module)):
+            for kind, field, categories in (
+                ("class", "classes", {"class"}), ("property", "properties", properties),
+            ):
+                if not categories.intersection(term.categories):
+                    continue
+                editable = True
+                reason = ""
+                try:
+                    primary_owner(registry, term.iri, kind)
+                    if kind == "property" and term.iri == str(RDF.type):
+                        raise ValueError("rdf:type is identity metadata")
+                except ValueError as exc:
+                    editable, reason = False, str(exc)
+                by_module[term.module][field].append({
+                    "iri": term.iri, "name": term.local_name,
+                    "categories": list(term.categories),
+                    "editable": editable, "reason": reason,
+                })
+        presets = []
+        for preset in self._presets.values():
+            item = deepcopy(preset)
+            item.pop("schema", None)
+            try:
+                item["classBounds"] = resolve_class_filter(registry, preset["view"]["classes"])
+                item["selectionError"] = None
+            except ValueError as exc:
+                item["classBounds"] = None
+                item["selectionError"] = str(exc)
+            presets.append(item)
         return {
-            "contractVersion": 1,
+            "contractVersion": 2,
             "defaultPreset": profile["defaultPreset"],
-            "presets": [{key: preset[key] for key in ("id", "name", "description")}
-                        for preset in self._presets.values()],
+            "knowledgeRevision": snapshot.revision,
+            "presets": presets,
+            "modules": modules,
         }
 
     def _capture(self, registry: Registry) -> VisualizationKnowledge:
@@ -123,7 +173,7 @@ class WorkspaceVisualization:
         return self._knowledge
 
     def render(self, params: dict, registry: Registry) -> dict[str, Any]:
-        """Resolve a declared preset, then render the supplied Turtle.
+        """Validate an explicit configuration, then render the supplied Turtle.
 
         A cached success is reused only for identical effective input and
         graphical knowledge. Correlation fields are updated for the caller;
@@ -133,22 +183,26 @@ class WorkspaceVisualization:
         from ddta_viz.result import validate_result
         from ddta_viz.service import VisualizationService
 
-        if (set(params) != {"contractVersion", "requestId", "source", "presetId"}
-                or params["contractVersion"] != 1
-                or not isinstance(params["presetId"], str)):
+        if (set(params) != {"contractVersion", "requestId", "source", "configuration",
+                            "knowledgeRevision"} or params["contractVersion"] != 2):
             raise ValueError("Unsupported visualization render request")
+        configuration = params["configuration"]
+        if not isinstance(configuration, dict) or set(configuration) != {"view", "render"}:
+            raise ValueError("Expected complete view and render configuration")
         snapshot = self._capture(registry)
-        preset = self._presets.get(params["presetId"])
-        if preset is None:
-            raise ValueError("Unknown visualization preset; choose an available view")
+        if params["knowledgeRevision"] != snapshot.revision:
+            raise ValueError("Visualization knowledge changed; reload the available views")
         request = {
             "schema": "ddta-visualization-request-v2",
             "requestId": params["requestId"], "source": params["source"],
-            "view": preset["view"], "render": preset["render"], "highlights": [],
+            "view": configuration["view"], "render": configuration["render"],
+            "highlights": [],
         }
         validate("request", request)
         source = request["source"]
-        key = (source["content"], source["baseIri"], params["presetId"], snapshot.revision)
+        key = (source["content"], source["baseIri"],
+               json.dumps(configuration, sort_keys=True, separators=(",", ":"), ensure_ascii=False),
+               snapshot.revision)
         if key == self._last_key and self._last_result is not None:
             result = deepcopy(self._last_result)
             result["requestId"] = request["requestId"]

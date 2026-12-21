@@ -22,7 +22,8 @@
     "onCommand:ddta.openViewSource",
     "onCommand:ddta.openContextualAuthoring",
     "onCommand:ddta.openContextVisualization",
-    "onCommand:ddta.chooseVisualizationPreset"
+    "onCommand:ddta.chooseVisualizationPreset",
+    "onCommand:ddta.openVisualizationReference"
   ],
   "contributes": {
     "commands": [
@@ -118,6 +119,10 @@
         "command": "ddta.chooseVisualizationPreset",
         "title": "DDTA: Choose Visualization View",
         "icon": "$(symbol-enum)"
+      },
+      {
+        "command": "ddta.openVisualizationReference",
+        "title": "DDTA: Open Visualization Reference Preview"
       }
     ],
     "configuration": {
@@ -261,6 +266,11 @@
           "command": "ddta.chooseVisualizationPreset",
           "when": "view == ddta.contextDocuments",
           "group": "3_visualization@1"
+        },
+        {
+          "command": "ddta.openVisualizationReference",
+          "when": "view == ddta.contextDocuments",
+          "group": "3_visualization@2"
         }
       ],
       "view/item/context": [
@@ -303,15 +313,18 @@
     }
   },
   "scripts": {
-    "compile": "tsc -p .",
-    "test": "npm run compile && node --test tests/test_authoring_flow.cjs tests/test_view_flow.cjs tests/test_view_commands.cjs tests/test_context_authoring.cjs tests/test_visualization_flow.cjs"
+    "compile": "tsc -p . && esbuild src/webview/panel.ts src/webview/renderer.ts --bundle --platform=browser --target=chrome120 --format=iife --outdir=out/webview --minify",
+    "test": "npm run compile && node --test tests/test_authoring_flow.cjs tests/test_view_flow.cjs tests/test_view_commands.cjs tests/test_context_authoring.cjs tests/test_visualization_flow.cjs tests/test_visualization_state.cjs"
   },
   "dependencies": {
-    "vscode-languageclient": "9.0.1"
+    "vscode-languageclient": "9.0.1",
+    "mermaid": "11.17.2",
+    "@mermaid-js/layout-elk": "0.2.3"
   },
   "devDependencies": {
     "@types/vscode": "1.90.0",
     "@types/node": "20.17.30",
-    "typescript": "5.8.3"
+    "typescript": "5.8.3",
+    "esbuild": "0.25.12"
   }
 }

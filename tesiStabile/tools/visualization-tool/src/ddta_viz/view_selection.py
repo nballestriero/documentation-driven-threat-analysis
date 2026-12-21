@@ -17,7 +17,7 @@ from rdflib import BNode, Graph, URIRef
 from rdflib.namespace import RDF, RDFS
 from rdflib.term import Identifier
 
-from .contracts import ResolvedView, SelectionFilter, validate
+from .contracts import ClassFilter, ResolvedView, SelectionFilter, validate
 from .errors import RuleError
 from .graphic_catalog import Catalog, choose_style, resolve_variant_choices
 from .rule_authority import primary_owner
@@ -112,6 +112,43 @@ class _ClassBounds:
                 (auxiliary or self.include is None or text in self.include))
 
 
+def resolve_class_filter(registry: Registry, spec: ClassFilter) -> ClassFilter:
+    """Expose the effective class bounds without changing inclusion semantics.
+
+    Use the same explicit hierarchy as graphical selection (VIS-SEL01).
+    The returned detached filter has exact IRIs and no further expansion.
+    This is also used to present/edit checkbox state in the editor.
+    """
+    include = None if spec["include"] is None else frozenset(spec["include"])
+    exclude = frozenset(spec["exclude"])
+    needs_hierarchy = (bool(include) and spec["includeSubclasses"]
+                       or bool(exclude) and spec["excludeSubclasses"])
+    hierarchy = registry.graph(active_only=False) if needs_hierarchy else None
+
+    def expand(values: frozenset[str], enabled: bool) -> frozenset[str]:
+        if not enabled or hierarchy is None:
+            return values
+        expanded = set(values)
+        for value in values:
+            for descendant in hierarchy.transitive_subjects(RDFS.subClassOf, URIRef(value)):
+                if not isinstance(descendant, URIRef):
+                    continue
+                declared = registry.lookup(str(descendant), active_only=False)
+                if len(declared) > 1:
+                    raise SelectionError(f"Ambiguous term authority: {descendant}")
+                if declared:
+                    primary_owner(registry, str(descendant), "class")
+                    expanded.add(str(descendant))
+        return frozenset(expanded)
+
+    return {
+        "include": None if include is None else sorted(expand(include, spec["includeSubclasses"])),
+        "exclude": sorted(expand(exclude, spec["excludeSubclasses"])),
+        "includeSubclasses": False,
+        "excludeSubclasses": False,
+    }
+
+
 class _Selector:
     """Per-invocation selection; no second vocabulary or mutable cache service."""
 
@@ -178,42 +215,11 @@ class _Selector:
         return frozenset(result)
 
     def class_bounds(self) -> _ClassBounds:
-        """Expand class bounds over the existing Registry snapshot.
-
-        The Registry supplies the available ontology graph, including
-        inactive modules. Use RDFLib's existing transitive iterator over
-        explicit RDFS statements. No second ontology input, no inferred
-        instance types and no project assertions enter the hierarchy.
-        """
-        spec = self.view["classes"]
-        include = None if spec["include"] is None else frozenset(spec["include"])
-        exclude = frozenset(spec["exclude"])
-        needs_hierarchy = (bool(include) and spec["includeSubclasses"]
-                           or bool(exclude) and spec["excludeSubclasses"])
-        hierarchy = (
-            self.registry.graph(active_only=False) if needs_hierarchy else None
-        )
-
-        def expand(values: frozenset[str], enabled: bool) -> frozenset[str]:
-            if not enabled or hierarchy is None:
-                return values
-            expanded = set(values)
-            for value in values:
-                descendants = hierarchy.transitive_subjects(
-                    RDFS.subClassOf, URIRef(value)
-                )
-                for descendant in descendants:
-                    if (isinstance(descendant, URIRef)
-                            and self.owner(descendant) is not None):
-                        # Reject incorrectly typed vocabulary terms rather than
-                        # regarding an arbitrary IRI as a registered subclass.
-                        primary_owner(self.registry, str(descendant), "class")
-                        expanded.add(str(descendant))
-            return frozenset(expanded)
-
+        """Expand class bounds using the shared explicit selection resolver."""
+        exact = resolve_class_filter(self.registry, self.view["classes"])
         return _ClassBounds(
-            None if include is None else expand(include, spec["includeSubclasses"]),
-            expand(exclude, spec["excludeSubclasses"]),
+            None if exact["include"] is None else frozenset(exact["include"]),
+            frozenset(exact["exclude"]),
         )
 
     def validate_configuration(

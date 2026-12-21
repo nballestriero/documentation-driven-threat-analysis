@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const Module = require('node:module');
 const path = require('node:path');
 const {pathToFileURL,fileURLToPath} = require('node:url');
+const {menu:vizMenu,result:vizResult,iri:vizIri}=require('./visualization_fixture.cjs');
 
 const root = path.resolve('synthetic-context');
 const mr = 'MR/MR-001.md', dec = 'DEC/DEC-001-SEC.md', other = 'DEC/DEC-002-SEC.md';
@@ -39,6 +40,22 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
     const warnings=[], writes=[], executions=[];
     let nextText, pickedSections, pickedPreset, failRdf=false;
     let markdownPreview=null, failMarkdownPreview=false;
+    let graphPanel=null; const graphMessages=[], graphInput=emitter(), graphClosed=emitter();
+    // Observe the actual delivery (or read failure), rather than polling for a
+    // fixed number of short sleeps immediately after compiling the large bundle.
+    let resolveRendererDelivery;
+    const rendererDelivery=new Promise(resolve=>{resolveRendererDelivery=resolve;});
+    async function waitRendererDelivery() {
+        let timer;
+        try {
+            return await Promise.race([
+                rendererDelivery,
+                new Promise((_,reject)=>{
+                    timer=setTimeout(()=>reject(new Error('Renderer resources not delivered within 15 seconds')),15000);
+                }),
+            ]);
+        } finally {clearTimeout(timer);}
+    }
     // Model VS Code Markdown preview focus behavior at the editor boundary.
     sourceEvents.event(editor=>{
         if(markdownPreview && !markdownPreview.locked && editor?.document.languageId==='markdown') {
@@ -56,6 +73,23 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
             tree={provider:options.treeDataProvider,message:'',onDidChangeCheckboxState:checkboxEvents.event,dispose(){}};
             return tree;
         },
+        createWebviewPanel(type,title,column,options) {
+            assert.equal(type,'ddta.contextVisualization');
+            assert.equal(column.preserveFocus,true);
+            assert.equal(options.enableScripts,true);
+            graphPanel={title,webview:{
+                cspSource:'https://example.invalid',
+                asWebviewUri:v=>v, onDidReceiveMessage:graphInput.event,
+                async postMessage(value){
+                    graphMessages.push(value);
+                    if(value.kind==='rendererAssets'||value.kind==='rendererAssetsError') {
+                        resolveRendererDelivery(value);
+                    }
+                    return true;
+                }, html:'',
+            }, onDidDispose:graphClosed.event, reveal(){}, dispose(){graphClosed.fire();}};
+            return graphPanel;
+        },
         async showTextDocument(document,options) {
             shown.push({document,options});
             const editor={document,viewColumn:options.viewColumn};
@@ -72,7 +106,7 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
         },
     };
     const vscode={
-        Uri:{parse:uri}, EventEmitter:class {constructor(){Object.assign(this,emitter());}},
+        Uri:{parse:uri,joinPath:(base,...parts)=>uri(base.toString()+'/'+parts.join('/'))}, EventEmitter:class {constructor(){Object.assign(this,emitter());}},
         TreeItem:class {constructor(label,collapsibleState){Object.assign(this,{label,collapsibleState});}},
         ThemeIcon:class {constructor(id){this.id=id;}},
         TreeItemCollapsibleState:{None:0,Expanded:2}, TreeItemCheckboxState:{Unchecked:0,Checked:1}, ViewColumn:{One:1,Beside:-2},
@@ -109,11 +143,8 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
     const service={async sendRequest(method,params) {
         requests.push({method,params});
         const capture={...header,revision,token:String(revision)};
-        if(method==='ddta/visualizationPresets') return {contractVersion:1, defaultPreset:'complete',
-            presets:[{id:'complete',name:'Complete',description:'All'},{id:'functional',name:'Functional',description:'Functions'}]};
-        if(method==='ddta/visualize') return {schema:'ddta-visualization-result-v3',status:'success',
-            requestId:params.requestId,revisions:{sourceToken:params.source.revision},diagnostics:[],
-            artifacts:[{format:'mermaid',content:params.presetId+' '+params.source.content}]};
+        if(method==='ddta/visualizationViews') return vizMenu();
+        if(method==='ddta/visualize') return vizResult(params);
         if(method==='ddta/documentationViewContext') {
             const anchor=params.anchorPath;
             return {...capture,documents:currentRows,cycles:[],categories:['MR','DEC','FR'],
@@ -153,6 +184,7 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
         delete require.cache[require.resolve('../out/context_authoring.js')];
         delete require.cache[require.resolve('../out/context_text.js')];
         delete require.cache[require.resolve('../out/context_visualization.js')];
+        delete require.cache[require.resolve('../out/visualization_panel.js')];
         const workspaceState={get:key=>stored.get(key),async update(key,value) {
             writes.push({key,value});
             if(nextStorage) {
@@ -167,12 +199,13 @@ function fixture(delay, stored=new Map(), initialRows=rows, preferredLayout='com
             if(value===undefined) stored.delete(key);
             else stored.set(key,JSON.parse(JSON.stringify(value)));
         }};
-        require('../out/context_authoring.js').registerContextAuthoring({subscriptions,workspaceState},service,root,watcher);
+        require('../out/context_authoring.js').registerContextAuthoring({subscriptions,workspaceState,extensionUri:uri(pathToFileURL(path.resolve(__dirname,'..')).href)},service,root,watcher);
     } finally {Module._load=load;}
     const provider=providers.get('ddta-context');
     return {commands,settings,tree,shown,window,requests,stored,warnings,writes,executions,
         documentation:()=>providers.get('ddta-context-text').provideTextDocumentContent(),
         graph:()=>providers.get('ddta-visualization').provideTextDocumentContent(),
+        graphPanel:()=>graphPanel, graphMessages, graphInput:value=>graphInput.fire(value), waitRendererDelivery,
         pickPreset(id){pickedPreset=id;},
         markdownPreview:()=>markdownPreview,
         failMarkdownPreview(){failMarkdownPreview=true;},
@@ -839,24 +872,39 @@ test('E4: workspace-root links preserve encoded path segments and reject unsafe 
     } finally {f.dispose();}
 });
 
-test('VIS-INT01: same published Turtle; independent preset and locked graph tab',async()=>{
+test('VIS-INT02: same published Turtle, direct integrated tab, independent settings',async()=>{
     const f=fixture();
     try {
         await f.commands.get('ddta.openContextualAuthoring')();
         assert.equal(f.requests.filter(r=>r.method==='ddta/visualize').length,0);
         await f.commands.get('ddta.openContextVisualization')(); await turn();
-        assert.equal(f.markdownPreview().resource.scheme,'ddta-visualization');
-        assert.equal(f.markdownPreview().locked,true);
+        assert.ok(f.graphPanel());
+        assert.match(f.graphPanel().webview.html,/sandbox="allow-scripts"/);
+        assert.equal(f.markdownPreview(),null);
+        f.graphInput({kind:'ready'}); await turn();
+        assert.equal(f.graphMessages.find(m=>m.kind==='view').view.active,'complete');
+        // The opaque frame must not need VS Code's local-resource service worker.
+        assert.doesNotMatch(f.graphPanel().webview.html,/src=.{0,400}renderer\.js/);
+        const assets=await f.waitRendererDelivery();
+        assert.equal(assets.kind,'rendererAssets',assets.error||'Installed renderer bundle not delivered');
+        assert.ok(assets.script.length>10000,'Incomplete renderer bundle');
+        assert.match(assets.style,/#canvas/);
         assert.equal(f.requests.filter(r=>r.method==='ddta/visualize').at(-1).params.source.content,f.text());
         const count=f.requests.filter(r=>r.method==='ddta/documentationComposition').length;
-        f.pickPreset('functional');
-        await f.commands.get('ddta.chooseVisualizationPreset')();
+        f.graphInput({kind:'action',action:{kind:'select',id:'functional'}});
+        await new Promise(resolve=>setTimeout(resolve,180));
         assert.equal(f.requests.filter(r=>r.method==='ddta/documentationComposition').length,count);
         assert.match(f.graph(),/Functional/);
+        f.graphInput({kind:'action',action:{kind:'term',tab:'functional',field:'classes',iri:vizIri('Function'),checked:false}});
+        await new Promise(resolve=>setTimeout(resolve,180));
+        assert.ok(f.requests.filter(r=>r.method==='ddta/visualize').at(-1).params.configuration.view.classes.exclude.includes(vizIri('Function')));
         f.check(other,false); await turn(); await turn();
         assert.equal(f.requests.filter(r=>r.method==='ddta/visualize').at(-1).params.source.content,f.text());
         assert.doesNotMatch(f.graph(),/DEC-002-SEC/);
+        await f.commands.get('ddta.openVisualizationReference')();
+        assert.equal(f.markdownPreview().resource.scheme,'ddta-visualization');
+        assert.equal(f.markdownPreview().locked,true);
         f.edit(true); assert.doesNotMatch(f.graph(),/```mermaid/);
-        assert.equal(f.stored.get('ddta.visualizationPreset:'+root),'functional');
+        assert.equal(f.stored.get('ddta.visualizationViews:'+root).active,'functional');
     } finally {f.dispose();}
 });
