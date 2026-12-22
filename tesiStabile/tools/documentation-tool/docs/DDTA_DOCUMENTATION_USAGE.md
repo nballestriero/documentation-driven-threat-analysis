@@ -6,7 +6,7 @@ Il Document Schema Loader acquisisce le schede normative della [guida documental
 
 ## 2. Dipendenze e uso da sorgente
 
-Sono richiesti Python 3.11 o successivo e i servizi comuni distribuiti con DDTA. La distribuzione `ddta-yaml` include Markdown Service e YAML Service. Da `tesiStabile` in PowerShell, in un ambiente Python già predisposto per il framework:
+Sono richiesti Python 3.11 o successivo e i servizi comuni distribuiti con DDTA. La distribuzione `ddta-yaml` include Markdown Service e YAML Service. Dalla radice della distribuzione DDTA in PowerShell, in un ambiente Python già predisposto per il framework:
 
 ```powershell
 $env:PYTHONPATH = "$PWD\tools\common;$PWD\tools\diagnostic-tool;$PWD\tools\documentation-tool"
@@ -17,7 +17,7 @@ Il comando imposta il percorso di ricerca Python nella sessione corrente; in un 
 
 ## 3. Acquisizione e interrogazione
 
-Da `tesiStabile`, dopo avere configurato l'ambiente:
+Dalla radice della distribuzione DDTA, dopo avere configurato l'ambiente:
 
 ```python
 from ddta_documentation import load_schema_file
@@ -86,7 +86,7 @@ Aggiungere una scheda `documentType` coerente con il linguaggio supportato, dich
 
 ## 6. Verifica
 
-Dalla radice `tesiStabile`, `python -B .\verify_framework.py` esegue anche la suite del Documentation Tool insieme alle altre suite della distribuzione. L'esecuzione delle suite standalone non equivale a una qualificazione GUI.
+Dalla radice della distribuzione DDTA, `python -B .\verify_framework.py` esegue anche la suite del Documentation Tool insieme alle altre suite della distribuzione. L'esecuzione delle suite standalone non equivale a una qualificazione GUI.
 
 ## 7. Osservare un documento progettuale
 
@@ -337,7 +337,7 @@ Una conformità strutturale non afferma che esistano i documenti referenziati, c
 
 ## 12. Classificazione diagnostica
 
-Da `tesiStabile`, caricare esplicitamente il catalogo e la politica desiderata tramite il Diagnostic Service:
+Dalla radice della distribuzione DDTA, caricare esplicitamente il catalogo e la politica desiderata tramite il Diagnostic Service:
 
 ```python
 from pathlib import Path
@@ -475,7 +475,7 @@ Una violazione di risoluzione non crea automaticamente una violazione di compati
 
 ### 15.1 Classificazione esplicita
 
-Da tesiStabile selezionare il catalogo e la politica relazionale tramite il Diagnostic Service comune:
+Dalla radice della distribuzione DDTA selezionare il catalogo e la politica relazionale tramite il Diagnostic Service comune:
 
 ```python
 from pathlib import Path

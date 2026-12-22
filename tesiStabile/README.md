@@ -2,7 +2,10 @@
 
 Documentation-Driven Threat Analysis (DDTA): specifiche normative, strumenti e esempi correnti. Lo stato di approvazione delle singole dichiarazioni è indicato nelle schede normative; l'inclusione di un esempio non promuove automaticamente una proposta.
 
-- [Guida documentale](DDTA_DOCUMENTATION_GUIDE.md)
+- [Introduzione al framework DDTA](DDTA_INTRODUCTION.md)
+- [Standard editoriale della documentazione](DDTA_EDITORIAL_STANDARD.md)
+- [Guida di documentazione ed estensione delle ontologie](DDTA_DOCUMENTATION_GUIDE.md)
+- [Metodo di organizzazione della documentazione progettuale](tools/documentation-tool/docs/DDTA_DOCUMENTATION.md) e [percorso applicativo Plate Gate](examples/plate-gate/diario/DDTA_DIARIO_DI_BORDO_PLATE_GATE.md)
 - [Architettura di validazione](tools/DDTA_VALIDATION_ARCHITECTURE.md)
 - [Sviluppo software](tools/DDTA_SOFTWARE_DEVELOPMENT.md)
 - [Servizi comuni](tools/common/docs/DDTA_COMMON_SERVICES.md) e [sviluppo dei motori](tools/common/docs/DDTA_ENGINE_DEVELOPMENT.md)

@@ -1,0 +1,15 @@
+project: plate-gate
+frameworkRoot: ../../..
+model:
+  - PROJECT_FRAMING.md
+  - MR/*.md
+  - DEC/*.md
+  - FR/*.md
+  - SR/*.md
+knowledge: []
+documentation:
+  scope: complete
+ontologyModules:
+  core: owl/core.ttl
+activeModules:
+  - core

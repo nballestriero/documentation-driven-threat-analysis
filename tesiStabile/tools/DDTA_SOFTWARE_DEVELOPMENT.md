@@ -12,6 +12,10 @@ La directory `tesiStabile` contiene esclusivamente le guide, ontologie, implemen
 
 ## 2. Documentazione
 
+La forma, la struttura comune e le convenzioni di pubblicazione delle guide
+seguono lo [standard editoriale della documentazione DDTA](../DDTA_EDITORIAL_STANDARD.md).
+Le tre responsabilità della documentazione software sono specificate di seguito.
+
 Per ogni componente significativo mantenere una specifica `<COMPONENT>.md`, una guida `<COMPONENT>_USAGE.md` per l’interfaccia esterna e una guida `<COMPONENT>_INTERNALS.md` per lo studio del codice e la manutenzione. La specifica è l’autorità sui comportamenti, la guida esterna mostra installazione e input/output, la guida interna descrive responsabilità, tipi, algoritmi, flussi, scelte e limiti. Le guide usano testo al presente, senza riferimenti a fasi di sviluppo o a contesti accademici specifici. Le versioni appartengono ai metadati e ai registri delle modifiche. I diagrammi Mermaid di architettura software sono distinti dai diagrammi ontologici generati dal renderer; attribuire esplicitamente le figure generate da ChatGPT.
 
 ## 3. Convenzioni Python

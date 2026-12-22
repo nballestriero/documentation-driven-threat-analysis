@@ -4,7 +4,7 @@
 
 L'ambiente editor è installato una volta e riutilizzato per più progetti. I
 comandi seguenti si eseguono in PowerShell dalla radice della distribuzione
-DDTA (nel repository, `tesiStabile`). Non richiedono archivi di collaudo
+DDTA (la cartella che contiene `tools/` e `ontologies/`). Non richiedono archivi di collaudo
 precedenti. Per l'uso autonomo delle API Python vedere le sezioni successive.
 
 ### Prima installazione
@@ -38,6 +38,47 @@ acquisisce il server Turtle autonomo nella versione dichiarata in
 L'estensione del fornitore è acquisita separatamente e non viene attivata nel
 profilo DDTA. La directory predefinita è `%LOCALAPPDATA%\DDTA\Editor`, fuori
 dal repository. Non si installano dipendenze nei sorgenti stabili.
+
+### Creare un nuovo progetto
+
+Dopo la prima installazione, predisporre un progetto documentale con il
+comando seguente. La directory deve essere nuova, esterna al repository
+del framework e all'installazione; le eventuali directory padre mancanti
+vengono create.
+
+```powershell
+$project = Join-Path $env:USERPROFILE 'Documents\DDTAProjects\my-project'
+& "$scripts\New-DDTAProject.ps1" -ProjectRoot $project
+```
+
+Il nome della directory è l'identificativo iniziale del progetto; è possibile
+specificarne uno diverso con `-ProjectName`. Il comando genera unicamente
+`ddta-project.yaml` e `analysis-profile.yaml` a partire dai template
+in `tools/vscode-tool/templates/document-project/`. Imposta automaticamente
+`frameworkRoot` rispetto alla directory del progetto quando possibile,
+altrimenti usa il percorso assoluto (ad esempio per unità Windows diverse).
+Il template attiva i servizi documentali con `scope: complete`, seleziona
+`PROJECT_FRAMING.md` e i glob MR, DEC, FR e SR, ma non crea tali documenti.
+La conoscenza, i moduli ontologici e la lista dei motori sono inizialmente
+non selezionati. Non vengono creati report, copie dell'ontologia o
+impostazioni VS Code.
+
+`DDTA PROJECT CREATE: PASS` attesta la creazione e il superamento del
+controllo preliminare canonico dell'editor già installato, non l'esecuzione
+di analisi. Il comando rifiuta una directory esistente, anche vuota,
+e un'installazione incompatibile; non usa una modalità di sovrascrittura.
+In caso di errore esaminare la diagnostica prima di riprovare.
+
+Per aprire il progetto appena creato:
+
+```powershell
+& "$scripts\Open-DDTAProject.ps1" -ProjectRoot $project
+```
+
+L'apertura configura le sole impostazioni tecniche gestite. Usare
+`DDTA: Create Document` per introdurre Project Framing e, quando pertinenti,
+i documenti successivi. Non è necessario copiare file da un esempio né
+generare anticipatamente ontologie o avviare motori.
 
 ### Preparare un progetto di esempio da zero
 
@@ -77,12 +118,24 @@ Verificare `nativeConforms` e `projectionComplete` per SHACL e un match per
 ciascuno dei due pattern. Security non è attivo in questo esempio. Per le
 prove dettagliate seguire [T01–T18](../examples/authoring-project/README.md).
 
+### Esempio documentale progressivo: Plate Gate
+
+Per costruire un progetto iniziando dalla sola documentazione, seguire il
+[percorso Plate Gate](../../../examples/plate-gate/diario/DDTA_DIARIO_DI_BORDO_PLATE_GATE.md).
+I due file di configurazione iniziali consentono di attivare i servizi documentali
+anche in assenza di ontologie, dichiarazioni Turtle e richieste ai motori.
+I file distribuiti sono riferimenti riproducibili; l'authoring si svolge in una
+copia esterna.
+
 ### Aprire un proprio progetto
 
 Un progetto è una cartella indipendente dal framework, non una sottocartella
-del repository o dell'installazione. Il lanciatore non genera un progetto
-vuoto e non sceglie automaticamente i moduli o i motori. Preparare i file
-sorgente e i seguenti file nella radice del progetto:
+del repository o dell'installazione. Per un nuovo progetto documentale usare
+[Creare un nuovo progetto](#creare-un-nuovo-progetto). Per un progetto già
+configurato o per una copia di un esempio, aprire la relativa directory di
+lavoro esterna. Il lanciatore non genera documenti e non sceglie
+automaticamente i moduli o i motori. I file seguenti definiscono le
+responsabilità della configurazione:
 
 | File | Responsabilità | Chi lo configura |
 |---|---|---|
@@ -91,14 +144,35 @@ sorgente e i seguenti file nella radice del progetto:
 | `.vscode/settings.json` | Impostazioni tecniche VS Code; sei chiavi gestite dal lanciatore (cinque DDTA e una Markdown) | Lanciatore e utente per le altre impostazioni |
 | `installation.json` | Contratto dell'ambiente attivo, nella directory di installazione (non nel progetto) | Installatore |
 
+#### Configurazione del progetto
+
+Il manifest `ddta-project.yaml` contiene quattro campi obbligatori e
+consente di attivare esplicitamente le capacità necessarie al progetto.
+
+| Campo | Funzione |
+|---|---|
+| `project` | Identificativo testuale del progetto. Non assegna automaticamente un namespace RDF. |
+| `frameworkRoot` | Radice della distribuzione DDTA utilizzata. Un percorso relativo è risolto rispetto alla radice del progetto. |
+| `model` | Uno o più percorsi o glob relativi per individuare le sorgenti del modello progettuale (Markdown e Turtle). La lista deve essere non vuota, ma i file selezionati possono non esistere ancora durante l'avvio di un progetto. |
+| `knowledge` | Percorsi o glob relativi per le fonti di conoscenza di riferimento selezionate esplicitamente. Può essere una lista vuota. |
+| `documentation` (facoltativo) | Configura il servizio documentale; si veda [Attivazione esplicita dei servizi documentali](#attivazione-esplicita-dei-servizi-documentali). |
+| `ontologyModules`, `activeModules` (facoltativi) | Dichiarano e selezionano insieme i moduli ontologici. Si veda [Conoscenza normativa esplicita](#conoscenza-normativa-esplicita). |
+
+I percorsi sono indipendenti dalla directory corrente del terminale. Le
+sorgenti non ricevono implicitamente il ruolo di modello o di conoscenza
+dalla loro posizione o dal loro nome. Il medesimo file non può essere
+acquisito con entrambi i ruoli. La posizione del framework non implica
+il caricamento di tutte le ontologie o di tutti i motori: la configurazione
+progettuale e il profilo di analisi rendono esplicite queste scelte.
+
 Per esempio, per un progetto minimale con sola ontologia CORE, copiare il
 TTL CORE generato dall'Ontology Tool in `owl/core.ttl`, predisporre almeno
-un documento sotto `model/` e creare `ddta-project.yaml` (sostituire il
-percorso del framework con quello effettivo):
+un documento sotto `model/` e creare `ddta-project.yaml` (nell'esempio la distribuzione si trova nella cartella sorella `ddta/`; adattare il
+percorso alla collocazione effettiva):
 
 ```yaml
 project: my-project
-frameworkRoot: 'C:/path/to/tesiStabile'
+frameworkRoot: '../ddta'
 model:
   - model/*.ttl
   - model/*.md
@@ -107,6 +181,83 @@ ontologyModules:
   core: owl/core.ttl
 activeModules: [core]
 ```
+
+Il `frameworkRoot` può essere assoluto o relativo alla radice del progetto, non alla
+directory corrente del terminale. Il percorso risolto deve coincidere con quello
+dell'installazione. Nei progetti di esempio distribuiti con DDTA si preferisce un
+riferimento relativo, indipendente dal nome della distribuzione e dalla macchina.
+Quando si prepara una copia di lavoro esterna, adattare tale riferimento
+alla distribuzione installata, predisporre gli eventuali TTL normativi
+richiesti secondo le istruzioni dell'esempio e verificare con `-CheckOnly`. Non trasferire al
+progetto distribuito i riferimenti locali o il file `.vscode/settings.json` generato
+dal lanciatore; le impostazioni tecniche vengono ricreate nella copia di lavoro.
+I glob `model` e `knowledge` sono relativi alla radice del progetto. Le fonti devono esistere
+per poter effettuare l'analisi: il controllo preliminare verifica la lettura
+strutturale delle configurazioni, non certifica la completezza o conformità
+semantica. Per attivare altre ontologie, SHACL, Patterns o Security seguire
+le rispettive guide e [Conoscenza normativa esplicita](#conoscenza-normativa-esplicita).
+
+#### Prima attivazione di un'ontologia
+
+In un progetto avviato con il solo Project Framing, le ontologie
+possono essere assenti. Prima di introdurre dichiarazioni RDF che
+utilizzano il vocabolario DDTA, generare e configurare i moduli
+necessari. Non è richiesta la selezione di tutti i moduli.
+
+Per CORE, con `$framework` e `$project` corrispondenti alle radici
+della distribuzione e del progetto di lavoro:
+
+```powershell
+python -B "$framework\tools\ontology-tool\ontology_from_md.py" `
+    --source "$framework\ontologies\core\DDTA_CORE.md" `
+    --generate `
+    --output-dir "$project\owl"
+```
+
+Usare l'ambiente Python che dispone delle dipendenze dell'[Ontology Tool](../../ontology-tool/README.md#installazione).
+Dopo la generazione e la verifica dell'esito positivo, integrare
+`ddta-project.yaml` come nell'esempio precedente, mantenendo i
+percorsi dei documenti di modello e dichiarando il modulo CORE con
+`ontologyModules: {core: owl/core.ttl}` e `activeModules: [core]`.
+Non duplicare questi campi se il manifest li contiene già.
+Se l'OWL è già presente, usare `--check` anziché `--generate`
+per confrontarlo con la fonte normativa senza modificarlo.
+
+Salvare il manifest e ricaricare la finestra con
+`Developer: Reload Window` (oppure riaprire il progetto con il
+lanciatore). Il Registry acquisisce i moduli configurati; la
+presenza del prefisso nel Turtle non è una selezione ontologica.
+Quando il documento contiene un modello RDF, è possibile aprire
+`DDTA: Open Contextual Authoring` e
+`DDTA: Open Context Visualization`. Il Visualization Tool
+richiede un vocabolario disponibile con almeno una guida
+grafica associata. L'attivazione di un motore di analisi non è
+necessaria per questa operazione.
+
+Il [caso Plate Gate](../../../examples/plate-gate/diario/DDTA_DIARIO_DI_BORDO_PLATE_GATE.md#diario-mr001-attivazione-core)
+mostra l'applicazione della procedura alla prima responsabilità
+di un nuovo progetto.
+
+#### Profilo di analisi
+
+Il file `analysis-profile.yaml` contiene la lista `engines`: ogni voce
+identifica un motore e può indicare se è abilitato, il tempo massimo di
+esecuzione in secondi e le opzioni previste dal motore stesso. I motori
+disponibili sono registrati in `server/engines.json`, non nel lanciatore.
+La configurazione del progetto seleziona la conoscenza; il profilo
+seleziona invece le richieste di analisi.
+
+Per iniziare un progetto con i soli servizi documentali, senza richiedere
+ancora l'esecuzione di motori, è valido:
+
+```yaml
+engines: []
+```
+
+L'attivazione esplicita della metodologia documentale, mediante
+`documentation` in `ddta-project.yaml`, è indipendente dalla lista
+dei motori. I controlli documentali rimangono disponibili. Non si
+dichiara in questa fase alcuna proprietà di sicurezza del sistema.
 
 Un esempio minimale di `analysis-profile.yaml` con Vocabulary attivo:
 
@@ -120,13 +271,14 @@ engines:
         - 'https://w3id.org/ddta/core#'
 ```
 
-Il `frameworkRoot` risolto deve coincidere con quello dell'installazione;
-i glob sono relativi alla radice del progetto. Le fonti devono esistere
-per poter effettuare l'analisi: il controllo preliminare verifica la lettura
-strutturale delle configurazioni, non certifica la completezza o conformità
-semantica. Per attivare altre ontologie, SHACL, Patterns o Security seguire
-le rispettive guide e la sezione 2 di questo documento. I motori disponibili
-sono registrati in `server/engines.json`, non nel lanciatore.
+#### Impostazioni editor
+
+Il file `.vscode/settings.json` della copia di lavoro contiene le
+impostazioni tecniche gestite dal lanciatore e le eventuali altre
+preferenze del progetto VS Code. Può contenere percorsi specifici
+dell'installazione locale. Non è un documento del modello DDTA.
+Per l'aggiornamento di tali impostazioni e dell'installazione vedere
+[Uso quotidiano e aggiornamento](#uso-quotidiano-e-aggiornamento).
 
 ### Uso quotidiano e aggiornamento
 
@@ -190,6 +342,7 @@ installazione per framework differenti.
 | Settings non validi | Salvare una copia e correggere manualmente il JSON del progetto; il lanciatore non lo sovrascrive in caso di sintassi non supportata. |
 | Report output must be outside source trees | Usare i percorsi esterni gestiti dal lanciatore; non impostare il report dentro progetto o framework. |
 | Installazione in corso | Chiudere eventuali installatori ancora attivi. Se un arresto anomalo ha lasciato `.install.lock`, verificarne il PID e rimuoverlo soltanto quando nessun installatore è in esecuzione. |
+| `No graphics guides for the available project vocabulary` | Verificare che il manifest dichiari un vocabolario disponibile con guida grafica corrispondente. Generare e attivare CORE se pertinente, poi ricaricare la finestra; si veda [Prima attivazione di un'ontologia](#prima-attivazione-di-unontologia). |
 | Editor aperto ma servizi assenti | Controllare workspace trust, finestra DDTA corretta, Output/Problems e il risultato di Analyze Entire Project; un modello sintatticamente incompleto sospende le analisi semantiche. |
 
 Il collaudo Windows x64 ha verificato prima installazione, apertura,
@@ -212,8 +365,9 @@ per usare il nucleo di indicizzazione.
 
 `examples/contract-project/ddta-project.yaml` seleziona i file di modello e
 conoscenza con glob relativi alla radice del progetto. `frameworkRoot` identifica
-il framework; il nucleo non carica automaticamente ontologie da tale radice.
-Per usare una copia esterna, aggiornare il percorso. I glob devono essere
+il framework; un percorso relativo è risolto a partire dalla radice del progetto.
+Il nucleo non carica automaticamente ontologie da tale radice. Per usare una
+copia esterna, aggiornare il percorso. I glob devono essere
 relativi e non contenere `..`. Il supporto riguarda file Turtle e Markdown selezionati esplicitamente.
 
 Eseguire da PowerShell nella cartella del componente:
@@ -488,7 +642,10 @@ Includere nelle voci model i percorsi o glob di tutti i documenti
 metodologici desiderati, compreso PROJECT_FRAMING.md nella radice e
 le cartelle delle categorie dichiarate nella guida. Il perimetro
 complete va dichiarato soltanto quando model rappresenta l'intera
-documentazione da verificare. Esempio di sole voci pertinenti,
+documentazione da verificare. Indica il perimetro documentale corrente,
+non che il progetto sia terminato o che tutti i documenti siano conformi.
+Il perimetro partial non consente di concludere, dalla sola assenza di una
+violazione, che l'intero progetto rispetti i vincoli globali. Esempio di sole voci pertinenti,
 da adattare al resto della configurazione esistente:
 
 ```yaml

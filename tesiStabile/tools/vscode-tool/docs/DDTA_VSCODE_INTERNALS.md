@@ -326,7 +326,7 @@ sequenceDiagram
 
 Gli script PowerShell in `scripts/` risolvono i percorsi e inoltrano le
 opzioni ai moduli Python standard-library `editor_setup.py` e
-`editor_open.py`. Questi non sono motori di analisi: non implementano il
+`editor_open.py` e `editor_new.py`. Questi non sono motori di analisi: non implementano il
 protocollo LSP e non duplicano la lettura della configurazione semantica.
 
 ### Organizzazione dell'ambiente persistente
@@ -388,6 +388,26 @@ non vengono rimosse automaticamente; il profilo e gli output sono separati
 dalle release. Il lock viene rimosso nel blocco `finally` durante una normale
 uscita, ma può restare dopo una terminazione anomala.
 
+### Inizializzazione di un progetto documentale (VS-PROJ-03/04)
+
+`New-DDTAProject.ps1` delega a `editor_new.create()`. Le configurazioni
+sono inizializzate dai template in `templates/document-project/`, separati
+dal codice; le sole sostituzioni riguardano il nome e il percorso del
+framework, codificati come stringhe JSON valide in YAML. Si preferisce
+un percorso relativo alla nuova radice, con ripiego su quello assoluto
+quando non è possibile (unità diverse). La directory deve essere nuova;
+`repository_root()` e `overlaps()` condividono la protezione degli alberi
+sorgente e dell'installazione. Le due scritture sono esclusive.
+Il creatore invoca `editor_open.prepare(..., check_only=True)`, quindi non
+duplica la validazione della configurazione, del fingerprint o dell'editor.
+Non concede workspace trust e non avvia VS Code. In caso di errore gestito,
+tenta di rimuovere soltanto i file appena scritti e non modificati, quindi
+la directory se vuota. Non esegue cancellazioni ricorsive; possono
+rimanere directory padre create, file modificati o residui dopo
+un'interruzione anomala. Gli script e i template sono utilizzati direttamente
+dalla distribuzione e non fanno parte delle radici del fingerprint runtime.
+Non occorre ricompilare l'editor per la sola aggiunta di questi file.
+
 ### Lancio e validazione preliminare
 
 `editor_open.prepare()` verifica proprietà e versione dell'installazione,
@@ -418,7 +438,8 @@ estensioni. L'avvio usa il percorso dell'estensione compilata e i parametri
 | Requisiti | Verifica automatica |
 |---|---|
 | VS-SETUP-01/02/06/07 | `tests/test_editor_setup.py` (5 casi) |
-| VS-SETUP-03/04/05/07 | `tests/test_editor_open.py` (7 casi) |
+| VS-SETUP-03/04/05/07, VS-PROJ-03/04 | `tests/test_editor_open.py` (8 casi) |
+| VS-PROJ-03/04 | `tests/test_editor_new.py` (6 casi, lettori canonici effettivi e preflight sostituito) |
 
 I test utilizzano filesystem temporanei e sostituti delle utility esterne;
 la prova Windows reale è distinta. Il collaudo del 16 dicembre 2026 ha

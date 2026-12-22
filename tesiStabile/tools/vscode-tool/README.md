@@ -7,18 +7,21 @@ Infrastruttura comune di authoring e analisi. Documenti:
 
 ## Avvio rapido (Windows x64)
 
-Dalla radice della distribuzione DDTA (`tesiStabile` nel repository), con
+Dalla radice della distribuzione DDTA (la cartella che contiene `tools/` e `ontologies/`), con
 Python 3.11+, Node.js, npm e VS Code disponibili:
 
 ```powershell
 $scripts = Join-Path (Get-Location).Path 'tools\vscode-tool\scripts'
 & "$scripts\Install-DDTAEditor.ps1"
-# Per un progetto gia configurato, indicarne la directory esterna:
+# Per un nuovo progetto documentale (directory ancora inesistente):
+$project = Join-Path $env:USERPROFILE 'Documents\DDTAProjects\my-project'
+& "$scripts\New-DDTAProject.ps1" -ProjectRoot $project
+# Per aprire il nuovo progetto o un progetto gia configurato:
 & "$scripts\Open-DDTAProject.ps1" -ProjectRoot $project
 ```
 
-Installare una sola volta; per le aperture successive usare soltanto il
-secondo comando. Dopo una modifica del software del framework, chiudere
+Installare una sola volta; creare ogni progetto soltanto alla sua inizializzazione.
+Per le aperture successive usare soltanto `Open-DDTAProject.ps1`. Dopo una modifica del software del framework, chiudere
 le finestre DDTA e usare `Install-DDTAEditor.ps1 -Update`. La
 [guida di utilizzo](docs/DDTA_VSCODE_USAGE.md) spiega prerequisiti,
 creazione di un esempio da zero, configurazione dei progetti, verifica

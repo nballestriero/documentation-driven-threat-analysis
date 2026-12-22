@@ -166,9 +166,17 @@ Il contesto distingue le fonti del progetto dalle fonti della conoscenza. La sel
 Il server accorpa modifiche ravvicinate e scarta risultati obsoleti. Se il Turtle in editing non è analizzabile, il server segnala il problema di parsing e sospende la presentazione delle diagnostiche semantiche del modello incompleto. La correzione del buffer riattiva l’analisi senza richiedere salvataggio. La diagnostica sintattica esterna utilizzabile e corrente ha precedenza sul fallback interno; quest’ultimo conserva il motivo del parser e una posizione verificabile, anche nel documento Markdown ospitante. In assenza di una posizione verificabile usa un ancoraggio documentale, senza inventare coordinate. Il completamento tollerante resta distinto dall’analisi rigorosa (§6.1). Nessuna elaborazione scrive sul documento originale o sui file di conoscenza. Documenti e workspace distinti non condividono implicitamente configurazioni o risultati. Le fonti Turtle autonome e le regioni Turtle nei Markdown selezionati alimentano lo stesso indice e gli stessi motori.
 
 <a id="sec-5-1"></a>
-#### 5.1 Progetto indipendente e fonti (VS-PROJ-01–02)
+#### 5.1 Progetto indipendente e fonti (VS-PROJ-01–04)
 
 Il progetto ha una radice e una configurazione esplicita, indipendenti dalla posizione del framework. I progetti possono essere collocati esternamente al framework; gli esempi permanenti sono collocati in `examples/`. La configurazione distingue le fonti del modello dalle fonti di conoscenza. La selezione delle ontologie e dei motori è indipendente; le fonti di conoscenza non diventano dichiarazioni di progetto. I percorsi relativi sono risolti rispetto alla radice dichiarata, non alla directory corrente del processo. Nessun file temporaneo, cache o report viene scritto nei sorgenti del framework o nei documenti di progetto.
+
+L'inizializzazione di un nuovo progetto documentale è distinta dall'installazione
+e dall'apertura. Il comando crea i due file di configurazione iniziali da template
+dichiarativi, imposta esplicitamente la metodologia documentale e non anticipa
+documenti, conoscenza, ontologie o richieste ai motori. Riutilizza il controllo
+preliminare del lanciatore, rifiuta sovrapposizioni e destinazioni esistenti,
+e non avvia l'editor. Il nome è scelto dall'autore o derivato dalla directory;
+la configurazione riferisce la distribuzione installata.
 
 <a id="sec-5-2"></a>
 #### 5.2 Estrazione, indice e gerarchia (VS-INDEX-01–06)
@@ -300,6 +308,8 @@ Le indicazioni del comparatore restano condizionate al riferimento: non attestan
 
 | VS-PROJ-01 | Lo stesso progetto funziona esternamente al framework con configurazione esplicita |
 | VS-PROJ-02 | Nessun output temporaneo nei sorgenti o documenti |
+| VS-PROJ-03 | Creare un nuovo progetto documentale esterno con le due configurazioni iniziali da template dichiarativi, senza documenti, ontologie, motori attivi o impostazioni VS Code. |
+| VS-PROJ-04 | Rifiutare destinazioni esistenti e sovrapposizioni; verificare la configurazione e la compatibilità attraverso il preflight esistente, senza avviare l'editor né sovrascrivere dati. |
 | VS-INDEX-01 | Identità e riferimenti tra file riconosciuti |
 | VS-INDEX-02 | Asserzioni condivise preservate dopo la rimozione di una fonte |
 | VS-INDEX-03 | Una modifica non riparsa documenti invariati |

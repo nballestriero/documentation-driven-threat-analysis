@@ -1,6 +1,113 @@
 # DDTA — Organizzazione della documentazione progettuale
 
-La guida descrive il metodo di organizzazione della documentazione progettuale DDTA. La revisione R7 consolida la specifica documentale per il perimetro della tesi. Il grado di realizzazione degli strumenti e il contratto del servizio di acquisizione sono descritti nella sezione 13.
+Il documento definisce il metodo di organizzazione della documentazione
+progettuale DDTA e i relativi contratti documentali. Descrive i principi
+metodologici, le categorie di documento, le relazioni e il ruolo degli
+strumenti che assistono l'autore nella costruzione e nella consultazione
+della conoscenza progettuale.
+
+La [specifica dei servizi di conformità e degli strumenti](#doc-conformita-documentale-e-strumenti)
+precisa i comportamenti e i contratti di riferimento. Le informazioni
+operative e le scelte implementative sono descritte rispettivamente nella
+[guida d'uso](DDTA_DOCUMENTATION_USAGE.md) e nella
+[guida interna](DDTA_DOCUMENTATION_INTERNALS.md). La forma del documento
+segue lo [standard editoriale della documentazione DDTA](../../../DDTA_EDITORIAL_STANDARD.md).
+
+<a id="doc-principi-generali-continuita-degli-esempi-e-percorso-di-lettura"></a>
+<a id="24-continuità-degli-esempi-e-percorso-di-lettura"></a>
+
+Per le finalità generali di DDTA e il percorso di consultazione, inclusa la
+[continuità degli esempi](../../../DDTA_INTRODUCTION.md#introduzione-continuita-esempi),
+si rimanda all’[introduzione al framework](../../../DDTA_INTRODUCTION.md).
+
+## Indice navigabile
+
+- [1. Motivazione](#doc-motivazione)
+- [2. Principi generali](#doc-principi-generali)
+  - [2.1 Progettazione progressiva e iterativa](#doc-principi-generali-progettazione-progressiva-e-iterativa)
+  - [2.2 Testo discorsivo e rappresentazione formale](#doc-principi-generali-testo-discorsivo-e-rappresentazione-formale)
+  - [2.3 Schede e fonte normativa unica](#doc-principi-generali-schede-e-fonte-normativa-unica)
+- [3. Inquadramento del problema progettuale (Project Framing)](#doc-inquadramento-del-problema-progettuale-project-framing)
+  - [3.1 Definizione e finalità](#doc-inquadramento-del-problema-progettuale-project-framing-definizione-e-finalita)
+  - [3.2 Organizzazione e formato](#doc-inquadramento-del-problema-progettuale-project-framing-organizzazione-e-formato)
+  - [3.3 Esempio progressivo — Plate Gate](#doc-inquadramento-del-problema-progettuale-project-framing-esempio-progressivo-plate-gate)
+  - [3.4 Contratto documentale](#doc-inquadramento-del-problema-progettuale-project-framing-contratto-documentale)
+- [4. Scheda — Macro Requirement (MR)](#doc-scheda-macro-requirement-mr)
+  - [4.1 Definizione e finalità](#doc-scheda-macro-requirement-mr-definizione-e-finalita)
+  - [4.2 Criteri di identificazione e granularità](#doc-scheda-macro-requirement-mr-criteri-di-identificazione-e-granularita)
+  - [4.3 Indicatori di supporto](#doc-scheda-macro-requirement-mr-indicatori-di-supporto)
+  - [4.4 Organizzazione gerarchica](#doc-scheda-macro-requirement-mr-organizzazione-gerarchica)
+  - [4.5 Evoluzione e revisione della granularità](#doc-scheda-macro-requirement-mr-evoluzione-e-revisione-della-granularita)
+  - [4.6 Esempio progressivo — Plate Gate](#doc-scheda-macro-requirement-mr-esempio-progressivo-plate-gate)
+  - [4.7 Formato e contratto documentale](#doc-scheda-macro-requirement-mr-formato-e-contratto-documentale)
+- [5. Scheda — Decision](#doc-scheda-decision)
+  - [5.1 Definizione e finalità](#doc-scheda-decision-definizione-e-finalita)
+  - [5.2 Criteri di identificazione e granularità](#doc-scheda-decision-criteri-di-identificazione-e-granularita)
+  - [5.3 Organizzazione gerarchica ed evoluzione](#doc-scheda-decision-organizzazione-gerarchica-ed-evoluzione)
+  - [5.4 Distinzione tra Decision funzionali e di sicurezza](#doc-scheda-decision-distinzione-tra-decision-funzionali-e-di-sicurezza)
+  - [5.5 Decision determinate da vincoli](#doc-scheda-decision-decision-determinate-da-vincoli)
+  - [5.6 Esempio progressivo — Plate Gate](#doc-scheda-decision-esempio-progressivo-plate-gate)
+  - [5.7 Formato e contratto documentale](#doc-scheda-decision-formato-e-contratto-documentale)
+- [6. Scheda — Functional Requirement (FR)](#doc-scheda-functional-requirement-fr)
+  - [6.1 Definizione e finalità](#doc-scheda-functional-requirement-fr-definizione-e-finalita)
+  - [6.2 Criteri di identificazione e granularità](#doc-scheda-functional-requirement-fr-criteri-di-identificazione-e-granularita)
+  - [6.3 Organizzazione e tracciabilità](#doc-scheda-functional-requirement-fr-organizzazione-e-tracciabilita)
+  - [6.4 Esempio progressivo — Plate Gate](#doc-scheda-functional-requirement-fr-esempio-progressivo-plate-gate)
+  - [6.5 Formato e contratto documentale](#doc-scheda-functional-requirement-fr-formato-e-contratto-documentale)
+- [7. Scheda — Specialized Requirement](#doc-scheda-specialized-requirement)
+  - [7.1 Definizione e finalità](#doc-scheda-specialized-requirement-definizione-e-finalita)
+  - [7.2 Security Requirement e Security Decision](#doc-scheda-specialized-requirement-security-requirement-e-security-decision)
+  - [7.3 Organizzazione documentale](#doc-scheda-specialized-requirement-organizzazione-documentale)
+  - [7.4 Esempio progressivo — Plate Gate](#doc-scheda-specialized-requirement-esempio-progressivo-plate-gate)
+  - [7.5 Formato e contratto documentale](#doc-scheda-specialized-requirement-formato-e-contratto-documentale)
+- [8. Gerarchie e relazioni trasversali](#doc-gerarchie-e-relazioni-trasversali)
+  - [8.1 Grafo di organizzazione documentale](#doc-gerarchie-e-relazioni-trasversali-grafo-di-organizzazione-documentale)
+  - [8.2 Collegamento automatico con la conoscenza progettuale](#doc-gerarchie-e-relazioni-trasversali-collegamento-automatico-con-la-conoscenza-progettuale)
+  - [8.3 Esempio progressivo — contratto condiviso in Plate Gate](#doc-gerarchie-e-relazioni-trasversali-esempio-progressivo-contratto-condiviso-in-plate-gate)
+  - [8.4 Relazione di appartenenza gerarchica — `parent`](#doc-gerarchie-e-relazioni-trasversali-relazione-di-appartenenza-gerarchica-parent)
+  - [8.5 Relazione di dipendenza progettuale — `dependsOn`](#doc-gerarchie-e-relazioni-trasversali-relazione-di-dipendenza-progettuale-dependson)
+  - [8.6 Modello documentale minimo](#doc-gerarchie-e-relazioni-trasversali-modello-documentale-minimo)
+  - [8.7 Collegamenti derivati, coerenza e analisi di impatto](#doc-gerarchie-e-relazioni-trasversali-collegamenti-derivati-coerenza-e-analisi-di-impatto)
+- [9. Identità ed evoluzione dei documenti](#doc-identita-ed-evoluzione-dei-documenti)
+  - [9.1 Identificativi](#doc-identita-ed-evoluzione-dei-documenti-identificativi)
+  - [9.2 Natura e selezione](#doc-identita-ed-evoluzione-dei-documenti-natura-e-selezione)
+  - [9.3 Stato e revisione](#doc-identita-ed-evoluzione-dei-documenti-stato-e-revisione)
+- [10. Formato Markdown, metadati e Turtle](#doc-formato-markdown-metadati-e-turtle)
+  - [10.1 Contratto comune](#doc-formato-markdown-metadati-e-turtle-contratto-comune)
+  - [10.2 Struttura Markdown](#doc-formato-markdown-metadati-e-turtle-struttura-markdown)
+  - [10.3 Generazione e estensibilità](#doc-formato-markdown-metadati-e-turtle-generazione-e-estensibilita)
+  - [10.4 Condizioni di verifica e tracciabilità](#doc-formato-markdown-metadati-e-turtle-condizioni-di-verifica-e-tracciabilita)
+- [11. Composizione e selezione della conoscenza](#doc-composizione-e-selezione-della-conoscenza)
+  - [11.1 Motivazione: frammentazione e carico cognitivo](#doc-composizione-e-selezione-della-conoscenza-motivazione-frammentazione-e-carico-cognitivo)
+  - [11.2 Aggregazione documentale per la progettazione e la realizzazione](#doc-composizione-e-selezione-della-conoscenza-aggregazione-documentale-per-la-progettazione-e-la-realizzazione)
+  - [11.3 Composizione RDF e proiezioni grafiche](#doc-composizione-e-selezione-della-conoscenza-composizione-rdf-e-proiezioni-grafiche)
+  - [11.4 Distribuzione e consultazione della conoscenza ontologica](#doc-composizione-e-selezione-della-conoscenza-distribuzione-e-consultazione-della-conoscenza-ontologica)
+  - [11.5 Requisiti per gli strumenti](#doc-composizione-e-selezione-della-conoscenza-requisiti-per-gli-strumenti)
+- [12. Consolidamento dell'esempio progressivo](#doc-consolidamento-dell-esempio-progressivo)
+  - [12.1 Organizzazione fisica](#doc-consolidamento-dell-esempio-progressivo-organizzazione-fisica)
+  - [12.2 Esempio progressivo](#doc-consolidamento-dell-esempio-progressivo-esempio-progressivo)
+- [13. Conformità documentale e strumenti](#doc-conformita-documentale-e-strumenti)
+  - [13.1 Controlli di organizzazione documentale](#doc-conformita-documentale-e-strumenti-controlli-di-organizzazione-documentale)
+  - [13.2 Assistenza all'editing e navigazione](#doc-conformita-documentale-e-strumenti-assistenza-all-editing-e-navigazione)
+  - [13.3 Perimetro realizzativo](#doc-conformita-documentale-e-strumenti-perimetro-realizzativo)
+  - [13.4 Acquisizione dei contratti normativi — Document Schema Loader](#doc-conformita-documentale-e-strumenti-acquisizione-dei-contratti-normativi-document-schema-loader)
+  - [13.5 Acquisizione documentale e Document Index](#doc-conformita-documentale-e-strumenti-acquisizione-documentale-e-document-index)
+  - [13.6 Structure Validator](#doc-conformita-documentale-e-strumenti-structure-validator)
+  - [13.7 Relations Validator](#doc-conformita-documentale-e-strumenti-relations-validator)
+  - [13.8 Navigazione esplicita dei documenti](#doc-conformita-documentale-e-strumenti-navigazione-esplicita-dei-documenti)
+  - [13.9 Composizione delle selezioni documentali](#doc-conformita-documentale-e-strumenti-composizione-delle-selezioni-documentali)
+  - [13.10 Natura e prospettive documentali — linguaggio normativo versione 3](#doc-conformita-documentale-e-strumenti-natura-e-prospettive-documentali-linguaggio-normativo-versione-3)
+  - [13.11 Dominio dichiarativo per la generazione assistita](#doc-conformita-documentale-e-strumenti-dominio-dichiarativo-per-la-generazione-assistita)
+  - [13.12 Suggerimento degli identificativi](#doc-conformita-documentale-e-strumenti-suggerimento-degli-identificativi)
+  - [13.13 Generazione dichiarativa del documento Markdown](#doc-conformita-documentale-e-strumenti-generazione-dichiarativa-del-documento-markdown)
+  - [13.14 Collaborazione dei servizi di generazione e validazione](#doc-conformita-documentale-e-strumenti-collaborazione-dei-servizi-di-generazione-e-validazione)
+  - [13.15 Composizione del contesto Turtle — Turtle Context Builder](#doc-conformita-documentale-e-strumenti-composizione-del-contesto-turtle-turtle-context-builder)
+  - [13.16 Viste RDF e esportazione Turtle](#doc-conformita-documentale-e-strumenti-viste-rdf-e-esportazione-turtle)
+  - [13.17 — Selezione contestuale e albero logico (DOC-05B)](#doc-conformita-documentale-e-strumenti-selezione-contestuale-e-albero-logico-doc-05b)
+- [DOC-05C — Esportazione Turtle leggibile](#doc-doc-05c-esportazione-turtle-leggibile)
+  - [13.19 — Composizione testuale contestuale (DOC-05E.4)](#doc-doc-05c-esportazione-turtle-leggibile-composizione-testuale-contestuale-doc-05e-4)
+
+<a id="doc-motivazione"></a>
 
 ## 1. Motivazione
 
@@ -10,9 +117,11 @@ DDTA propone un'organizzazione della documentazione che guidi il progettista nel
 
 L'organizzazione documentale e la rappresentazione ontologica svolgono ruoli distinti ma complementari. La prima guida il ragionamento e la suddivisione del lavoro; la seconda formalizza la conoscenza acquisita, rendendola disponibile agli strumenti di interrogazione, validazione, analisi e visualizzazione.
 
-La precedente Base Analysis (BA) costituiva un tentativo di ottenere una rappresentazione strutturata della conoscenza a partire dalla documentazione. L'adozione delle ontologie e degli strumenti semantici supera la necessità di quel linguaggio intermedio. I risultati dello studio precedente sull'organizzazione documentale vengono riesaminati e recuperati selettivamente; BA non costituisce un componente dell'architettura attuale.
+<a id="doc-principi-generali"></a>
 
 ## 2. Principi generali
+
+<a id="doc-principi-generali-progettazione-progressiva-e-iterativa"></a>
 
 ### 2.1 Progettazione progressiva e iterativa
 
@@ -20,45 +129,39 @@ La progettazione procede prevalentemente dal generale allo specifico. La gerarch
 
 La gerarchia documentale non coincide con la decomposizione funzionale, la distribuzione architetturale dei sistemi o la specializzazione ontologica. Una funzione può essere decomposta ricorsivamente senza richiedere una gerarchia documentale ricorsiva.
 
+<a id="doc-principi-generali-integrazione-della-sicurezza-nel-processo-progettuale"></a>
+<a id="25-integrazione-della-sicurezza-nel-processo-progettuale"></a>
+
+Le esigenze di sicurezza, quando emergono, sono documentate nelle categorie
+pertinenti già durante l'inquadramento e la progettazione. Le valutazioni
+successive possono richiedere di aggiornare le responsabilità, le decisioni
+e i requisiti. Il metodo non introduce una fase documentale separata per
+l'analisi di sicurezza. Per il principio generale si rimanda alla sezione
+[Integrazione della sicurezza nel processo progettuale](../../../DDTA_INTRODUCTION.md#introduzione-integrazione-sicurezza).
+
+<a id="doc-principi-generali-testo-discorsivo-e-rappresentazione-formale"></a>
+
 ### 2.2 Testo discorsivo e rappresentazione formale
 
 Il testo discorsivo e le dichiarazioni Turtle possono coesistere nello stesso documento Markdown. Il testo rende comprensibile il modello, conserva le motivazioni delle scelte, le conseguenze e le alternative significative scartate, evitando di perdere il ragionamento progettuale. La rappresentazione RDF/OWL formalizza la conoscenza destinata all'elaborazione semantica.
 
 La conoscenza necessaria ai controlli semantici deve essere dichiarata nel modello: la sua presenza nel testo discorsivo non equivale a una dichiarazione RDF. Non è necessario ripetere integralmente in prosa ogni tripla, né formalizzare ogni motivazione discorsiva. Le dichiarazioni successive possono arricchire individui già introdotti, preservandone l'identità.
 
+<a id="doc-principi-generali-schede-e-fonte-normativa-unica"></a>
+
 ### 2.3 Schede e fonte normativa unica
 
 Ogni categoria documentale è descritta mediante una scheda che ne espone natura, finalità, criteri di individuazione, relazioni, formato ed esempi. Il formato è espresso mediante un contratto dichiarativo incorporato nella scheda.
 
-La definizione dichiarativa costituisce l'unica fonte normativa del formato per il Documentation Tool. Dalla stessa definizione sono derivati il controllo della conformità, il suggerimento degli identificativi e la generazione dello scheletro dei documenti. Anche l'assistenza all'editing in VS Code deve riusare i servizi e i contratti correnti. Eventuali rappresentazioni derivate non costituiscono standard indipendenti mantenuti manualmente. I contratti delle schede e il contratto comune della sezione 10 costituiscono la specifica di riferimento vigente; le interfacce software sono precisate nella sezione 13.
+La definizione dichiarativa costituisce l'unica fonte normativa del formato per il Documentation Tool. Dalla stessa definizione sono derivati il controllo della conformità, il suggerimento degli identificativi e la generazione dello scheletro dei documenti. Anche l'assistenza all'editing in VS Code deve riusare i servizi e i contratti correnti. Eventuali rappresentazioni derivate non costituiscono standard indipendenti mantenuti manualmente. I contratti delle schede e il [contratto comune](#doc-formato-markdown-metadati-e-turtle-contratto-comune) costituiscono la specifica di riferimento vigente; le interfacce software sono precisate nella sezione [Conformità documentale e strumenti](#doc-conformita-documentale-e-strumenti).
 
 La conformità formale non dimostra la correttezza metodologica della progettazione. La valutazione della granularità, della qualità delle motivazioni e dell'adeguatezza delle scelte rimane un'attività progettuale.
 
-### 2.4 Continuità degli esempi e percorso di lettura
-
-Le guide DDTA condividono un esempio progettuale, denominato Plate Gate, sviluppato progressivamente per illustrare l'applicazione del metodo e degli strumenti. Ciascuna guida riprende la conoscenza introdotta nelle precedenti e la arricchisce attraverso i concetti, le relazioni e le capacità di analisi di propria competenza.
-
-Gli elementi dell'esempio vengono introdotti prima di essere utilizzati, spiegandone la necessità e le motivazioni. Le soluzioni non sono presentate come risultati precostituiti. Le dichiarazioni Turtle e le rappresentazioni grafiche riflettono la conoscenza raggiunta nella fase illustrata; gli stati intermedi devono essere distinguibili dal modello completo. Gli esempi specialistici possono affiancare Plate Gate quando necessari per illustrare concetti non coperti dal caso principale.
-
-L'ordine definitivo delle guide sarà verificato durante il consolidamento complessivo. Il loro insieme dovrà formare un percorso di lettura omogeneo, comprensibile senza conoscere le discussioni avvenute durante lo sviluppo.
-
-Plate Gate illustra la progettazione nativa secondo DDTA. DermaTriage, derivante da un progetto reale preesistente, sarà utilizzato come caso di studio per un'applicazione retrospettiva del metodo. Le due attività hanno finalità distinte: spiegazione del percorso progettuale e valutazione dell'applicabilità a un caso reale.
-
-### 2.5 Integrazione della sicurezza nel processo progettuale
-
-L'analisi di sicurezza costituisce un'attività trasversale che accompagna la progettazione delle funzionalità del sistema fin dalle sue fasi iniziali.
-
-La metodologia DDTA promuove l'introduzione precoce di forme di threat modeling, attraverso le quali individuare potenziali minacce, obiettivi di sicurezza ed esigenze di protezione sulla base della conoscenza disponibile.
-
-Analogamente alla progettazione funzionale, l'analisi di sicurezza procede attraverso successivi livelli di approfondimento. L'introduzione di nuove funzioni, sistemi, contratti, risorse e modalità di realizzazione permette di identificare ulteriori minacce e di affinare le valutazioni precedenti.
-
-I risultati dell'analisi contribuiscono al processo decisionale e possono determinare la revisione delle soluzioni considerate, l'introduzione di nuovi requisiti o l'individuazione di nuove responsabilità progettuali.
-
-La sicurezza non costituisce pertanto una fase conclusiva di verifica di una progettazione già definita, ma partecipa alla sua costruzione ed evoluzione.
-
-L'ordine espositivo delle guide DDTA, necessario alla comprensione progressiva dei concetti e degli strumenti, non deve essere interpretato come una separazione temporale tra progettazione funzionale e analisi di sicurezza.
+<a id="doc-inquadramento-del-problema-progettuale-project-framing"></a>
 
 ## 3. Inquadramento del problema progettuale (Project Framing)
+
+<a id="doc-inquadramento-del-problema-progettuale-project-framing-definizione-e-finalita"></a>
 
 ### 3.1 Definizione e finalità
 
@@ -66,19 +169,35 @@ Il Project Framing costituisce il punto di ingresso nella documentazione DDTA. I
 
 L'identificazione delle responsabilità è relativa al problema assegnato. Occorre distinguere le finalità e i vincoli già assegnati dalle scelte ancora demandate al progettista, senza anticipare la decomposizione in MR o la soluzione dettagliata.
 
+<a id="doc-inquadramento-del-problema-progettuale-project-framing-organizzazione-e-formato"></a>
+
 ### 3.2 Organizzazione e formato
 
-Ogni progetto contiene esattamente un documento `PROJECT_FRAMING.md` nella propria radice. Il documento è esclusivamente discorsivo: non richiede metadati YAML, dichiarazioni Turtle o una suddivisione obbligatoria in sezioni. È identificato automaticamente attraverso nome e posizione.
+Ogni progetto organizzato secondo la metodologia documentale DDTA contiene esattamente un documento `PROJECT_FRAMING.md` nella propria radice. Il documento è esclusivamente discorsivo: non sono ammessi metadati DDTA o dichiarazioni Turtle e non è prescritta una suddivisione in sezioni. Gli strumenti lo identificano automaticamente attraverso nome e posizione. La sola inizializzazione della directory di lavoro e delle configurazioni non costituisce ancora la redazione del Project Framing.
 
 Il Project Framing non costituisce un livello della gerarchia documentale e non partecipa alle relazioni `parent` e `dependsOn`. Gli MR non devono referenziarlo. Gli strumenti possono presentarlo come introduzione generale o radice virtuale di navigazione, senza aggiungere relazioni gerarchiche al modello.
 
+<a id="doc-inquadramento-del-problema-progettuale-project-framing-esempio-progressivo-plate-gate"></a>
+
 ### 3.3 Esempio progressivo — Plate Gate
 
-Il progetto riguarda la realizzazione di un sistema automatico di controllo degli accessi veicolari mediante riconoscimento delle targhe. L'obiettivo è consentire la verifica del diritto di accesso di un veicolo a un'area controllata, riducendo la necessità di intervento manuale. Il riconoscimento della targa costituisce la modalità di identificazione assegnata al progetto.
+Il progetto riguarda il controllo automatico degli accessi veicolari
+mediante riconoscimento delle targhe. Il contesto assegnato comprende
+un varco fisico con telecamera per l'acquisizione delle immagini,
+una base di dati interna delle autorizzazioni e l'emissione del
+comando di apertura del varco per il transito autorizzato. Il perimetro
+comprende anche reperimento, installazione e aggiornamento delle
+risorse software necessarie.
 
-Eventuali errori di identificazione o tentativi di accesso non autorizzato possono compromettere la correttezza del controllo degli accessi. La progettazione considera pertanto sia le esigenze funzionali sia quelle di sicurezza, approfondendole progressivamente.
+Il [Project Framing del caso Plate Gate](../../../examples/plate-gate/project/PROJECT_FRAMING.md)
+precisa il problema e il perimetro senza stabilire una particolare
+architettura, tecnologia OCR, tecnologia del database o modalità
+di attuazione del comando. Il
+[riesame dell'inquadramento](../../../examples/plate-gate/diario/DDTA_DIARIO_DI_BORDO_PLATE_GATE.md#diario-framing-riesame)
+nel diario illustra come informazioni inizialmente implicite siano
+state esplicitate durante l'identificazione preliminare delle responsabilità.
 
-Questo esempio di testo introduttivo non presuppone una particolare architettura, tecnologia OCR o misura di protezione.
+<a id="doc-inquadramento-del-problema-progettuale-project-framing-contratto-documentale"></a>
 
 ### 3.4 Contratto documentale
 
@@ -100,13 +219,19 @@ ontology:
   allowed: false
 ```
 
+<a id="doc-scheda-macro-requirement-mr"></a>
+
 ## 4. Scheda — Macro Requirement (MR)
+
+<a id="doc-scheda-macro-requirement-mr-definizione-e-finalita"></a>
 
 ### 4.1 Definizione e finalità
 
 Un Macro Requirement individua una responsabilità generale e coerente all'interno del problema progettuale assegnato, caratterizzata da una finalità distinguibile, da un risultato significativo per il progetto e da un proprio spazio di approfondimento progettuale.
 
 Il MR costituisce un punto di partenza per l'organizzazione e la suddivisione del lavoro. Non determina necessariamente l'architettura, la tecnologia o la composizione funzionale attraverso cui la responsabilità sarà soddisfatta. Non corrisponde necessariamente a un singolo individuo `ddta:System` o `ddta:Function`.
+
+<a id="doc-scheda-macro-requirement-mr-criteri-di-identificazione-e-granularita"></a>
 
 ### 4.2 Criteri di identificazione e granularità
 
@@ -122,6 +247,8 @@ L'autonomia non implica isolamento. Responsabilità autonome possono dipendere l
 
 I tre criteri devono essere considerati congiuntamente, in relazione al problema assegnato. Non costituiscono un algoritmo di classificazione, né garantiscono una sola decomposizione possibile.
 
+<a id="doc-scheda-macro-requirement-mr-indicatori-di-supporto"></a>
+
 ### 4.3 Indicatori di supporto
 
 | Indicatore | Utilità per il progettista |
@@ -130,15 +257,28 @@ I tre criteri devono essere considerati congiuntamente, in relazione al problema
 | Autonomia potenziale del sistema | Valutare se la responsabilità potrebbe essere affidata a un sistema o servizio autonomo con interazioni definite. |
 | Evoluzione della realizzazione | Valutare se la soluzione può cambiare preservando le altre responsabilità. |
 | Condizioni di attivazione | Riconoscere esigenze attivate in circostanze differenti. |
-| Ciclo di vita | Distinguere, ad esempio, responsabilità operative ed evolutive. |
+| Ciclo di vita | Distinguere, ad esempio, responsabilità di predisposizione, esercizio, aggiornamento ed evoluzione del sistema. |
 
 Gli indicatori supportano l'applicazione dei criteri; non sono condizioni tutte obbligatorie e non prevedono punteggi o soglie. La possibilità di immaginare sistemi autonomi non impone di realizzarli separatamente. La presenza di un contratto o di una funzione ontologica, considerata isolatamente, non è sufficiente a giustificare un MR.
+
+L'identificazione delle responsabilità non va limitata alle operazioni
+che il sistema svolge durante l'esercizio. Si considerano anche le
+attività pertinenti alla predisposizione, all'aggiornamento e alle
+altre esigenze del ciclo di vita acquisite dal progetto. I tre criteri
+di autonomia restano il riferimento per decidere se tali attività
+costituiscano responsabilità distinte o approfondimenti di una
+responsabilità comune. Non è prescritto un MR per ciascuna fase. Si veda
+la [prospettiva del ciclo di vita](../../../DDTA_INTRODUCTION.md#introduzione-ciclo-vita).
+
+<a id="doc-scheda-macro-requirement-mr-organizzazione-gerarchica"></a>
 
 ### 4.4 Organizzazione gerarchica
 
 Tutti i MR appartengono allo stesso livello documentale. Un MR non può essere figlio di un altro MR né di una Decision.
 
 La composizione della soluzione e la suddivisione del lavoro necessario a soddisfare una responsabilità vengono affrontate attraverso le Decision. La decomposizione delle funzioni può essere rappresentata nel modello ontologico senza introdurre sotto-MR.
+
+<a id="doc-scheda-macro-requirement-mr-evoluzione-e-revisione-della-granularita"></a>
 
 ### 4.5 Evoluzione e revisione della granularità
 
@@ -156,17 +296,19 @@ Una Decision può far emergere la necessità di introdurre un nuovo MR. La prove
 
 Quando un MR viene suddiviso, l'originario non diventa il padre dei nuovi MR. La revisione deve preservare la conoscenza già acquisita e comportare il riesame delle Decision, dei riferimenti documentali e delle dichiarazioni ontologiche interessate.
 
+<a id="doc-scheda-macro-requirement-mr-esempio-progressivo-plate-gate"></a>
+
 ### 4.6 Esempio progressivo — Plate Gate
 
 #### 4.6.1 Problema assegnato
 
 Progettare un sistema automatico di controllo degli accessi veicolari mediante riconoscimento delle targhe.
 
-Il riconoscimento delle targhe appartiene al problema assegnato. La scelta tra identificazione mediante targa e altre modalità, come RFID, non è quindi demandata al progettista in questo esempio. Rimangono da definire le modalità di acquisizione, riconoscimento e verifica dell'autorizzazione, nonché l'architettura della soluzione.
+Il riconoscimento delle targhe appartiene al problema assegnato. Il [Project Framing](../../../examples/plate-gate/project/PROJECT_FRAMING.md) specifica anche il varco con telecamera, le informazioni sulle autorizzazioni conservate in una base di dati interna e l'inclusione del comando di apertura. Il problema comprende inoltre il reperimento, l'installazione e l'aggiornamento delle risorse software. Non sono demandate al progettista la scelta del mezzo di identificazione o la definizione di queste condizioni del contesto. Rimangono da definire le modalità di acquisizione, riconoscimento, verifica dell'autorizzazione e comando di apertura, nonché l'architettura della soluzione.
 
 #### 4.6.2 Individuazione iniziale delle responsabilità
 
-Per verificare il diritto di accesso mediante una targa occorre disporre di informazioni che permettano di identificarla. Si considera inizialmente una soluzione basata sull'acquisizione di immagini: occorre ottenere un'immagine utilizzabile, ricavarne l'identificativo alfanumerico e verificare se tale identificativo corrisponda a un veicolo autorizzato.
+Per verificare il diritto di accesso mediante una targa occorre disporre di informazioni che permettano di identificarla. Il contesto assegnato comprende l'acquisizione di immagini mediante una telecamera: occorre ottenere un'immagine utilizzabile, ricavarne l'identificativo alfanumerico e verificare se tale identificativo corrisponda a un veicolo autorizzato. Le prime tre responsabilità considerate sono le seguenti.
 
 | MR | Responsabilità | Risultato atteso | Spazio di approfondimento |
 |---|---|---|---|
@@ -186,7 +328,15 @@ Lo schema rappresenta soltanto il passaggio concettuale dei risultati tra respon
 
 È possibile immaginare tre sistemi autonomi: un sistema di acquisizione mediante telecamera, un sistema di elaborazione dell'immagine e un sistema di verifica delle autorizzazioni. Questa possibilità sostiene la separazione delle responsabilità ma non costituisce una decisione architetturale già adottata.
 
-La suddivisione è iniziale, non esaustiva. L'eventuale responsabilità di azionamento del varco, la gestione delle informazioni di autorizzazione e le altre esigenze saranno esaminate nel proseguimento dell'esempio.
+La suddivisione è iniziale, non esaustiva. Il comando di apertura del varco appartiene al perimetro assegnato; la sua identificazione come responsabilità autonoma, la gestione delle informazioni di autorizzazione e le altre esigenze richiedono l'applicazione dei medesimi criteri.
+
+Considerare il solo esercizio può lasciare fuori responsabilità
+necessarie al funzionamento del sistema. Nel caso Plate Gate il
+reperimento, l'installazione e l'aggiornamento delle risorse software
+sono esigenze acquisite dal progetto. La loro organizzazione in uno
+o più MR viene valutata con i criteri di autonomia, senza presupporre
+una specifica tecnologia o architettura. Il [diario di bordo](../../../examples/plate-gate/diario/DDTA_DIARIO_DI_BORDO_PLATE_GATE.md#diario-framing-ciclo-vita)
+illustra come questa esigenza sia emersa.
 
 #### 4.6.3 Composizione della soluzione e limite della decomposizione in MR
 
@@ -209,9 +359,9 @@ In questa ipotesi è quindi opportuno mantenere un unico MR di riconoscimento e 
 
 Durante lo studio di MR-002, l'adozione di modelli di riconoscimento addestrabili potrebbe far emergere l'esigenza di mantenere o migliorare nel tempo la capacità di riconoscimento. Questa esigenza non è automaticamente implicata dal problema iniziale e deve essere acquisita dal progetto.
 
-Se acquisita, può giustificare un nuovo MR: **MR-004 — Adattamento controllato del riconoscimento**.
+Se acquisita, può giustificare un nuovo MR: **Adattamento controllato del riconoscimento**, il cui identificativo sarà assegnato quando sarà introdotto nel progetto.
 
-| Criterio | Riconoscimento operativo (MR-002) | Adattamento (MR-004) |
+| Criterio | Riconoscimento operativo (MR-002) | Adattamento |
 |---|---|---|
 | Finalità | Ricavare l'identificativo da un'immagine. | Adattare nel tempo la capacità di riconoscimento. |
 | Risultato | Identificativo della targa. | Una nuova configurazione o un modello candidato valutato secondo criteri da definire. |
@@ -219,11 +369,13 @@ Se acquisita, può giustificare un nuovo MR: **MR-004 — Adattamento controllat
 
 Il ciclo di vita evolutivo è distinto dall'elaborazione della singola richiesta. Il riaddestramento è una possibile modalità di soddisfare la nuova responsabilità; non deve essere confuso con la finalità generale del MR. La produzione di un nuovo modello non comporta automaticamente la sua adozione.
 
-MR-004 appartiene allo stesso livello degli altri MR, anche se l'esigenza emerge da una Decision di MR-002.
+L'eventuale MR di adattamento appartiene allo stesso livello degli altri MR, anche se l'esigenza emerge da una Decision di MR-002.
 
 #### 4.6.5 Revisione di una suddivisione iniziale
 
 Se il progettista avesse inizialmente accorpato acquisizione e riconoscimento in un unico MR di identificazione della targa, l'applicazione dei criteri illustrati potrebbe suggerire di dividerlo in due MR. La suddivisione modificherebbe l'organizzazione iniziale senza introdurre sotto-MR. La conoscenza già acquisita sarebbe ridistribuita e i riferimenti interessati riesaminati.
+
+<a id="doc-scheda-macro-requirement-mr-formato-e-contratto-documentale"></a>
 
 ### 4.7 Formato e contratto documentale
 
@@ -287,7 +439,11 @@ L’identificativo è necessario per verificare l’autorizzazione all’accesso
 Elaborazione delle immagini per il riconoscimento; sono escluse acquisizione, verifica dell’autorizzazione e adattamento dei modelli.
 ````
 
+<a id="doc-scheda-decision"></a>
+
 ## 5. Scheda — Decision
+
+<a id="doc-scheda-decision-definizione-e-finalita"></a>
 
 ### 5.1 Definizione e finalità
 
@@ -296,6 +452,8 @@ Una Decision rappresenta una scelta progettuale significativa attraverso la qual
 La Decision rende esplicito il passaggio dalla responsabilità generale alla soluzione: conserva le motivazioni, le conseguenze e, quando pertinenti, le alternative considerate e scartate. Può contribuire direttamente alla costruzione del modello ontologico mediante dichiarazioni Turtle.
 
 A differenza degli MR, relativamente stabili rispetto alle soluzioni adottate, le Decision sono direttamente legate alla progettazione della soluzione e sono suscettibili di revisione. La loro organizzazione deve favorire il contenimento dell'impatto delle modifiche e il riutilizzo delle parti già sviluppate.
+
+<a id="doc-scheda-decision-criteri-di-identificazione-e-granularita"></a>
 
 ### 5.2 Criteri di identificazione e granularità
 
@@ -307,11 +465,15 @@ Una Decision può avere più conseguenze funzionali, architetturali o di sicurez
 
 I confini contrattuali possono favorire la sostituibilità delle componenti e la conservazione delle parti già realizzate. Il rispetto dei contratti non garantisce da solo l'assenza di effetti sulle altre parti del sistema: occorre riesaminare anche le dipendenze e le proprietà rilevanti.
 
+<a id="doc-scheda-decision-organizzazione-gerarchica-ed-evoluzione"></a>
+
 ### 5.3 Organizzazione gerarchica ed evoluzione
 
 Le Decision appartengono direttamente al rispettivo MR. Non è ammessa una gerarchia ricorsiva tra Decision. La prevedibilità della struttura facilita la navigazione e l'aggregazione dei documenti per livello e contesto progettuale.
 
 La struttura documentale non impone una sequenza rigida al processo di progettazione. Le Decision possono emergere progressivamente, essere riesaminate e far emergere ulteriori Decision o nuovi MR. I collegamenti tra Decision sono rappresentati mediante relazioni trasversali, distinte dall'appartenenza gerarchica. La semantica delle singole relazioni e l'ammissibilità di eventuali cicli saranno definite nella sezione 8.
+
+<a id="doc-scheda-decision-distinzione-tra-decision-funzionali-e-di-sicurezza"></a>
 
 ### 5.4 Distinzione tra Decision funzionali e di sicurezza
 
@@ -325,6 +487,8 @@ DDTA considera quindi la sicurezza fin dalla progettazione dell'organizzazione d
 
 La struttura documentale costituisce il primo livello di supporto alla selezione della conoscenza per livello, contesto e natura. Si distinguono l'aggregazione dei documenti e la proiezione grafica del modello ontologico. Una vista funzionale può omettere elementi di protezione per focalizzarsi sulle funzionalità operative; ciò non dichiara che tali elementi siano assenti dal sistema. Le eventuali astrazioni grafiche devono derivare da regole esplicite e non introdurre relazioni RDF inesistenti. La valutazione della sicurezza non deve confondere una vista parziale con il modello completo.
 
+<a id="doc-scheda-decision-decision-determinate-da-vincoli"></a>
+
 ### 5.5 Decision determinate da vincoli
 
 Una Decision può essere significativa anche quando i vincoli riducono le soluzioni ammissibili a una sola. Non è necessario introdurre una categoria distinta o inventare alternative.
@@ -332,6 +496,8 @@ Una Decision può essere significativa anche quando i vincoli riducono le soluzi
 I vincoli che condizionano o determinano la scelta devono essere riconoscibili in una sezione specifica, prevista quando pertinente (denominazione provvisoria: `Constraints`). Quando un vincolo è già documentato altrove, il riferimento alla sua origine evita di duplicarne la definizione e facilita il riesame delle scelte in caso di modifica.
 
 Il vincolo, la scelta adottata e la sua motivazione sono concetti distinti. Un vincolo già assegnato appartiene all'inquadramento del problema o alla fonte pertinente; una conseguenza diretta di una Decision non richiede necessariamente una nuova Decision.
+
+<a id="doc-scheda-decision-esempio-progressivo-plate-gate"></a>
 
 ### 5.6 Esempio progressivo — Plate Gate
 
@@ -363,6 +529,8 @@ Le due prospettive possono così essere rappresentate separatamente oppure integ
 #### 5.6.3 Esempio di vincolo
 
 A scopo illustrativo, si supponga che venga assegnato il vincolo di non utilizzare servizi cloud esterni per il riconoscimento. La Decision relativa all'ambiente di esecuzione dei modelli può prevedere risorse locali e motivare tale scelta richiamando il vincolo. Non occorre inventare alternative ammissibili. Questo vincolo è ipotetico e non è acquisito come requisito di Plate Gate.
+
+<a id="doc-scheda-decision-formato-e-contratto-documentale"></a>
 
 ### 5.7 Formato e contratto documentale
 
@@ -435,13 +603,19 @@ Utilizzare due modelli OCR e confrontare i risultati.
 Il confronto rende osservabili risultati discordanti, senza garantire la correttezza dei risultati concordanti.
 ````
 
+<a id="doc-scheda-functional-requirement-fr"></a>
+
 ## 6. Scheda — Functional Requirement (FR)
+
+<a id="doc-scheda-functional-requirement-fr-definizione-e-finalita"></a>
 
 ### 6.1 Definizione e finalità
 
 Un Functional Requirement definisce un obbligo funzionale circoscritto, realizzabile e verificabile, derivante dall'approfondimento progettuale di una responsabilità. Costituisce il raccordo tra progettazione e realizzazione: il realizzatore deve poter individuare nel FR, insieme al contesto pertinente, ciò che deve sviluppare e verificare.
 
 Il MR individua una responsabilità; la Decision definisce e motiva una scelta; il FR precisa gli obblighi che ne derivano. La Decision può già introdurre funzioni e contratti nel modello RDF: il FR approfondisce tali elementi preservandone l'identità, senza duplicarli né imporre che ogni contratto sia dichiarato esclusivamente in un FR.
+
+<a id="doc-scheda-functional-requirement-fr-criteri-di-identificazione-e-granularita"></a>
 
 ### 6.2 Criteri di identificazione e granularità
 
@@ -452,17 +626,23 @@ Il MR individua una responsabilità; la Decision definisce e motiva una scelta; 
 
 Il FR deve fornire, con i documenti collegati, informazioni sufficienti alla realizzazione senza delegare allo sviluppatore scelte progettuali significative non ancora affrontate. Se durante lo sviluppo emerge una scelta di tale natura, si torna al livello Decision e si riesaminano gli obblighi interessati. Le normali scelte implementative di dettaglio non richiedono necessariamente una nuova Decision.
 
+<a id="doc-scheda-functional-requirement-fr-organizzazione-e-tracciabilita"></a>
+
 ### 6.3 Organizzazione e tracciabilità
 
 Il FR appartiene al livello di approfondimento delle Decision. Può derivare sia da una Decision funzionale sia da una Decision di sicurezza. La sua stabilità dipende dagli obblighi e dalle scelte da cui deriva; la revisione di una Decision richiede il riesame dei FR interessati, senza implicare necessariamente la riscrittura di tutte le realizzazioni.
 
 Il FR non coincide con una funzione ontologica o una funzione software. Un obbligo può riguardare più funzioni ed essere realizzato mediante più elementi software, hardware o configurazioni; un elemento realizzativo può contribuire a più FR. I riferimenti ai requisiti nel codice e nei test rendono esplicita la tracciabilità, ma non dimostrano da soli la conformità della realizzazione. La convenzione per le condizioni di verifica è stabilita nella sezione 10.4.
 
+<a id="doc-scheda-functional-requirement-fr-esempio-progressivo-plate-gate"></a>
+
 ### 6.4 Esempio progressivo — Plate Gate
 
 Riprendendo la composizione ipotizzata nella sezione 5.6.1, due modelli OCR producono risultati da confrontare. Un FR relativo al confronto può richiedere che, dati due identificativi validi riferiti alla stessa immagine, sia determinato se essi coincidono. Due identificativi uguali devono produrre concordanza; due identificativi differenti devono produrre discordanza. L'accordo non dimostra la correttezza del riconoscimento. La gestione di risultati mancanti, non validi o incerti deve essere approfondita separatamente.
 
 Uno sviluppatore può realizzare il confronto a partire da tale obbligo, mantenendo un riferimento al FR nel codice e nelle verifiche. La sostituzione di un modello OCR può lasciare invariato il comparatore, se rimangono soddisfatti i contratti e le altre condizioni rilevanti. L'esempio riguarda soltanto il caso dei risultati validi e non è una specificazione completa del riconoscimento.
+
+<a id="doc-scheda-functional-requirement-fr-formato-e-contratto-documentale"></a>
 
 ### 6.5 Formato e contratto documentale
 
@@ -530,11 +710,17 @@ Confrontare due identificativi validi relativi alla stessa immagine e restituire
 - **V02** — Identificativi differenti producono un risultato negativo.
 ````
 
+<a id="doc-scheda-specialized-requirement"></a>
+
 ## 7. Scheda — Specialized Requirement
+
+<a id="doc-scheda-specialized-requirement-definizione-e-finalita"></a>
 
 ### 7.1 Definizione e finalità
 
 Un requisito specialistico integra la specificazione di un FR con un obbligo aggiuntivo pertinente alla sua realizzazione o verifica, motivato da una particolare prospettiva progettuale. Non deve ripetere una motivazione generale già documentata nella Decision. La categoria è predisposta per ulteriori specializzazioni, ad esempio prestazioni; nel perimetro attuale viene approfondita la sicurezza.
+
+<a id="doc-scheda-specialized-requirement-security-requirement-e-security-decision"></a>
 
 ### 7.2 Security Requirement e Security Decision
 
@@ -548,9 +734,13 @@ La distinzione tra scelta progettuale, funzionalità di protezione e obbligo spe
 
 Non ogni Security Decision deve introdurre entrambe le forme di requisito. Un obiettivo di sicurezza può riguardare più funzionalità, un canale o una risorsa e deve essere formalizzato sul pertinente elemento del modello, senza duplicarlo artificialmente sotto tutti i FR interessati. La verifica di una funzionalità di protezione non dimostra, da sola, il soddisfacimento dell'obiettivo di sicurezza nel sistema integrato.
 
+<a id="doc-scheda-specialized-requirement-organizzazione-documentale"></a>
+
 ### 7.3 Organizzazione documentale
 
 Il requisito specialistico approfondisce gerarchicamente il FR cui si riferisce. La Decision di sicurezza che ne condiziona la validità può essere referenziata mediante `dependsOn` quando ricorrono le condizioni della sezione 8.5; la sola motivazione storica può rimanere in prosa. La gerarchia rimane distinta dall'ambito di applicazione della protezione e dalla provenienza della scelta. Cardinalità e relazioni sono definite nella sezione 8.
+
+<a id="doc-scheda-specialized-requirement-esempio-progressivo-plate-gate"></a>
 
 ### 7.4 Esempio progressivo — Plate Gate
 
@@ -568,9 +758,11 @@ La motivazione della misura può essere conservata nella pertinente Security Dec
 
 Questi esempi distinguono la protezione affidata a una realizzazione separata dal vincolo che deve essere rispettato direttamente nella realizzazione del FR operativo. Non impongono che le misure di sicurezza siano sempre assegnate a persone o componenti distinti.
 
+<a id="doc-scheda-specialized-requirement-formato-e-contratto-documentale"></a>
+
 ### 7.5 Formato e contratto documentale
 
-Il Security Requirement adotta la medesima struttura di un FR, ma esprime un obbligo specialistico aggiuntivo e appartiene a un FR. Le future specializzazioni potranno riutilizzare le capacità dichiarative supportate, senza essere introdotte nella tesi.
+Il Security Requirement adotta la medesima struttura di un FR, ma esprime un obbligo specialistico aggiuntivo e appartiene a un FR. Le future specializzazioni potranno riutilizzare le capacità dichiarative supportate, senza che sia necessario introdurle nella specifica corrente.
 
 ```yaml ddta-document-schema
 record: documentType
@@ -613,7 +805,11 @@ verification:
   referenceFormat: '{id}:{verificationId}'
 ```
 
+<a id="doc-gerarchie-e-relazioni-trasversali"></a>
+
 ## 8. Gerarchie e relazioni trasversali
+
+<a id="doc-gerarchie-e-relazioni-trasversali-grafo-di-organizzazione-documentale"></a>
 
 ### 8.1 Grafo di organizzazione documentale
 
@@ -623,6 +819,8 @@ Il grafo documentale deve essere costruito automaticamente a partire da semplici
 
 Le relazioni esplicite devono essere dichiarate una sola volta nella direzione prevista dal contratto documentale. Ad esempio, dichiarando il MR di appartenenza in una Decision, il tool può ricostruire l'elenco delle Decision del MR senza richiedere una seconda dichiarazione nel documento padre. Le relazioni inverse sono derivate quando la loro semantica lo consente.
 
+<a id="doc-gerarchie-e-relazioni-trasversali-collegamento-automatico-con-la-conoscenza-progettuale"></a>
+
 ### 8.2 Collegamento automatico con la conoscenza progettuale
 
 Le dichiarazioni Turtle permettono di ricavare automaticamente collegamenti tra i documenti e gli individui del grafo progettuale. Il collegamento si basa sull'IRI completo, risolto a partire dal sorgente, e non sul nome locale o sull'uguaglianza testuale dei prefissi.
@@ -630,6 +828,8 @@ Le dichiarazioni Turtle permettono di ricavare automaticamente collegamenti tra 
 Il sistema deve distinguere i contributi di un documento: dichiarazione esplicita di un tipo mediante `rdf:type`, caratterizzazione mediante proprietà dell'individuo e riferimento all'individuo nelle relazioni. Questi contributi possono coesistere. Una dichiarazione di tipo non implica che il documento sia il luogo di origine esclusivo dell'individuo, né permette di dedurre la cronologia della progettazione.
 
 L'indicizzazione deve conservare il documento e la posizione delle dichiarazioni sorgente, anche quando la stessa tripla compare in più documenti e viene rappresentata una sola volta nel grafo RDF composto. I collegamenti devono essere ricavati senza richiedere annotazioni aggiuntive all'autore. Il riutilizzo del servizio comune di localizzazione delle triple costituisce un punto di partenza, da verificare rispetto alle esigenze di indicizzazione.
+
+<a id="doc-gerarchie-e-relazioni-trasversali-esempio-progressivo-contratto-condiviso-in-plate-gate"></a>
 
 ### 8.3 Esempio progressivo — contratto condiviso in Plate Gate
 
@@ -668,6 +868,8 @@ I frammenti assumono gli stessi namespace per `ex:` e `ddta:` e illustrano il co
 
 Il tool può quindi individuare dove il contratto è dichiarato e utilizzato, anche quando i documenti appartengono a rami differenti. La condivisione di un individuo non implica di per sé una dipendenza progettuale, una relazione gerarchica o una provenienza cronologica tra i documenti. I collegamenti derivati devono rimanere distinguibili dalle relazioni esplicite. Non è necessario materializzare un arco tra ogni coppia di documenti che condividono un individuo: il collegamento può essere ricavato quando richiesto.
 
+<a id="doc-gerarchie-e-relazioni-trasversali-relazione-di-appartenenza-gerarchica-parent"></a>
+
 ### 8.4 Relazione di appartenenza gerarchica — `parent`
 
 La relazione identifica il documento nel cui contesto viene sviluppato un approfondimento progettuale. La gerarchia organizza il ragionamento e consente la selezione per livello e ramo; non rappresenta una sequenza temporale, una dipendenza funzionale o una decomposizione ontologica.
@@ -680,6 +882,8 @@ La relazione identifica il documento nel cui contesto viene sviluppato un approf
 | Security Requirement o altro requisito specialistico | Functional Requirement | 1..1 |
 
 Ogni documento di approfondimento ha un unico padre. Il padre può avere zero o più figli dei tipi ammessi: la progettazione non richiede che tutti gli approfondimenti siano già disponibili. Il Project Framing è escluso dalla relazione. La dichiarazione avviene dal figlio verso il padre; l'elenco dei figli è derivato automaticamente. Non sono ammessi autoriferimenti, cicli gerarchici o gerarchie ricorsive tra documenti dello stesso livello.
+
+<a id="doc-gerarchie-e-relazioni-trasversali-relazione-di-dipendenza-progettuale-dependson"></a>
 
 ### 8.5 Relazione di dipendenza progettuale — `dependsOn`
 
@@ -702,11 +906,15 @@ Il Project Framing è escluso. I riferimenti devono risolversi nell'ambito del p
 
 Ad esempio, una Decision che limita il riconoscimento a risorse locali può condizionare una successiva scelta del modello OCR. Se il vincolo non è già formalizzato in modo sufficiente, il documento relativo alla selezione del modello può dichiarare `dependsOn` verso la Decision che stabilisce il vincolo. Se il vincolo cambia, la scelta del modello deve essere riesaminata. L'esempio non impone tale vincolo al progetto Plate Gate.
 
+<a id="doc-gerarchie-e-relazioni-trasversali-modello-documentale-minimo"></a>
+
 ### 8.6 Modello documentale minimo
 
 `parent` e `dependsOn` sono le sole relazioni documentali da dichiarare manualmente nel perimetro attuale. I nomi individuano le relazioni e i campi previsti; la grammatica dei metadati è definita nelle schede documentali e nella sezione 10. Non vengono introdotti ulteriori campi generici di pertinenza o provenienza storica. Le motivazioni relative all'emersione di nuove responsabilità o scelte possono essere conservate in prosa. La provenienza delle triple RDF, invece, è ricavata dai sorgenti e mantenuta nell'indice.
 
 La rappresentazione interna del grafo documentale rimane una scelta realizzativa. Il modello richiede poche categorie e relazioni, non una seconda ontologia complessa da compilare manualmente.
+
+<a id="doc-gerarchie-e-relazioni-trasversali-collegamenti-derivati-coerenza-e-analisi-di-impatto"></a>
 
 ### 8.7 Collegamenti derivati, coerenza e analisi di impatto
 
@@ -716,9 +924,13 @@ Nel caso Plate Gate, la funzione di riconoscimento e quella di riaddestramento p
 
 L'assenza di un collegamento atteso può rendere evidente un'identità errata, una duplicazione involontaria, una relazione omessa oppure una progettazione ancora incompleta. Può anche dipendere da una scelta intenzionale. Non costituisce quindi automaticamente un errore: una diagnostica richiede una regola o un'evidenza sufficiente a giustificare l'attesa del collegamento.
 
-La navigazione, l'aggregazione, il supporto diagnostico e l'analisi di impatto sfruttano entrambi i grafi. I risultati derivati devono essere distinti dalle dipendenze esplicite; l'esplorazione deve essere controllabile per evitare di includere indiscriminatamente l'intero progetto. Queste capacità esprimono finalità metodologiche e strumentali, non l'introduzione di nuovi motori nel piano della tesi.
+La navigazione, l'aggregazione, il supporto diagnostico e l'analisi di impatto sfruttano entrambi i grafi. I risultati derivati devono essere distinti dalle dipendenze esplicite; l'esplorazione deve essere controllabile per evitare di includere indiscriminatamente l'intero progetto. Queste capacità esprimono finalità metodologiche e strumentali, non la necessità di introdurre nuovi motori.
+
+<a id="doc-identita-ed-evoluzione-dei-documenti"></a>
 
 ## 9. Identità ed evoluzione dei documenti
+
+<a id="doc-identita-ed-evoluzione-dei-documenti-identificativi"></a>
 
 ### 9.1 Identificativi
 
@@ -732,15 +944,23 @@ L'identità è univoca nell'intero progetto e indipendente da titolo, posizione 
 | FR | FR-018 | FR-018.md |
 | SR | SR-004 | SR-004.md |
 
+<a id="doc-identita-ed-evoluzione-dei-documenti-natura-e-selezione"></a>
+
 ### 9.2 Natura e selezione
 
 La natura della Decision deriva dal gruppo nominato del pattern dell'identificativo dichiarato, coerente con il nome del file richiesto; quella degli FR è derivata dal padre risolto. Non si aggiungono suffissi agli FR. Gli MR hanno natura comune, gli SR natura di sicurezza. Le regole sono dichiarate nelle schede normative. Una vista funzionale può escludere le Decision SEC, i relativi discendenti e gli SR anche se associati a FR di natura funzionale. L'indice gerarchico, costruito e mantenuto aggiornato a partire dai metadati, permette di evitare la lettura del contenuto discorsivo e RDF dei documenti esclusi durante la selezione. Il modello risultante può essere parziale; la validazione globale considera tutti i documenti.
 
+<a id="doc-identita-ed-evoluzione-dei-documenti-stato-e-revisione"></a>
+
 ### 9.3 Stato e revisione
 
-Il campo `status` distingue `approved` e `underReview`; nel materiale della tesi si utilizza `approved`. Non si introducono workflow di approvazione, versioni per documento o registri storici. Correzioni, arricchimenti e modifiche di parent non richiedono un nuovo ID quando la finalità del documento resta la stessa. Una nuova responsabilità o scelta autonoma richiede un nuovo documento; i riferimenti interessati vanno riesaminati. Il ciclo di vita completo è fuori perimetro.
+Il campo `status` distingue `approved` e `underReview`; negli esempi consolidati si utilizza `approved`. Non si introducono workflow di approvazione, versioni per documento o registri storici. Correzioni, arricchimenti e modifiche di parent non richiedono un nuovo ID quando la finalità del documento resta la stessa. Una nuova responsabilità o scelta autonoma richiede un nuovo documento; i riferimenti interessati vanno riesaminati. Il ciclo di vita completo è fuori perimetro.
+
+<a id="doc-formato-markdown-metadati-e-turtle"></a>
 
 ## 10. Formato Markdown, metadati e Turtle
+
+<a id="doc-formato-markdown-metadati-e-turtle-contratto-comune"></a>
 
 ### 10.1 Contratto comune
 
@@ -799,13 +1019,19 @@ additionalMetadata: false
 
 `parent` è un riferimento singolo; `dependsOn` è una lista di riferimenti a documenti della gerarchia, senza autoriferimenti o duplicati; i riferimenti devono risolversi nel progetto. Si applicano le regole della sezione 8. Campi sconosciuti sono errori. Non si introducono altri metadati.
 
+<a id="doc-formato-markdown-metadati-e-turtle-struttura-markdown"></a>
+
 ### 10.2 Struttura Markdown
 
 Un unico blocco metadati all'inizio, seguito da un titolo H1 corrispondente a `title`. Le sezioni metodologiche sono intestazioni H2, senza ripetizioni: quelle obbligatorie devono essere presenti, quelle facoltative sono ammesse. Sezioni metodologiche non previste sono errori; eventuali nuove sezioni devono essere progettate e dichiarate nella scheda. La prosa resta libera nelle sezioni previste. I blocchi Turtle sono facoltativi e distribuiti secondo il contesto progettuale; la sintassi locale e la semantica composta sono controlli distinti. Project Framing è esclusivamente discorsivo e non segue tale struttura.
 
+<a id="doc-formato-markdown-metadati-e-turtle-generazione-e-estensibilita"></a>
+
 ### 10.3 Generazione e estensibilità
 
 La generazione dello scheletro include le sezioni obbligatorie; le facoltative sono disponibili attraverso l'assistenza all'editing. Una nuova categoria che utilizzi capacità dichiarative già supportate deve poter essere acquisita dalla guida senza modifiche Python. Non si mantengono template o schemi normativi indipendenti. La specifica dichiarativa viene interpretata dal Documentation Tool (§13.11–13.13); il generatore usa gli stessi vincoli dei metadati dello Structure Validator.
+
+<a id="doc-formato-markdown-metadati-e-turtle-condizioni-di-verifica-e-tracciabilita"></a>
 
 ### 10.4 Condizioni di verifica e tracciabilità
 
@@ -822,15 +1048,21 @@ def test_equal_plate_identifiers(self) -> None:
     self.assertTrue(compare_plates("AB123CD", "AB123CD"))
 ```
 
-Una condizione può richiedere più test e un test può riferirsi a più condizioni. Il riferimento non dimostra l'effettivo soddisfacimento. Le condizioni possono essere verificate anche con modalità non software. In futuro la tracciabilità potrà supportare sia il controllo della copertura delle Verification sia il controllo della giustificazione dei casi di test, inclusi riferimenti mancanti o non risolti. I test tecnici possono richiedere giustificazioni differenti. Nel perimetro della tesi sono previsti soltanto la convenzione, il controllo strutturale e l'unicità delle condizioni; non un motore di copertura, un registro dei test o una certificazione.
+Una condizione può richiedere più test e un test può riferirsi a più condizioni. Il riferimento non dimostra l'effettivo soddisfacimento. Le condizioni possono essere verificate anche con modalità non software. In futuro la tracciabilità potrà supportare sia il controllo della copertura delle Verification sia il controllo della giustificazione dei casi di test, inclusi riferimenti mancanti o non risolti. I test tecnici possono richiedere giustificazioni differenti. La specifica corrente prevede soltanto la convenzione, il controllo strutturale e l'unicità delle condizioni; non un motore di copertura, un registro dei test o una certificazione.
+
+<a id="doc-composizione-e-selezione-della-conoscenza"></a>
 
 ## 11. Composizione e selezione della conoscenza
+
+<a id="doc-composizione-e-selezione-della-conoscenza-motivazione-frammentazione-e-carico-cognitivo"></a>
 
 ### 11.1 Motivazione: frammentazione e carico cognitivo
 
 La suddivisione documentale favorisce l'approfondimento progressivo, la responsabilizzazione dei realizzatori e il riutilizzo delle parti del progetto. Tuttavia, se il lettore deve ricercare e ricomporre manualmente informazioni distribuite in più file, la stessa suddivisione può aumentare il carico cognitivo estrinseco, cioè quello dovuto alle modalità di presentazione e reperimento delle informazioni anziché alla complessità intrinseca del problema.
 
-DDTA deve quindi accompagnare la modularità documentale con strumenti che restituiscano una visione d'insieme pertinente all'attività in corso. La riduzione del carico cognitivo estrinseco è una finalità progettuale, non un risultato sperimentale già dimostrato. Non richiede una nuova sperimentazione nel perimetro attuale della tesi.
+DDTA deve quindi accompagnare la modularità documentale con strumenti che restituiscano una visione d'insieme pertinente all'attività in corso. La riduzione del carico cognitivo estrinseco è una finalità progettuale, non un risultato sperimentale già dimostrato. L'efficacia cognitiva delle funzionalità richiederebbe una valutazione sperimentale distinta.
+
+<a id="doc-composizione-e-selezione-della-conoscenza-aggregazione-documentale-per-la-progettazione-e-la-realizzazione"></a>
 
 ### 11.2 Aggregazione documentale per la progettazione e la realizzazione
 
@@ -840,11 +1072,15 @@ Ad esempio, per approfondire o realizzare il FR relativo alla ricezione dell'imm
 
 Il servizio è utile sia durante la scrittura e la revisione della documentazione, sia nella predisposizione del contesto di lavoro per un realizzatore umano o un LLM. La vista aggregata non è una seconda fonte normativa da mantenere manualmente.
 
+<a id="doc-composizione-e-selezione-della-conoscenza-composizione-rdf-e-proiezioni-grafiche"></a>
+
 ### 11.3 Composizione RDF e proiezioni grafiche
 
 L'aggregazione dei documenti, la composizione delle dichiarazioni RDF e la proiezione grafica sono operazioni distinte ma coordinate. Le dichiarazioni Turtle distribuite nei file pertinenti devono poter contribuire a un modello RDF unitario, preservando identità, riferimenti e localizzazione delle fonti. Le dichiarazioni compatibili riferite allo stesso IRI arricchiscono lo stesso individuo; la composizione non deve inventare collegamenti o alterare il significato delle dichiarazioni. Eventuali incompatibilità devono essere sottoposte ai controlli pertinenti.
 
 Le viste grafiche devono poter utilizzare il modello composto per rappresentare la conoscenza secondo il livello di dettaglio e la prospettiva richiesti, ad esempio funzionale, di sicurezza o integrata. L'omissione grafica di un elemento non ne implica l'assenza dal modello; la selezione delle fonti non deve essere confusa con la selezione degli elementi visibili. Le analisi devono rendere esplicito il proprio ambito e non assumere che un sottoinsieme equivalga al modello completo.
+
+<a id="doc-composizione-e-selezione-della-conoscenza-distribuzione-e-consultazione-della-conoscenza-ontologica"></a>
 
 ### 11.4 Distribuzione e consultazione della conoscenza ontologica
 
@@ -878,13 +1114,19 @@ I frammenti illustrano la ricomposizione e non costituiscono un modello completo
 
 Le viste aggregate sono generate in sola lettura; l'editing avviene nei documenti sorgente. La verifica sintattica considera ciascun frammento con il proprio contesto di parsing; la validazione semantica considera la conoscenza composta e il relativo ambito, non richiede che ogni frammento contenga autonomamente una descrizione completa. Dichiarazioni incompatibili distribuite in più file devono essere sottoposte ai controlli pertinenti.
 
-Nel perimetro della tesi DDTA non impone regole di collocazione delle specifiche triple tra MR, Decision, FR e requisiti specialistici. Il progettista introduce la conoscenza nel contesto pertinente all'attività in corso. Eventuali convenzioni più restrittive potranno derivare dall'osservazione dell'uso su progetti diversi; tale studio è rinviato oltre la tesi.
+DDTA non impone attualmente regole di collocazione delle specifiche triple tra MR, Decision, FR e requisiti specialistici. Il progettista introduce la conoscenza nel contesto pertinente all'attività in corso. Eventuali convenzioni più restrittive potranno derivare dall'osservazione dell'uso su progetti diversi.
+
+<a id="doc-composizione-e-selezione-della-conoscenza-requisiti-per-gli-strumenti"></a>
 
 ### 11.5 Requisiti per gli strumenti
 
 L'organizzazione documentale deve supportare navigazione e aggregazione per livello, contesto e natura; ricomposizione delle dichiarazioni RDF; consultazione degli individui e delle fonti; individuazione dei collegamenti e degli impatti potenziali; costruzione di viste coerenti. I servizi devono riutilizzare l'infrastruttura DDTA esistente. Le modalità di selezione, i controlli e le interfacce saranno precisati nei WP03 e WP04, senza introdurre nuovi motori o attività sperimentali.
 
+<a id="doc-consolidamento-dell-esempio-progressivo"></a>
+
 ## 12. Consolidamento dell'esempio progressivo
+
+<a id="doc-consolidamento-dell-esempio-progressivo-organizzazione-fisica"></a>
 
 ### 12.1 Organizzazione fisica
 
@@ -906,15 +1148,23 @@ plate-gate/
 
 L'albero è illustrativo, non un progetto completo. `identity.directory` determina la cartella di ciascuna categoria; il tool non deve cablare i nomi delle cartelle. La posizione del Project Framing è dichiarata nella relativa scheda. Gli strumenti possono offrire una navigazione logica indipendente dal filesystem.
 
+<a id="doc-consolidamento-dell-esempio-progressivo-esempio-progressivo"></a>
+
 ### 12.2 Esempio progressivo
 
 L'esempio Plate Gate viene sviluppato nelle schede, a partire dalla sezione 4.6. Il suo consolidamento dovrà collegare le parti introdotte nelle altre guide, preservando identità, motivazioni e stati intermedi. Si riutilizzerà `examples/plate-gate/` senza sostituire gli esempi esistenti in questa fase. Gli esempi di formato non costituiscono ancora file di progetto definitivi.
 
+<a id="doc-conformita-documentale-e-strumenti"></a>
+
 ## 13. Conformità documentale e strumenti
+
+<a id="doc-conformita-documentale-e-strumenti-controlli-di-organizzazione-documentale"></a>
 
 ### 13.1 Controlli di organizzazione documentale
 
 Il futuro Documentation Tool deve derivare i controlli dalle schede dichiarative, distinguendo la conformità formale dalla qualità metodologica della progettazione. I controlli comprendono la presenza del Project Framing nella posizione convenzionale, le identità duplicate, i riferimenti non risolti, i tipi di padre ammessi, le cardinalità e le violazioni delle regole delle relazioni esplicite. Un ciclo in `dependsOn` non costituisce da solo una violazione; un ciclo gerarchico non è ammesso. Si controllano inoltre formato e unicità degli ID (inclusa la progressione DEC comune), nome e cartella, metadati, H1, sezioni H2 obbligatorie, sconosciute o duplicate e presenza, formato e unicità delle Verification. La qualità del testo discorsivo non è oggetto di valutazione automatica.
+
+<a id="doc-conformita-documentale-e-strumenti-assistenza-all-editing-e-navigazione"></a>
 
 ### 13.2 Assistenza all'editing e navigazione
 
@@ -922,9 +1172,13 @@ Il tool deve poter ricavare dalle schede la struttura dei nuovi documenti, i cam
 
 L'assistenza alla scrittura del Turtle deve poter valorizzare gli individui già presenti nel progetto, oltre alle classi e proprietà delle ontologie, per favorirne il riutilizzo ed evitare duplicazioni involontarie. La consultazione della descrizione aggregata e la navigazione alle dichiarazioni sorgente devono contribuire a ridurre l'onere della ricomposizione manuale. L'indice delle occorrenze e il servizio di localizzazione comune costituiscono una base da verificare ed eventualmente estendere.
 
+<a id="doc-conformita-documentale-e-strumenti-perimetro-realizzativo"></a>
+
 ### 13.3 Perimetro realizzativo
 
 Il Document Schema Loader acquisisce i contratti dichiarativi consolidati nella R7. L'acquisizione dei singoli documenti progettuali e la costruzione dell'indice di progetto sono responsabilità del Document Index. La validazione, la generazione, l'editing, la navigazione e la composizione sono responsabilità distinte; il loader non le realizza. Lo Structure Validator e il Relations Validator realizzano i controlli formali (§13.6–13.7); i servizi di navigazione, composizione delle selezioni, risoluzione delle nature e applicazione delle prospettive sono descritti in §13.8–13.10. La [guida di utilizzo](DDTA_DOCUMENTATION_USAGE.md) e la [guida interna](DDTA_DOCUMENTATION_INTERNALS.md) descrivono le interfacce operative.
+
+<a id="doc-conformita-documentale-e-strumenti-acquisizione-dei-contratti-normativi-document-schema-loader"></a>
 
 ### 13.4 Acquisizione dei contratti normativi — Document Schema Loader
 
@@ -954,6 +1208,8 @@ La posizione di categoria è una singola componente portabile di percorso (massi
 Le espressioni regolari sono compilate secondo la sintassi Python e applicate all'intero identificativo. Un `sequenceKeyPattern` dichiarato deve avere un solo gruppo di cattura. L'uguaglianza testuale di due pattern di categoria è rifiutata in acquisizione. Il servizio non esegue una dimostrazione formale di disgiunzione o inclusione tra espressioni regolari arbitrarie: una sovrapposizione osservata su un identificativo o una chiave di progressione non estraibile da un ID valido generano un errore del contratto, con provenienza delle dichiarazioni, al momento dell'interrogazione. Non viene prodotto un risultato ambiguo per tale operazione. Queste situazioni non sono violazioni da attribuire al documento progettuale. La verifica automatica di tutte le possibili stringhe di espressioni regolari arbitrarie non costituisce una capacità del loader.
 
 Il loader non inverte espressioni regolari per produrre identificativi: in versione 3 acquisisce il costrutto esplicito di generazione descritto in §13.11. La natura locale e le politiche di prospettiva sono interpretate dalle dichiarazioni della versione 3, secondo DS-11–14; la risoluzione della natura ereditata e l'applicazione delle prospettive appartengono a servizi distinti. La validazione dei documenti, inclusi i controlli comuni di struttura e di relazione descritti nelle sezioni precedenti, è responsabilità dei rispettivi validatori.
+
+<a id="doc-conformita-documentale-e-strumenti-acquisizione-documentale-e-document-index"></a>
 
 ### 13.5 Acquisizione documentale e Document Index
 
@@ -1020,6 +1276,8 @@ L'ingresso da snapshot ammette evidenze di errore di accesso/risoluzione o decod
 
 Questi servizi costituiscono il Document Index. La versione corrente del linguaggio normativo è 3; i costrutti di acquisizione e indicizzazione rimangono invariati. La validazione strutturale e relazionale e i servizi di generazione e selezione operano separatamente dall'indice; l'integrazione nell'unico Language Server costituisce una responsabilità distinta.
 
+<a id="doc-conformita-documentale-e-strumenti-structure-validator"></a>
+
 ### 13.6 Structure Validator
 
 Lo Structure Validator verifica la conformità documentale, non la qualità metodologica della progettazione. Consuma il Document Index e il contratto normativo contenuto nello stesso snapshot. Il Relations Validator, indipendente, verifica risoluzione e categoria di destinazione dei riferimenti, autoriferimenti, cicli gerarchici e altre condizioni sulle relazioni. La forma dei riferimenti e i vincoli locali sui campi dichiarati, compresa l'unicità degli elementi di una lista ove richiesta dal contratto, sono responsabilità strutturali: non vanno duplicati nel Relations Validator.
@@ -1084,6 +1342,8 @@ Il risultato di progetto è completo soltanto con perimetro dichiarato completo,
 I findings strutturali immutabili conservano codice, requisito, descrizione, eventuale campo logico, evidenze sorgente e origini normative. L'adattatore `classify_structure_findings` prepara dizionari indipendenti e usa la funzione di classificazione del Diagnostic Service comune con la politica selezionata dal chiamante. Il catalogo strutturale e la politica di riferimento sono file YAML distinti in `diagnostics/`; la politica fornita classifica come errore le violazioni formali accertate. Non si carica automaticamente una politica, non si modifica lo stato logico in base alla severità e non si introducono fallback autonomi. Se manca la classificazione di un codice si applica il contratto di errore di configurazione del Diagnostic Service. L'incompletezza resta esposta negli esiti e nelle evidenze di sorgente fallita, non viene classificata come violazione inventata.
 
 I record classificati sono trasportabili e mantengono gli intervalli Unicode originali o l'assenza esplicita di intervallo. Non sono ancora diagnostiche LSP: pubblicazione, conversione delle coordinate e associazione alla revisione corrente spettano all'integrazione editor. Il validatore strutturale rimane indipendente dal Relations Validator, da RDF e da VS Code.
+
+<a id="doc-conformita-documentale-e-strumenti-relations-validator"></a>
 
 ### 13.7 Relations Validator
 
@@ -1192,6 +1452,8 @@ Ogni `RelationFinding` conserva codice, requisito, messaggio, ruolo documentale,
 I record di trasporto sono dizionari nuovi serializzabili in JSON con gli stessi campi generali delle diagnostiche strutturali, più ruoli e indici logici delle evidenze relazionali. Non si pubblicano diagnostiche LSP in questa API. La validazione relazionale standalone resta indipendente da VS Code, RDF e dallo Structure Validator; il successivo adattamento nell'unico Language Server DDTA e la qualificazione GUI appartengono alle attività di integrazione.
 
 
+<a id="doc-conformita-documentale-e-strumenti-navigazione-esplicita-dei-documenti"></a>
+
 ### 13.8 Navigazione esplicita dei documenti
 
 La navigazione documentale opera su una revisione immutabile del Document Index. Le dichiarazioni scritte e la loro risoluzione non vengono ricostruite a partire dal filesystem, dalle categorie codificate nel programma o dalle triple RDF. Il servizio permette di individuare un insieme di documenti pertinenti ad una responsabilità o ad una scelta, mantenendo distinguibili la gerarchia e le dipendenze dichiarate. Non certifica la conformità della selezione e non richiede la conformità del progetto come precondizione.
@@ -1232,6 +1494,8 @@ Un documento scelto per percorso può essere incompleto. Si può consultarlo anc
 La copertura appartiene alla risoluzione conservata, anche se la visita è limitata a pochi documenti. Le sorgenti fallite e le identità non risolte restano disponibili. Il risultato non possiede un flag di conformità o di completezza del modello selezionato. Generazione, selezione semantica per individui RDF, composizione Turtle, interfaccia editor e visualizzazione restano operazioni distinte.
 
 
+<a id="doc-conformita-documentale-e-strumenti-composizione-delle-selezioni-documentali"></a>
+
 ### 13.9 Composizione delle selezioni documentali
 
 La selezione delle fonti è distinta dalla navigazione che le individua. Una selezione può unire fonti esplicitamente richieste e risultati di più visite indipendenti della stessa revisione. Può ad esempio restituire il contesto verticale di un FR (ascendenti e approfondimenti), aggiungervi esplicitamente documenti condizionanti e filtrare le categorie da presentare. Non trasforma tali combinazioni in nuove relazioni. La natura funzionale o di sicurezza è una dimensione ulteriore, da distinguere dalla categoria: due FR della stessa categoria possono avere natura diversa. I collegamenti derivati dagli individui RDF non appartengono alla navigazione documentale esplicita.
@@ -1258,6 +1522,8 @@ Ogni `DocumentSelectionItem` conserva il record esatto e le contribuzioni delle 
 
 La vista e tutte le visite originali rimangono accessibili, anche se tutti i candidati sono esclusi. Le informazioni di copertura, le sorgenti fallite e i riferimenti bloccati non sono cancellati dalla selezione; le visite al limite di profondità mantengono il proprio significato originario. La validazione globale conserva un perimetro indipendente. Le regole dichiarative della natura e delle prospettive sono acquisite come specificato in §13.10. La risoluzione della natura ereditata (§13.10.3), l'applicazione delle prospettive e l'arricchimento RDF appartengono a operazioni distinte.
 
+
+<a id="doc-conformita-documentale-e-strumenti-natura-e-prospettive-documentali-linguaggio-normativo-versione-3"></a>
 
 ### 13.10 Natura e prospettive documentali — linguaggio normativo versione 3
 
@@ -1411,6 +1677,8 @@ Turtle, la consultazione semantica e la visualizzazione restano operazioni
 distinte; gli output aggregati non sostituiscono le sorgenti originali.
 
 
+<a id="doc-conformita-documentale-e-strumenti-dominio-dichiarativo-per-la-generazione-assistita"></a>
+
 ### 13.11 Dominio dichiarativo per la generazione assistita
 
 Il contratto di categoria può contenere `identity.generation`. È facoltativo:
@@ -1457,6 +1725,8 @@ sulle occorrenze indicizzate, non su una scansione autonoma o sui soli
 documenti validi. Una categoria priva di regola resta utilizzabile
 manualmente; il dominio costruttivo non sostituisce il pattern di validazione.
 
+
+<a id="doc-conformita-documentale-e-strumenti-suggerimento-degli-identificativi"></a>
 
 ### 13.12 Suggerimento degli identificativi
 
@@ -1514,6 +1784,8 @@ la conformità del progetto. Anche con perimetro completo, la disponibilità
 fisica del percorso e la validità rispetto a revisioni successive
 richiedono una verifica al momento della creazione effettiva.
 
+
+<a id="doc-conformita-documentale-e-strumenti-generazione-dichiarativa-del-documento-markdown"></a>
 
 ### 13.13 Generazione dichiarativa del documento Markdown
 
@@ -1582,6 +1854,8 @@ deve ricontrollare il percorso, la revisione e le identità nel progetto
 e ottenere la scelta esplicita dell'autore. Il generatore non compone
 Turtle, non genera Mermaid e non sostituisce i validatori.
 
+<a id="doc-conformita-documentale-e-strumenti-collaborazione-dei-servizi-di-generazione-e-validazione"></a>
+
 ### 13.14 Collaborazione dei servizi di generazione e validazione
 
 La proposta è una consultazione di una revisione completa, non un'assegnazione.
@@ -1599,6 +1873,8 @@ dalla medesima guida: un'estensione che usa i costrutti supportati non
 richiede nuovi template o codice specifico per categoria. La verifica
 del flusso non equivale alla qualificazione GUI o alla garanzia di
 conformità metodologica o RDF.
+
+<a id="doc-conformita-documentale-e-strumenti-composizione-del-contesto-turtle-turtle-context-builder"></a>
 
 ### 13.15 Composizione del contesto Turtle — Turtle Context Builder
 
@@ -1625,6 +1901,8 @@ sorgenti incluse interamente acquisite. I risultati non attestano coerenza
 ontologica, conformità strutturale o sufficienza metodologica. La serializzazione Turtle e le query di vista sono servizi separati;
 l'esposizione nell'editor non compete al Context Builder.
 
+<a id="doc-conformita-documentale-e-strumenti-viste-rdf-e-esportazione-turtle"></a>
+
 ### 13.16 Viste RDF e esportazione Turtle
 
 | ID | Requisito |
@@ -1641,6 +1919,8 @@ originale per navigare alle sorgenti. Non si introduce ora un
 vocabolario RDF dell'organizzazione documentale. Le modalità di
 presentazione e il Visualization Tool sono responsabilità separate.
 
+<a id="doc-conformita-documentale-e-strumenti-selezione-contestuale-e-albero-logico-doc-05b"></a>
+
 ### 13.17 — Selezione contestuale e albero logico (DOC-05B)
 
 | ID | Contratto |
@@ -1652,10 +1932,14 @@ presentazione e il Visualization Tool sono responsabilità separate.
 Il default non è una certificazione globale. Le opzioni di selezione e composizione precedenti rimangono valide. La proiezione non modifica i validatori, l’indice o le relazioni, e non conosce il formato di destinazione. La ricomposizione testuale DOC05-F09 è definita in §13.19; l’interazione editor appartiene al VS Code Tool.
 
 
+<a id="doc-doc-05c-esportazione-turtle-leggibile"></a>
+
 ## DOC-05C — Esportazione Turtle leggibile
 
 DOC-05C: l’export della vista passa al servizio RDF comune i binding effettivi delle regioni che contribuiscono alle triple selezionate. Il Turtle risultante è standalone, raggruppato e verificato per isomorfismo; la stabilità testuale è riferita alla versione RDFLib qualificata. Le provenienze mantengono le triple e le regioni originali.
 
+
+<a id="doc-doc-05c-esportazione-turtle-leggibile-composizione-testuale-contestuale-doc-05e-4"></a>
 
 ### 13.19 — Composizione testuale contestuale (DOC-05E.4)
 

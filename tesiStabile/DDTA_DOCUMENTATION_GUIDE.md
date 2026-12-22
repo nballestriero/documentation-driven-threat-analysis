@@ -1,6 +1,11 @@
 # DDTA — Guida di documentazione ed estensione delle ontologie
 
-Le guide ontologiche costituiscono la sorgente completa della documentazione del linguaggio e sono predisposte per l’inclusione nella tesi. Il Markdown è il documento sorgente; gli artefatti formali e le eventuali rappresentazioni editoriali sono prodotti a partire da esso, non mantenuti come definizioni indipendenti.
+Le guide ontologiche costituiscono la sorgente completa della documentazione del linguaggio e sono utilizzabili autonomamente o in un'opera editoriale più ampia. Il Markdown è il documento sorgente; gli artefatti formali e le eventuali rappresentazioni editoriali sono prodotti a partire da esso, non mantenuti come definizioni indipendenti.
+
+Le convenzioni editoriali trasversali, applicabili anche alle guide degli
+strumenti e ai percorsi applicativi, sono definite nello [standard editoriale
+della documentazione DDTA](DDTA_EDITORIAL_STANDARD.md). La presente guida
+contiene le convenzioni specifiche per le ontologie e la loro estensione.
 
 ## Indice
 
@@ -8,7 +13,7 @@ Le guide ontologiche costituiscono la sorgente completa della documentazione del
 - [Schede ontologiche](#schede-ontologiche)
 - [Figure ed esempi](#figure-ed-esempi)
 - [Dichiarazioni formali](#dichiarazioni-formali)
-- [Integrazione nella tesi](#integrazione-nella-tesi)
+- [Riuso e integrazione editoriale](#riuso-e-integrazione-editoriale)
 - [Metodologia di estensione](#metodologia-di-estensione)
 - [Pattern e regole di analisi](#pattern-e-regole-di-analisi)
 - [Risultati strutturati degli strumenti](#risultati-strutturati-degli-strumenti)
@@ -17,6 +22,13 @@ Le guide ontologiche costituiscono la sorgente completa della documentazione del
 - [Verifica e criteri di accettazione](#verifica-e-criteri-di-accettazione)
 
 ## Organizzazione comune
+
+La documentazione della distribuzione deve essere utilizzabile indipendentemente
+dal nome della directory che la contiene, dal repository che la ospita e dalla
+destinazione editoriale. I riferimenti a documenti e immagini sono relativi.
+I comandi operativi identificano la radice della distribuzione e utilizzano
+variabili per i percorsi dipendenti dall'ambiente. Configurazioni tecniche locali,
+nomi di account e percorsi personali non appartengono agli esempi distribuiti.
 
 Ogni guida di modulo adotta cinque parti, con un indice navigabile iniziale e collegamenti interni stabili:
 
@@ -42,15 +54,15 @@ La struttura comune delle schede, adottata nel CORE, comprende: identificazione,
 
 ## Figure ed esempi
 
-Gli esempi formalizzati come grafi RDF utilizzano Turtle autonomo e, quando rappresentati graficamente, Mermaid prodotto dal Visualization Tool secondo la guida grafica del modulo. Il diagramma generato non viene corretto manualmente. Le figure concettuali, architetturali o metodologiche possono utilizzare SVG statici in una cartella `figures/`, con riferimenti relativi, didascalia, attribuzione della fonte e indicazione esplicita della natura illustrativa. Le figure generate da ChatGPT devono recare in didascalia l’attribuzione «Figura generata da ChatGPT». Per figure preesistenti di origine non accertata, verificare la provenienza prima di attribuirle; non confondere le immagini illustrative con i Mermaid prodotti dal renderer deterministico. Non si introduce semantica RDF mediante una figura.
+Gli esempi formalizzati come grafi RDF utilizzano Turtle autonomo e, quando rappresentati graficamente, Mermaid prodotto dal Visualization Tool secondo la guida grafica del modulo. Il diagramma generato non viene corretto manualmente. Le figure concettuali, architetturali o metodologiche possono utilizzare SVG statici in una cartella `figures/`, con riferimenti relativi, didascalia, attribuzione della fonte e indicazione esplicita della natura illustrativa. Le figure generate mediante IA devono recare in didascalia l'attribuzione al servizio e al modello effettivamente noto, con il fornitore e, quando disponibile, la data della generazione. Se il modello non è noto non attribuirgli un'identità presunta. Per figure preesistenti di origine non accertata, verificare la provenienza prima di attribuirle; non confondere le immagini illustrative con i Mermaid prodotti dal renderer deterministico. Non si introduce semantica RDF mediante una figura.
 
 ## Dichiarazioni formali
 
 Il vocabolario OWL/RDF è dichiarato in blocchi `yaml ddta-ontology`; gli Shape normativi sono scritti in blocchi `turtle ddta-shacl`. Le query sono espresse in SPARQL nativo. Le convenzioni grafiche sono definite mediante le dichiarazioni della guida grafica. Le dichiarazioni normative sono esportate separatamente dagli esempi. Per ciascun controllo documentale devono essere definiti severità, grafi utilizzati e fase di validazione, inclusa la politica di inferenza. Le proposte non approvate e i registri di sviluppo rimangono fuori dalla specifica normativa; i limiti semantici del modello sono documentati.
 
-## Integrazione nella tesi
+## Riuso e integrazione editoriale
 
-I documenti CORE, PROCESS e DATA sono predisposti come capitoli autonomi della definizione del linguaggio. L’indice locale resta utile nell’authoring; i riferimenti stabili e le didascalie consentono di ricomporre i capitoli e numerare sezioni, figure e tabelle nel documento complessivo. La conversione editoriale deve conservare il contenuto integrale, risolvere i riferimenti relativi, includere i grafici vettoriali e preservare i blocchi di codice e la distinzione tra esempi e dichiarazioni. Il formato finale dipende dal modello editoriale adottato per la tesi.
+I documenti CORE, PROCESS e DATA sono predisposti come capitoli autonomi della definizione del linguaggio. L’indice locale resta utile nell’authoring; i riferimenti stabili e le didascalie consentono di ricomporre i capitoli e numerare sezioni, figure e tabelle nel documento complessivo. La conversione editoriale deve conservare il contenuto integrale, risolvere i riferimenti relativi, includere i grafici vettoriali e preservare i blocchi di codice e la distinzione tra esempi e dichiarazioni. Il formato finale dipende dal contesto editoriale di destinazione.
 
 ## Metodologia di estensione
 
@@ -238,7 +250,7 @@ incoerente viene rifiutato, non ricostruito implicitamente (INT-API-05).
 La copertura vale nella rappresentazione protetta, non su un elemento estratto
 oppure su una nuova rappresentazione. Non è un secondo meccanismo.
 
-Dalla radice di `tesiStabile`, verificare la copertura
+Dalla radice della distribuzione DDTA, verificare la copertura
 e il risultato pubblicato mediante le suite autonome:
 
 ```powershell
@@ -316,7 +328,7 @@ definition:
 
 La relazione strutturale giustifica il riutilizzo della classe `Resource`; eventuali obblighi documentali aggiuntivi andrebbero definiti separatamente. Questo frammento mostra la sintassi supportata, non prescrive che ogni rete debba usare tale classe. L'aggiunta di una grammatica YAML non ancora supportata richiede invece una modifica del tool; l'aggiunta di un modulo mediante costrutti già supportati no. Una funzione del progetto può dichiarare `ddta:hasFunctionType ed:NormalizeMeasurement` utilizzando un IRI concreto distinto. La presenza del tipo non consente di inventare input, output o parametri.
 
-Dalla radice `tesiStabile`, per il nuovo file ipotetico `ontologies/example-domain/DDTA_EXAMPLE_DOMAIN.md`:
+Dalla radice della distribuzione DDTA, per il nuovo file ipotetico `ontologies/example-domain/DDTA_EXAMPLE_DOMAIN.md`:
 
 ```powershell
 $tool = '.\tools\ontology-tool\ontology_from_md.py'

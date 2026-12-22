@@ -1,6 +1,7 @@
 """Functional launcher filesystem tests; external process calls are simulated."""
 import hashlib
 import json
+import shutil
 from pathlib import Path
 import sys
 import tempfile
@@ -10,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 try:
     import editor_open as launcher
+    import editor_new as starter
     import editor_setup as setup
 finally:
     sys.path.pop(0)
@@ -70,6 +72,19 @@ class EditorOpenTests(unittest.TestCase):
 
     def prepare(self, check=False):
         return launcher.prepare(self.framework, self.root, self.project, check)
+
+    def test_new_project_uses_existing_preflight(self) -> None:
+        """VS-PROJ-03/04: real launcher checks with simulated native commands."""
+        source = Path(__file__).resolve().parents[1] / "templates"
+        destination = self.framework / "tools/vscode-tool/templates"
+        shutil.copytree(source, destination)
+        new_project = self.project.with_name("new project")
+        starter.create(self.framework, self.root, new_project)
+        self.assertEqual({p.name for p in new_project.iterdir()},
+                         {"ddta-project.yaml", "analysis-profile.yaml"})
+        self.assertEqual(len(self.calls), 2)
+        self.assertFalse((new_project / ".vscode").exists())
+        self.assertEqual(list((self.root / "reports").iterdir()), [])
 
     def test_check_only(self):
         """VS-SETUP-03/05: validate without project or output writes."""
