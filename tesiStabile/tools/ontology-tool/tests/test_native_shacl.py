@@ -26,8 +26,8 @@ class NativeShaclTests(unittest.TestCase):
         again = extract([Source("core", GUIDE)])
         self.assertEqual(self.blocks, again)
         self.assertTrue(isomorphic(self.shapes, inspect(again, meta=False).graph))
-        self.assertEqual(len(set(self.shapes.subjects(RDF.type, SH.NodeShape))), 13)
-        self.assertEqual(len(set(self.shapes.subjects(RDF.type, SH.PropertyShape))), 20)
+        self.assertEqual(len(set(self.shapes.subjects(RDF.type, SH.NodeShape))), 16)
+        self.assertEqual(len(set(self.shapes.subjects(RDF.type, SH.PropertyShape))), 22)
         self.assertFalse(list(self.shapes.triples((None, SH.property, None))))
         self.assertNotIn("DDTA-STUDY-EXAMPLE", "\n".join(block.content for block in self.blocks))
 

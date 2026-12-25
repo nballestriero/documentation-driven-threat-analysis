@@ -57,12 +57,12 @@ def prepare(destination: Path) -> Path:
         sources.extend(['--source', str(path)])
     # The generator uses approved status for included records. These converted
     # copies are experiment inputs, not promotion of the source sheets.
-    for name in ('core/DDTA_CORE_RESOURCE_TYPE.md', 'security/DDTA_SECURITY.md'):
-        path = staging / Path(name).name
-        text = (framework / 'ontologies' / name).read_text(encoding='utf-8')
-        path.write_text(text.replace('yaml ddta-ontology-candidate', 'yaml ddta-ontology')
-                        .replace('status: proposed', 'status: approved'), encoding='utf-8')
-        sources.extend(['--source', str(path)])
+    security = framework / 'ontologies/security/DDTA_SECURITY.md'
+    path = staging / security.name
+    text = security.read_text(encoding='utf-8')
+    path.write_text(text.replace('yaml ddta-ontology-candidate', 'yaml ddta-ontology')
+                    .replace('status: proposed', 'status: approved'), encoding='utf-8')
+    sources.extend(['--source', str(path)])
     subprocess.run([sys.executable, '-B', str(framework / 'tools/ontology-tool/ontology_from_md.py'),
                     *sources, '--generate', '--output-dir', str(project / 'owl')], check=True,
                    capture_output=True, text=True)

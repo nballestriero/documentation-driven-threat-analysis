@@ -250,8 +250,8 @@ definition:
         self.assertEqual(result.modules,
                          ('core', 'cryptography', 'data', 'process'))
         self.assertEqual(result.counts, {
-            'class': 24, 'datatype-property': 14,
-            'individual': 29, 'object-property': 50,
+            'class': 25, 'datatype-property': 14,
+            'individual': 29, 'object-property': 52,
         })
         output = generate_turtle(result)
         self.assertEqual(set(output.turtle), set(result.modules))

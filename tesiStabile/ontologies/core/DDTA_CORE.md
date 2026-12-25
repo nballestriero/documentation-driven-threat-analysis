@@ -29,6 +29,7 @@ Questo documento costituisce la **guida di definizione del DDTA CORE**. Il vocab
   - [16. Caratterizzazione semantica dei contenuti](#ddta-core-19)
   - [17. Caratterizzazione funzionale e contratti di riferimento](#ddta-core-20)
   - [18. Provenienza informativa e tipologie funzionali inverse](#ddta-core-21)
+  - [Caratterizzazione semantica delle risorse](#ddta-core-resource-type)
 
 - [Parte IV — Esempi integrativi](#ddta-core-part-iv)
   - [19. Esempi integrativi del modello CORE](#ddta-core-16)
@@ -78,6 +79,8 @@ Una `Function` identifica una capacità o responsabilità, indipendentemente dal
 `ContractElement` e `StoredContent` possono avere zero o più caratterizzazioni semantiche mediante `hasContentType` ([scheda 16](#ddta-core-19)). Le categorie `ContentType` sono estendibili da moduli specialistici e non implicano garanzie di sicurezza. La provenienza informativa diretta tra elementi di contratto può essere documentata tramite `isDerivedFrom` ([scheda 18](#ddta-core-21)), senza attribuire al risultato le caratterizzazioni della sorgente.
 
 `Store` è una sottoclasse di `Resource` e rappresenta un deposito logico, indipendentemente da persistenza, tecnologia o supporto fisico. La proprietà `stores` collega uno `Store` sia a un altro `Store` sia a uno `StoredContent`. `StoredContent` identifica un contenuto e non è una sottoclasse di `Store`. `stores` non è transitiva.
+
+Le risorse, inclusi depositi e canali, possono avere caratterizzazioni semantiche facoltative mediante `hasResourceType`, estendibili da moduli specialistici senza alterarne l’identità strutturale ([caratterizzazione delle risorse](#ddta-core-resource-type)).
 
 #### 1.3 Comunicazione e confini
 
@@ -6108,6 +6111,197 @@ ORDER BY ?forward ?reverse ?source ?intermediate ?result
 
 La query considera entrambe le direzioni della dichiarazione simmetrica anche senza un reasoner OWL. I risultati sono candidati: più cammini possono essere compatibili, la documentazione può essere incompleta e non si assume il mondo chiuso. L'identificazione di una coppia candidata non prova compatibilità concreta dei parametri o recupero del contenuto originario. La conoscenza specialistica per ulteriori verifiche dovrà essere introdotta in forma dichiarativa, senza modifiche specifiche del dominio nel motore. Non è una regola di ripristino automatico delle tipologie informative.
 
+<a id="ddta-core-resource-type"></a>
+
+### Caratterizzazione semantica delle risorse
+
+[Torna all’indice](#ddta-core-index)
+
+`ResourceType` identifica una categoria semantica riutilizzabile di una
+risorsa, analogamente a FunctionType e ContentType. Una risorsa conserva
+la propria identità, classe strutturale e relazioni. La specializzazione
+strutturale mediante `rdfs:subClassOf` resta appropriata quando si
+introducono responsabilità o vincoli propri, come Store e
+CommunicationChannel. Le categorie di dominio sono individui di
+ResourceType definiti dai moduli specialistici, senza dipendenze inverse
+dal CORE verso tali moduli.
+
+```yaml ddta-ontology
+record: class
+module: core
+iri: ddta:ResourceType
+status: approved
+label:
+  en: Resource Type
+  it: Tipologia di risorsa
+definition:
+  en: A semantic category characterizing a resource.
+  it: Categoria semantica che caratterizza una risorsa.
+```
+
+```yaml ddta-ontology
+record: object-properties
+module: core
+owner: ddta:ResourceType
+properties:
+  - iri: ddta:hasResourceType
+    status: approved
+    domain: ddta:Resource
+    range: ddta:ResourceType
+    propertyChainAxiom:
+      - ddta:hasResourceType
+      - ddta:specializesResourceType
+    label:
+      en: has resource type
+      it: ha tipologia di risorsa
+    definition:
+      en: Relates a resource to a declared semantic category.
+      it: Collega una risorsa a una categoria semantica dichiarata.
+  - iri: ddta:specializesResourceType
+    status: approved
+    domain: ddta:ResourceType
+    range: ddta:ResourceType
+    label:
+      en: specializes resource type
+      it: specializza tipologia di risorsa
+    definition:
+      en: Relates a resource type to a directly more general resource type.
+      it: Collega una tipologia di risorsa a una tipologia direttamente più generale.
+```
+
+#### Semantica e vincoli documentali
+
+`hasResourceType` ha cardinalità 0..*, non funzionale e non transitiva.
+Le caratterizzazioni multiple sono congiuntive, non alternative.
+Una risorsa può essere documentata prima della caratterizzazione.
+La relazione è disponibile per tutte le sottoclassi di Resource.
+
+`specializesResourceType` collega un tipo specifico ai tipi generali
+diretti (0..*, non transitiva). Sono ammesse più generalizzazioni;
+i cicli sono vietati. La catena OWL generalizza la caratterizzazione
+della risorsa lungo la gerarchia dei tipi, non rende transitiva la
+relazione di specializzazione e non inferisce tipi specifici da tipi
+generali. La condivisione di una tipologia non implica identità delle
+risorse. Le caratterizzazioni non si propagano fra risorse collegate,
+né implicano proprietà dei contenuti, l'effettivo utilizzo della
+risorsa o una garanzia di sicurezza.
+
+Il controllo documentale distingue l'asserzione del tipo di risorsa
+e del tipo semantico dalle inferenze OWL di dominio e range. La
+compatibilità di una tipologia specialistica con una particolare
+classe strutturale può essere dichiarata nel modulo pertinente.
+Le alternative tecnologiche si confrontano separatamente, senza
+attribuire caratterizzazioni alternative simultaneamente al modello.
+
+```turtle ddta-shacl
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ddta:ResourceTypeAssignmentSubjectShape a sh:NodeShape ;
+    sh:targetSubjectsOf ddta:hasResourceType ;
+    sh:class ddta:Resource ;
+    sh:severity sh:Violation ;
+    sh:message "RT-01: Il soggetto della caratterizzazione deve appartenere a Resource."@it ;
+    sh:message "RT-01: The characterization subject must be a Resource."@en .
+
+ddta:ResourceTypeAssignmentObjectShape a sh:PropertyShape ;
+    sh:targetSubjectsOf ddta:hasResourceType ;
+    sh:path ddta:hasResourceType ;
+    sh:class ddta:ResourceType ;
+    sh:severity sh:Violation ;
+    sh:message "RT-01: La caratterizzazione deve riferirsi a un ResourceType."@it ;
+    sh:message "RT-01: The characterization must reference a ResourceType."@en .
+
+ddta:ResourceTypeSpecializationSubjectShape a sh:NodeShape ;
+    sh:targetSubjectsOf ddta:specializesResourceType ;
+    sh:class ddta:ResourceType ;
+    sh:severity sh:Violation ;
+    sh:message "RT-02: Il soggetto della specializzazione deve appartenere a ResourceType."@it ;
+    sh:message "RT-02: The specialization subject must be a ResourceType."@en .
+
+ddta:ResourceTypeSpecializationObjectShape a sh:PropertyShape ;
+    sh:targetSubjectsOf ddta:specializesResourceType ;
+    sh:path ddta:specializesResourceType ;
+    sh:class ddta:ResourceType ;
+    sh:severity sh:Violation ;
+    sh:message "RT-02: Il tipo generalizzato deve appartenere a ResourceType."@it ;
+    sh:message "RT-02: The general type must be a ResourceType."@en .
+
+ddta:ResourceTypeSpecializationShape a sh:NodeShape ;
+    sh:targetSubjectsOf ddta:specializesResourceType ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "RT-02: La specializzazione dei tipi contiene un ciclo."@it ;
+        sh:message "RT-02: Type specialization contains a cycle."@en ;
+        sh:select """
+            PREFIX ddta: <https://w3id.org/ddta/core#>
+            SELECT $this WHERE { $this ddta:specializesResourceType+ $this . }
+        """
+    ] .
+```
+
+#### Caratterizzazione di una risorsa
+
+I tipi seguenti sono individui illustrativi, non categorie normative del
+CORE. La generalizzazione permette di riconoscere una tipologia più
+generale anche da una caratterizzazione specifica. Nel grafico sono
+visualizzate le caratterizzazioni effettivamente fornite al renderer;
+la selezione non comporta inferenze autonome.
+
+Ad esempio, un modulo specialistico può dichiarare un tipo specifico e
+una categoria più generale:
+
+```turtle
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix ex: <https://example.org/ddta/study#> .
+
+ex:OpticalLink a ddta:ResourceType ;
+    ddta:specializesResourceType ex:PhysicalLink .
+
+ex:PhysicalLink a ddta:ResourceType .
+```
+
+La dichiarazione appartiene alla conoscenza tipologica. La guida grafica
+rappresenta la caratterizzazione della risorsa, non la gerarchia di
+definizione dei tipi; quest'ultima rimane disponibile per le interrogazioni
+semantiche.
+
+<!-- DDTA-STUDY-EXAMPLE-RESOURCE-TYPE view=association -->
+
+```turtle
+@prefix ddta: <https://w3id.org/ddta/core#> .
+@prefix ex: <https://example.org/ddta/study#> .
+
+ex:Link01 a ddta:CommunicationChannel ;
+    ddta:hasSource ex:Source ;
+    ddta:hasDestination ex:Destination ;
+    ddta:hasResourceType ex:OpticalLink .
+
+ex:Source a ddta:Resource .
+ex:Destination a ddta:Resource .
+ex:OpticalLink a ddta:ResourceType .
+```
+
+```mermaid
+%%{init: {"htmlLabels":true,"theme":"base","layout":"elk"}}%%
+flowchart TB
+    O_865d0c89d395a7["<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#111827'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#111827'>Destination</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#111827'>ddta:Resource</span></div>"]
+    O_c614b797020107("<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#8870B5'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#8870B5'>Link01</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#8870B5'>ddta:CommunicationChannel</span><span style='display:block;border-top:1px solid #909090;margin-top:5px;padding-top:4px;font-size:12px;color:#64748B'>hasResourceType</span><span style='display:block;margin:3px;padding:3px 8px;border:1px solid #909090;border-radius:4px;background:#F1F5F9;color:#475569;font-size:12px'>ex:OpticalLink</span></div>")
+    O_deef45058aaebe["<div style='display:inline-block;text-align:center;white-space:nowrap;line-height:1.4;padding:8px 12px;background:transparent;opacity:1;color:#111827'><span style='display:block;text-align:center;font-size:17px;font-weight:700;color:#111827'>Source</span><span style='display:block;text-align:center;font-size:12px;font-weight:400;color:#111827'>ddta:Resource</span></div>"]
+    G_8761fa98789c98(["OUTPUT"])
+    O_c614b797020107 --- G_8761fa98789c98 --> O_865d0c89d395a7
+    G_045a23fb67d94a(["INPUT"])
+    O_deef45058aaebe --- G_045a23fb67d94a --> O_c614b797020107
+    classDef DDTA_C_1ae4e3c918ad fill:#F0EBFA,stroke:#8870B5,color:#8870B5,stroke-width:1.5px,rx:12px,ry:12px
+    class G_045a23fb67d94a,G_8761fa98789c98,O_c614b797020107 DDTA_C_1ae4e3c918ad
+    classDef DDTA_C_069d7d57acd8 fill:#FFFFFF,stroke:#111827,color:#111827,stroke-width:1.5px
+    class O_865d0c89d395a7,O_deef45058aaebe DDTA_C_069d7d57acd8
+    linkStyle 0,1 stroke:#8870B5,stroke-width:1.5px
+    linkStyle 2,3 stroke:#8870B5,stroke-width:1.5px
+```
+
+<!-- /DDTA-STUDY-EXAMPLE -->
+
 <a id="ddta-core-part-iv"></a>
 
 ## Parte IV — Esempi integrativi
@@ -6569,8 +6763,8 @@ I termini `network:` sono esclusivamente illustrativi. Non viene definita un'ont
 |---|---|
 | `rdfs:subClassOf` | Specializzare una categoria strutturale quando esistono responsabilità, relazioni o vincoli propri. |
 | `rdfs:subPropertyOf` | Precisare una relazione preservando la semantica della relazione generale. |
-| `FunctionType`, `ContentType` | Introdurre individui di vocabolari specialistici per caratterizzare le entità, senza moltiplicarne le classi. |
-| Associazioni semantiche | Utilizzare punti generali come `specializesFunctionType`, `specializesContentType`, i contratti di riferimento e `isInverseFunctionOf` per dichiarare conoscenza specialistica. |
+| `FunctionType`, `ContentType`, `ResourceType` | Introdurre individui di vocabolari specialistici per caratterizzare le entità, senza moltiplicarne le classi. |
+| Associazioni semantiche | Utilizzare punti generali come `specializesFunctionType`, `specializesContentType`, `specializesResourceType`, i contratti di riferimento e `isInverseFunctionOf` per dichiarare conoscenza specialistica. |
 | Reasoning | Separare i fatti dichiarati, i fatti derivati e le evidenze; riutilizzare regole generali quando la semantica lo consente. |
 | SHACL | Dichiarare controlli documentali distinti dagli assiomi OWL, specificando il grafo e la fase di validazione. |
 | Visualizzazione | Dichiarare le convenzioni nelle guide grafiche YAML e le risorse associate, evitando comportamenti specifici del dominio nel motore generale. |

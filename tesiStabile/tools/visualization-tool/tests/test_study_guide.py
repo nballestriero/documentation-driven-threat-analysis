@@ -87,6 +87,7 @@ class StudyGuideTests(unittest.TestCase):
             'EXTENSION-ML',
             'EXTENSION-NETWORK',
             'FUNCTION-TYPE',
+            'RESOURCE-TYPE',
             'INTEGRATED-01',
             'INTEGRATED-02',
             'INTEGRATED-03',

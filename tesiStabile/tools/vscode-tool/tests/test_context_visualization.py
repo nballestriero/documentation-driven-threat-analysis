@@ -171,6 +171,39 @@ class ContextVisualizationTests(unittest.TestCase):
         self.assertIn("CaptureImage", self.render(unsaved, "complete", "f")["artifacts"][0]["content"])
         self.assertIs(adapter._registry, self.server.knowledge.current.vocabulary)
 
+    def test_resource_type_inline_and_filter(self) -> None:
+        """Render declared resource types and hide them through existing filters."""
+        path = self.project / MR
+        source = path.read_text(encoding="utf-8").replace(
+            "ex:RecognizePlate a ddta:Function .",
+            "ex:Link a ddta:CommunicationChannel ; ddta:hasResourceType "
+            "ex:OpticalLink, ex:LocalLink .\n"
+            "ex:OpticalLink a ddta:ResourceType .\n"
+            "ex:LocalLink a ddta:ResourceType .")
+        self.request("textDocument/didOpen", {"textDocument": {
+            "uri": path.as_uri(), "languageId": "markdown",
+            "version": 1, "text": source}})
+        composed = self.compose([MR])
+        artifact = self.render(composed, "complete", "rt-all")["artifacts"][0]["content"]
+        for label in ("hasResourceType", "ex:OpticalLink", "ex:LocalLink"):
+            self.assertIn(label, artifact)
+        core = "https://w3id.org/ddta/core#"
+
+        def without_type(view):
+            view["classes"]["exclude"] = [core + "ResourceType"]
+
+        def without_relation(view):
+            view["properties"]["exclude"] = [core + "hasResourceType"]
+
+        for configure in (without_type, without_relation):
+            with self.subTest(configure=configure.__name__):
+                filtered = self.render(composed, "complete", configure.__name__,
+                                       configure)["artifacts"][0]["content"]
+                self.assertNotIn("hasResourceType", filtered)
+                self.assertIn("Link", filtered)
+        self.assertEqual(artifact, self.render(
+            composed, "complete", "rt-restored")["artifacts"][0]["content"])
+
     def test_explicit_views_and_no_document_parameters(self) -> None:
         """VIS-INT02: reject obsolete or uncorrelated transport and paths."""
         source = {"mediaType": "text/turtle", "content": "", "baseIri": None,

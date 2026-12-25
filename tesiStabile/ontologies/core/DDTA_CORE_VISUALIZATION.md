@@ -1,7 +1,7 @@
 # DDTA — Regole grafiche dell'ontologia CORE
 **Fonte semantica:** `DDTA_CORE.md` (modulo `core`).  
 **Documento:** `DDTA_CORE_VISUALIZATION.md`.  
-**Ambito:** `Function`, `hasSubFunction`, `System`, `hasPrimaryFunction`, `hasSupportFunction`, `Environment`, `hasOperationalEnvironment`, `makesAvailable`, `Store`, `stores`, `StoredContent`, `CommunicationChannel`, `CommunicationFunction`, `usesChannel`, `usesChannelForInput`, `usesChannelForOutput`, `Boundary`, `hasBoundary`, `encloses`, `Contract`, `ContractElement`, `hasContractElement`, `hasInputContract`, `hasOutputContract`, `mustPrecede`, `Resource`, `Process`, `ProcessStep`, `hasStep`, `hasNextStep`, `realizesFunction`, `hasSubContractElement`, `ContentType`, `hasContentType`, `FunctionType`, `hasFunctionType`, `isDerivedFrom`, `isInverseFunctionOf`.
+**Ambito:** `Function`, `hasSubFunction`, `System`, `hasPrimaryFunction`, `hasSupportFunction`, `Environment`, `hasOperationalEnvironment`, `makesAvailable`, `Store`, `stores`, `StoredContent`, `CommunicationChannel`, `CommunicationFunction`, `usesChannel`, `usesChannelForInput`, `usesChannelForOutput`, `Boundary`, `hasBoundary`, `encloses`, `Contract`, `ContractElement`, `hasContractElement`, `hasInputContract`, `hasOutputContract`, `mustPrecede`, `Resource`, `Process`, `ProcessStep`, `hasStep`, `hasNextStep`, `realizesFunction`, `hasSubContractElement`, `ContentType`, `hasContentType`, `FunctionType`, `hasFunctionType`, `isDerivedFrom`, `isInverseFunctionOf`, `ResourceType`, `hasResourceType`.
 
 Questo documento stabilisce **esclusivamente regole di rappresentazione grafica**. Le classi, le proprietà e il loro significato appartengono alle ontologie DDTA. Le query SPARQL selezionano il sottografo da mostrare; queste schede ne determinano forma, colore, contenimento visivo, icone e layout. Non vengono introdotte nuove triple RDF per soddisfare esigenze grafiche.
 
@@ -3576,3 +3576,44 @@ flowchart TB
     class O_750002e3109413,O_9c78c720dbc213 DDTA_C_41f7a2acb072
     linkStyle 0,1 stroke:#2563EB,stroke-width:1.8px,stroke-dasharray:6 4
 ```
+
+## 34. Scheda grafica — ResourceType e hasResourceType
+
+La caratterizzazione delle risorse riutilizza la primitiva inline-reference. Non implica una protezione o una relazione di contenimento.
+
+```yaml ddta-visualization
+record: class-style
+module: core
+target: ddta:ResourceType
+node:
+  shape: rounded
+  style: resource-type
+style:
+  fill: "#F1F5F9"
+  stroke: "#909090"
+  color: "#475569"
+  strokeWidth: 1
+  cornerRadius: 4
+```
+
+```yaml ddta-visualization
+record: relation-style
+module: core
+target: ddta:hasResourceType
+scope:
+  subjectClasses: [ddta:Resource, ddta:CommunicationChannel, ddta:Store]
+  objectClass: ddta:ResourceType
+representation:
+  type: inline-reference
+  drawEdge: false
+  label: hasResourceType
+  labelColor: "#64748B"
+  fill: "#F1F5F9"
+  stroke: "#909090"
+  color: "#475569"
+  cornerRadius: 4
+  order: iri
+  display: qname-or-iri
+```
+
+La prova grafica è incorporata nella [scheda ResourceType](DDTA_CORE.md#ddta-core-resource-type) e si rigenera con la modalità --study-guide.

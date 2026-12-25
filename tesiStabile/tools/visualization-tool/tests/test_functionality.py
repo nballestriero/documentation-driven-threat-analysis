@@ -44,14 +44,14 @@ class CompleteGuideTests(unittest.TestCase):
         ir=project(g,self.catalog,**kwargs)
         return ir,render(ir,self.catalog)
 
-    def test_01_guide_has_all_38_normative_rules(self):
-        self.assertEqual(len(self.catalog.records),38)
+    def test_01_guide_has_all_40_normative_rules(self):
+        self.assertEqual(len(self.catalog.records),40)
         self.assertEqual({r['record'] for r in self.catalog.records},
                          {'class-style','relation-style','grouped-relations-style','global-label-style','projection-rule'})
 
     def test_02_every_class_style_generates_a_node_with_declared_color(self):
         items=[r for r in self.catalog.records if r['record']=='class-style']
-        self.assertEqual(len(items),15)
+        self.assertEqual(len(items),16)
         for r in items:
             with self.subTest(target=r['target']):
                 g=self.new_graph(); s=EX['Sample']
@@ -80,6 +80,7 @@ class CompleteGuideTests(unittest.TestCase):
          'hasSubContractElement':('ContractElement','ContractElement','plain','parent'),
          'hasContentType':('ContractElement','ContentType','plain','parent'),
          'hasFunctionType':('Function','FunctionType','plain','parent'),
+         'hasResourceType':('Resource','ResourceType','plain','parent'),
          'isDerivedFrom':('ContractElement','ContractElement','plain',None),
          'isInverseFunctionOf':('FunctionType','FunctionType','plain',None),
          'mustPrecede':('Function','Function','siblings','parent'),
@@ -100,9 +101,9 @@ class CompleteGuideTests(unittest.TestCase):
         focus_ = EX.Parent if mode in ('siblings','steps') else a if focus=='parent' else b if focus=='child' else None
         return g,focus_
 
-    def test_03_all_18_relation_styles_are_exercised(self):
+    def test_03_all_19_relation_styles_are_exercised(self):
         rules=[r for r in self.catalog.records if r['record']=='relation-style']
-        self.assertEqual(len(rules),18)
+        self.assertEqual(len(rules),19)
         for r in rules:
             rel=r['target'].split(':')[-1]
             with self.subTest(relation=rel):
@@ -290,7 +291,7 @@ class CompleteGuideTests(unittest.TestCase):
             proc=subprocess.run(command,capture_output=True,text=True,cwd=ROOT)
             self.assertEqual(proc.returncode,0,proc.stderr)
             report=json.loads((out/'06_diagnostics.json').read_text())
-            self.assertEqual(report['regole'],40)
+            self.assertEqual(report['regole'],42)
             self.assertEqual(report['triple'],96)
             mmd=(out/'05_graph.mmd').read_text()
             self.assertIn('ProcessorA',mmd)

@@ -60,6 +60,24 @@ class EditingTests(unittest.TestCase):
         self.assertNotIn('d:hasPrimaryFunction', result)
         self.assertIn('d:hasInputContract', self.suggestions('ex:Measure d:hasI'))
 
+    def test_resource_type_completion(self):
+        """Use CORE categories and declared domains, including subclasses."""
+        self.assertIn('d:ResourceType', self.suggestions('ex:New a d:ResourceT'))
+        for cls in ('Resource', 'Store', 'CommunicationChannel'):
+            with self.subTest(cls=cls):
+                self.assertIn('d:hasResourceType', self.suggestions(
+                    f'ex:New a d:{cls} ; d:hasResourceT'))
+        self.assertNotIn('d:hasResourceType', self.suggestions(
+            'ex:New a d:Function ; d:'))
+        self.assertIn('d:specializesResourceType', self.suggestions(
+            'ex:New a d:ResourceType ; d:'))
+        self.index.update_buffer(self.path, PREFIX +
+                                 'ex:Optical a d:ResourceType .\n'
+                                 'ex:Ordinary a d:Resource .', 1)
+        result = self.suggestions('ex:Link a d:Resource ; d:hasResourceType ex:')
+        self.assertIn('ex:Optical', result)
+        self.assertNotIn('ex:Ordinary', result)
+
     def test_objects_and_buffer(self):
         """VS-EDIT-02: cross-file objects and updated unsaved type."""
         statement = 'ex:New a d:Function ; d:hasOutputContract ex:'

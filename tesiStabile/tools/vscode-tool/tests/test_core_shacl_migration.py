@@ -55,7 +55,7 @@ def signatures(graph: Graph) -> Counter:
 
 
 def rule_examples() -> dict[str, tuple[str, str]]:
-    """Return positive and negative cases that explicitly exercise all 33 targets.
+    """Return positive and negative cases that explicitly exercise all 38 targets.
 
     Each snippet uses d:Focus for the tested focus and d:A/d:B for other
     resources. The test renames these identities per case before composition.
@@ -75,6 +75,8 @@ def rule_examples() -> dict[str, tuple[str, str]]:
         'ExplicitCommunicationFunctionShape': ('d:Focus a d:CommunicationFunction ; d:usesChannel d:A .', 'd:Focus a d:Function ; d:usesChannel d:A .'),
         'ProcessStepOwnershipShape': ('d:A d:hasStep d:Focus .', 'd:A d:hasStep d:Focus . d:B d:hasStep d:Focus .'),
         'ProcessStepSuccessorShape': ('d:A d:hasStep d:Focus,d:B . d:Focus d:hasNextStep d:B .', 'd:A d:hasStep d:Focus . d:B d:hasStep d:C . d:Focus d:hasNextStep d:C .'),
+        'ResourceTypeAssignmentSubjectShape': ('d:Focus a d:Resource ; d:hasResourceType d:A .', 'd:Focus a d:Function ; d:hasResourceType d:A .'),
+        'ResourceTypeAssignmentObjectShape': ('d:Focus a d:Resource ; d:hasResourceType d:A . d:A a d:ResourceType .', 'd:Focus a d:Resource ; d:hasResourceType d:A .'),
         'FunctionTypeReferenceShape': ('d:Focus a d:FunctionType ; d:hasReferenceInputContract d:A .', 'd:Focus d:hasReferenceInputContract d:A .'),
     }
     for parent, prop, name in (
@@ -91,7 +93,7 @@ def rule_examples() -> dict[str, tuple[str, str]]:
         one = base + f' ; d:has{end} d:A .'
         examples[f'CommunicationChannel{end}MinimumShape'] = (one, base + ' .')
         examples[f'CommunicationChannel{end}MaximumShape'] = (one, base + f' ; d:has{end} d:A,d:B .')
-    for cls in ('ContentType', 'FunctionType'):
+    for cls in ('ContentType', 'FunctionType', 'ResourceType'):
         prop = 'specializes' + cls
         one = f'd:Focus a d:{cls} ; d:{prop} d:A .'
         examples[cls + 'SpecializationSubjectShape'] = (one, f'd:Focus d:{prop} d:A .')
@@ -115,13 +117,13 @@ class CoreMigrationTests(unittest.TestCase):
         cls.blocks = extract([Source('core', GUIDE)])
         cls.inspection = inspect(cls.blocks, cls.vocabulary, meta=False)
 
-    def test_exact_constraints_and_unchanged_owl(self) -> None:
-        """SH-INT-08: preserve all original constraints and OWL output bytes."""
+    def test_exact_constraints_and_current_owl(self) -> None:
+        """SH-INT-08: check original and additional constraints and current OWL output bytes."""
         self.assertEqual(sha256(self.owl.encode()).hexdigest(),
-                         'b87d832315b5ed978a244995bfb2c1c5551d11348ce95951d5cd4cbc8815e2e2')
+                         '637e9615674677081c2d49c1ed59bd7c9ce1d0c33069553382b1de630516ee90')
         self.assertFalse(self.inspection.issues)
         self.assertEqual(self.inspection.vocabulary_status, 'passed')
-        self.assertEqual(len(self.inspection.rules), 33)
+        self.assertEqual(len(self.inspection.rules), 38)
         actual = sorted(json.dumps([key, count], ensure_ascii=False, sort_keys=True)
                         for key, count in signatures(self.inspection.graph).items())
         self.assertEqual(actual, json.loads(EXPECTATIONS.read_text(encoding='utf-8')))
@@ -135,12 +137,12 @@ class CoreMigrationTests(unittest.TestCase):
         generated = generate([OntologySource('core', str(GUIDE), self.vocabulary)],
                              load_rules(RULES), meta=False)
         self.assertFalse(generated.inspection.issues)
-        self.assertEqual(len(generated.catalog), 104)
+        self.assertEqual(len(generated.catalog), 110)
         composed = inspect(self.blocks + tuple(dict.fromkeys(
             rule.block for rule in generated.inspection.rules)), self.vocabulary,
             meta=False)
         self.assertFalse(composed.issues)
-        self.assertEqual(len(composed.rules), 137)
+        self.assertEqual(len(composed.rules), 148)
         self.assertFalse(composed.ok)  # No Meta-SHACL = no certification.
 
     @unittest.skipUnless(find_spec('pyshacl'), 'Actual pySHACL required')
@@ -148,11 +150,11 @@ class CoreMigrationTests(unittest.TestCase):
         """SH-INT-08: run positive and negative targets in a real composition."""
         shapes, metadata = acquire(self.registry, (('core', GUIDE),), RULES,
                                    mode='candidate')
-        self.assertEqual(len(metadata['rules']), 137)
+        self.assertEqual(len(metadata['rules']), 148)
         project = Graph()
         expected = []
         # Distinct instance IRIs keep cases independent. Test all targets in a
-        # single run instead of repeating 137 controls 66 times.
+        # single run instead of repeating 148 controls 76 times.
         for number, (name, pair) in enumerate(sorted(rule_examples().items())):
             for negative, snippet in enumerate(pair):
                 instance_prefix = f'<urn:ddta:case:{number}:{negative}:'
